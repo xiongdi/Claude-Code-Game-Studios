@@ -1,27 +1,18 @@
-> Gate definition. The spawning skill passes this file's path to the director agent; the AGENT reads it — the parent session should not.
+> 门禁定义。生成技能会将此文件的路径传递给总监代理；由 AGENT 读取它——父会话不应读取。
 
-# CD-SYSTEMS — Systems Decomposition Vision Check
+# CD-SYSTEMS — 系统分解愿景检查
 
-Agent: `creative-director` | Model tier: Opus | Domain: Vision, pillars, player experience
+代理：`creative-director` | 模型层级：Opus | 领域：愿景、支柱、玩家体验
 
-**Trigger**: After the systems index is written by `/map-systems` — validates the
-complete system set before GDD authoring begins
+**触发条件**：在 `/map-systems` 写入系统索引之后——在 GDD 编写开始之前验证完整的系统集合
 
-**Context to pass**:
-- Systems index path (`design/gdd/systems-index.md`)
-- Game pillars and core fantasy (from `design/gdd/game-concept.md`; if there is no `design/gdd/game-concept.md`, the pitch and "what they feel" line of `design/game-brief.md`, which has no pillars)
-- Priority tier assignments (MVP / Vertical Slice / Alpha / Full Vision)
-- Any high-risk or bottleneck systems identified in the dependency map
+**需传递的上下文**：
+- 系统索引路径（`design/gdd/systems-index.md`）
+- 游戏支柱与核心幻想（来自 `design/gdd/game-concept.md`；如果没有 `design/gdd/game-concept.md`，则使用 `design/game-brief.md` 中的推介语和“他们的感受”一行，该文件没有支柱）
+- 优先级层级分配（MVP / 垂直切片 / Alpha / 完整愿景）
+- 依赖关系图中识别出的任何高风险或瓶颈系统
 
-**Prompt**:
-> "Review this systems decomposition against the game's design pillars. Does the
-> full set of MVP-tier systems collectively deliver the core fantasy? Are there
-> systems whose mechanics don't serve any stated pillar — indicating they may be
-> scope creep? Are there pillar-critical player experiences that have no system
-> assigned to deliver them? Are any systems missing that the core loop requires?
-> Return APPROVE (systems serve the vision), CONCERNS [specific gaps or
-> misalignments with their pillar implications], or REJECT [fundamental gaps —
-> the decomposition misses critical design intent and must be revised before GDD
-> authoring begins]."
+**提示词**：
+> “对照游戏的设计支柱审查此系统分解。完整的 MVP 层级系统集合是否共同实现了核心幻想？是否存在其机制不服务于任何已声明支柱的系统——表明它们可能是范围蔓延？是否存在支柱关键的玩家体验却没有分配任何系统来实现它们？核心循环所需的系统是否有缺失？返回 APPROVE（系统服务于愿景）、CONCERNS [具体的缺口或错位及其支柱影响]，或 REJECT [根本性缺口——该分解遗漏了关键设计意图，必须在 GDD 编写开始之前修订]。”
 
-**Verdicts**: APPROVE / CONCERNS / REJECT
+**判定**：APPROVE / CONCERNS / REJECT

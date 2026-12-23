@@ -1,22 +1,19 @@
-# /create-architecture — Phase 2: Module Ownership Map
+# /create-architecture — 阶段 2：模块归属映射
 
-> Part of `/create-architecture`. `SKILL.md` names when to read this file; the settings it
-> resolved and the rules under its later headings still apply here.
+> 属于 `/create-architecture` 的一部分。`SKILL.md` 指明了何时读取本文件；它所解析的设置以及其后续标题下的规则在此仍然适用。
 
-## Phase 2: Module Ownership Map
+## 阶段 2：模块归属映射
 
-For each module defined in Phase 1, define ownership:
+对于阶段 1 中定义的每个模块，定义其归属：
 
-- **Owns**: what data and state this module is solely responsible for
-- **Exposes**: what other modules may read or call
-- **Consumes**: what it reads from other modules
-- **Engine APIs used**: which specific engine classes/nodes/signals this module
-  calls directly (with version and risk level noted)
+- **拥有**：该模块唯一负责的数据和状态
+- **暴露**：其他模块可以读取或调用的内容
+- **消费**：它从其他模块读取的内容
+- **使用的引擎 API**：该模块直接调用的具体引擎类/节点/信号（并注明版本和风险等级）
 
-Format as a table per layer, then as an ASCII dependency diagram.
+按层以表格形式呈现，然后以 ASCII 依赖图呈现。
 
-**Engine awareness check**: For every engine API listed, verify against the
-relevant module reference doc. If an API is post-cutoff, flag it:
+**引擎感知检查**：对于列出的每个引擎 API，对照相关的模块参考文档进行核实。如果某个 API 是截止日期之后新增的，则标记它：
 
 ```
 ⚠️  [ClassName.method()] — Godot 4.7 (post-cutoff, HIGH risk)
@@ -24,7 +21,6 @@ relevant module reference doc. If an API is post-cutoff, flag it:
     Behaviour confirmed: [yes / NEEDS VERIFICATION]
 ```
 
-Get user approval on the ownership map, then record it in
-`production/session-state/active.md`; it is written at Phase 7.
+获取用户对归属映射的批准，然后将其记录到 `production/session-state/active.md`；该文件在阶段 7 写入。
 
 ---

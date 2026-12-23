@@ -1,24 +1,24 @@
-## Where You Are: [Phase Label]
+## 你当前所在的位置：[阶段标签]
 
-Studio mode (`workflow: [value]`): the design documents, agents and `team-*` pipelines. It fits a team, a long project, or someone who wants the paperwork.
+Studio 模式（`workflow: [value]`）：设计文档、agent 和 `team-*` 流水线。它适合团队、长期项目，或希望有完整文档记录的人。
 
-**In progress:** [from active.md, if any]
+**进行中：**[来自 active.md，如有]
 
-### ✓ Done
-- [completed step name]
-- [completed step name]
+### ✓ 已完成
+- [已完成的步骤名称]
+- [已完成的步骤名称]
 
-### → Next up (REQUIRED)
-**[Step name]** — [description]
-Command: `[/command]`
+### → 接下来（必需）
+**[步骤名称]** — [描述]
+命令：`[/command]`
 
-### ~ Also available (OPTIONAL)
-- **[Step name]** — [description] → `/command`
-- **[Step name]** — [description] → `/command`
+### ~ 也可执行（可选）
+- **[步骤名称]** — [描述] → `/command`
+- **[步骤名称]** — [描述] → `/command`
 
-### Coming up after that
-- [Next required step name] (`/command`)
-- [Next required step name] (`/command`)
+### 之后即将进行
+- [下一个必需步骤名称]（`/command`）
+- [下一个必需步骤名称]（`/command`）
 
 ---
-Approaching the **[next stage]** stage gate → run `/gate-check` when ready.
+即将到达 **[下一阶段]** 阶段关口 → 准备好后运行 `/gate-check`。

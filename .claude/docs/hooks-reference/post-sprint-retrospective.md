@@ -1,39 +1,35 @@
 # Hook: post-sprint-retrospective
 
-## Trigger
+## 触发条件
 
-Manual trigger at the end of each sprint (typically invoked by the producer
-agent or the human developer).
+在每个冲刺结束时手动触发（通常由 producer agent 或人类开发者调用）。
 
-## Purpose
+## 目的
 
-Automatically generates a retrospective starting point by analyzing the sprint
-data: what was planned vs completed, velocity changes, bug trends, and common
-blockers. This is not a git hook but a workflow hook invoked through the
-`producer` agent.
+通过分析冲刺数据自动生成回顾的起点：计划了什么与完成了什么、速度变化、缺陷趋势以及常见阻碍。这不是 git hook，而是通过 `producer` agent 调用的工作流 hook。
 
-## Implementation
+## 实现
 
-This is a workflow hook, not a git hook. It is invoked by running:
+这是一个工作流 hook，而不是 git hook。通过运行以下命令调用：
 
 ```
 @producer Generate sprint retrospective for Sprint [N]
 ```
 
-The producer agent should:
+producer agent 应当：
 
-1. **Read the sprint plan** from `production/sprints/sprint-[N].md`
-2. **Calculate metrics**:
-   - Tasks planned vs completed
-   - Story points planned vs completed (if used)
-   - Carryover items from previous sprint
-   - New tasks added mid-sprint
-   - Average task completion time
-3. **Analyze patterns**:
-   - Most common blockers
-   - Which agent/area had the most incomplete work
-   - Which estimates were most inaccurate
-4. **Generate the retrospective**:
+1. **读取冲刺计划**，来源为 `production/sprints/sprint-[N].md`
+2. **计算指标**：
+   - 计划任务数与已完成任务数
+   - 计划故事点数与已完成故事点数（如使用）
+   - 上一冲刺遗留的结转项
+   - 冲刺中途新增的任务
+   - 平均任务完成时间
+3. **分析模式**：
+   - 最常见的阻碍
+   - 哪个 agent/领域未完成的工作最多
+   - 哪些估算最不准确
+4. **生成回顾**：
 
 ```markdown
 # Sprint [N] Retrospective
@@ -75,4 +71,4 @@ Trend: [Improving / Stable / Declining]
 |------|------------|-----------|----------|
 ```
 
-5. **Save** to `production/sprints/sprint-[N]-retro.md`
+5. **保存**到 `production/sprints/sprint-[N]-retro.md`

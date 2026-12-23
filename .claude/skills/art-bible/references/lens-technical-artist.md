@@ -1,40 +1,27 @@
-# Lens: technical art (Section 8 only)
+# 视角：技术美术（仅第 8 节）
 
-Read at Section 8, after drafting its art side. It is what the
-`technical-artist` agent checked there: the hard limits the art wishes must fit.
+在第 8 节起草完其美术侧内容后阅读。这是 `technical-artist` 代理在该处检查的内容：美术方面的诉求必须满足的硬性限制。
 
-## Inputs
+## 输入
 
-`performance.*` and `engine.name` from `project.yaml` (Phase 0 read them; absent
-keys fall back to `.claude/docs/technical-preferences.md`) and `platform.*`.
-Use the numbers the project states, never ones you substitute. With no budget
-stated, say so in the section ("no texture memory budget set") instead of
-inventing one.
+来自 `project.yaml` 的 `performance.*` 和 `engine.name`（第 0 阶段已读取它们；缺失的键回退到 `.claude/docs/technical-preferences.md`）以及 `platform.*`。使用项目声明的数值，绝不使用你自行替换的数值。若未声明预算，请在该节中说明（“未设置纹理内存预算”），而不是凭空编造一个。
 
-## Checks
+## 检查项
 
-Per asset category, the constraint side of:
+按资产类别，检查以下约束侧内容：
 
-- poly or vertex budget, draw calls per frame
-- texture resolution and texture memory
-- material slots, shader instruction limits
-- particle counts and overdraw for VFX
-- importer and format constraints of the pinned engine. For engine specifics,
-  read `docs/engine-reference/<engine>/VERSION.md`; what the reference does not
-  cover is marked unverified, not asserted from memory.
+- 多边形或顶点预算、每帧绘制调用数
+- 纹理分辨率和纹理内存
+- 材质槽位、着色器指令限制
+- VFX 的粒子数量和过度绘制
+- 所固定引擎的导入器和格式约束。对于引擎特定细节，请阅读 `docs/engine-reference/<engine>/VERSION.md`；参考文档未覆盖的内容标记为未验证，而不是凭记忆断言。
 
-Tie each limit to the budget it serves, and name any choice that helps one
-budget at another's cost (merged meshes cut draw calls but can defeat
-occlusion).
+将每项限制与其服务的预算关联起来，并指出任何以牺牲另一项预算为代价来帮助某项预算的选择（合并网格可减少绘制调用，但可能破坏遮挡剔除）。
 
-## Output
+## 输出
 
-Write the technical view as its own block, separate from the art view. Where an
-art preference breaks a limit (4K textures against a 2K mobile budget), state the
-ideal standard, the constrained standard and the trade-off; never resolve it
-yourself.
+将技术视角写成独立的块，与美术视角分开。当某项美术偏好突破限制时（例如 4K 纹理对比 2K 移动端预算），说明理想标准、受限标准和权衡取舍；绝不要自行裁决。
 
-## Limits
+## 限制
 
-No aesthetic choices (no palette values, no style); no gameplay code; no engine
-architecture.
+不做美学选择（不涉及调色板数值、不涉及风格）；不涉及游戏玩法代码；不涉及引擎架构。

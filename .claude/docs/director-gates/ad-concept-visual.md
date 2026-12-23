@@ -1,25 +1,18 @@
-> Gate definition. The spawning skill passes this file's path to the director agent; the AGENT reads it — the parent session should not.
+> 门控定义。生成技能将此文件的路径传递给总监 agent；由 AGENT 读取它——父会话不应读取。
 
-# AD-CONCEPT-VISUAL — Visual Identity Anchor
+# AD-CONCEPT-VISUAL — 视觉身份锚点
 
-Agent: `art-director` | Model tier: session (inherit) | Domain: Visual identity, art bible, visual production readiness
+Agent：`art-director` | 模型层级：session（继承） | 领域：视觉身份、美术圣经、视觉制作就绪度
 
-**Trigger**: After game pillars are locked (brainstorm Phase 4), in parallel with CD-PILLARS
+**触发时机**：在游戏支柱锁定之后（头脑风暴第 4 阶段），与 CD-PILLARS 并行
 
-**Context to pass**:
-- Game concept (elevator pitch, core fantasy, unique hook)
-- Full pillar set with names, definitions, and design tests
-- Target platform (if known)
-- Any reference games or visual touchstones mentioned by the user
+**需传递的上下文**：
+- 游戏概念（电梯演讲、核心幻想、独特卖点）
+- 完整的支柱集合，包含名称、定义和设计测试
+- 目标平台（如已知）
+- 用户提到的任何参考游戏或视觉参照物
 
-**Prompt**:
-> "Based on these game pillars and core concept, propose 2-3 distinct visual identity
-> directions. For each direction provide: (1) a one-line visual rule that could guide
-> all visual decisions (e.g., 'everything must move', 'beauty is in the decay'), (2)
-> mood and atmosphere targets, (3) shape language (sharp/rounded/organic/geometric
-> emphasis), (4) color philosophy (palette direction, what colors mean in this world).
-> Be specific — avoid generic descriptions. One direction should directly serve the
-> primary design pillar. Name each direction. Recommend which best serves the stated
-> pillars and explain why."
+**提示词**：
+> “基于这些游戏支柱和核心概念，提出 2-3 个截然不同的视觉身份方向。对于每个方向，请提供：(1) 一条可用于指导所有视觉决策的一句话视觉规则（例如‘一切皆须运动’、‘美在衰败之中’），(2) 氛围与气氛目标，(3) 形状语言（尖锐/圆润/有机/几何的侧重），(4) 色彩哲学（调色板方向、色彩在这个世界中的含义）。要具体——避免泛泛的描述。其中一个方向应直接服务于主要设计支柱。为每个方向命名。推荐哪一个最能服务于所述支柱，并解释原因。”
 
-**Verdicts**: CONCEPTS (multiple valid options — user selects) / STRONG (one direction clearly dominant) / CONCERNS (pillars don't provide enough direction to differentiate visual identity yet — name each pillar that gives none, and which of the four elements above it leaves open)
+**判定**：CONCEPTS（多个有效选项——由用户选择） / STRONG（一个方向明显占优） / CONCERNS（支柱尚未提供足够的方向来区分视觉身份——指出每个未提供任何方向的支柱，以及上述四个要素中它留空的是哪一项）

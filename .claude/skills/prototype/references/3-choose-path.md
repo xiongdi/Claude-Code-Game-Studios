@@ -1,111 +1,89 @@
-# /prototype — Phase 3: Choose the Prototype Path
+# /prototype — 阶段 3：选择原型路径
 
-> Part of `/prototype`. `SKILL.md` names when to read this file; the settings it
-> resolved and the rules under its later headings still apply here.
+> 属于 `/prototype` 的一部分。`SKILL.md` 说明了何时读取本文件；它所解析的设置以及其后续标题下的规则在此仍然适用。
 
-## Phase 3: Choose the Prototype Path
+## 阶段 3：选择原型路径
 
-**In this file:**
+**本文件内容：**
 
-- Path: Engine (engine project)
-- Path: Paper (rules document + play log)
-- The path question (the browser sketch is its third option)
+- 路径：引擎（引擎项目）
+- 路径：纸面（规则文档 + 试玩记录）
+- 路径选择问题（浏览器草图是它的第三个选项）
 
-This route runs when the project names an engine. Select the prototype path. If `--path
-engine` or `--path paper` was typed after the skill name, use that. Otherwise, use this
-quick-reference first, then read the full path details below:
+当项目指定了引擎时，走这条路线。选择原型路径。如果在技能名称后输入了 `--path engine` 或 `--path paper`，就使用该选项。否则，先使用下面的速查表，然后阅读下方的完整路径详情：
 
-| Genre | Recommended path | Key reason |
+| 类型 | 推荐路径 | 关键原因 |
 |-------|-----------------|------------|
-| Platformer / action / fighter | **Engine** | Feel IS the hypothesis; test it in the engine the game ships in |
-| Racing / sports | **Engine** | Same — timing and physics feedback are the point |
-| Top-down shooter / twin-stick | **Engine** | Aim feel is timing-sensitive |
-| Puzzle (logic) | **Paper** | Timing is not the point; logic and clarity are |
-| Card game | **Paper** first | Fastest iteration by hand before touching code |
-| Narrative / visual novel | **Paper** (Twine / Ink / Yarn Spinner) | Story is the mechanic — test it without code overhead |
-| Strategy / 4X / city builder | **Paper** (spreadsheet sim) | Validate economy and progression rules before building |
-| Roguelike (systems-heavy) | **Paper** → Engine | Validate that the ruleset is interesting before building |
-| Idle / clicker / incremental | **Paper** (spreadsheet sim) | The numbers are the game; validate the curve first |
-| Rhythm game | **Paper** first (design levels in audio) | Design levels before the engine exists |
-| RPG / open world | **Paper** → Engine | Systems complexity: validate rules, then validate feel |
-| Horror / atmospheric | **Engine** | Atmosphere requires real rendering |
+| 平台跳跃 / 动作 / 格斗 | **引擎** | 手感本身就是假设；在游戏最终发布的引擎中测试它 |
+| 竞速 / 体育 | **引擎** | 同上——时机与物理反馈才是重点 |
+| 俯视角射击 / 双摇杆射击 | **引擎** | 瞄准手感对时机敏感 |
+| 解谜（逻辑类） | **纸面** | 时机不是重点；逻辑与清晰度才是 |
+| 卡牌游戏 | 先 **纸面** | 在接触代码之前，手工迭代最快 |
+| 叙事 / 视觉小说 | **纸面**（Twine / Ink / Yarn Spinner） | 故事就是机制——在没有代码开销的情况下测试它 |
+| 策略 / 4X / 城市建造 | **纸面**（电子表格模拟） | 在开始构建之前验证经济与成长规则 |
+| Roguelike（系统繁重） | **纸面** → 引擎 | 在开始构建之前验证规则集是否有趣 |
+| 放置 / 点击 / 增量 | **纸面**（电子表格模拟） | 数值就是游戏；先验证曲线 |
+| 音游 | 先 **纸面**（在音频中设计关卡） | 在引擎存在之前设计关卡 |
+| RPG / 开放世界 | **纸面** → 引擎 | 系统复杂度：先验证规则，再验证手感 |
+| 恐怖 / 氛围 | **引擎** | 氛围需要真实的渲染 |
 
-**Rule of thumb:** "Does this feel right?" → Engine. "Are these rules interesting?" or "Is this logic correct?" → Paper.
+**经验法则：**“这手感对吗？”→ 引擎。“这些规则有趣吗？”或“这个逻辑正确吗？”→ 纸面。
 
-### Path: Engine (engine project)
+### 路径：引擎（引擎项目）
 
-**Best for:** Action games, platformers, physics-heavy games, anything where
-moment-to-moment feel IS the hypothesis, tested in the engine the game ships in.
+**最适合：** 动作游戏、平台跳跃游戏、物理密集型游戏，以及任何“逐刻手感本身就是假设”的游戏，在游戏最终发布的引擎中进行测试。
 
-Expect several rounds of iteration: this is normal, not a failure.
+预计需要多轮迭代：这是正常的，不是失败。
 
-**Limitation — requires engine installed and running.** This path is a
-multi-turn collaborative loop:
-1. You write the code
-2. User runs it in the engine
-3. User reports errors or observations
-4. You fix and iterate
+**限制——需要安装并运行引擎。** 这条路径是一个多轮协作循环：
+1. 你编写代码
+2. 用户在引擎中运行它
+3. 用户报告错误或观察结果
+4. 你修复并迭代
 
-**Sunk cost rule:** If the user has been iterating for more than 2 hours without
-reaching a playable state, stop. The scope is too large or the question is wrong.
-Reframe the hypothesis and simplify aggressively, or switch to Paper path.
+**沉没成本规则：** 如果用户已经迭代超过 2 小时仍未达到可玩状态，就停下来。范围太大，或者问题问错了。重新界定假设并大幅简化，或者切换到纸面路径。
 
-**Output:** A minimal runnable engine project in `prototypes/[name]-concept/`.
+**产出：** 在 `prototypes/[name]-concept/` 中创建一个最小可运行的引擎项目。
 
-**Lighter alternative — Love2D (Lua):** If the project engine (Godot, Unity, Unreal)
-feels too heavy to stand up for a throwaway build, consider Love2D — a minimal 2D
-framework that installs in minutes, requires no project scaffolding, and renders
-natively. Balatro was made in it. It is heavier than opening a browser and lighter
-than setting up a full engine project. Best for 2D
-action/platformer feel validation when the project engine is 3D-first or takes
-significant time to configure.
+**更轻量的替代方案——Love2D（Lua）：** 如果项目引擎（Godot、Unity、Unreal）对于一次性的构建来说过于沉重，可以考虑 Love2D——一个极简的 2D 框架，几分钟即可安装，无需项目脚手架，并且原生渲染。Balatro 就是用它制作的。它比打开浏览器重，但比搭建完整的引擎项目轻。当项目引擎以 3D 为主或配置耗时较长时，最适合用于 2D 动作/平台跳跃的手感验证。
 
 ---
 
-### Path: Paper (rules document + play log)
+### 路径：纸面（规则文档 + 试玩记录）
 
-**Best for:** Strategy games, card games, board game-style mechanics, economy
-systems, progression loops, any game where the logic can be simulated by hand.
-Works for any genre when you need to validate rules, not feel.
+**最适合：** 策略游戏、卡牌游戏、桌游式机制、经济系统、成长循环，以及任何逻辑可以手工模拟的游戏。当你需要验证规则而非手感时，它适用于任何类型。
 
-No code, no engine, no install.
+无需代码、无需引擎、无需安装。
 
-**Limitation — cannot validate moment-to-moment feel.** Paper prototypes prove
-that the rules are internally consistent and the decisions are interesting. They
-cannot tell you whether jumping feels right or whether explosions feel satisfying.
+**限制——无法验证逐刻手感。** 纸面原型能证明规则内部一致且决策有趣。它们无法告诉你跳跃手感是否正确，或者爆炸是否令人满足。
 
-**Paper playtest observation protocol (run this with 5+ people):**
-1. Brief the rules once. Hand them the rule summary sheet. Then step back.
-2. Do not explain further. Do not help. Do not clarify. Confusion is data.
-3. Watch silently. Note every moment they slow down, re-read, or ask a question.
-4. After the session, ask one question only: "What was confusing?" — not "Did you like it?"
-5. Use fresh testers for each iteration. The same person cannot give new first-impression data.
-6. If 3+ testers hit the same confusion point, that rule is broken — redesign it before re-testing.
+**纸面试玩观察协议（与 5 人以上一起执行）：**
+1. 只讲解一次规则。把规则摘要表递给他们。然后退后。
+2. 不要进一步解释。不要帮忙。不要澄清。困惑就是数据。
+3. 安静地观察。记录他们每一次放慢速度、重读或提问的时刻。
+4. 试玩结束后，只问一个问题：“哪里让你困惑？”——而不是“你喜欢它吗？”
+5. 每一轮迭代都使用全新的测试者。同一个人无法提供新的第一印象数据。
+6. 如果 3 名以上测试者遇到同一个困惑点，说明那条规则有问题——在重新测试之前重新设计它。
 
-**Output:** A printable rules document + a completed play log showing one simulated session.
+**产出：** 一份可打印的规则文档 + 一份完整的试玩记录，展示一次模拟试玩过程。
 
-**Narrative tools for this path:** For dialogue-heavy and story-driven games, skip the
-generic rules doc — use a dedicated narrative scripting tool instead:
-- **Twine** — zero-code hypertext fiction; ideal for branching structure experiments and choice-impact testing
-- **Ink** (Inkle) — plain-text scripting language used in *80 Days*, *Heaven's Vault*, and *Overboard*; exports directly to Unity and Godot
-- **Yarn Spinner** — dialogue scripting used in *A Short Hike*, *DREDGE*, and *Night in the Woods*; integrates natively with Unity and Godot
+**此路径的叙事工具：** 对于对话密集和故事驱动的游戏，跳过通用规则文档——改用专门的叙事脚本工具：
+- **Twine** — 零代码超文本小说；非常适合分支结构实验和选择影响测试
+- **Ink**（Inkle）— 纯文本脚本语言，用于 *80 Days*、*Heaven's Vault* 和 *Overboard*；可直接导出到 Unity 和 Godot
+- **Yarn Spinner** — 对话脚本工具，用于 *A Short Hike*、*DREDGE* 和 *Night in the Woods*；与 Unity 和 Godot 原生集成
 
-All three let you write and playtest branching dialogue in minutes. Key metric for
-narrative prototypes: **time to first emotional beat** — how many exchanges before
-the player feels something? If it takes more than 3-4 exchanges, the opening is too slow.
+这三者都能让你在几分钟内编写并试玩分支对话。叙事原型的关键指标：**到达第一个情感节拍的时间**——在玩家产生感受之前需要多少次交流？如果超过 3-4 次交流，说明开场太慢。
 
 ---
 
-Assess which path best fits the hypothesis, then ask with the question tool, with your
-recommendation stated first. Ask it even when the person named the engine or says it is the
-only one they have: the browser sketch is one of the options now, never promised for later.
+评估哪条路径最契合假设，然后用提问工具提问，并把你的推荐放在最前面。即使对方已经指定了引擎，或者说那是他们唯一拥有的引擎，也要提问：浏览器草图现在是选项之一，绝不再承诺“以后再说”。
 
-- **Prompt**: "Which prototype path would you like to use? (Based on your concept, I'd recommend [path] — [one sentence reason].)"
-- **Options**:
-  - `Engine — native prototype` — action, platformer, physics, or anything where feel is the hypothesis. Several iteration rounds are normal. Needs the engine installed.
-  - `Paper — rules document + play log` — strategy, economy, logic, board-game-style mechanics. Cannot validate feel.
-  - `Browser sketch (not recommended here)` — a playable one-folder browser game, built in one go. This project names an engine, so the sketch is thrown away when the engine build starts; it suits testing the loop before the engine is installed, not feel.
+- **提示**：“你想使用哪条原型路径？（根据你的概念，我推荐 [路径]——[一句话理由]。）”
+- **选项**：
+  - `Engine — native prototype` — 动作、平台跳跃、物理，或任何手感即假设的游戏。多轮迭代是正常的。需要安装引擎。
+  - `Paper — rules document + play log` — 策略、经济、逻辑、桌游式机制。无法验证手感。
+  - `Browser sketch (not recommended here)` — 一个可玩的单文件夹浏览器游戏，一次性构建完成。本项目指定了引擎，因此当引擎构建开始时草图就会被丢弃；它适合在引擎安装之前测试循环，而不是测试手感。
 
-**Browser sketch chosen:** go on at One-shot 1 with this concept's question, then Phases 6-9.
+**选择了浏览器草图：** 继续执行 One-shot 1，使用本概念的问题，然后执行阶段 6-9。
 
 ---

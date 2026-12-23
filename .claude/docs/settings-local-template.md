@@ -1,9 +1,8 @@
-# settings.local.json Template
+# settings.local.json 模板
 
-Create `.claude/settings.local.json` for personal overrides that should NOT
-be committed to version control. The shipped `.gitignore` already ignores it.
+创建 `.claude/settings.local.json`，用于存放不应提交到版本控制的个人覆盖设置。随附的 `.gitignore` 已经忽略了该文件。
 
-## Example settings.local.json
+## settings.local.json 示例
 
 ```json
 {
@@ -20,44 +19,27 @@ be committed to version control. The shipped `.gitignore` already ignores it.
 }
 ```
 
-Put the `*` after the subcommand. `Bash(git commit *)` allows only commits;
-`Bash(git *)` would allow every git command, `git push` included. Read-only
-commands such as `git status`, `git log` and `ls` need no rule: Claude Code runs
-them without asking. Your rules add to the shipped ones in
-`.claude/settings.json`, so its deny rules still apply.
+将 `*` 放在子命令之后。`Bash(git commit *)` 只允许提交；`Bash(git *)` 会允许所有 git 命令，包括 `git push`。`git status`、`git log` 和 `ls` 等只读命令不需要规则：Claude Code 会直接运行它们而不会询问。你的规则会追加到 `.claude/settings.json` 中随附的规则之上，因此其中的拒绝规则仍然生效。
 
-## Permission Modes
+## 权限模式
 
-Claude Code has several permission modes. The shipped `.claude/settings.json`
-starts terminal sessions in `default`; to start in another, set
-`permissions.defaultMode` here. "One setting Claude Code Game Studios does ship" in
-`setup-requirements.md` lists what that can and cannot change. You can also
-switch during a session. Suggested for game dev:
+Claude Code 有几种权限模式。随附的 `.claude/settings.json` 会让终端会话以 `default` 模式启动；若要使用其他模式启动，请在此处设置 `permissions.defaultMode`。`setup-requirements.md` 中的“One setting Claude Code Game Studios does ship”列出了该设置能改变和不能改变的内容。你也可以在会话期间切换。游戏开发建议如下：
 
-### During Development — Manual (`default`)
-Claude asks before running most commands and before editing files. This is the
-safest for production code.
+### 开发期间 — 手动（`default`）
+Claude 在运行大多数命令和编辑文件之前都会询问。这对生产代码来说是最安全的。
 
-### During Prototyping — `acceptEdits`
-File edits and common filesystem commands such as `mkdir` and `mv` are accepted
-without asking; other commands still ask. It applies to the whole working
-directory, not only `prototypes/`, so switch back when you return to production
-code.
+### 原型制作期间 — `acceptEdits`
+文件编辑以及 `mkdir`、`mv` 等常见文件系统命令会被直接接受而不会询问；其他命令仍会询问。它适用于整个工作目录，而不仅仅是 `prototypes/`，因此当你回到生产代码时请切换回来。
 
-### During Code Review — `plan`
-Claude reads files and runs read-only commands to explore, but does not edit
-your source files.
+### 代码审查期间 — `plan`
+Claude 会读取文件并运行只读命令进行探索，但不会编辑你的源文件。
 
 ### `auto`
-Runs without routine prompts: a background classifier checks each action before
-it runs. A local `defaultMode` cannot start a terminal session in it; switch
-during the session instead (`setup-requirements.md` lists the routes).
+无需常规提示即可运行：后台分类器会在每个操作运行前进行检查。本地 `defaultMode` 无法以该模式启动终端会话；请在会话期间切换（`setup-requirements.md` 列出了相关途径）。
 
-## Customizing Hooks Locally
+## 在本地自定义钩子
 
-You can add personal hooks in `settings.local.json` that extend (not override)
-the project hooks. For example, a personal log line each time Claude finishes a
-response:
+你可以在 `settings.local.json` 中添加个人钩子，以扩展（而非覆盖）项目钩子。例如，每次 Claude 完成一次响应时记录一行个人日志：
 
 ```json
 {
@@ -78,8 +60,4 @@ response:
 }
 ```
 
-A hook's output reaches Claude for only a few events, such as `SessionStart`
-and `UserPromptSubmit`. For the others, including `Stop`, Claude Code writes
-stdout to the debug log, so a hook that only prints shows nothing: write to a
-file, as above, or to another tool. `Stop` fires at the end of every response,
-not once per session.
+钩子的输出仅在少数事件中会传递给 Claude，例如 `SessionStart` 和 `UserPromptSubmit`。对于其他事件（包括 `Stop`），Claude Code 会将 stdout 写入调试日志，因此只打印输出的钩子不会显示任何内容：请像上面那样写入文件，或写入其他工具。`Stop` 会在每次响应结束时触发，而不是每个会话触发一次。

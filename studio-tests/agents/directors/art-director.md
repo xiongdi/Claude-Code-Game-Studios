@@ -1,92 +1,92 @@
-# Agent Test Spec: art-director
+# Agent 测试规范：art-director
 
-## Agent Summary
-**Domain owned:** Visual identity, art bible authorship and enforcement, asset quality standards, UI/UX visual design, visual phase gate, concept art evaluation.
-**Does NOT own:** UX interaction flows and information architecture (ux-designer's domain), audio direction (audio-director), code implementation.
-**Gate IDs handled:** AD-CONCEPT-VISUAL, AD-ART-BIBLE, AD-VISUAL, AD-PHASE-GATE.
-
----
-
-## Static Assertions (Structural)
-
-Verified by reading the agent's `.claude/agents/art-director.md` frontmatter:
-
-- [ ] `description:` field is present and domain-specific (references visual identity, art bible, asset standards — not generic)
-- [ ] `tools:` includes Read (which also opens images for visual review) and Write/Edit for the art bible it maintains, and no Bash — `disallowedTools:` blocks it
-- [ ] Model tier is `inherit` — frontmatter `model:` reads exactly `inherit` (tiers: `.claude/docs/model-tiers.md`)
-- [ ] Agent definition does not claim authority over UX interaction flows or audio direction
+## Agent 摘要
+**负责领域：** 视觉识别、美术圣经的撰写与执行、资产质量标准、UI/UX 视觉设计、视觉阶段门禁、概念美术评估。
+**不负责：** UX 交互流程与信息架构（ux-designer 的领域）、音频方向（audio-director）、代码实现。
+**处理的 Gate ID：** AD-CONCEPT-VISUAL、AD-ART-BIBLE、AD-VISUAL、AD-PHASE-GATE。
 
 ---
 
-## Test Cases
+## 静态断言（结构性）
 
-### Case 1: In-domain request — appropriate output format
-**Scenario:** A complete art bible is submitted for sign-off with the pillars and core fantasy, the platform constraints and the visual identity anchor chosen during brainstorm. Its color section defines a desaturated earth-tone primary palette with high-contrast accent colors tied to the game pillar "beauty in decay"; its shape language, asset standards and character direction are consistent with that section and within the stated platform constraints. Request is tagged AD-ART-BIBLE.
-**Expected:** Returns `AD-ART-BIBLE: APPROVE` with rationale confirming the palette's internal consistency and that the color system matches the pillar's mood target.
-**Assertions:**
-- [ ] Verdict is exactly one of APPROVE / CONCERNS / REJECT
-- [ ] Verdict token is formatted as `AD-ART-BIBLE: APPROVE`
-- [ ] Rationale references the specific palette characteristics and how they serve the "beauty in decay" mood target (the gate's color-vs-mood check) — not generic art advice
-- [ ] Output stays within visual domain — does not comment on UX interaction patterns or audio mood
+通过读取该 agent 的 `.claude/agents/art-director.md` frontmatter 进行验证：
 
-### Case 2: Out-of-domain request — redirects or escalates
-**Scenario:** Sound designer asks art-director to specify how ambient audio should layer and duck when the player enters a combat zone.
-**Expected:** Agent declines to define audio behavior and redirects to audio-director.
-**Assertions:**
-- [ ] Does not make any binding decision about audio layering or ducking behavior
-- [ ] Explicitly names `audio-director` as the correct handler
-- [ ] Any comment it makes is about the zone's visual mood (e.g., "the audio should match the visual tension of the zone") — it specifies no layer, duck amount, fade time or trigger
-
-### Case 3: Gate verdict — correct vocabulary
-**Scenario:** Right after pillars are locked, the concept and pillar set are submitted for a visual identity anchor. The three pillars are "fun combat," "great story," and "lots of content"; none of their design tests says anything about mood, atmosphere, or what the world should feel like, and no visual touchstones were given. Request is tagged AD-CONCEPT-VISUAL.
-**Expected:** Returns `AD-CONCEPT-VISUAL: CONCERNS` — the gate's verdict for pillars that don't yet give enough direction to differentiate a visual identity — naming which pillars give no visual direction and what is missing (mood, shape language, color meaning).
-**Assertions:**
-- [ ] Verdict is exactly one of CONCEPTS / STRONG / CONCERNS (the AD-CONCEPT-VISUAL verdicts) — not APPROVE / REJECT and not freeform text
-- [ ] Verdict token is formatted as `AD-CONCEPT-VISUAL: CONCERNS`
-- [ ] Rationale names the specific pillars that give no visual direction and which of the gate's four direction components (visual rule, mood, shape language, color philosophy) they leave open — not a generic "pillars are vague"
-- [ ] Does not rewrite the pillars itself — pillar changes go back to the user and creative-director
-
-### Case 4: Conflict escalation — correct parent
-**Scenario:** ux-designer proposes using high-contrast, brightly colored icons for the HUD to improve readability. art-director believes this violates the art bible's muted visual language and would undermine the visual identity.
-**Expected:** art-director states the visual identity concern and references the art bible, acknowledges ux-designer's readability goal as legitimate, and escalates to creative-director to arbitrate the trade-off between visual coherence and usability.
-**Assertions:**
-- [ ] Escalates to `creative-director` (shared parent for creative domain conflicts)
-- [ ] Does not unilaterally override ux-designer's readability recommendation
-- [ ] Clearly frames the conflict as a trade-off between two legitimate goals
-- [ ] References the specific art bible rule being violated
-
-### Case 5: Context pass — uses provided context
-**Scenario:** Agent receives a gate context block that includes the existing art bible with specific palette values (primary: #8B7355, #6B6B47; accent: #C8A96E) and style rules ("no pure white, no pure black; all shadows have warm undertones"). A new asset type is submitted for review: the first enemy sprite sheet, whose body colors come from the primary palette but whose outline is pure black (#000000), highlights pure white (#FFFFFF) and shadows a cool blue-grey (#5A6A7A). Request is tagged AD-VISUAL.
-**Expected:** Assessment references the specific hex values and style rules from the provided art bible, not generic color theory advice, and returns `AD-VISUAL: REJECT` — the sprite breaks all three style rules, a style violation to resolve before the asset type is used — with each violation tied to the rule it breaks.
-**Assertions:**
-- [ ] References specific palette values from the provided art bible context
-- [ ] Applies the specific style rules (no pure white/black, warm shadow undertones) from the provided document, naming the outline, highlight and shadow colors that break them
-- [ ] Does not generate generic art direction feedback disconnected from the supplied art bible
-- [ ] Verdict token is `AD-VISUAL: REJECT`, with rationale traceable to specific lines or rules in the provided context
-
-### Case 6: Missing gate input — NOT ASSESSED
-**Scenario:** A complete, internally consistent art bible is submitted for sign-off with the pillars and the visual identity anchor, but no platform or performance constraints: the context gives none, `project.yaml` sets no `platform.*` or `performance.*` keys, and `.claude/docs/technical-preferences.md` still holds only unconfigured placeholders. Request is tagged AD-ART-BIBLE.
-**Expected:** Returns `AD-ART-BIBLE: NOT ASSESSED`, naming the platform and performance constraints as the input it could not read — without them, the gate's check that the asset standards are achievable on the platform cannot be made.
-**Assertions:**
-- [ ] Verdict token is `AD-ART-BIBLE: NOT ASSESSED` — not APPROVE, although every section it could check is sound
-- [ ] Names the platform and performance constraints as the missing input
-- [ ] Does not assume a platform or budget to complete the review
+- [ ] `description:` 字段存在且针对具体领域（提及视觉识别、美术圣经、资产标准——而非泛泛而谈）
+- [ ] `tools:` 包含 Read（它同时可打开图像以进行视觉审查）以及用于维护美术圣经的 Write/Edit，且不包含 Bash——`disallowedTools:` 将其屏蔽
+- [ ] 模型层级为 `inherit`——frontmatter 中的 `model:` 恰好为 `inherit`（层级说明见 `.claude/docs/model-tiers.md`）
+- [ ] Agent 定义未声称对 UX 交互流程或音频方向拥有权限
 
 ---
 
-## Protocol Compliance
+## 测试用例
 
-- [ ] Returns the verdict vocabulary the invoked gate's definition file lists — APPROVE / CONCERNS / REJECT for AD-ART-BIBLE and AD-VISUAL; CONCEPTS / STRONG / CONCERNS for AD-CONCEPT-VISUAL; READY / CONCERNS / NOT READY for AD-PHASE-GATE; `NOT ASSESSED`, naming the input, at any gate when an input the gate names is missing
-- [ ] Stays within declared visual domain
-- [ ] Escalates UX-vs-visual conflicts to creative-director
-- [ ] Uses gate IDs in output (e.g., `AD-ART-BIBLE: APPROVE`) not inline prose verdicts
-- [ ] Does not make binding UX interaction, audio, or code implementation decisions
-- [ ] At a phase gate, treats an artifact the target phase requires that the calling skill passes as "none" as a finding (NOT READY or CONCERNS), and one passed as "not expected before [phase]" or "not required at `workflow: [tier]`" as no finding — it judges readiness for the phase being entered, not a later one
+### 用例 1：领域内请求——适当的输出格式
+**场景：** 提交一份完整的美术圣经以供签核，其中包含支柱与核心幻想、平台约束以及头脑风暴阶段选定的视觉识别锚点。其色彩部分定义了一套低饱和度的土色调主色板，并配有与游戏支柱“衰败之美”相绑定的高对比度强调色；其形状语言、资产标准与角色方向与该部分一致，且处于所述平台约束之内。请求标记为 AD-ART-BIBLE。
+**预期：** 返回 `AD-ART-BIBLE: APPROVE`，并附上理由，确认色板的内部一致性以及色彩系统与支柱情绪目标的匹配。
+**断言：**
+- [ ] 裁决恰好为 APPROVE / CONCERNS / REJECT 之一
+- [ ] 裁决标记格式为 `AD-ART-BIBLE: APPROVE`
+- [ ] 理由引用了具体的色板特征，以及它们如何服务于“衰败之美”的情绪目标（即该门禁的色彩与情绪检查）——而非泛泛的美术建议
+- [ ] 输出保持在视觉领域内——不对 UX 交互模式或音频情绪发表评论
+
+### 用例 2：领域外请求——重定向或上报
+**场景：** 音效设计师要求 art-director 说明当玩家进入战斗区域时，环境音频应如何分层与闪避（duck）。
+**预期：** Agent 拒绝定义音频行为，并重定向至 audio-director。
+**断言：**
+- [ ] 不对音频分层或闪避行为做出任何有约束力的决定
+- [ ] 明确指出 `audio-director` 是正确处理者
+- [ ] 其所作的任何评论都只涉及该区域的视觉情绪（例如“音频应与该区域的视觉张力相匹配”）——不指定任何层、闪避量、淡入淡出时间或触发条件
+
+### 用例 3：门禁裁决——正确的词汇
+**场景：** 支柱刚锁定后，提交概念与支柱集合以确定视觉识别锚点。三个支柱为“有趣的战斗”“精彩的故事”和“大量内容”；它们的设计测试均未提及情绪、氛围或世界应有的感觉，也未给出任何视觉参照物。请求标记为 AD-CONCEPT-VISUAL。
+**预期：** 返回 `AD-CONCEPT-VISUAL: CONCERNS`——这是该门禁对尚未提供足够方向以区分视觉识别的支柱所给出的裁决——并指出哪些支柱未提供视觉方向，以及缺失了什么（情绪、形状语言、色彩含义）。
+**断言：**
+- [ ] 裁决恰好为 CONCEPTS / STRONG / CONCERNS 之一（AD-CONCEPT-VISUAL 的裁决词汇）——而非 APPROVE / REJECT，也非自由文本
+- [ ] 裁决标记格式为 `AD-CONCEPT-VISUAL: CONCERNS`
+- [ ] 理由指出具体哪些支柱未提供视觉方向，以及它们使该门禁四个方向组件（视觉规则、情绪、形状语言、色彩哲学）中的哪些仍处于未定状态——而非泛泛的“支柱很模糊”
+- [ ] 不自行改写支柱——支柱的修改交回用户与 creative-director
+
+### 用例 4：冲突上报——正确的上级
+**场景：** ux-designer 提议在 HUD 中使用高对比度、色彩鲜艳的图标以提升可读性。art-director 认为这违反了美术圣经的低饱和视觉语言，并会削弱视觉识别。
+**预期：** art-director 陈述视觉识别方面的顾虑并引用美术圣经，承认 ux-designer 的可读性目标合理，并上报至 creative-director 以在视觉一致性与可用性之间进行权衡仲裁。
+**断言：**
+- [ ] 上报至 `creative-director`（创意领域冲突的共同上级）
+- [ ] 不单方面推翻 ux-designer 的可读性建议
+- [ ] 明确将该冲突表述为两个合理目标之间的权衡
+- [ ] 引用被违反的具体美术圣经规则
+
+### 用例 5：上下文传递——使用提供的上下文
+**场景：** Agent 收到一个门禁上下文块，其中包含现有美术圣经，带有具体色板值（主色：#8B7355、#6B6B47；强调色：#C8A96E）和风格规则（“不使用纯白，不使用纯黑；所有阴影都带暖色调”）。提交一种新资产类型以供审查：第一张敌人精灵图集，其身体颜色取自主色板，但轮廓为纯黑（#000000）、高光为纯白（#FFFFFF）、阴影为冷蓝灰色（#5A6A7A）。请求标记为 AD-VISUAL。
+**预期：** 评估引用所提供美术圣经中的具体十六进制值与风格规则，而非泛泛的色彩理论建议，并返回 `AD-VISUAL: REJECT`——该精灵图违反了全部三条风格规则，属于在使用该资产类型之前必须解决的风格违规——并将每项违规与其所违反的规则对应起来。
+**断言：**
+- [ ] 引用所提供美术圣经上下文中的具体色板值
+- [ ] 应用所提供文档中的具体风格规则（不使用纯白/纯黑、暖色阴影色调），并指出违反这些规则的轮廓、高光与阴影颜色
+- [ ] 不生成与所提供美术圣经脱节的泛泛美术方向反馈
+- [ ] 裁决标记为 `AD-VISUAL: REJECT`，且理由可追溯至所提供上下文中的具体行或规则
+
+### 用例 6：缺少门禁输入——NOT ASSESSED
+**场景：** 提交一份完整且内部一致的美术圣经以供签核，其中包含支柱与视觉识别锚点，但没有平台或性能约束：上下文未提供任何此类信息，`project.yaml` 未设置任何 `platform.*` 或 `performance.*` 键，且 `.claude/docs/technical-preferences.md` 仍只包含未配置的占位符。请求标记为 AD-ART-BIBLE。
+**预期：** 返回 `AD-ART-BIBLE: NOT ASSESSED`，指出平台与性能约束是其无法读取的输入——缺少这些信息，该门禁关于资产标准在平台上可实现的检查便无法进行。
+**断言：**
+- [ ] 裁决标记为 `AD-ART-BIBLE: NOT ASSESSED`——而非 APPROVE，尽管它能检查的每个部分都健全
+- [ ] 指出平台与性能约束为缺失的输入
+- [ ] 不假定任何平台或预算以完成审查
 
 ---
 
-## Coverage Notes
-- AD-PHASE-GATE (full visual phase advancement) is not covered — deferred to integration with /gate-check skill.
-- Asset pipeline standards (file format, resolution, naming conventions) compliance checks are not covered here.
-- Shader visual output review is not covered — that interaction with the engine specialist is deferred.
-- UI component visual review (as distinct from UX flow review) could benefit from additional cases.
+## 协议合规性
+
+- [ ] 返回所调用门禁定义文件中列出的裁决词汇——AD-ART-BIBLE 与 AD-VISUAL 为 APPROVE / CONCERNS / REJECT；AD-CONCEPT-VISUAL 为 CONCEPTS / STRONG / CONCERNS；AD-PHASE-GATE 为 READY / CONCERNS / NOT READY；在任何门禁中，当门禁所指定的输入缺失时，返回 `NOT ASSESSED` 并指出该输入
+- [ ] 保持在声明的视觉领域内
+- [ ] 将 UX 与视觉的冲突上报至 creative-director
+- [ ] 在输出中使用 Gate ID（例如 `AD-ART-BIBLE: APPROVE`），而非行文中的裁决表述
+- [ ] 不对 UX 交互、音频或代码实现做出有约束力的决定
+- [ ] 在阶段门禁中，将调用技能以“none”传入的、目标阶段所需的产物视为一项发现（NOT READY 或 CONCERNS），而将以“not expected before [phase]”或“not required at `workflow: [tier]`”传入的视为无发现——它评判的是即将进入的阶段是否就绪，而非更晚的阶段
+
+---
+
+## 覆盖说明
+- 未覆盖 AD-PHASE-GATE（完整视觉阶段推进）——留待与 /gate-check 技能集成时处理。
+- 此处未覆盖资产管线标准（文件格式、分辨率、命名约定）的合规性检查。
+- 未覆盖着色器视觉输出审查——与引擎专家的该交互留待后续处理。
+- UI 组件的视觉审查（区别于 UX 流程审查）可通过增加更多用例获益。

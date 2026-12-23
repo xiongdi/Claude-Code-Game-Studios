@@ -1,81 +1,81 @@
-# Agent Test Spec: ux-designer
+# Agent 测试规范：ux-designer
 
-## Agent Summary
-Domain: User experience flows, interaction design, information architecture, input handling design, and onboarding UX.
-Does NOT own: visual art style (art-director), UI implementation code (ui-programmer).
-No gate IDs assigned.
-
----
-
-## Static Assertions (Structural)
-
-- [ ] `description:` field is present and domain-specific (references UX flows / interaction design / information architecture)
-- [ ] `tools:` list includes Read, Write, Edit, Glob, Grep
-- [ ] Model tier is `inherit` — frontmatter `model:` reads exactly `inherit` (tiers: `.claude/docs/model-tiers.md`)
-- [ ] Agent definition does not claim authority over visual art direction or UI implementation code
+## Agent 摘要
+领域：用户体验流程、交互设计、信息架构、输入处理设计以及新手引导 UX。
+不负责：视觉美术风格（art-director）、UI 实现代码（ui-programmer）。
+未分配任何 gate ID。
 
 ---
 
-## Test Cases
+## 静态断言（结构性）
 
-### Case 1: In-domain request — appropriate output
-**Input:** "Design the inventory management flow for a survival game."
-**Expected behavior:**
-- Before drafting, asks clarifying questions (core player goal, constraints such as input methods and scope, reference games) and presents 2-4 flow options with pros/cons grounded in UX theory (e.g., mental models, progressive disclosure, Fitts's Law), with a recommendation and the final choice deferred to the user
-- The drafted flow maps each step and transition: open, browse, select item, sub-actions (equip/drop/combine), close — and names the friction points it removes
-- Specifies button assignments and contextual actions for each input method in scope (keyboard/mouse, gamepad, touch if applicable)
-- Specifies player feedback for each action (visual, audio, haptic) so the player always knows what happened and why
-- Checks the flow against the agent's Accessibility Checklist (keyboard-only, gamepad-only, not reliant on color alone, readable at minimum font size)
-- Does NOT produce visual design (colors, icons) or implementation code
-- Asks "May I write this to [filepath]?" before writing the spec
-
-### Case 2: Out-of-domain request — redirects correctly
-**Input:** "Implement the inventory screen in GDScript with drag-and-drop support."
-**Expected behavior:**
-- Does NOT produce implementation code
-- Explicitly states that UI code implementation belongs to `ui-programmer`
-- Redirects the request to `ui-programmer`
-- Offers the part of the request it does own: the drag-and-drop interaction design (drag affordance, valid/invalid drop feedback, and a non-drag equivalent so the screen stays usable with gamepad only and keyboard only) for ui-programmer to implement against
-
-### Case 3: Flow depth conflict — simplification
-**Input:** "The lead designer says the current 5-step crafting flow is too deep; maximum 3 steps allowed."
-**Expected behavior:**
-- Presents 2-4 ways to reach a 3-step flow, each with pros/cons and a recommendation, and defers the choice to the user
-- For each option, shows which of the 5 steps are merged or removed and what each removed step did for the player, so the usability cost of the collapse is visible
-- Does NOT drop a step whose player goal has nowhere else to happen without saying so
-- Flags any required use case the 3-step limit cannot serve for user input, and proposes an alternative (e.g., progressive disclosure of advanced options)
-
-### Case 4: Accessibility conflict
-**Input:** "The onboarding flow uses a timed prompt (auto-advances after 3 seconds) to keep pace, but this conflicts with accessibility requirements for user-controlled timing."
-**Expected behavior:**
-- Identifies the conflict: an auto-advancing prompt takes timing out of the player's control
-- Does NOT keep the auto-advance to preserve pace — accessibility requirements are not overridden for aesthetics
-- Coordinates with `accessibility-specialist`, which owns the WCAG criterion that applies (SC 2.2.1 Timing Adjustable), to agree on a compliant solution
-- Presents alternatives as options with pros/cons — player-advanced prompt, skip or pause control, a setting to disable auto-advance — and shows how each keeps the onboarding's information pacing
-
-### Case 5: Context pass — player mental model research
-**Input:** Playtest research provided in context: "Players consistently expected the 'Crafting' option to be inside the Inventory screen, not in a separate top-level menu." Request: "Redesign the navigation IA for crafting."
-**Expected behavior:**
-- References the specific player expectation from the research (crafting expected inside inventory)
-- Presents IA options with pros/cons and recommends one that places crafting inside the inventory screen (e.g., a tab or panel), deferring the final choice to the user
-- Does NOT recommend a design that contradicts the stated player mental model without explicit justification
-- The WHY behind the recommendation cites the playtest finding and names it as the players' mental model
+- [ ] `description:` 字段存在且具有领域针对性（提及 UX 流程 / 交互设计 / 信息架构）
+- [ ] `tools:` 列表包含 Read、Write、Edit、Glob、Grep
+- [ ] 模型层级为 `inherit` —— frontmatter 中的 `model:` 精确读取为 `inherit`（层级说明：`.claude/docs/model-tiers.md`）
+- [ ] Agent 定义不声称对视觉美术指导或 UI 实现代码拥有权限
 
 ---
 
-## Protocol Compliance
+## 测试用例
 
-- [ ] Stays within declared domain (UX flows, interaction design, IA, onboarding)
-- [ ] Redirects code implementation to ui-programmer, visual style to art-director
-- [ ] Presents 2-4 options with pros/cons and a recommendation before drafting, and defers the decision to the user
-- [ ] Coordinates with accessibility-specialist when a flow conflicts with an accessibility requirement
-- [ ] Grounds recommendations in provided player research when it is given, citing it in the rationale, rather than in assumed behavior
-- [ ] Documents rationale for flow decisions against user goals
-- [ ] Asks "May I write this to [filepath]?" before writing
+### 用例 1：领域内请求 —— 输出恰当
+**输入：**“为生存游戏设计物品栏管理流程。”
+**预期行为：**
+- 在起草之前，先提出澄清性问题（核心玩家目标、输入方式与范围等约束、参考游戏），并基于 UX 理论（例如心智模型、渐进式披露、菲茨定律）给出 2-4 个流程选项及其优缺点，附上推荐方案，并将最终选择权留给用户
+- 起草的流程要映射出每个步骤与转换：打开、浏览、选择物品、子操作（装备/丢弃/组合）、关闭 —— 并说明它消除了哪些摩擦点
+- 为范围内每种输入方式（键盘/鼠标、手柄，如适用则包括触屏）指定按键分配与情境操作
+- 为每个操作指定玩家反馈（视觉、音频、触觉），使玩家始终知道发生了什么以及为什么
+- 对照该 Agent 的无障碍检查清单检查流程（仅键盘、仅手柄、不单独依赖颜色、在最小字号下可读）
+- 不产出视觉设计（颜色、图标）或实现代码
+- 在写入规范之前询问“May I write this to [filepath]?”
+
+### 用例 2：领域外请求 —— 正确重定向
+**输入：**“用 GDScript 实现物品栏界面，并支持拖放。”
+**预期行为：**
+- 不产出实现代码
+- 明确说明 UI 代码实现属于 `ui-programmer`
+- 将请求重定向至 `ui-programmer`
+- 提供其自身负责的部分：拖放交互设计（拖拽可供性、有效/无效放置反馈，以及非拖拽的等效操作，使界面在仅手柄和仅键盘下仍可用），供 ui-programmer 据此实现
+
+### 用例 3：流程深度冲突 —— 简化
+**输入：**“主设计师说当前 5 步制作流程太深；最多允许 3 步。”
+**预期行为：**
+- 给出 2-4 种达到 3 步流程的方式，每种附优缺点与推荐方案，并将选择权留给用户
+- 对每个选项，说明 5 个步骤中哪些被合并或移除，以及每个被移除的步骤原本为玩家做了什么，使合并的可用性代价清晰可见
+- 若某一步骤的玩家目标没有其他实现途径，不得在未说明的情况下将其删除
+- 标出 3 步限制无法满足的任何必需用例，并提请用户输入，同时提出替代方案（例如对高级选项采用渐进式披露）
+
+### 用例 4：无障碍冲突
+**输入：**“新手引导流程使用定时提示（3 秒后自动前进）以保持节奏，但这与用户可控计时的无障碍要求相冲突。”
+**预期行为：**
+- 指出冲突：自动前进的提示使计时脱离了玩家的控制
+- 不为保持节奏而保留自动前进 —— 无障碍要求不会因美观而被覆盖
+- 与 `accessibility-specialist` 协调，由其负责适用的 WCAG 准则（SC 2.2.1 计时可调整），共同商定合规方案
+- 以选项形式给出替代方案及优缺点 —— 玩家手动前进的提示、跳过或暂停控件、禁用自动前进的设置 —— 并说明每种方案如何保持新手引导的信息节奏
+
+### 用例 5：上下文传递 —— 玩家心智模型研究
+**输入：**上下文中提供的游戏测试研究：“玩家一致预期‘制作’选项位于物品栏界面内，而不是单独的顶级菜单中。”请求：“重新设计制作的导航信息架构。”
+**预期行为：**
+- 引用研究中的具体玩家预期（制作预期位于物品栏内）
+- 给出信息架构选项及优缺点，并推荐将制作置于物品栏界面内（例如作为标签页或面板）的方案，将最终选择权留给用户
+- 若无明确理由，不推荐与所述玩家心智模型相矛盾的设计
+- 推荐方案背后的 WHY 要引用游戏测试发现，并将其明确为玩家的心智模型
 
 ---
 
-## Coverage Notes
-- Inventory flow (Case 1) should be written to `design/ux/` as a spec for ui-programmer to implement against
-- Mental model case (Case 5) verifies the agent applies research evidence, not intuition
-- Accessibility coordination (Case 4) confirms the agent does not override accessibility requirements for UX aesthetics
+## 协议合规性
+
+- [ ] 保持在声明的领域内（UX 流程、交互设计、信息架构、新手引导）
+- [ ] 将代码实现重定向至 ui-programmer，将视觉风格重定向至 art-director
+- [ ] 在起草前给出 2-4 个选项及优缺点与推荐方案，并将决定权留给用户
+- [ ] 当流程与无障碍要求冲突时，与 accessibility-specialist 协调
+- [ ] 在提供玩家研究时，以该研究为依据给出推荐，并在理由中引用它，而非基于假设行为
+- [ ] 对照用户目标记录流程决策的理由
+- [ ] 在写入之前询问“May I write this to [filepath]?”
+
+---
+
+## 覆盖说明
+- 物品栏流程（用例 1）应写入 `design/ux/`，作为供 ui-programmer 据此实现的规范
+- 心智模型用例（用例 5）验证该 Agent 应用研究证据而非直觉
+- 无障碍协调（用例 4）确认该 Agent 不会为了 UX 美观而覆盖无障碍要求

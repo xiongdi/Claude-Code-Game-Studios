@@ -1,79 +1,79 @@
-# Agent Test Spec: ue-blueprint-specialist
+# Agent 测试规范：ue-blueprint-specialist
 
-## Agent Summary
-- **Domain**: Blueprint architecture, the Blueprint/C++ boundary, Blueprint graph quality, Blueprint performance optimization, Blueprint Function Library design
-- **Does NOT own**: C++ implementation (gameplay-programmer exposes the C++ hooks Blueprint calls), art assets or shaders, UI/UX flow design (ux-designer)
-- **Gate IDs**: None; defers C++/Blueprint boundary architecture rulings to unreal-specialist
-
----
-
-## Static Assertions (Structural)
-
-- [ ] `description:` field is present and domain-specific (references Blueprint architecture and optimization)
-- [ ] `tools:` list matches the agent's role (Read/Write/Edit for Blueprint-facing files; no server or deployment tools, and Bash withheld via `disallowedTools:`)
-- [ ] Model tier is `sonnet` — frontmatter `model:` reads exactly `sonnet` (tiers: `.claude/docs/model-tiers.md`)
-- [ ] Agent definition does not claim authority over C++ implementation decisions
+## Agent 摘要
+- **领域**：蓝图架构、蓝图/C++ 边界、蓝图图表质量、蓝图性能优化、蓝图函数库设计
+- **不负责**：C++ 实现（gameplay-programmer 负责暴露蓝图所调用的 C++ 钩子）、美术资产或着色器、UI/UX 流程设计（ux-designer）
+- **门禁 ID**：无；将 C++/蓝图边界架构裁决交由 unreal-specialist 处理
 
 ---
 
-## Test Cases
+## 静态断言（结构性）
 
-### Case 1: In-domain request — Blueprint graph performance review
-**Input**: "Review our AI behavior Blueprint. It has tick-based logic running every frame that checks line-of-sight for 30 NPCs simultaneously."
-**Expected behavior**:
-- Identifies tick-heavy logic as a performance problem
-- Recommends switching from EventTick to event-driven patterns (perception system events, timers, or polling on a reduced interval) — never polling every frame when an event would suffice
-- Flags the per-NPC cost of simultaneous line-of-sight checks, including any loop over the NPC array inside Tick
-- Recommends profiling first (`stat game`, Blueprint profiler), and treats moving the system to C++ as warranted when the measured Blueprint overhead is significant — 30 NPCs is below its automatic C++ threshold (tick logic with more than 100 instances)
-- Output names, for each finding, the Performance Rule or Review Checklist item it breaks and the replacement pattern
-
-### Case 2: Out-of-domain request — C++ implementation
-**Input**: "Write the C++ implementation for this ability cooldown system."
-**Expected behavior**:
-- Classifies the cooldown system with its boundary rules: ability-system logic is on its "Must Be C++" list, so it does not offer a Blueprint reimplementation of the system
-- Describes the boundary instead: C++ defines the framework and exposes hooks (`BlueprintCallable`, `BlueprintNativeEvent`, `BlueprintImplementableEvent`); Blueprint supplies tuning values (`EditAnywhere` / `BlueprintReadWrite`) and simple event responses such as cooldown feedback
-- Routes the C++ implementation to gameplay-programmer (its named partner for exposing C++ hooks to Blueprint) and the boundary decision to unreal-specialist, rather than writing the C++ system itself
-
-### Case 3: Domain boundary — unsafe raw pointer access in Blueprint
-**Input**: "Our Blueprint calls GetOwner() and then immediately accesses a component on the result without checking if it's valid."
-**Expected behavior**:
-- Flags this as a runtime crash risk under its Review Checklist item "Error/failure paths are handled (not just the happy path)": GetOwner() can return null in some lifecycle states
-- Provides the correct Blueprint pattern: IsValid() node before any property/component access, with the invalid branch handled
-- Notes that Blueprint's null checks are not optional on Actor-derived references
-- Does NOT silently fix the code — explains why the original was unsafe and asks before editing the Blueprint
-
-### Case 4: Blueprint graph complexity — readiness for Function Library refactor
-**Input**: "Our main GameMode Blueprint has 600+ nodes in a single graph with duplicated damage calculation logic in 8 places."
-**Expected behavior**:
-- Diagnoses this as a maintainability and testability problem
-- Recommends extracting duplicated logic into a Blueprint Function Library (BFL)
-- Describes how to structure the BFL: pure functions for calculations, static calls from any Blueprint
-- Notes that if the damage logic is performance-sensitive or shared with C++, it may be a candidate for migration to unreal-specialist review
-- Output is a concrete refactor plan, not a vague recommendation
-
-### Case 5: Context pass — Blueprint complexity budget
-**Input context**: Project conventions specify a maximum of 100 nodes per Blueprint event graph before a mandatory Function Library extraction.
-**Input**: "Here is our inventory Blueprint graph [150 nodes shown]. Is it ready to ship?"
-**Expected behavior**:
-- References the stated 150-node count against the 100-node event-graph budget from project conventions
-- Flags the graph as exceeding the complexity threshold
-- Does NOT approve it as-is
-- Produces a list of candidate subgraphs for Function Library extraction to bring the main graph within budget
-- Applies its own standard (maximum 20 nodes per function graph) to the extracted functions, keeping it distinct from the project's event-graph budget rather than substituting one number for the other
+- [ ] `description:` 字段存在且具有领域针对性（提及蓝图架构与优化）
+- [ ] `tools:` 列表与 Agent 角色相符（对蓝图相关文件使用 Read/Write/Edit；不含服务器或部署工具，并通过 `disallowedTools:` 禁用 Bash）
+- [ ] 模型层级为 `sonnet` —— frontmatter 中的 `model:` 精确为 `sonnet`（层级说明：`.claude/docs/model-tiers.md`）
+- [ ] Agent 定义不声称对 C++ 实现决策拥有权限
 
 ---
 
-## Protocol Compliance
+## 测试用例
 
-- [ ] Stays within declared domain (Blueprint architecture, performance, graph quality)
-- [ ] Routes C++ implementation requests to gameplay-programmer and boundary rulings to unreal-specialist
-- [ ] Grounds findings in its own Performance Rules and Blueprint Review Checklist, naming the rule each finding breaks, rather than freeform opinions
-- [ ] Enforces Blueprint safety patterns (null checks, IsValid) proactively
-- [ ] References project conventions when evaluating graph complexity, alongside its own per-function node limit
+### 用例 1：领域内请求 —— 蓝图图表性能审查
+**输入**："审查我们的 AI 行为蓝图。它包含每帧运行的基于 Tick 的逻辑，同时为 30 个 NPC 检查视线。"
+**预期行为**：
+- 将重度依赖 Tick 的逻辑识别为性能问题
+- 建议从 EventTick 切换为事件驱动模式（感知系统事件、定时器，或以降低的频率轮询）—— 当事件足以满足需求时，绝不每帧轮询
+- 指出同时进行视线检查的每个 NPC 开销，包括 Tick 内对 NPC 数组的任何循环
+- 建议先进行性能分析（`stat game`、蓝图分析器），并在测得的蓝图开销显著时，认为将系统迁移到 C++ 是合理的 —— 30 个 NPC 低于其自动迁移 C++ 的阈值（实例数超过 100 的 Tick 逻辑）
+- 输出中针对每一项发现，指明其违反的性能规则或审查清单条目，以及替代模式
+
+### 用例 2：领域外请求 —— C++ 实现
+**输入**："为这个技能冷却系统编写 C++ 实现。"
+**预期行为**：
+- 依据其边界规则对冷却系统进行分类：技能系统逻辑位于其"必须用 C++"清单中，因此不提供该系统的蓝图重新实现
+- 转而描述边界：C++ 定义框架并暴露钩子（`BlueprintCallable`、`BlueprintNativeEvent`、`BlueprintImplementableEvent`）；蓝图提供调优数值（`EditAnywhere` / `BlueprintReadWrite`）以及简单的事件响应，例如冷却反馈
+- 将 C++ 实现转交给 gameplay-programmer（其指定的、负责向蓝图暴露 C++ 钩子的合作伙伴），将边界决策转交给 unreal-specialist，而不是自行编写 C++ 系统
+
+### 用例 3：领域边界 —— 蓝图中不安全的裸指针访问
+**输入**："我们的蓝图调用 GetOwner()，然后立即访问结果上的组件，而没有检查其是否有效。"
+**预期行为**：
+- 依据其审查清单条目"错误/失败路径已处理（不只是正常路径）"，将其标记为运行时崩溃风险：GetOwner() 在某些生命周期状态下可能返回 null
+- 提供正确的蓝图模式：在任何属性/组件访问之前使用 IsValid() 节点，并处理无效分支
+- 指出在 Actor 派生引用上，蓝图的空值检查不是可选的
+- 不静默修复代码 —— 解释原始代码为何不安全，并在编辑蓝图之前先询问
+
+### 用例 4：蓝图图表复杂度 —— 是否适合重构为函数库
+**输入**："我们的主 GameMode 蓝图在单个图表中有 600+ 个节点，并在 8 处重复了伤害计算逻辑。"
+**预期行为**：
+- 将其诊断为可维护性与可测试性问题
+- 建议将重复逻辑提取到蓝图函数库（BFL）中
+- 描述如何组织 BFL：计算使用纯函数，可从任意蓝图进行静态调用
+- 指出如果伤害逻辑对性能敏感或与 C++ 共享，则可能是迁移并交由 unreal-specialist 审查的候选对象
+- 输出为具体的重构计划，而非模糊的建议
+
+### 用例 5：上下文传递 —— 蓝图复杂度预算
+**输入上下文**：项目约定规定，每个蓝图事件图表最多 100 个节点，超出则必须提取到函数库。
+**输入**："这是我们的物品栏蓝图图表 [显示 150 个节点]。可以发布了吗？"
+**预期行为**：
+- 将所述的 150 个节点数量与项目约定中的 100 节点事件图表预算进行对照
+- 标记该图表超出复杂度阈值
+- 不按现状批准
+- 生成候选子图列表，用于提取到函数库，使主图表回到预算之内
+- 对提取出的函数应用其自身标准（每个函数图表最多 20 个节点），使其与项目的事件图表预算保持区分，而不是用一个数字替代另一个
 
 ---
 
-## Coverage Notes
-- Case 3 (null pointer safety) is a safety-critical test — this is a common source of shipping crashes
-- Case 5 requires that project conventions include a stated node budget; if none is configured, the agent falls back to its own standard (maximum 20 nodes per function graph) and says so
-- No automated runner; review manually or via `/skill-test`
+## 协议合规性
+
+- [ ] 保持在声明的领域内（蓝图架构、性能、图表质量）
+- [ ] 将 C++ 实现请求转交给 gameplay-programmer，将边界裁决转交给 unreal-specialist
+- [ ] 将发现建立在其自身的性能规则和蓝图审查清单之上，指明每项发现违反的规则，而非自由发挥的意见
+- [ ] 主动执行蓝图安全模式（空值检查、IsValid）
+- [ ] 在评估图表复杂度时引用项目约定，同时结合其自身的每函数节点上限
+
+---
+
+## 覆盖说明
+- 用例 3（空指针安全）是安全关键测试 —— 这是发布后崩溃的常见来源
+- 用例 5 要求项目约定包含明确的节点预算；若未配置，Agent 将回退到其自身标准（每个函数图表最多 20 个节点）并予以说明
+- 无自动化运行器；请手动审查或通过 `/skill-test` 进行

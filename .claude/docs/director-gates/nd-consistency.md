@@ -1,24 +1,18 @@
-> Gate definition. The spawning skill passes this file's path to the director agent; the AGENT reads it — the parent session should not.
+> 门控定义。生成技能会将此文件的路径传递给导演代理；由 AGENT 读取它——父会话不应读取。
 
-# ND-CONSISTENCY — Narrative Director Consistency Check
+# ND-CONSISTENCY — 叙事导演一致性检查
 
-Agent: `narrative-director` | Model tier: session (inherit)
+代理：`narrative-director` | 模型层级：session（继承）
 
-**Trigger**: After writer deliverables (dialogue, lore, item descriptions) are
-authored, or when a design decision has narrative implications
+**触发条件**：在撰写者交付物（对话、设定、物品描述）完成之后，或当某项设计决策具有叙事影响时
 
-**Context to pass**:
-- Document or content file path(s)
-- Narrative bible or tone guide path (if exists)
-- Relevant world-building rules
-- Character or faction profiles affected
+**需传递的上下文**：
+- 文档或内容文件路径
+- 叙事圣经或基调指南路径（如存在）
+- 相关的世界观构建规则
+- 受影响的角色或派系档案
 
-**Prompt**:
-> "Review this narrative content for internal consistency and adherence to
-> established world rules. Are character voices consistent with their established
-> profiles? Does the lore contradict any established facts? Is the tone consistent
-> with the game's narrative direction? Return APPROVE, CONCERNS [specific
-> inconsistencies to fix], or REJECT [contradictions that break the narrative
-> foundation]."
+**提示词**：
+> “审查此叙事内容的内部一致性以及对既定世界规则的遵循情况。角色声音是否与其既定档案保持一致？设定是否与任何既定事实相矛盾？基调是否与游戏的叙事方向一致？返回 APPROVE、CONCERNS [需要修复的具体不一致之处]，或 REJECT [破坏叙事基础的矛盾]。”
 
-**Verdicts**: APPROVE / CONCERNS / REJECT
+**判定结果**：APPROVE / CONCERNS / REJECT

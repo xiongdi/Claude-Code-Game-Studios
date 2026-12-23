@@ -1,16 +1,15 @@
-# /adopt — Phases 6 and 6b: Write the Adoption Plan and Report Review Mode
+# /adopt — 阶段 6 与 6b：编写采用计划与报告审查模式
 
-> Part of `/adopt`. `SKILL.md` names when to read this file; the settings it
-> resolved and the rules under its later headings still apply here.
+> 属于 `/adopt` 的一部分。`SKILL.md` 指明了何时阅读本文件；它所解析的设置以及其后续标题下的规则在此同样适用。
 
-## Phase 6: Write the Adoption Plan
+## 阶段 6：编写采用计划
 
-**In this file:**
+**本文件内容：**
 
-- Phase 6: the adoption plan template, then the write
-- Phase 6b: Report Review Mode
+- 阶段 6：采用计划模板，然后写入
+- 阶段 6b：报告审查模式
 
-If approved, write `docs/adoption-plan-[date].md` with this structure:
+如果获得批准，请按以下结构写入 `docs/adoption-plan-[date].md`：
 
 ```markdown
 # Adoption Plan
@@ -96,18 +95,10 @@ are resolved. The new run will reflect the current state of the project.
 
 ---
 
-## Phase 6b: Report Review Mode
+## 阶段 6b：报告审查模式
 
-**Do not write a review mode.** `modes.review_mode` is one of the six knobs
-`modes.rigor` fronts: pinning it in `project.yaml` shadows the rigor expansion, and
-the legacy `production/review-mode.txt` sits *above* that expansion in resolution,
-so either write would freeze director-review depth for good — the rule `/start`
-and `project.yaml`'s header comment both state.
+**不要写入审查模式。** `modes.review_mode` 是 `modes.rigor` 所面向的六个旋钮之一：在 `project.yaml` 中固定它会遮蔽 rigor 展开，而遗留的 `production/review-mode.txt` 在解析顺序中位于该展开*之上*，因此无论写入哪一个，都会永久冻结 director-review 深度——`/start` 和 `project.yaml` 的头部注释都说明了这条规则。
 
-Report the value the bootstrap above resolved instead: "Review mode resolves to
-`[value]` — from `modes.rigor`, unless something pins it." If the user wants a
-different depth, point them to changing `modes.rigor`, or to pinning it on purpose
-with `/project-settings --local modes.review_mode=<full|lean|solo>` (a personal override in
-`project.local.yaml`).
+改为报告上述引导过程所解析出的值：“审查模式解析为 `[value]`——来自 `modes.rigor`，除非有东西将其固定。”如果用户想要不同的深度，请指引他们修改 `modes.rigor`，或者有意地通过 `/project-settings --local modes.review_mode=<full|lean|solo>` 将其固定（在 `project.local.yaml` 中的个人覆盖）。
 
 ---

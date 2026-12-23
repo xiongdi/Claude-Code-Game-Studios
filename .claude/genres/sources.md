@@ -1,90 +1,89 @@
-# Sources
+# 来源
 
-Every source key in a genre sheet resolves here, for example `[celeste-1]`. No build loads this
-file.
+类型表中的每个来源键都在此处解析，例如 `[celeste-1]`。没有任何构建会加载此文件。
 
-Each entry: **[key]** author, *title*, year. URL · kind of source.
+每条记录：**[键]** 作者，*标题*，年份。URL · 来源类型。
 
-- **[amplitude-1]** Joe Robinson, *How Endless Legend 2 raises the tide*, Xbox Wire, 2025, with Derek Paxton (Amplitude). https://news.xbox.com/en-us/2025/09/11/how-endless-legend-2-raises-the-tide-on-turn-based-strategy-games/ · interview
-- **[angry-birds-1]** Pocket Gamer, *Exclusive: the making of an Angry Birds level*, with Arttu Mäki (level designer). https://www.pocketgamer.com/angry-birds/exclusive-the-making-of-an-angry-birds-level/ · interview
-- **[ashwell-1]** Sam Kabo Ashwell, *Standard Patterns in Choice-Based Games*, 2015. https://heterogenoustasks.wordpress.com/2015/01/26/standard-patterns-in-choice-based-games/ · designer blog
-- **[box2d-1]** Erin Catto, Box2D documentation (*Hello Box2D*, *Simulation*) and Box2D 2.4.1 `b2_common.h`. https://box2d.org/documentation/hello.html · https://raw.githubusercontent.com/erincatto/box2d/v2.4.1/include/box2d/b2_common.h · engine docs and code
-- **[browder-1]** Michael McWhertor, *The Sacrifices of StarCraft II Made In The Name of Sports*, Kotaku, 2011, on Dustin Browder's GDC talk. https://kotaku.com/the-sacrifices-of-starcraft-ii-made-in-the-name-of-spor-5777029 · talk report, secondhand
-- **[browder-2]** Adam Biessener, interview with Dustin Browder (StarCraft II design director), Game Informer, 2010. https://gameinformer.com/b/features/archive/2010/04/08/an-extensive-interview-with-starcraft-ii-design-director · interview
-- **[civ-manual-1]** MicroProse, *Sid Meier's Civilization* manual, 1991, CivFanatics transcription. https://civfanatics.com/content/civ1/manual/civ1_man.htm · original manual, fan transcription
-- **[clicker-heroes-1]** Playsaurus, *Offline progression in Clicker Heroes*. https://blog.clickerheroes.com/offline-progression-in-clicker-heroes/ · developer blog
-- **[dark-room-1]** PocketGamer.biz, *Shedding light: the making of A Dark Room*, with Amir Rajan (iOS developer). https://www.pocketgamer.biz/shedding-light-the-making-of-a-dark-room/ · interview
-- **[dark-souls-manual-1]** FromSoftware and Namco Bandai, *Dark Souls* Xbox 360 manual, archive.org OCR. https://archive.org/download/dark-souls_manual_xbox360/Dark%20Souls_djvu.txt · manual · raw (OCR): "There are 10 classes from which to choose." (the control list read by the gatherer; OCR garbles some labels)
-- **[dodonpachi-1]** Shmuplations, *DoDonPachi* developer interview (Cave), translated. https://shmuplations.com/dodonpachi/ · interview, translated
-- **[doom-manual-1]** id Software, *DOOM* manual, archive.org OCR. https://archive.org/download/doom-manual/Doom-Manual_djvu.txt · manual · raw (OCR): "Some of the monsters you'll face aren't shown here." · "Imps: ... They heave balls o' fire down your throat" · "Barons of Hell: Tough as a dump truck"
-- **[emshort-2]** Emily Short, *Small-Scale Structures in CYOA*, 2016. https://www.emshort.blog/2016/11/05/small-scale-structures-in-cyoa/ · designer blog
-- **[fiedler-1]** Glenn Fiedler, *Fix Your Timestep!*, Gaffer On Games, 2004. https://gafferongames.com/post/fix_your_timestep/ · developer blog
-- **[gag-2]** Game Accessibility Guidelines, *Allow players to progress through text prompts at their own pace*. https://gameaccessibilityguidelines.com/full-list/ · guidelines
-- **[gradius-manual-1]** Konami, *Gradius* NES manual (US, 1986), archive.org OCR. https://archive.org/download/Gradius-Manual-NES-US-1986/Gradius-Manual-NES-US-1986_djvu.txt · manual · raw (OCR): "Choose the appropriate power boost considering the stage you are in at the time."
-- **[graze-counter-1]** Tech-Gaming, *Gunning and Grazing with Bikkuri Software* (Necobi Shirogane). https://www.tech-gaming.com/qa-bikkuri_software/ · developer Q&A
-- **[gungeon-1]** Dave Crooks (Dodge Roll), interviewed by Ian Miles Cheong, Gameranx, 2016. https://gameranx.com/features/id/48447/article/enter-the-gungeon-interview-with-dodge-rolls-dave-crooks-the-past-present-and-future/ · interview
-- **[gungeon-2]** Dave Crooks (Dodge Roll), *Q&A: The guns and dungeons of Enter the Gungeon*, Game Developer, 2016. https://www.gamedeveloper.com/design/q-a-the-guns-and-dungeons-of-i-enter-the-gungeon- · interview · raw: "There are 190 guns in the game." · "There are 21 bosses in the game total." · "In the first chamber you can flip tables, roll explosive barrels, and drop chandeliers."
-- **[harvest-moon-manual-1]** Natsume, *Harvest Moon: Back to Nature* US manual, 2000, archive.org OCR. https://archive.org/stream/Harvest_Moon_Back_to_Nature_2000_Natsume_US_SLUS-01115/Harvest_Moon_Back_to_Nature_2000_Natsume_US_SLUS-01115_djvu.txt · original manual
-- **[hearthstone-1]** Blizzard, BlizzCon 2013 Hearthstone fireside chat recap (Eric Dodds, Ben Brode). https://hearthstone.blizzard.com/en-us/blog/11524460 · official blog
-- **[hiddenfolks-1]** Adriaan de Jongh and Sylvain Tegroeg, *Hidden Folks* press kit. https://hiddenfolks.com/press/hidden-folks-1 · developer press kit
-- **[hiddenfolks-2]** Adriaan de Jongh and Sylvain Tegroeg, *Hidden Folks* press kit, on hints. https://hiddenfolks.com/press/hidden-folks-1 · developer press kit
-- **[hiddenfolks-3]** Adriaan de Jongh, interview by Chris Priestman, *Building thousands of tiny interactions into Hidden Folks*, Game Developer, 2017. https://web.archive.org/web/20221206084617/https://www.gamedeveloper.com/design/building-thousands-of-tiny-interactions-into-i-hidden-folks-i- · interview (archived copy)
-- **[hiddenfolks-4]** Adriaan de Jongh, *Hidden Folks* game site. https://hiddenfolks.com/ · developer site
-- **[hiddenfolks-5]** Adriaan de Jongh and Martin Kvale, *Announcing the Factory update, part 2*, 2017. https://store.steampowered.com/news/posts/?appids=435400&enddate=1497450198&feed=steam_community_announcements · developer post
-- **[inscryption-2]** Daniel New, *How Magic, Myst and Pokémon inspired Inscryption*, Thumbsticks, 2022, with Daniel Mullins. https://www.thumbsticks.com/magic-myst-pokemon-inspire-inscryption/ · interview
-- **[into-the-breach-1]** Subset Games: *Road to the IGF: Subset Games' Into the Breach* (Justin Ma), 2018, and *Into the Breach* patch notes. https://gamedeveloper.com/game-platforms/road-to-the-igf-subset-games-i-into-the-breach-i- · https://store.steampowered.com/news/app/590380 · interview, official patch notes
-- **[isaac-2]** Edmund McMillen, developer blog (a 2011 post, date read from the search page, not the post itself). https://edmundmcmillen.blogspot.com/search?q=enemies · developer blog · raw: "The 4 core rooms will ALWAYS appear in a map" · "their contents, enemies, look, design and any "surprises" within them are randomly picked from a slew of alternates."
-- **[iwata-ac-2]** Nintendo, *Iwata Asks: Animal Crossing: City Folk*. https://iwataasks.nintendo.com/interviews/wii/accf/0/1/ · developer interview
-- **[johnson-2]** Soren Johnson, *Analysis: Sid Meier's Key Design Lessons*, Game Developer, 2009. https://www.gamedeveloper.com/game-platforms/analysis-sid-meier-s-key-design-lessons · developer column
-- **[johnson-3]** Soren Johnson, *Old World Designer Notes #11: The End*, 2021. https://www.designer-notes.com/old-world-designer-notes-11-the-end/ · developer blog
-- **[johnson-4]** Soren Johnson, *GD Column 1: Seven Deadly Sins for Strategy Games*, 2008. https://www.designer-notes.com/?p=106 · developer column
-- **[kahoot-1]** Daria Golubeva, *How to make a kahoot game*, Kahoot!, 2021. https://kahoot.com/blog/2021/01/28/how-to-create-kahoot-tips-teachers/ · developer guide
-- **[kahoot-2]** Daria Golubeva, *7 Kahoot! features to tailor lesson dynamics*, Kahoot!, 2020. https://kahoot.com/blog/2020/10/06/control-lesson-dynamics-with-kahoot/ · developer guide
-- **[kahoot-3]** Kahoot!, *How points work*. https://support.kahoot.com/hc/en-us/articles/115002303908-How-points-work · official docs
-- **[kahoot-4]** Kahoot!, *Kahoot solo: How to play by yourself on the web platform*. https://support.kahoot.com/hc/en-us/articles/115003173007-Kahoot-solo-How-to-play-by-yourself-on-the-web-platform · official docs
-- **[kahoot-5]** Kahoot!, *Tips for hosting a live game*. https://support.kahoot.com/hc/en-us/articles/360039900153-Tips-for-hosting-a-live-game · official docs
-- **[kahoot-6]** Kahoot!, *Live game settings*. https://support.kahoot.com/hc/en-us/articles/115016055107-Live-game-settings · official docs
-- **[letterpress-1]** Solebon, *How to Play: Letterpress*, word rules. https://www.letterpressapp.com/how-to-play.html · official rules
-- **[letterpress-2]** Solebon, *How to Play: Letterpress*, playing a word once. https://www.letterpressapp.com/how-to-play.html · official rules
-- **[letterpress-3]** Solebon, *Support: Letterpress*, the word validator. https://www.letterpressapp.com/support.html · official docs
-- **[letterpress-4]** Solebon, *Dictionary: Letterpress*. https://www.letterpressapp.com/dictionary.html · official docs
-- **[limbo-5]** Game Developer, *GDC Europe: Limbo's Carlsen on making players your worst enemy and your best friend*, 2010. https://www.gamedeveloper.com/game-platforms/gdc-europe-i-limbo-i-s-carlsen-on-making-players-your-worst-enemy-and-your-best-friend · talk report, secondhand
-- **[matter-1]** liabru, Matter.js `src/core/Runner.js`. https://raw.githubusercontent.com/liabru/matter-js/master/src/core/Runner.js · engine source
-- **[mechabellum-1]** Game River, *Mechabellum* Steam page. https://store.steampowered.com/app/669330/Mechabellum/ · developer game description
-- **[miyazaki-1]** Hidetaka Miyazaki, interview, PlayStation Blog (before Dark Souls' release). https://blog.playstation.com/?p=44673 · interview · raw: "We want users to think, "if I avoid this enemy, maybe I can overcome him."" · "I want to expand the range and variety of all the enemies"
-- **[mtg-starter-1]** Wizards of the Coast, *The Reimagined New Player Experience, From Start To Finish*, WPN, 2020. https://wpn.wizards.com/en/news/reimagined-new-player-experience-start-finish · official news
-- **[nex-machina-1]** Engadget, *Nex Machina* interview and preview, with Harry Krueger (Housemarque), 2016. https://www.engadget.com/2016-12-03-nex-machina-housemarque-resogun-sequel-interview-preview.html · interview
-- **[pecorella-1]** Anthony Pecorella (Kongregate), *The Math of Idle Games*, parts I-III, Game Developer, 2016-2017. https://www.gamedeveloper.com/design/the-math-of-idle-games-part-i · developer articles
-- **[pecorella-2]** Anthony Pecorella, *Quest for Progress*, GDC Europe 2016 slides. https://www.slideshare.net/slideshow/quest-for-progress-gdc-europe-2016/65405507 · talk slides
-- **[polytopia-1]** Cubed3, interview with Christian Lövstedt (Midjiwan), 2025. https://www.cubed3.com/features/interviews/interview-with-midjiwan-ceo-christian-lovstedt-on-the-battle-of-polytopia · interview
-- **[renpy-1]** Ren'Py, documentation (preferences, config, GUI, saving) and the new-project `options.rpy` and `gui.rpy`. https://www.renpy.org/doc/html/config.html · https://raw.githubusercontent.com/renpy/renpy/master/gui/game/options.rpy · engine docs and defaults
-- **[rosewater-1]** Mark Rosewater, *Ten Things Every Game Needs, Part 1*, Making Magic, 2011. https://magic.wizards.com/en/news/making-magic/ten-things-every-game-needs-part-1-2011-10-24 · developer column
-- **[rosewater-2]** Mark Rosewater, *Big-Picture Questions, Part 2*, Making Magic. https://magic.wizards.com/en/news/making-magic/big-picture-questions-part-2 · developer column
-- **[rosewater-3]** Mark Rosewater, *New World Order*, Making Magic, 2011. https://magic.wizards.com/en/news/making-magic/new-world-order-2011-12-05 · developer column
-- **[runeterra-1]** Riot Games, *Let's Talk About Mana*, Legends of Runeterra support. https://support.riotgames.com/legends-of-runeterra/gameplay/let-s-talk-about-mana · official docs
-- **[shelley-1]** Bruce Shelley, *Guidelines for Developing Successful Games*, Game Developer, 2001. https://gamedeveloper.com/production/guidelines-for-developing-successful-games · developer article
-- **[shelley-2]** Game Developer, *GCDC: Age of Empires, the retrospective*, with Bruce Shelley, 2007. https://www.gamedeveloper.com/game-platforms/gcdc-i-age-of-empires-i-the-retrospective · panel report, secondhand
-- **[significant-bits-1]** Radek Koncewicz, *The 1-Pixel Collision Box*, Significant Bits, 2009. https://significant-bits.com/the-1-pixel-collision-box · designer blog
-- **[sine-mora-1]** Nintendo UK, interview on *Sine Mora EX* with Brandon Sheffield, 2017. https://nintendo.com/en-gb/News/2017/June/Interview-Combining-classic-and-modern-shoot-em-up-action-on-Nintendo-Switch-with-Sine-Mora-EX-1240077.html · interview
-- **[slay-7]** Mega Crit, *Slay the Spire* Steam store page. https://store.steampowered.com/app/646570/ · store page · raw: "350+ fully implemented cards." · "Four characters that each have their own unique set of cards."
-- **[snap-1]** Neil Long, *Second Dinner's Ben Brode reveals Marvel Snap's recipe for success*, Mobilegamer, 2023. https://www.mobilegamer.biz/second-dinners-ben-brode-reveals-marvel-snaps-recipe-for-success-literally/ · talk report, secondhand
-- **[spellingbee-1]** The New York Times, *Spelling Bee* help. https://thenewyorktimeshelpcenter.helpjuice.com/360011158491-New-York-Times-Games/23675493312404-Spelling-Bee · publisher docs
-- **[stardew-2]** ConcernedApe, *Stardew Valley 1.4 update: full changelog*. https://www.stardewvalley.net/stardew-valley-1-4-update-full-changelog/ · official patch notes
-- **[street-fighter-2]** Capcom, *Street Fighter II* SNES manual (US), archive.org OCR. https://archive.org/download/street-fighter-ii-usa/Street%20Fighter%20II%20(USA)_djvu.txt · manual · raw (OCR): "Eight fighters from across the globe" · "This jab is very" · "This strong does a" · "This fierce punch" · "SPECIAL MOVES" (per fighter)
-- **[superautopets-1]** Team Wood Games, *Super Auto Pets* Steam page, custom packs. https://store.steampowered.com/app/1714040/Super_Auto_Pets/ · developer game description
-- **[superautopets-2]** Team Wood Games, *Super Auto Pets* Steam page, your own pace. https://store.steampowered.com/app/1714040/Super_Auto_Pets/ · developer game description
-- **[teamfighttactics-1]** Riot Games, *What is Teamfight Tactics?*, 2021. https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/what-is-teamfight-tactics/ · official guide
-- **[teamfighttactics-2]** Riot_Mort, Llord Llama and Statikk (Riot Games), */dev: Teamfight Tactics: Galaxies Systems Update*, 2020. https://teamfighttactics.leagueoflegends.com/en-au/news/dev/dev-teamfight-tactics-galaxies-systems-update/ · developer blog
-- **[teamfighttactics-3]** Riot_Mort (Riot Games), */dev: TFT: Rise of the Elements Learnings*, 2020. https://teamfighttactics.leagueoflegends.com/en-gb/news/dev/dev-tft-rise-of-the-elements-learnings/ · developer blog
-- **[teamfighttactics-4]** Riot Games, *Teamfight Tactics patch 11.23 notes*, 2021. https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-11-23-notes/ · official patch notes
-- **[telltale-1]** Kevin Bruner (Telltale Games), *Classic Postmortem: The Walking Dead*, Game Developer, 2013. https://www.gamedeveloper.com/design/classic-postmortem-telltale-games-the-walking-dead-2012 · postmortem
-- **[tiberian-sun-1]** Rade Stojsavljevic (Westwood), *Postmortem: Command and Conquer: Tiberian Sun*, Game Developer, 2000. https://www.gamedeveloper.com/design/postmortem-westwood-studios-command-and-conquer-tiberian-sun · postmortem
-- **[vampire-survivors-1]** poncle, *Vampire Survivors* and *Vampire Crawlers* patch notes and posts, 2022-2026. https://store.steampowered.com/news/app/1794680 · official patch notes and developer posts
-- **[victoria-3-1]** Paradox Interactive, *Victoria 3 Dev Diary #74: UX Improvements*, 2023. https://www.paradoxinteractive.com/games/victoria-3/news/dev-diary-74-ux-improvements · developer diary
-- **[wada-1]** Game Developer, *GDC 2012: How Harvest Moon almost didn't happen*, with Yasuhiro Wada. https://www.gamedeveloper.com/business/gdc-2012-how-i-harvest-moon-i-almost-didn-t-happen · talk report, secondhand
-- **[wordwheel-1]** Zynga, *Zynga Announces Daily Word Wheel*, 2020. https://www.zynga.com/blog/zynga-announces-daily-word-wheel-a-new-voice-based-puzzle-game-based-on-words-with-friends-exclusively-for-google-nest-devices/ · publisher announcement
-- **[wyatt-1]** Patrick Wyatt, *The StarCraft path-finding hack*, Code of Honor, 2013. https://www.codeofhonor.com/blog/the-starcraft-path-finding-hack · developer blog
-- **[yarn-1]** Yarn Spinner, `LinePresenter.lettersPerSecond`, API reference 3.1. https://docs.yarnspinner.dev/3.1/api/csharp/yarn.unity/yarn.unity.linepresenter/yarn.unity.linepresenter.letterspersecond · engine docs
-- **[zelda-manual-1]** Nintendo, *The Legend of Zelda* NES manual (US, 1987), archive.org OCR. https://archive.org/download/The-Legend-of-Zelda-Manual-NES-US-1987/The-Legend-of-Zelda-Manual-NES-US-1987_djvu.txt · manual · raw (OCR): "Find the map of the nine labyrinths & the compass." (the enemy entries counted from its two lists)
-- **[zun-1]** OneMillionPower, *Talking with ZUN from the Touhou Series*, translated. https://www.onemillionpower.com/?p=3402 · interview, translated
-- **[zun-2]** Touhou Garakuta, interview with ZUN, translated. https://en.touhougarakuta.com/article/specialtaidan_zun_hiroyuki_5-en/ · interview, translated
+- **[amplitude-1]** Joe Robinson，*How Endless Legend 2 raises the tide*，Xbox Wire，2025，与 Derek Paxton（Amplitude）对谈。https://news.xbox.com/en-us/2025/09/11/how-endless-legend-2-raises-the-tide-on-turn-based-strategy-games/ · 访谈
+- **[angry-birds-1]** Pocket Gamer，*Exclusive: the making of an Angry Birds level*，与 Arttu Mäki（关卡设计师）对谈。https://www.pocketgamer.com/angry-birds/exclusive-the-making-of-an-angry-birds-level/ · 访谈
+- **[ashwell-1]** Sam Kabo Ashwell，*Standard Patterns in Choice-Based Games*，2015。https://heterogenoustasks.wordpress.com/2015/01/26/standard-patterns-in-choice-based-games/ · 设计师博客
+- **[box2d-1]** Erin Catto，Box2D 文档（*Hello Box2D*、*Simulation*）以及 Box2D 2.4.1 `b2_common.h`。https://box2d.org/documentation/hello.html · https://raw.githubusercontent.com/erincatto/box2d/v2.4.1/include/box2d/b2_common.h · 引擎文档与代码
+- **[browder-1]** Michael McWhertor，*The Sacrifices of StarCraft II Made In The Name of Sports*，Kotaku，2011，关于 Dustin Browder 的 GDC 演讲。https://kotaku.com/the-sacrifices-of-starcraft-ii-made-in-the-name-of-spor-5777029 · 演讲报道，二手
+- **[browder-2]** Adam Biessener，对 Dustin Browder（《星际争霸 II》设计总监）的访谈，Game Informer，2010。https://gameinformer.com/b/features/archive/2010/04/08/an-extensive-interview-with-starcraft-ii-design-director · 访谈
+- **[civ-manual-1]** MicroProse，*Sid Meier's Civilization* 手册，1991，CivFanatics 转录。https://civfanatics.com/content/civ1/manual/civ1_man.htm · 原始手册，粉丝转录
+- **[clicker-heroes-1]** Playsaurus，*Offline progression in Clicker Heroes*。https://blog.clickerheroes.com/offline-progression-in-clicker-heroes/ · 开发者博客
+- **[dark-room-1]** PocketGamer.biz，*Shedding light: the making of A Dark Room*，与 Amir Rajan（iOS 开发者）对谈。https://www.pocketgamer.biz/shedding-light-the-making-of-a-dark-room/ · 访谈
+- **[dark-souls-manual-1]** FromSoftware 与 Namco Bandai，*Dark Souls* Xbox 360 手册，archive.org OCR。https://archive.org/download/dark-souls_manual_xbox360/Dark%20Souls_djvu.txt · 手册 · 原始（OCR）：“There are 10 classes from which to choose.”（采集器读取的控制列表；OCR 使部分标签出现乱码）
+- **[dodonpachi-1]** Shmuplations，*DoDonPachi* 开发者访谈（Cave），已翻译。https://shmuplations.com/dodonpachi/ · 访谈，已翻译
+- **[doom-manual-1]** id Software，*DOOM* 手册，archive.org OCR。https://archive.org/download/doom-manual/Doom-Manual_djvu.txt · 手册 · 原始（OCR）：“Some of the monsters you'll face aren't shown here.” · “Imps: ... They heave balls o' fire down your throat” · “Barons of Hell: Tough as a dump truck”
+- **[emshort-2]** Emily Short，*Small-Scale Structures in CYOA*，2016。https://www.emshort.blog/2016/11/05/small-scale-structures-in-cyoa/ · 设计师博客
+- **[fiedler-1]** Glenn Fiedler，*Fix Your Timestep!*，Gaffer On Games，2004。https://gafferongames.com/post/fix_your_timestep/ · 开发者博客
+- **[gag-2]** Game Accessibility Guidelines，*Allow players to progress through text prompts at their own pace*。https://gameaccessibilityguidelines.com/full-list/ · 指南
+- **[gradius-manual-1]** Konami，*Gradius* NES 手册（美版，1986），archive.org OCR。https://archive.org/download/Gradius-Manual-NES-US-1986/Gradius-Manual-NES-US-1986_djvu.txt · 手册 · 原始（OCR）：“Choose the appropriate power boost considering the stage you are in at the time.”
+- **[graze-counter-1]** Tech-Gaming，*Gunning and Grazing with Bikkuri Software*（Necobi Shirogane）。https://www.tech-gaming.com/qa-bikkuri_software/ · 开发者问答
+- **[gungeon-1]** Dave Crooks（Dodge Roll），由 Ian Miles Cheong 采访，Gameranx，2016。https://gameranx.com/features/id/48447/article/enter-the-gungeon-interview-with-dodge-rolls-dave-crooks-the-past-present-and-future/ · 访谈
+- **[gungeon-2]** Dave Crooks（Dodge Roll），*Q&A: The guns and dungeons of Enter the Gungeon*，Game Developer，2016。https://www.gamedeveloper.com/design/q-a-the-guns-and-dungeons-of-i-enter-the-gungeon- · 访谈 · 原始：“There are 190 guns in the game.” · “There are 21 bosses in the game total.” · “In the first chamber you can flip tables, roll explosive barrels, and drop chandeliers.”
+- **[harvest-moon-manual-1]** Natsume，*Harvest Moon: Back to Nature* 美版手册，2000，archive.org OCR。https://archive.org/stream/Harvest_Moon_Back_to_Nature_2000_Natsume_US_SLUS-01115/Harvest_Moon_Back_to_Nature_2000_Natsume_US_SLUS-01115_djvu.txt · 原始手册
+- **[hearthstone-1]** Blizzard，BlizzCon 2013 炉石传说炉边谈话回顾（Eric Dodds、Ben Brode）。https://hearthstone.blizzard.com/en-us/blog/11524460 · 官方博客
+- **[hiddenfolks-1]** Adriaan de Jongh 与 Sylvain Tegroeg，*Hidden Folks* 媒体资料包。https://hiddenfolks.com/press/hidden-folks-1 · 开发者媒体资料包
+- **[hiddenfolks-2]** Adriaan de Jongh 与 Sylvain Tegroeg，*Hidden Folks* 媒体资料包，关于提示。https://hiddenfolks.com/press/hidden-folks-1 · 开发者媒体资料包
+- **[hiddenfolks-3]** Adriaan de Jongh，由 Chris Priestman 采访，*Building thousands of tiny interactions into Hidden Folks*，Game Developer，2017。https://web.archive.org/web/20221206084617/https://www.gamedeveloper.com/design/building-thousands-of-tiny-interactions-into-i-hidden-folks-i- · 访谈（存档副本）
+- **[hiddenfolks-4]** Adriaan de Jongh，*Hidden Folks* 游戏网站。https://hiddenfolks.com/ · 开发者网站
+- **[hiddenfolks-5]** Adriaan de Jongh 与 Martin Kvale，*Announcing the Factory update, part 2*，2017。https://store.steampowered.com/news/posts/?appids=435400&enddate=1497450198&feed=steam_community_announcements · 开发者帖子
+- **[inscryption-2]** Daniel New，*How Magic, Myst and Pokémon inspired Inscryption*，Thumbsticks，2022，与 Daniel Mullins 对谈。https://www.thumbsticks.com/magic-myst-pokemon-inspire-inscryption/ · 访谈
+- **[into-the-breach-1]** Subset Games：*Road to the IGF: Subset Games' Into the Breach*（Justin Ma），2018，以及 *Into the Breach* 补丁说明。https://gamedeveloper.com/game-platforms/road-to-the-igf-subset-games-i-into-the-breach-i- · https://store.steampowered.com/news/app/590380 · 访谈，官方补丁说明
+- **[isaac-2]** Edmund McMillen，开发者博客（2011 年的一篇帖子，日期取自搜索页面而非帖子本身）。https://edmundmcmillen.blogspot.com/search?q=enemies · 开发者博客 · 原始：“The 4 core rooms will ALWAYS appear in a map” · “their contents, enemies, look, design and any "surprises" within them are randomly picked from a slew of alternates.”
+- **[iwata-ac-2]** Nintendo，*Iwata Asks: Animal Crossing: City Folk*。https://iwataasks.nintendo.com/interviews/wii/accf/0/1/ · 开发者访谈
+- **[johnson-2]** Soren Johnson，*Analysis: Sid Meier's Key Design Lessons*，Game Developer，2009。https://www.gamedeveloper.com/game-platforms/analysis-sid-meier-s-key-design-lessons · 开发者专栏
+- **[johnson-3]** Soren Johnson，*Old World Designer Notes #11: The End*，2021。https://www.designer-notes.com/old-world-designer-notes-11-the-end/ · 开发者博客
+- **[johnson-4]** Soren Johnson，*GD Column 1: Seven Deadly Sins for Strategy Games*，2008。https://www.designer-notes.com/?p=106 · 开发者专栏
+- **[kahoot-1]** Daria Golubeva，*How to make a kahoot game*，Kahoot!，2021。https://kahoot.com/blog/2021/01/28/how-to-create-kahoot-tips-teachers/ · 开发者指南
+- **[kahoot-2]** Daria Golubeva，*7 Kahoot! features to tailor lesson dynamics*，Kahoot!，2020。https://kahoot.com/blog/2020/10/06/control-lesson-dynamics-with-kahoot/ · 开发者指南
+- **[kahoot-3]** Kahoot!，*How points work*。https://support.kahoot.com/hc/en-us/articles/115002303908-How-points-work · 官方文档
+- **[kahoot-4]** Kahoot!，*Kahoot solo: How to play by yourself on the web platform*。https://support.kahoot.com/hc/en-us/articles/115003173007-Kahoot-solo-How-to-play-by-yourself-on-the-web-platform · 官方文档
+- **[kahoot-5]** Kahoot!，*Tips for hosting a live game*。https://support.kahoot.com/hc/en-us/articles/360039900153-Tips-for-hosting-a-live-game · 官方文档
+- **[kahoot-6]** Kahoot!，*Live game settings*。https://support.kahoot.com/hc/en-us/articles/115016055107-Live-game-settings · 官方文档
+- **[letterpress-1]** Solebon，*How to Play: Letterpress*，单词规则。https://www.letterpressapp.com/how-to-play.html · 官方规则
+- **[letterpress-2]** Solebon，*How to Play: Letterpress*，每个单词只能使用一次。https://www.letterpressapp.com/how-to-play.html · 官方规则
+- **[letterpress-3]** Solebon，*Support: Letterpress*，单词验证器。https://www.letterpressapp.com/support.html · 官方文档
+- **[letterpress-4]** Solebon，*Dictionary: Letterpress*。https://www.letterpressapp.com/dictionary.html · 官方文档
+- **[limbo-5]** Game Developer，*GDC Europe: Limbo's Carlsen on making players your worst enemy and your best friend*，2010。https://www.gamedeveloper.com/game-platforms/gdc-europe-i-limbo-i-s-carlsen-on-making-players-your-worst-enemy-and-your-best-friend · 演讲报道，二手
+- **[matter-1]** liabru，Matter.js `src/core/Runner.js`。https://raw.githubusercontent.com/liabru/matter-js/master/src/core/Runner.js · 引擎源码
+- **[mechabellum-1]** Game River，*Mechabellum* Steam 页面。https://store.steampowered.com/app/669330/Mechabellum/ · 开发者游戏描述
+- **[miyazaki-1]** Hidetaka Miyazaki，访谈，PlayStation Blog（《黑暗之魂》发售前）。https://blog.playstation.com/?p=44673 · 访谈 · 原始：“We want users to think, "if I avoid this enemy, maybe I can overcome him."" · "I want to expand the range and variety of all the enemies"
+- **[mtg-starter-1]** Wizards of the Coast，*The Reimagined New Player Experience, From Start To Finish*，WPN，2020。https://wpn.wizards.com/en/news/reimagined-new-player-experience-start-finish · 官方新闻
+- **[nex-machina-1]** Engadget，*Nex Machina* 访谈与预览，与 Harry Krueger（Housemarque）对谈，2016。https://www.engadget.com/2016-12-03-nex-machina-housemarque-resogun-sequel-interview-preview.html · 访谈
+- **[pecorella-1]** Anthony Pecorella（Kongregate），*The Math of Idle Games*，第 I-III 部分，Game Developer，2016-2017。https://www.gamedeveloper.com/design/the-math-of-idle-games-part-i · 开发者文章
+- **[pecorella-2]** Anthony Pecorella，*Quest for Progress*，GDC Europe 2016 幻灯片。https://www.slideshare.net/slideshow/quest-for-progress-gdc-europe-2016/65405507 · 演讲幻灯片
+- **[polytopia-1]** Cubed3，对 Christian Lövstedt（Midjiwan）的访谈，2025。https://www.cubed3.com/features/interviews/interview-with-midjiwan-ceo-christian-lovstedt-on-the-battle-of-polytopia · 访谈
+- **[renpy-1]** Ren'Py，文档（preferences、config、GUI、saving）以及新项目的 `options.rpy` 和 `gui.rpy`。https://www.renpy.org/doc/html/config.html · https://raw.githubusercontent.com/renpy/renpy/master/gui/game/options.rpy · 引擎文档与默认值
+- **[rosewater-1]** Mark Rosewater，*Ten Things Every Game Needs, Part 1*，Making Magic，2011。https://magic.wizards.com/en/news/making-magic/ten-things-every-game-needs-part-1-2011-10-24 · 开发者专栏
+- **[rosewater-2]** Mark Rosewater，*Big-Picture Questions, Part 2*，Making Magic。https://magic.wizards.com/en/news/making-magic/big-picture-questions-part-2 · 开发者专栏
+- **[rosewater-3]** Mark Rosewater，*New World Order*，Making Magic，2011。https://magic.wizards.com/en/news/making-magic/new-world-order-2011-12-05 · 开发者专栏
+- **[runeterra-1]** Riot Games，*Let's Talk About Mana*，Legends of Runeterra 支持页面。https://support.riotgames.com/legends-of-runeterra/gameplay/let-s-talk-about-mana · 官方文档
+- **[shelley-1]** Bruce Shelley，*Guidelines for Developing Successful Games*，Game Developer，2001。https://gamedeveloper.com/production/guidelines-for-developing-successful-games · 开发者文章
+- **[shelley-2]** Game Developer，*GCDC: Age of Empires, the retrospective*，与 Bruce Shelley 对谈，2007。https://www.gamedeveloper.com/game-platforms/gcdc-i-age-of-empires-i-the-retrospective · 座谈报道，二手
+- **[significant-bits-1]** Radek Koncewicz，*The 1-Pixel Collision Box*，Significant Bits，2009。https://significant-bits.com/the-1-pixel-collision-box · 设计师博客
+- **[sine-mora-1]** Nintendo UK，关于 *Sine Mora EX* 的访谈，与 Brandon Sheffield 对谈，2017。https://nintendo.com/en-gb/News/2017/June/Interview-Combining-classic-and-modern-shoot-em-up-action-on-Nintendo-Switch-with-Sine-Mora-EX-1240077.html · 访谈
+- **[slay-7]** Mega Crit，*Slay the Spire* Steam 商店页面。https://store.steampowered.com/app/646570/ · 商店页面 · 原始：“350+ fully implemented cards.” · “Four characters that each have their own unique set of cards.”
+- **[snap-1]** Neil Long，*Second Dinner's Ben Brode reveals Marvel Snap's recipe for success*，Mobilegamer，2023。https://www.mobilegamer.biz/second-dinners-ben-brode-reveals-marvel-snaps-recipe-for-success-literally/ · 演讲报道，二手
+- **[spellingbee-1]** The New York Times，*Spelling Bee* 帮助页面。https://thenewyorktimeshelpcenter.helpjuice.com/360011158491-New-York-Times-Games/23675493312404-Spelling-Bee · 发行方文档
+- **[stardew-2]** ConcernedApe，*Stardew Valley 1.4 update: full changelog*。https://www.stardewvalley.net/stardew-valley-1-4-update-full-changelog/ · 官方补丁说明
+- **[street-fighter-2]** Capcom，*Street Fighter II* SNES 手册（美版），archive.org OCR。https://archive.org/download/street-fighter-ii-usa/Street%20Fighter%20II%20(USA)_djvu.txt · 手册 · 原始（OCR）：“Eight fighters from across the globe” · “This jab is very” · “This strong does a” · “This fierce punch” · “SPECIAL MOVES”（每位格斗家）
+- **[superautopets-1]** Team Wood Games，*Super Auto Pets* Steam 页面，自定义卡包。https://store.steampowered.com/app/1714040/Super_Auto_Pets/ · 开发者游戏描述
+- **[superautopets-2]** Team Wood Games，*Super Auto Pets* Steam 页面，按自己的节奏。https://store.steampowered.com/app/1714040/Super_Auto_Pets/ · 开发者游戏描述
+- **[teamfighttactics-1]** Riot Games，*What is Teamfight Tactics?*，2021。https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/what-is-teamfight-tactics/ · 官方指南
+- **[teamfighttactics-2]** Riot_Mort、Llord Llama 与 Statikk（Riot Games），*/dev: Teamfight Tactics: Galaxies Systems Update*，2020。https://teamfighttactics.leagueoflegends.com/en-au/news/dev/dev-teamfight-tactics-galaxies-systems-update/ · 开发者博客
+- **[teamfighttactics-3]** Riot_Mort（Riot Games），*/dev: TFT: Rise of the Elements Learnings*，2020。https://teamfighttactics.leagueoflegends.com/en-gb/news/dev/dev-tft-rise-of-the-elements-learnings/ · 开发者博客
+- **[teamfighttactics-4]** Riot Games，*Teamfight Tactics patch 11.23 notes*，2021。https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-11-23-notes/ · 官方补丁说明
+- **[telltale-1]** Kevin Bruner（Telltale Games），*Classic Postmortem: The Walking Dead*，Game Developer，2013。https://www.gamedeveloper.com/design/classic-postmortem-telltale-games-the-walking-dead-2012 · 事后复盘
+- **[tiberian-sun-1]** Rade Stojsavljevic（Westwood），*Postmortem: Command and Conquer: Tiberian Sun*，Game Developer，2000。https://www.gamedeveloper.com/design/postmortem-westwood-studios-command-and-conquer-tiberian-sun · 事后复盘
+- **[vampire-survivors-1]** poncle，*Vampire Survivors* 与 *Vampire Crawlers* 补丁说明及帖子，2022-2026。https://store.steampowered.com/news/app/1794680 · 官方补丁说明与开发者帖子
+- **[victoria-3-1]** Paradox Interactive，*Victoria 3 Dev Diary #74: UX Improvements*，2023。https://www.paradoxinteractive.com/games/victoria-3/news/dev-diary-74-ux-improvements · 开发者日志
+- **[wada-1]** Game Developer，*GDC 2012: How Harvest Moon almost didn't happen*，与 Yasuhiro Wada 对谈。https://www.gamedeveloper.com/business/gdc-2012-how-i-harvest-moon-i-almost-didn-t-happen · 演讲报道，二手
+- **[wordwheel-1]** Zynga，*Zynga Announces Daily Word Wheel*，2020。https://www.zynga.com/blog/zynga-announces-daily-word-wheel-a-new-voice-based-puzzle-game-based-on-words-with-friends-exclusively-for-google-nest-devices/ · 发行方公告
+- **[wyatt-1]** Patrick Wyatt，*The StarCraft path-finding hack*，Code of Honor，2013。https://www.codeofhonor.com/blog/the-starcraft-path-finding-hack · 开发者博客
+- **[yarn-1]** Yarn Spinner，`LinePresenter.lettersPerSecond`，API 参考 3.1。https://docs.yarnspinner.dev/3.1/api/csharp/yarn.unity/yarn.unity.linepresenter/yarn.unity.linepresenter.letterspersecond · 引擎文档
+- **[zelda-manual-1]** Nintendo，*The Legend of Zelda* NES 手册（美版，1987），archive.org OCR。https://archive.org/download/The-Legend-of-Zelda-Manual-NES-US-1987/The-Legend-of-Zelda-Manual-NES-US-1987_djvu.txt · 手册 · 原始（OCR）：“Find the map of the nine labyrinths & the compass.”（敌人条目从其两份列表中统计）
+- **[zun-1]** OneMillionPower，*Talking with ZUN from the Touhou Series*，已翻译。https://www.onemillionpower.com/?p=3402 · 访谈，已翻译
+- **[zun-2]** Touhou Garakuta，对 ZUN 的访谈，已翻译。https://en.touhougarakuta.com/article/specialtaidan_zun_hiroyuki_5-en/ · 访谈，已翻译

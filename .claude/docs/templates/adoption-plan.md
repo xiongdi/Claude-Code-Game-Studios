@@ -1,79 +1,78 @@
-# Adoption Plan
+# 采用计划
 
-> **Generated**: [date]
-> **Project phase**: [phase]
-> **Engine**: [name + version, or "Not configured"]
-> **Template version**: v1.0+
+> **生成日期**：[date]
+> **项目阶段**：[phase]
+> **引擎**：[name + version，或“未配置”]
+> **模板版本**：v1.0+
 
-Work through these steps in order. Check off each item as you complete it.
-Re-run `/adopt` anytime to check remaining gaps.
-
----
-
-## Step 1: Fix Blocking Gaps
-
-[One sub-section per blocking gap with problem, fix command, time estimate, checkbox]
+按顺序完成以下步骤。每完成一项就勾选一项。
+可随时重新运行 `/adopt` 以检查剩余的差距。
 
 ---
 
-## Step 2: Fix High-Priority Gaps
+## 步骤 1：修复阻塞性差距
 
-[One sub-section per high gap]
-
----
-
-## Step 3: Bootstrap Infrastructure
-
-[At `workflow: minimal`, replace 3a–3d with one line: "Not on the minimal path —
-the brief's build order is the plan. Next: `/create-stories` (or `/dev-story`
-once stories exist)."]
-
-### 3a. Register existing requirements (creates tr-registry.yaml)
-Run `/architecture-review` — even if ADRs already exist, this run bootstraps
-the TR registry from your existing GDDs and ADRs.
-**Time**: 1 session (review can be long for large codebases)
-- [ ] tr-registry.yaml created
-
-### 3b. Create control manifest
-Run `/create-control-manifest`
-**Time**: 30 min
-- [ ] docs/architecture/control-manifest.md created
-
-### 3c. Create sprint tracking file
-Run `/sprint-plan update`
-**Time**: 5 min (if sprint plan already exists as markdown)
-- [ ] production/sprint-status.yaml created
-
-### 3d. Set authoritative project stage
-Run `/gate-check [current-phase]` (the gate into the phase the project is in;
-at Concept there is none — Concept is the default stage, nothing to run)
-**Time**: 5 min
-- [ ] `project.stage` in `project.yaml` written (legacy `production/stage.txt` also updated)
+[每个阻塞性差距一个小节，包含问题、修复命令、时间估算、复选框]
 
 ---
 
-## Step 4: Medium-Priority Gaps
+## 步骤 2：修复高优先级差距
 
-[One sub-section per medium gap]
-
----
-
-## Step 5: Optional Improvements
-
-[One sub-section per low gap]
+[每个高优先级差距一个小节]
 
 ---
 
-## What to Expect from Existing Stories
+## 步骤 3：引导基础设施
 
-Existing stories continue to work with all template skills. New format checks
-(TR-ID validation, manifest version staleness) auto-pass when the fields are
-absent — so nothing breaks. They won't benefit from staleness tracking until
-regenerated. Do not regenerate stories that are in progress or done.
+[在 `workflow: minimal` 下，将 3a–3d 替换为一行：“不在最小路径上——
+简报中的构建顺序就是计划。下一步：`/create-stories`（或在故事存在后
+运行 `/dev-story`）。”]
+
+### 3a. 注册现有需求（创建 tr-registry.yaml）
+运行 `/architecture-review` —— 即使 ADR 已存在，本次运行也会从你现有的
+GDD 和 ADR 引导生成 TR 注册表。
+**时间**：1 个会话（对于大型代码库，审查可能耗时较长）
+- [ ] 已创建 tr-registry.yaml
+
+### 3b. 创建控制清单
+运行 `/create-control-manifest`
+**时间**：30 分钟
+- [ ] 已创建 docs/architecture/control-manifest.md
+
+### 3c. 创建冲刺跟踪文件
+运行 `/sprint-plan update`
+**时间**：5 分钟（如果冲刺计划已以 Markdown 形式存在）
+- [ ] 已创建 production/sprint-status.yaml
+
+### 3d. 设置权威项目阶段
+运行 `/gate-check [current-phase]`（进入项目当前所处阶段的关卡；
+在 Concept 阶段没有关卡——Concept 是默认阶段，无需运行任何命令）
+**时间**：5 分钟
+- [ ] 已写入 `project.yaml` 中的 `project.stage`（旧版 `production/stage.txt` 也已更新）
 
 ---
 
-## Re-run
+## 步骤 4：中优先级差距
 
-Run `/adopt` again after completing Step 3 to verify all blocking and high gaps
-are resolved. The new run will reflect the current state of the project.
+[每个中优先级差距一个小节]
+
+---
+
+## 步骤 5：可选改进
+
+[每个低优先级差距一个小节]
+
+---
+
+## 对现有故事的预期
+
+现有故事可继续与所有模板技能配合使用。当相关字段缺失时，新的格式检查
+（TR-ID 校验、清单版本过期检查）会自动通过——因此不会有任何东西被破坏。
+在重新生成之前，它们不会受益于过期跟踪。不要重新生成正在进行中或已完成的故事。
+
+---
+
+## 重新运行
+
+完成步骤 3 后再次运行 `/adopt`，以验证所有阻塞性和高优先级差距均已解决。
+新的运行将反映项目的当前状态。

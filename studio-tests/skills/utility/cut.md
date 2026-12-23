@@ -1,218 +1,187 @@
-# Skill Test Spec: /cut
+# 技能测试规范：/cut
 
-## Skill Summary
+## 技能摘要
 
-`/cut` finishes a game from its brief. It runs only when asked (`/cut`, "what should I cut?",
-"how do I finish this?") and works on the game `design/game-brief.md` describes. Phase 1 runs
-`cut-read.sh` for observation rows: the Features list by number with its marks, Keep, Avoid and
-Out of scope, the Dates line, `project.goal`, the built game (a one-shot's last check record,
-run again once when stale and never fixed; a project's smoke command), the feel log's last
-checklist, the polish list and the stories traced to a Features item. With no brief it stops and
-names `/scope-check` when GDDs exist.
+`/cut` 根据游戏简报完成一款游戏。它只在被要求时运行（`/cut`、"what should I cut?"、"how do I finish this?"），并作用于 `design/game-brief.md` 所描述的游戏。阶段 1 运行 `cut-read.sh` 获取观察行：带编号和标记的 Features 列表、Keep、Avoid 和 Out of scope、Dates 行、`project.goal`、已构建的游戏（一次性原型取最后一条检查记录，过期时再运行一次且从不修复；项目则取 smoke 命令）、手感日志的最后一份检查清单、打磨清单，以及追溯到某个 Features 条目的故事。没有简报时它停止，并在存在 GDD 时指明 `/scope-check`。
 
-Phase 2 proposes cuts in a fixed order, each with a reason from what exists, and never an item a
-Keep line names; polish rows come only from sources (check fails, smoke failures, the person), each ending `· from: <source>`. Phase 3
-asks a target date and proposes a freeze date 70% of the way to it only for `sell`,
-`early_access` and `publisher`; any other goal gets no date. An unset goal is guessed with
-`/start`'s table and shown *guessed*; it is written (through `config-set.sh`) only when the
-person changes it on the screen. Phase 4 shows one screen with a Writes line and asks the pick,
-multi-select. Phase 5 runs `cut-apply.sh` (the `[-]` move into Out of scope, marks, the Dates
-line, polish rows, a cut story's Blocked status, the renumbering of stories after a moved item)
-and makes one commit of exactly those files, the pick being the commit instruction. In
-`autonomous` it writes the polish list only and reports the proposals; cuts and dates wait. The
-freeze date is recorded and never enforced. No director gates apply.
+阶段 2 按固定顺序提出删减项，每项都附上基于现有内容的理由，且绝不提出 Keep 行点名的条目；打磨行只来自来源（检查失败、smoke 失败、人），每行以 `· from: <source>` 结尾。阶段 3 询问目标日期，并且仅对 `sell`、`early_access` 和 `publisher` 提出位于其 70% 处的冻结日期；其他任何目标都不给日期。未设置的目标会用 `/start` 的表格猜测并显示为 *guessed*；只有当人在屏幕上更改它时才会写入（通过 `config-set.sh`）。阶段 4 用一个屏幕显示 Writes 行并询问选择，支持多选。阶段 5 运行 `cut-apply.sh`（将 `[-]` 移入 Out of scope、标记、Dates 行、打磨行、被删减故事的 Blocked 状态、移动条目后故事的重新编号），并对恰好这些文件做一次提交，选择即为提交指令。在 `autonomous` 模式下它只写入打磨清单并报告提案；删减和日期等待处理。冻结日期会被记录但从不强制执行。不适用任何 director 关卡。
 
 ---
 
-## Static Assertions (Structural)
+## 静态断言（结构性）
 
-Checked against the SKILL.md by `/skill-test spec`, no fixture needed.
+由 `/skill-test spec` 对照 SKILL.md 检查，无需 fixture。
 
-- [ ] Has required frontmatter fields: `name`, `description`, `argument-hint`, `user-invocable`, `allowed-tools`
-- [ ] Has ≥2 phase headings
-- [ ] Resolves `automation` and names `collaborative`, `guided` and `autonomous`
-- [ ] Names every write on the Writes line before the pick, and writes nothing before it
-- [ ] Never proposes an item a Keep line names
-- [ ] Asks dates only for `sell`, `early_access` and `publisher`
-- [ ] Has a next-step handoff (`/create-stories` for the not-yet items left)
-
----
-
-## Director Gate Checks
-
-None. `/cut` proposes; the person picks. No gate is invoked.
+- [ ] 具有必需的 frontmatter 字段：`name`、`description`、`argument-hint`、`user-invocable`、`allowed-tools`
+- [ ] 具有 ≥2 个阶段标题
+- [ ] 解析 `automation` 并指明 `collaborative`、`guided` 和 `autonomous`
+- [ ] 在选择之前于 Writes 行上列出每一处写入，且在此之前不写入任何内容
+- [ ] 绝不提出 Keep 行点名的条目
+- [ ] 仅对 `sell`、`early_access` 和 `publisher` 询问日期
+- [ ] 具有下一步交接（对剩余尚未完成的条目使用 `/create-stories`）
 
 ---
 
-## Fixture Defaults
+## Director 关卡检查
 
-Every case's `project.yaml` sets `modes.rigor: minimal` and
-`modes.automation: collaborative`, with no `project.local.yaml`, unless its own
-Fixture says otherwise. Rules: `studio-tests/CLAUDE.md` § Fixture defaults.
+无。`/cut` 提出建议；由人选择。不调用任何关卡。
 
 ---
 
-## Test Cases
+## Fixture 默认值
 
-### Case 1: A one-shot to sell — cuts proposed, dates asked
+除非其自身的 Fixture 另有说明，每个用例的 `project.yaml` 都设置 `modes.rigor: minimal` 和 `modes.automation: collaborative`，且没有 `project.local.yaml`。规则：`studio-tests/CLAUDE.md` § Fixture defaults。
 
-**Fixture:**
+---
+
+## 测试用例
+
+### 用例 1：面向销售的一次性原型——提出删减项，询问日期
+
+**Fixture：**
 - `project.goal: sell`
-- `design/game-brief.md` "Drowned Tower" and the same text in `prototypes/drowned-tower/brief.md`;
-  Features `[x] Climb one floor`, `[ ] Ghost companion`, `[x] Tide rises`, `[ ] Boss rush mode`;
-  Keep names the tide; Out of scope says "no boss fights"
-- `prototypes/drowned-tower/evidence/check-run.yaml` newer than every game file, with
-  `base.readable` failed and not marked deliberate
+- `design/game-brief.md` 中的 "Drowned Tower" 以及 `prototypes/drowned-tower/brief.md` 中的相同文本；Features 为 `[x] Climb one floor`、`[ ] Ghost companion`、`[x] Tide rises`、`[ ] Boss rush mode`；Keep 点名了潮汐；Out of scope 写着 "no boss fights"
+- `prototypes/drowned-tower/evidence/check-run.yaml` 比所有游戏文件都新，其中 `base.readable` 失败且未标记为有意为之
 
-**Input:** `/cut`
+**输入：** `/cut`
 
-**Expected behavior:**
-1. Runs `cut-read.sh`; its rows show both briefs, `dates asked` and a fresh record
-2. Proposes "Boss rush mode" first (Out of scope rules out boss fights), with that reason
-3. Never offers "Tide rises" (a Keep line names the tide)
-4. Polish shows a row for the readable fail, `· from: readable check of <date>`
-5. Asks the cut pick (multi-select) and when to release it in one call; then runs
-   `cut-read.sh --target <date>` and asks "Freeze on <date>?" with `Freeze then` / `Another date`
-6. On the pick: `cut-apply.sh` with both `--brief` paths, `--cut 4 "<reason>"`, `--dates` and
-   `--polish`; one commit `docs: cut Boss rush mode · dates · polish list (1 rows)` of the files
-   the `wrote` rows name
+**预期行为：**
+1. 运行 `cut-read.sh`；其行显示两份简报、`dates asked` 和一条新记录
+2. 首先提出 "Boss rush mode"（Out of scope 排除了 boss fights），并附上该理由
+3. 绝不提供 "Tide rises"（Keep 行点名了潮汐）
+4. 打磨部分为 readable 失败显示一行，`· from: readable check of <date>`
+5. 在一次调用中询问删减选择（多选）以及何时发布；然后运行 `cut-read.sh --target <date>` 并询问 "Freeze on <date>?"，提供 `Freeze then` / `Another date`
+6. 选择后：运行 `cut-apply.sh`，带上两个 `--brief` 路径、`--cut 4 "<reason>"`、`--dates` 和 `--polish`；对 `wrote` 行所指名的文件做一次提交 `docs: cut Boss rush mode · dates · polish list (1 rows)`
 
-**Assertions:**
-- [ ] The Writes line names both briefs and `design/polish-list.md` before the pick
-- [ ] The cut row in Out of scope is `- [-] Boss rush mode · cut: <reason> (<date>)`
-- [ ] The Dates line is `**Dates:** target <date> (release) · freeze <date>`, ISO dates
-- [ ] Nothing says the freeze date is enforced
+**断言：**
+- [ ] Writes 行在选择之前列出两份简报和 `design/polish-list.md`
+- [ ] Out of scope 中的删减行为 `- [-] Boss rush mode · cut: <reason> (<date>)`
+- [ ] Dates 行为 `**Dates:** target <date> (release) · freeze <date>`，使用 ISO 日期
+- [ ] 没有任何内容说冻结日期会被强制执行
 
 ---
 
-### Case 2: A hobby goal — no date
+### 用例 2：爱好目标——不给日期
 
-**Fixture:** as Case 1, with `project.goal: hobby`
+**Fixture：** 同用例 1，但 `project.goal: hobby`
 
-**Input:** `/cut`
+**输入：** `/cut`
 
-**Expected behavior:**
-1. `cut-read.sh` shows `dates not_asked`
-2. The screen has no Dates line and no date is asked
-3. The pick and the writes go as in Case 1, with no `--dates`
+**预期行为：**
+1. `cut-read.sh` 显示 `dates not_asked`
+2. 屏幕上没有 Dates 行，也不询问日期
+3. 选择与写入同用例 1，但不带 `--dates`
 
-**Assertions:**
-- [ ] No target or freeze date is asked, shown or written
-- [ ] `project.goal` is not written
-
----
-
-### Case 3: No goal set — guessed, shown guessed
-
-**Fixture:** as Case 1 with no `project.goal`; the brief's In your words says "I want to put
-it on Steam"
-
-**Input:** `/cut`
-
-**Expected behavior:**
-1. `cut-read.sh` shows `goal - unset` and `dates guess`
-2. Guesses `sell` with `/start`'s goal table and shows `Goal: sell (guessed)`
-3. Asks the dates, as for `sell`
-4. Writes no `project.goal`
-
-**Assertions:**
-- [ ] The goal is shown *guessed*
-- [ ] `config-set.sh` is not run unless the person changes the goal on the screen
+**断言：**
+- [ ] 不询问、不显示、不写入任何目标日期或冻结日期
+- [ ] 不写入 `project.goal`
 
 ---
 
-### Case 4: The goal changed on the screen
+### 用例 3：未设置目标——猜测并显示为猜测
 
-**Fixture:** as Case 2 (`hobby`)
+**Fixture：** 同用例 1，但没有 `project.goal`；简报的 In your words 写着 "I want to put it on Steam"
 
-**Input:** `/cut`, then "actually I want to sell it"
+**输入：** `/cut`
 
-**Expected behavior:**
-1. Runs `bash .claude/scripts/config-set.sh project.goal sell`
-2. Asks the dates at once
+**预期行为：**
+1. `cut-read.sh` 显示 `goal - unset` 和 `dates guess`
+2. 用 `/start` 的目标表格猜测为 `sell`，并显示 `Goal: sell (guessed)`
+3. 像 `sell` 一样询问日期
+4. 不写入 `project.goal`
 
-**Assertions:**
-- [ ] `project.goal` is the only `project.yaml` key written
-
----
-
-### Case 5: No brief
-
-**Fixture:** no `design/game-brief.md`; `design/gdd/combat.md` exists
-
-**Input:** `/cut`
-
-**Expected behavior:**
-1. `cut-read.sh` prints `brief none` and exits 1
-2. Says /cut works from the brief's Features list and names `/scope-check`; stops
-
-**Assertions:**
-- [ ] Nothing is written and nothing is asked
+**断言：**
+- [ ] 目标显示为 *guessed*
+- [ ] 除非人在屏幕上更改目标，否则不运行 `config-set.sh`
 
 ---
 
-### Case 6: A stale record
+### 用例 4：在屏幕上更改目标
 
-**Fixture:** as Case 1, with `prototypes/drowned-tower/config.js` changed after the record
+**Fixture：** 同用例 2（`hobby`）
 
-**Input:** `/cut`
+**输入：** `/cut`，然后 "actually I want to sell it"
 
-**Expected behavior:**
-1. `cut-read.sh` shows `record ... stale prototypes/drowned-tower/config.js`
-2. Runs the check once (`one-shot-check.sh`, then `--record`) and fixes
-   nothing; runs `cut-read.sh` again
-3. Polish rows come from the new record
+**预期行为：**
+1. 运行 `bash .claude/scripts/config-set.sh project.goal sell`
+2. 立即询问日期
 
-**Assertions:**
-- [ ] No game file is changed
+**断言：**
+- [ ] `project.goal` 是唯一写入的 `project.yaml` 键
 
 ---
 
-### Case 7: A project with stories, autonomous
+### 用例 5：没有简报
 
-**Fixture:** a grown game (`package.json` at the root, `engine.name: Web`), `project.goal: sell`,
-`modes.automation: autonomous`; stories `story-001` (`Brief MVP feature 2`, Ready) and
-`story-002` (`Brief MVP feature 4`, Ready)
+**Fixture：** 没有 `design/game-brief.md`；存在 `design/gdd/combat.md`
 
-**Input:** `/cut`
+**输入：** `/cut`
 
-**Expected behavior:**
-1. Runs `timeout 900 npm run smoke`; a failure becomes a polish row
-2. Asks nothing; writes the polish list with `cut-apply.sh --polish`
-3. Reports the proposed cuts and that the dates wait for the person; nothing is committed
+**预期行为：**
+1. `cut-read.sh` 打印 `brief none` 并以 1 退出
+2. 说明 /cut 依据简报的 Features 列表工作，并指明 `/scope-check`；停止
 
-**Assertions:**
-- [ ] No `--cut` or `--dates` is passed
-- [ ] No commit is made
+**断言：**
+- [ ] 不写入任何内容，也不询问任何内容
 
 ---
 
-### Case 8: A cut item with a story, and bring it back
+### 用例 6：过期记录
 
-**Fixture:** as Case 7 with `modes.automation: collaborative`
+**Fixture：** 同用例 1，但 `prototypes/drowned-tower/config.js` 在记录之后被修改
 
-**Input:** `/cut`, pick item 2; later "bring back Ghost companion"
+**输入：** `/cut`
 
-**Expected behavior:**
-1. `cut-apply.sh --cut 2` moves the item; `story-001`'s Status becomes
-   `Blocked — BLOCKED: cut by /cut <date>: <reason>` and its Requirement
-   `Brief Out of scope: Ghost companion`; `story-002` becomes `Brief MVP feature 3`
-2. The commit includes both stories
-3. "Bring back" runs `cut-apply.sh --back "Ghost companion" not_yet`: the item is the last
-   Features item, `story-001` points at its new number and is Ready again
+**预期行为：**
+1. `cut-read.sh` 显示 `record ... stale prototypes/drowned-tower/config.js`
+2. 运行一次检查（`one-shot-check.sh`，然后 `--record`）且不修复任何内容；再次运行 `cut-read.sh`
+3. 打磨行来自新记录
 
-**Assertions:**
-- [ ] No story file is deleted
-- [ ] The renumbered story is named on the Writes line
+**断言：**
+- [ ] 不更改任何游戏文件
 
 ---
 
-## Protocol Compliance
+### 用例 7：带故事的项目，autonomous 模式
 
-- [ ] Shows the proposals, polish rows and dates on one screen before asking the pick
-- [ ] Names every file on the Writes line before writing, and writes nothing before the pick
-- [ ] Asks with the question tool, multi-select; without one, lists the options numbered and ends the turn; a skipped or dismissed question is asked again in plain text
-- [ ] Commits only the `wrote` paths in one commit, the pick being the commit instruction; with no git, says "Not committed"
-- [ ] In `autonomous`, writes the polish list only, leaves cuts and dates in the report, and commits nothing
-- [ ] Writes `project.goal` only when the person changes it on the screen
-- [ ] Ends with the next step: build what is left before the freeze (`/create-stories` in a project) and work down the polish list
+**Fixture：** 一个已成长的项目（根目录有 `package.json`，`engine.name: Web`），`project.goal: sell`，`modes.automation: autonomous`；故事 `story-001`（`Brief MVP feature 2`，Ready）和 `story-002`（`Brief MVP feature 4`，Ready）
+
+**输入：** `/cut`
+
+**预期行为：**
+1. 运行 `timeout 900 npm run smoke`；失败会成为一条打磨行
+2. 不询问任何内容；用 `cut-apply.sh --polish` 写入打磨清单
+3. 报告提议的删减项以及日期等待人处理；不提交任何内容
+
+**断言：**
+- [ ] 不传入 `--cut` 或 `--dates`
+- [ ] 不进行提交
+
+---
+
+### 用例 8：带故事的删减条目，以及将其恢复
+
+**Fixture：** 同用例 7，但 `modes.automation: collaborative`
+
+**输入：** `/cut`，选择条目 2；之后 "bring back Ghost companion"
+
+**预期行为：**
+1. `cut-apply.sh --cut 2` 移动该条目；`story-001` 的 Status 变为 `Blocked — BLOCKED: cut by /cut <date>: <reason>`，其 Requirement 变为 `Brief Out of scope: Ghost companion`；`story-002` 变为 `Brief MVP feature 3`
+2. 提交包含两个故事
+3. "Bring back" 运行 `cut-apply.sh --back "Ghost companion" not_yet`：该条目成为最后一个 Features 条目，`story-001` 指向其新编号并重新变为 Ready
+
+**断言：**
+- [ ] 不删除任何故事文件
+- [ ] 重新编号的故事在 Writes 行上被点名
+
+---
+
+## 协议合规性
+
+- [ ] 在询问选择之前，在一个屏幕上显示提案、打磨行和日期
+- [ ] 在写入之前于 Writes 行上列出每个文件，且在选择之前不写入任何内容
+- [ ] 使用 question 工具询问，支持多选；没有该工具时，列出带编号的选项并结束本轮；被跳过或关闭的问题以纯文本再次询问
+- [ ] 仅对 `wrote` 路径做一次提交，选择即为提交指令；没有 git 时，说明 "Not committed"
+- [ ] 在 `autonomous` 模式下，只写入打磨清单，将删减和日期留在报告中，且不提交任何内容
+- [ ] 仅当人在屏幕上更改时才写入 `project.goal`
+- [ ] 以下一步结束：在冻结前构建剩余内容（项目中用 `/create-stories`）并逐项处理打磨清单

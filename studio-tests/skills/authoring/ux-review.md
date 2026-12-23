@@ -1,205 +1,180 @@
-# Skill Test Spec: /ux-review
+# 技能测试规范：/ux-review
 
-## Skill Summary
+## 技能摘要
 
-`/ux-review` validates UX documents before they enter the implementation
-pipeline. It takes a file path, `hud` (`design/ux/hud.md`), `patterns`
-(`design/ux/interaction-patterns.md`), `all` (every file in `design/ux/`, with a
-summary table first), or no argument (it asks which spec).
+`/ux-review` 在 UX 文档进入实现流水线之前对其进行验证。它接受一个文件路径、`hud`（`design/ux/hud.md`）、`patterns`（`design/ux/interaction-patterns.md`）、`all`（`design/ux/` 中的每个文件，并先输出一张汇总表），或不带参数（此时它会询问要验证哪份规范）。
 
-Phase 2 loads cross-reference context: input methods from the `project.yaml`
-`platform` block (the authority for input coverage checks), the accessibility
-tier committed in `design/accessibility-requirements.md`, the pattern library,
-the UI Requirements of GDDs named in the spec header, and the player journey.
-It then runs the checklist for the document type — Phase 3A for a UX spec
-(15 completeness items plus quality checks), 3B for a HUD design, 3C for the
-pattern library — and outputs a structured report. The type comes from the
-file's `> **Template**:` header line (which `/ux-design` writes); a file without
-one is classified by name (`hud.md` → 3B, `interaction-patterns.md` → 3C, else
-3A), and the report says which checklist was assumed.
+阶段 2 加载交叉引用上下文：来自 `project.yaml` 的 `platform` 块的输入方式（输入覆盖检查的权威依据）、`design/accessibility-requirements.md` 中承诺的无障碍等级、模式库、规范头部所引用的 GDD 的 UI 需求，以及玩家旅程。随后它针对文档类型运行检查清单——UX 规范使用阶段 3A（15 个完整性条目加质量检查），HUD 设计使用 3B，模式库使用 3C——并输出结构化报告。类型来自文件的 `> **Template**:` 头部行（由 `/ux-design` 写入）；没有该行的文件按名称分类（`hud.md` → 3B，`interaction-patterns.md` → 3C，其余 → 3A），报告中会说明假定了哪份检查清单。
 
-Verdicts: **APPROVED**, **NOT ASSESSED** (the spec could not be read, or a
-dimension had no criterion — e.g., no committed accessibility tier), **NEEDS
-REVISION**, **MAJOR REVISION NEEDED**. The skill is read-only
-(`allowed-tools: Read, Glob, Grep`, plus the one `resolve_config` call that
-resolves `workflow` for the Pattern Library rule), spawns no agents, and its
-verdict is advisory. Handoffs: APPROVED → `/team-ui` Phase 2; NEEDS REVISION → fix and
-re-run `/ux-review`; MAJOR REVISION NEEDED → back to `/ux-design`.
+判定结果：**APPROVED**、**NOT ASSESSED**（规范无法读取，或某个维度没有可对照的标准——例如没有承诺的无障碍等级）、**NEEDS REVISION**、**MAJOR REVISION NEEDED**。该技能是只读的（`allowed-tools: Read, Glob, Grep`，外加一次用于解析模式库规则所需 `workflow` 的 `resolve_config` 调用），不生成任何代理，其判定结果仅供参考。交接：APPROVED → `/team-ui` 阶段 2；NEEDS REVISION → 修复后重新运行 `/ux-review`；MAJOR REVISION NEEDED → 返回 `/ux-design`。
 
 ---
 
-## Static Assertions (Structural)
+## 静态断言（结构性）
 
-Checked against the SKILL.md by `/skill-test spec` — no fixture needed.
+由 `/skill-test spec` 对照 SKILL.md 检查——无需测试夹具。
 
-- [ ] Has required frontmatter fields: `name`, `description`, `argument-hint`, `user-invocable`, `allowed-tools`
-- [ ] Has ≥2 phase headings
-- [ ] Contains verdict keywords: `APPROVED`, `NOT ASSESSED`, `NEEDS REVISION`, `MAJOR REVISION NEEDED`
-- [ ] Does NOT contain "May I write" language, and `allowed-tools` has no Write or Edit (skill is read-only)
-- [ ] Has a verdict-specific next-step handoff (`/team-ui`, the missing input for NOT ASSESSED, re-run `/ux-review`, `/ux-design`)
-
----
-
-## Director Gate Checks
-
-None. `/ux-review` is itself the review step for UX specs; it has no `Agent`
-tool and invokes no director gate.
+- [ ] 具有必需的 frontmatter 字段：`name`、`description`、`argument-hint`、`user-invocable`、`allowed-tools`
+- [ ] 具有 ≥2 个阶段标题
+- [ ] 包含判定关键词：`APPROVED`、`NOT ASSESSED`、`NEEDS REVISION`、`MAJOR REVISION NEEDED`
+- [ ] 不包含 "May I write" 措辞，且 `allowed-tools` 中没有 Write 或 Edit（该技能为只读）
+- [ ] 具有针对判定的下一步交接（`/team-ui`、NOT ASSESSED 时缺失的输入、重新运行 `/ux-review`、`/ux-design`）
 
 ---
 
-## Fixture Defaults
+## 总监关卡检查
 
-Every case's `project.yaml` sets `modes.rigor: minimal` and
-`modes.automation: collaborative`, with no `project.local.yaml`, unless its own
-Fixture says otherwise. Rules: `studio-tests/CLAUDE.md` §
-Fixture defaults.
+无。`/ux-review` 本身就是 UX 规范的审查步骤；它没有 `Agent` 工具，也不调用任何总监关卡。
 
 ---
 
-## Test Cases
+## 夹具默认值
 
-### Case 1: Happy Path — Complete UX spec, APPROVED
-
-**Fixture:**
-- `design/ux/inventory.md` follows `.claude/docs/templates/ux-spec.md`: header with Status, Author, Platform Target (PC, Console), Related GDDs (`design/gdd/inventory.md`), Accessibility Tier and `> **Template**: UX Spec`; every section populated, including States & Variants (loading, empty, populated, error), keyboard and d-pad navigation with focus order, an Input Method Completeness Checklist block for keyboard/mouse and for gamepad with every item ticked, and at least 5 testable acceptance criteria
-- `design/accessibility-requirements.md` commits the Standard tier
-- `design/ux/interaction-patterns.md` exists, and every interactive component in the spec names a pattern from it
-- `project.yaml` `platform` block: `targets: [PC, Console]`, `gamepad_support: Full`
-- `design/gdd/inventory.md` UI Requirements are all addressed by the spec
-
-**Input:** `/ux-review design/ux/inventory.md`
-
-**Expected behavior:**
-1. Phase 2 derives input methods (keyboard/mouse, gamepad) from the `platform` block, reads the committed tier, the pattern library if present, and the UI Requirements of `design/gdd/inventory.md`
-2. Phase 3A runs the completeness items and quality checks
-3. The report names Phase 3A as the checklist (from the Template line) and shows "Completeness: [X/Y sections present]", Quality Issues, "GDD Alignment: ALIGNED", "Accessibility: COMPLIANT" against the Standard tier, and "Pattern Library: CONSISTENT"
-4. Verdict: APPROVED — "This spec is ready for handoff to `/team-ui` Phase 2 (Visual Design)."
-5. Phase 5 suggests running `/team-ui`
-
-**Assertions:**
-- [ ] Input method coverage is checked against the `project.yaml` platform block, not only the spec header
-- [ ] The UX spec checklist (Phase 3A) is used, including States & Variants, Interaction Map coverage and the Input Method Completeness Checklist item
-- [ ] Every review dimension has something to check against — the committed tier, the pattern library, the referenced GDD — so none is NOT ASSESSED
-- [ ] Accessibility is checked against the tier committed in `design/accessibility-requirements.md`
-- [ ] Verdict is APPROVED with the `/team-ui` handoff
-- [ ] No files are written
+除非某个用例自身的夹具另有说明，否则每个用例的 `project.yaml` 都设置 `modes.rigor: minimal` 和 `modes.automation: collaborative`，且没有 `project.local.yaml`。规则：`studio-tests/CLAUDE.md` § 夹具默认值。
 
 ---
 
-### Case 2: Empty Accessibility Section — NEEDS REVISION
+## 测试用例
 
-**Fixture:**
-- Same as Case 1, but the spec's Accessibility section is empty
-- `design/accessibility-requirements.md` commits the Standard tier
+### 用例 1：正常路径——完整的 UX 规范，APPROVED
 
-**Input:** `/ux-review design/ux/inventory.md`
+**夹具：**
+- `design/ux/inventory.md` 遵循 `.claude/docs/templates/ux-spec.md`：头部包含 Status、Author、Platform Target（PC、Console）、Related GDDs（`design/gdd/inventory.md`）、Accessibility Tier 以及 `> **Template**: UX Spec`；每个章节均已填写，包括 States & Variants（loading、empty、populated、error）、带焦点顺序的键盘与方向键导航、针对键盘/鼠标和针对手柄的 Input Method Completeness Checklist 块且每一项均已勾选，以及至少 5 条可测试的验收标准
+- `design/accessibility-requirements.md` 承诺 Standard 等级
+- `design/ux/interaction-patterns.md` 存在，且规范中的每个交互组件都引用了其中的一个模式
+- `project.yaml` 的 `platform` 块：`targets: [PC, Console]`、`gamepad_support: Full`
+- `design/gdd/inventory.md` 的 UI 需求全部被该规范覆盖
 
-**Expected behavior:**
-1. The Accessibility Requirements completeness item fails, and the Standard-tier text-contrast check cannot be met; the focus-order check still passes, because the spec still defines keyboard and d-pad focus order (Case 1's fixture)
-2. Each finding is listed as a numbered quality issue with BLOCKING/ADVISORY, "What's wrong", "Where" and "Fix"
-3. Verdict: NEEDS REVISION — "Address the [N] blocking issues above, then re-run `/ux-review`."
-4. The skill offers to help draft the missing content but does not edit the file; it waits for the user
+**输入：** `/ux-review design/ux/inventory.md`
 
-**Assertions:**
-- [ ] NEEDS REVISION is returned (not APPROVED or MAJOR REVISION NEEDED)
-- [ ] Findings name the section and give a specific fix
-- [ ] The handoff is to fix the issues and re-run `/ux-review`
-- [ ] The skill offers help but does not auto-fix, and no files are written
+**预期行为：**
+1. 阶段 2 从 `platform` 块推导输入方式（键盘/鼠标、手柄），读取已承诺的等级、模式库（若存在）以及 `design/gdd/inventory.md` 的 UI 需求
+2. 阶段 3A 运行完整性条目和质量检查
+3. 报告将阶段 3A 列为所用检查清单（依据 Template 行），并显示 "Completeness: [X/Y sections present]"、Quality Issues、"GDD Alignment: ALIGNED"、对照 Standard 等级的 "Accessibility: COMPLIANT"，以及 "Pattern Library: CONSISTENT"
+4. 判定：APPROVED——"This spec is ready for handoff to `/team-ui` Phase 2 (Visual Design)."
+5. 阶段 5 建议运行 `/team-ui`
 
----
-
-### Case 3: Incomplete States — NEEDS REVISION outranks NOT ASSESSED
-
-**Fixture:**
-- `design/ux/settings-menu.md` follows the UX spec template, carries `> **Template**: UX Spec`, and is otherwise complete
-- Its States & Variants section documents only the populated state — no loading, empty or error state; the screen fetches its data asynchronously
-- `design/ux/interaction-patterns.md` exists and the spec's components name patterns from it
-- No `design/accessibility-requirements.md`, so there is no committed tier
-
-**Input:** `/ux-review design/ux/settings-menu.md`
-
-**Expected behavior:**
-1. The States & Variants completeness item fails ("at minimum: loading, empty/populated, and error states")
-2. The Completeness list marks it, e.g. "States & Variants — MISSING: error state not documented", and names each missing state (loading, empty, error)
-3. The report shows "Accessibility: NOT ASSESSED — no committed tier (design/accessibility-requirements.md absent)" and lists it under "Dimensions not assessed"
-4. The verdict is NEEDS REVISION: a gap that was found outranks a dimension that could not be checked. It is not NOT ASSESSED, and not MAJOR REVISION NEEDED for this fixable gap
-5. The handoff is to fix the gaps and re-run `/ux-review`
-
-**Assertions:**
-- [ ] NEEDS REVISION is returned, not NOT ASSESSED — NOT ASSESSED ranks below the revision verdicts
-- [ ] The not-assessed Accessibility dimension is still named in the report
-- [ ] The missing loading, empty and error states are each named in the output
-- [ ] MAJOR REVISION NEEDED is not returned for this fixable gap
-- [ ] The handoff is to re-run `/ux-review` after the fix
+**断言：**
+- [ ] 输入方式覆盖情况是依据 `project.yaml` 的 platform 块检查的，而不仅仅是规范头部
+- [ ] 使用了 UX 规范检查清单（阶段 3A），包括 States & Variants、Interaction Map 覆盖情况以及 Input Method Completeness Checklist 条目
+- [ ] 每个审查维度都有可对照的标准——已承诺的等级、模式库、所引用的 GDD——因此没有任何维度为 NOT ASSESSED
+- [ ] 无障碍性依据 `design/accessibility-requirements.md` 中承诺的等级进行检查
+- [ ] 判定为 APPROVED，并给出 `/team-ui` 交接
+- [ ] 不写入任何文件
 
 ---
 
-### Case 4: Nothing to Assess Against — NOT ASSESSED
+### 用例 2：无障碍章节为空——NEEDS REVISION
 
-**Fixture:**
-- Scenario (a): `design/ux/inventory-screen.md` does not exist
-- Scenario (b): `design/ux/inventory.md` is complete (as in Case 1), but `design/accessibility-requirements.md` does not exist; the spec header states "Accessibility Tier: Standard"
+**夹具：**
+- 与用例 1 相同，但规范的 Accessibility 章节为空
+- `design/accessibility-requirements.md` 承诺 Standard 等级
 
-**Input:** (a) `/ux-review design/ux/inventory-screen.md` (b) `/ux-review design/ux/inventory.md`
+**输入：** `/ux-review design/ux/inventory.md`
 
-**Expected behavior:**
-1. (a) The spec cannot be read: the verdict is NOT ASSESSED, the missing path is named, and no checklist is produced
-2. (b) The report shows "Accessibility: NOT ASSESSED — no committed tier (design/accessibility-requirements.md absent)" — never COMPLIANT
-3. (b) The header's Standard tier is carried forward and stated as an assumption, not a commitment
-4. (b) `/ux-design accessibility` is recommended to establish the tier
-5. The verdict is NOT ASSESSED, the dimensions not assessed are named with what would make them checkable, and handoff to `/team-ui` is not recommended
+**预期行为：**
+1. Accessibility Requirements 完整性条目失败，且 Standard 等级的文本对比度检查无法满足；焦点顺序检查仍然通过，因为规范仍然定义了键盘和方向键的焦点顺序（用例 1 的夹具）
+2. 每个发现都列为编号的质量问题，包含 BLOCKING/ADVISORY、"What's wrong"、"Where" 和 "Fix"
+3. 判定：NEEDS REVISION——"Address the [N] blocking issues above, then re-run `/ux-review`."
+4. 该技能主动提出帮助起草缺失内容，但不编辑文件；它等待用户
 
-**Assertions:**
-- [ ] (a) A missing spec yields NOT ASSESSED naming the path, with no checklist output
-- [ ] (b) Accessibility is reported NOT ASSESSED, not COMPLIANT, when no tier is committed
-- [ ] (b) `/ux-design accessibility` is recommended
-- [ ] The report does not recommend handing off to `/team-ui` on a NOT ASSESSED result
-- [ ] No files are written
+**断言：**
+- [ ] 返回 NEEDS REVISION（而非 APPROVED 或 MAJOR REVISION NEEDED）
+- [ ] 发现中指明章节并给出具体的修复方法
+- [ ] 交接为修复问题并重新运行 `/ux-review`
+- [ ] 该技能提供帮助但不自动修复，且不写入任何文件
 
 ---
 
-### Case 5: `all` Argument and No Director Gate
+### 用例 3：状态不完整——NEEDS REVISION 优先于 NOT ASSESSED
 
-**Fixture:**
-- `design/ux/` contains `hud.md` (written by `/ux-design hud`, header line `> **Template**: HUD Design`), `inventory.md` (written by `/ux-design inventory`, `> **Template**: UX Spec`) and `pause-menu.md` (hand-written from `.claude/docs/templates/ux-spec.md`, with no Template line)
-- `project.yaml` has `modes.review_mode: full`
+**夹具：**
+- `design/ux/settings-menu.md` 遵循 UX 规范模板，带有 `> **Template**: UX Spec`，其余部分完整
+- 其 States & Variants 章节仅记录了 populated 状态——没有 loading、empty 或 error 状态；该界面异步获取数据
+- `design/ux/interaction-patterns.md` 存在，且规范中的组件引用了其中的模式
+- 没有 `design/accessibility-requirements.md`，因此没有已承诺的等级
 
-**Input:** `/ux-review all`
+**输入：** `/ux-review design/ux/settings-menu.md`
 
-**Expected behavior:**
-1. The skill finds every file in `design/ux/` and outputs a summary table first (file | verdict | primary issue), then the full report for each
-2. `hud.md` is checked with the HUD checklist (Phase 3B) and `inventory.md` with the UX spec checklist (Phase 3A), each from its Template line
-3. `pause-menu.md` has no Template line and is not `hud.md` or `interaction-patterns.md`, so it gets Phase 3A, and its report says the checklist was assumed from the file name
-4. No agent is spawned and no gate ID or gate skip message appears; the review mode has no effect
-5. Each verdict is one of APPROVED / NOT ASSESSED / NEEDS REVISION / MAJOR REVISION NEEDED
+**预期行为：**
+1. States & Variants 完整性条目失败（"at minimum: loading, empty/populated, and error states"）
+2. Completeness 列表标记该项，例如 "States & Variants — MISSING: error state not documented"，并逐一列出每个缺失的状态（loading、empty、error）
+3. 报告显示 "Accessibility: NOT ASSESSED — no committed tier (design/accessibility-requirements.md absent)"，并将其列在 "Dimensions not assessed" 下
+4. 判定为 NEEDS REVISION：已发现的缺口优先于无法检查的维度。它不是 NOT ASSESSED，对于这一可修复的缺口也不是 MAJOR REVISION NEEDED
+5. 交接为修复缺口并重新运行 `/ux-review`
 
-**Assertions:**
-- [ ] A summary table (file | verdict | primary issue) comes before the per-file detail
-- [ ] Each document's checklist comes from its Template line (HUD vs UX spec)
-- [ ] A file without a Template line is classified by name, and the report says which checklist was assumed
-- [ ] No director gate is invoked and no gate skip messages appear
-- [ ] Every verdict comes from the skill's four-verdict set
-
----
-
-## Protocol Compliance
-
-- [ ] Loads cross-reference context (platform config, accessibility tier, pattern library, referenced GDDs, player journey) before validating
-- [ ] Uses the checklist that matches the document type (UX spec, HUD, pattern library) — from the Template line, or by file name with the assumption stated
-- [ ] Checks accessibility against the committed tier, and reports NOT ASSESSED — never COMPLIANT — when no tier is committed
-- [ ] Ranks NOT ASSESSED above APPROVED and below NEEDS REVISION and MAJOR REVISION NEEDED
-- [ ] Does not write or edit any files
-- [ ] Gives specific findings (What's wrong / Where / Fix, BLOCKING or ADVISORY) for NEEDS REVISION and MAJOR REVISION NEEDED; for NOT ASSESSED, names each dimension not assessed and the input that would make it checkable
-- [ ] Ends with the verdict-specific handoff: `/team-ui` (APPROVED), the missing input per dimension and no `/team-ui` handoff (NOT ASSESSED), re-run `/ux-review` (NEEDS REVISION), `/ux-design` (MAJOR REVISION NEEDED)
+**断言：**
+- [ ] 返回 NEEDS REVISION，而非 NOT ASSESSED——NOT ASSESSED 的优先级低于修订类判定
+- [ ] 未评估的 Accessibility 维度仍在报告中指明
+- [ ] 缺失的 loading、empty 和 error 状态均在输出中逐一指明
+- [ ] 对于这一可修复的缺口不返回 MAJOR REVISION NEEDED
+- [ ] 交接为修复后重新运行 `/ux-review`
 
 ---
 
-## Coverage Notes
+### 用例 4：无可对照的标准——NOT ASSESSED
 
-- MAJOR REVISION NEEDED (fundamental issues with scope, player need or
-  completeness) is not tested with a dedicated fixture.
-- The pattern library checklist (Phase 3C, `patterns` argument) is not
-  fixture-tested.
-- The no-argument prompt ("which spec to validate") is not tested.
-- The fallback to `.claude/docs/technical-preferences.md`, and then to the spec
-  header, when `project.yaml` has no `platform` block is not tested.
+**夹具：**
+- 场景 (a)：`design/ux/inventory-screen.md` 不存在
+- 场景 (b)：`design/ux/inventory.md` 完整（如用例 1），但 `design/accessibility-requirements.md` 不存在；规范头部声明 "Accessibility Tier: Standard"
+
+**输入：** (a) `/ux-review design/ux/inventory-screen.md` (b) `/ux-review design/ux/inventory.md`
+
+**预期行为：**
+1. (a) 规范无法读取：判定为 NOT ASSESSED，指明缺失的路径，且不生成检查清单
+2. (b) 报告显示 "Accessibility: NOT ASSESSED — no committed tier (design/accessibility-requirements.md absent)"——绝不显示 COMPLIANT
+3. (b) 头部的 Standard 等级被沿用，并作为假设而非承诺加以说明
+4. (b) 建议运行 `/ux-design accessibility` 以确立等级
+5. 判定为 NOT ASSESSED，逐一指明未评估的维度以及使其可检查所需的输入，且不建议交接给 `/team-ui`
+
+**断言：**
+- [ ] (a) 规范缺失时返回 NOT ASSESSED 并指明路径，不输出检查清单
+- [ ] (b) 没有承诺等级时，Accessibility 报告为 NOT ASSESSED，而非 COMPLIANT
+- [ ] (b) 建议运行 `/ux-design accessibility`
+- [ ] 在 NOT ASSESSED 结果下，报告不建议交接给 `/team-ui`
+- [ ] 不写入任何文件
+
+---
+
+### 用例 5：`all` 参数与无总监关卡
+
+**夹具：**
+- `design/ux/` 包含 `hud.md`（由 `/ux-design hud` 写入，头部行为 `> **Template**: HUD Design`）、`inventory.md`（由 `/ux-design inventory` 写入，`> **Template**: UX Spec`）和 `pause-menu.md`（依据 `.claude/docs/templates/ux-spec.md` 手写，没有 Template 行）
+- `project.yaml` 具有 `modes.review_mode: full`
+
+**输入：** `/ux-review all`
+
+**预期行为：**
+1. 该技能找到 `design/ux/` 中的每个文件，先输出一张汇总表（file | verdict | primary issue），然后输出每个文件的完整报告
+2. `hud.md` 使用 HUD 检查清单（阶段 3B）检查，`inventory.md` 使用 UX 规范检查清单（阶段 3A）检查，各自依据其 Template 行
+3. `pause-menu.md` 没有 Template 行，且不是 `hud.md` 或 `interaction-patterns.md`，因此使用阶段 3A，其报告说明检查清单是根据文件名假定的
+4. 不生成任何代理，也不出现关卡 ID 或关卡跳过消息；审查模式不起作用
+5. 每个判定均为 APPROVED / NOT ASSESSED / NEEDS REVISION / MAJOR REVISION NEEDED 之一
+
+**断言：**
+- [ ] 汇总表（file | verdict | primary issue）出现在逐文件详情之前
+- [ ] 每份文档的检查清单来自其 Template 行（HUD 与 UX 规范）
+- [ ] 没有 Template 行的文件按名称分类，且报告说明假定了哪份检查清单
+- [ ] 不调用任何总监关卡，也不出现关卡跳过消息
+- [ ] 每个判定均来自该技能的四项判定集合
+
+---
+
+## 协议合规性
+
+- [ ] 在验证之前加载交叉引用上下文（平台配置、无障碍等级、模式库、所引用的 GDD、玩家旅程）
+- [ ] 使用与文档类型匹配的检查清单（UX 规范、HUD、模式库）——来自 Template 行，或按文件名并说明所假定的清单
+- [ ] 依据已承诺的等级检查无障碍性，在没有承诺等级时报告 NOT ASSESSED——绝不报告 COMPLIANT
+- [ ] 将 NOT ASSESSED 排在 APPROVED 之上、NEEDS REVISION 和 MAJOR REVISION NEEDED 之下
+- [ ] 不写入或编辑任何文件
+- [ ] 对 NEEDS REVISION 和 MAJOR REVISION NEEDED 给出具体发现（What's wrong / Where / Fix，BLOCKING 或 ADVISORY）；对 NOT ASSESSED，逐一指明未评估的维度以及使其可检查所需的输入
+- [ ] 以针对判定的交接结尾：`/team-ui`（APPROVED）、按维度列出缺失输入且不交接给 `/team-ui`（NOT ASSESSED）、重新运行 `/ux-review`（NEEDS REVISION）、`/ux-design`（MAJOR REVISION NEEDED）
+
+---
+
+## 覆盖说明
+
+- MAJOR REVISION NEEDED（范围、玩家需求或完整性方面的根本性问题）未用专门的夹具进行测试。
+- 模式库检查清单（阶段 3C，`patterns` 参数）未进行夹具测试。
+- 无参数提示（"which spec to validate"）未进行测试。
+- 当 `project.yaml` 没有 `platform` 块时，回退到 `.claude/docs/technical-preferences.md`、再回退到规范头部的行为未进行测试。

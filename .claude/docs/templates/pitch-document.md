@@ -1,144 +1,130 @@
-# Game Pitch: [Title]
+# 游戏提案：[标题]
 
-*Version: [Draft Number]*
-*Date: [Date]*
-
----
-
-## The Hook
-
-> [One powerful sentence. If someone reads nothing else, this should make them
-> curious.]
+*版本：[草稿编号]*
+*日期：[日期]*
 
 ---
 
-## What Is It?
+## 核心卖点
 
-[2-3 sentences expanding the hook into a clear picture. Genre, setting, core
-mechanic, and what makes it special.]
-
----
-
-## Why Now?
-
-[Why is this the right game at the right time? Market trends, audience gaps,
-technology enablers, cultural relevance. Each market claim names its source (a
-link, a report, a store page) or says "not researched": a trend or a number
-from memory is stale or invented.]
+> [一句有力的话。如果读者只读这一句，它也应该能勾起他们的好奇心。]
 
 ---
 
-## Target Audience
+## 这是什么？
 
-**Primary**: [Who is the core audience? Be specific — not "gamers" but
-"roguelike fans who enjoy build-crafting and short sessions"]
-
-**Secondary**: [Adjacent audience who would also enjoy this]
-
-**Comparable sales**: [A range from the Comparable Titles below, with their
-sources: e.g. "similar games sold 20k-150k copies on Steam". Or "not researched".
-No total-market (TAM) figure: it says nothing about what this game will sell.]
+[用 2-3 句话将核心卖点展开为一幅清晰的图景。类型、设定、核心机制，以及它特别之处。]
 
 ---
 
-## Comparable Titles
+## 为什么是现在？
 
-| Title | Similarity | Our Differentiation | Commercial Performance |
+[为什么这款游戏适合在此时推出？市场趋势、受众空白、技术推动因素、文化相关性。每一条市场论断都要注明来源（链接、报告、商店页面），或写明“未调研”：凭记忆写出的趋势或数字要么过时，要么是编造的。]
+
+---
+
+## 目标受众
+
+**主要受众**：[谁是核心受众？要具体——不是“玩家”，而是“喜欢构筑搭配和短时游戏的 roguelike 爱好者”]
+
+**次要受众**：[同样会喜欢这款游戏的相邻受众]
+
+**可比销量**：[来自下方可比作品的区间，并注明来源：例如“类似游戏在 Steam 上售出 2 万至 15 万份”。或写“未调研”。不要给出整体市场（TAM）数字：它无法说明这款游戏能卖出多少。]
+
+---
+
+## 可比作品
+
+| 作品 | 相似之处 | 我们的差异化 | 商业表现 |
 | ---- | ---- | ---- | ---- |
-| [Game 1] | [What's similar] | [What's different/better] | [Units or revenue, with its source, or "not researched"] |
-| [Game 2] | [What's similar] | [What's different/better] | [Sourced, or "not researched"] |
-| [Game 3] | [What's similar] | [What's different/better] | [Sourced, or "not researched"] |
+| [游戏 1] | [相似之处] | [不同/更好之处] | [销量或收入，并注明来源，或“未调研”] |
+| [游戏 2] | [相似之处] | [不同/更好之处] | [注明来源，或“未调研”] |
+| [游戏 3] | [相似之处] | [不同/更好之处] | [注明来源，或“未调研”] |
 
 ---
 
-## Core Experience
+## 核心体验
 
-### The Player Fantasy
-[What does the player get to BE or DO? The emotional promise.]
+### 玩家幻想
+[玩家能成为什么或做什么？情感承诺是什么？]
 
-### Core Loop (30 seconds)
-[Describe the primary activity]
+### 核心循环（30 秒）
+[描述主要活动]
 
-### Session Flow (30 minutes)
-[What does a typical session look like start to finish?]
+### 单局流程（30 分钟）
+[一局典型的游戏从开始到结束是什么样子？]
 
-### Progression Hook
-[Why do players come back tomorrow?]
-
----
-
-## Key Features
-
-1. **[Feature Name]**: [1-2 sentence description of what it is and why it
-   matters to the player]
-2. **[Feature Name]**: [Description]
-3. **[Feature Name]**: [Description]
-4. **[Feature Name]**: [Description]
-5. **[Feature Name]**: [Description]
+### 进度钩子
+[玩家为什么明天还会回来？]
 
 ---
 
-## Visual Identity
+## 关键特性
 
-[Brief description of the art style, mood, and visual tone. Include reference
-images or mood board link if available.]
-
-**Art Style**: [e.g., "Hand-painted 2D with dynamic lighting, inspired by
-Hollow Knight's atmosphere but with warmer colors"]
-
----
-
-## Audio Identity
-
-[Brief description of the sonic palette and musical direction.]
-
-**Music**: [e.g., "Adaptive orchestral with folk instruments, shifting based
-on biome and combat intensity"]
-
-**SFX**: [e.g., "Crunchy, satisfying impact sounds. Tactile feedback on every
-player action."]
+1. **[特性名称]**：[用 1-2 句话描述它是什么，以及为什么对玩家重要]
+2. **[特性名称]**：[描述]
+3. **[特性名称]**：[描述]
+4. **[特性名称]**：[描述]
+5. **[特性名称]**：[描述]
 
 ---
 
-## Business Model
+## 视觉识别
 
-| Aspect | Plan |
+[简要描述美术风格、氛围和视觉基调。如有可用，请附上参考图片或情绪板链接。]
+
+**美术风格**：[例如，“手绘 2D 搭配动态光照，灵感来自 Hollow Knight 的氛围，但色彩更温暖”]
+
+---
+
+## 音频识别
+
+[简要描述声音调色板和音乐方向。]
+
+**音乐**：[例如，“自适应管弦乐搭配民间乐器，根据生物群系和战斗强度变化”]
+
+**音效**：[例如，“清脆、令人满足的打击音效。玩家的每个动作都有触觉反馈。”]
+
+---
+
+## 商业模式
+
+| 方面 | 计划 |
 | ---- | ---- |
-| **Model** | [Premium $X / F2P / etc.] |
-| **Platforms** | [Steam, Console, Mobile] |
-| **Price Point** | [$X.XX] |
-| **DLC/Expansion Plans** | [Post-launch content strategy] |
-| **Monetization Ethics** | [What we will and won't do] |
+| **模式** | [买断制 $X / 免费游玩 / 等] |
+| **平台** | [Steam、主机、移动端] |
+| **价格点** | [$X.XX] |
+| **DLC/扩展计划** | [上线后内容策略] |
+| **变现伦理** | [我们会做什么，不会做什么] |
 
 ---
 
-## Development Plan
+## 开发计划
 
-| Milestone | Duration | Deliverable |
+| 里程碑 | 时长 | 交付物 |
 | ---- | ---- | ---- |
-| Concept & Pre-production | [X weeks] | Game concept, pillars, vertical slice plan |
-| Vertical Slice | [X weeks] | Playable slice demonstrating core loop |
-| Alpha | [X weeks] | All features in, content placeholder |
-| Beta | [X weeks] | Content complete, polish pass |
-| Launch | [Date] | Release build |
+| 概念与预制作 | [X 周] | 游戏概念、支柱、垂直切片计划 |
+| 垂直切片 | [X 周] | 展示核心循环的可玩切片 |
+| Alpha | [X 周] | 所有特性到位，内容为占位 |
+| Beta | [X 周] | 内容完成，打磨阶段 |
+| 上线 | [日期] | 发布版本 |
 
-**Team Size**: [X people, roles]
-**Engine**: [Godot / Unity / Unreal]
-**Estimated Budget**: [Range if applicable]
+**团队规模**：[X 人，角色]
+**引擎**：[Godot / Unity / Unreal]
+**预估预算**：[如适用，给出区间]
 
 ---
 
-## Risks and Mitigation
+## 风险与缓解
 
-| Risk | Likelihood | Impact | Mitigation |
+| 风险 | 可能性 | 影响 | 缓解措施 |
 | ---- | ---- | ---- | ---- |
-| [Risk 1] | [H/M/L] | [H/M/L] | [How we handle it] |
-| [Risk 2] | [H/M/L] | [H/M/L] | [Mitigation] |
-| [Risk 3] | [H/M/L] | [H/M/L] | [Mitigation] |
+| [风险 1] | [高/中/低] | [高/中/低] | [我们如何应对] |
+| [风险 2] | [高/中/低] | [高/中/低] | [缓解措施] |
+| [风险 3] | [高/中/低] | [高/中/低] | [缓解措施] |
 
 ---
 
-## The Ask
+## 诉求
 
-[What do you need? Funding, publishing deal, team members, feedback? Be
-specific about what you're looking for and what you're offering in return.]
+[你需要什么？资金、发行合作、团队成员、反馈？请具体说明你在寻找什么，以及你能提供什么作为回报。]

@@ -8,16 +8,16 @@ allowed-tools: Skill(project-settings)
 model: sonnet
 ---
 
-# /settings — old name of /project-settings
+# /settings — /project-settings 的旧名称
 
-Several AI tools keep `/settings` for a command of their own, so this skill is now
-`/project-settings`.
+若干 AI 工具为它们自己的命令保留了 `/settings`，因此此技能现在名为
+`/project-settings`。
 
-1. Print this line exactly, as the first line of your reply:
+1. 按原样打印这一行，作为你回复的第一行：
 
    /settings is now /project-settings. Running /project-settings.
 
-2. Run the `project-settings` skill with the Skill tool, passing these arguments unchanged
-   (none, if this is empty): $ARGUMENTS
+2. 使用 Skill 工具运行 `project-settings` 技能，原样传递这些参数
+   （如果此处为空，则不传任何参数）：$ARGUMENTS
 
-Do nothing else here: `/project-settings` does the work.
+此处不要做其他任何事情：`/project-settings` 会完成工作。

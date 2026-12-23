@@ -1,14 +1,12 @@
-# /prototype — Phase 5: Implement
+# /prototype — 阶段 5：实现
 
-> Part of `/prototype`. `SKILL.md` names when to read this file; the settings it
-> resolved and the rules under its later headings still apply here.
+> 属于 `/prototype` 的一部分。`SKILL.md` 说明了何时阅读本文件；它所解析的设置以及其后续标题下的规则在此仍然适用。
 
-## Phase 5: Implement
+## 阶段 5：实现
 
-Ask: "May I create the prototype directory at `prototypes/[concept-name]-concept/`
-and begin implementation?"
+询问：“我可以创建原型目录 `prototypes/[concept-name]-concept/` 并开始实现吗？”
 
-If yes, create the directory. Every file must begin with:
+如果同意，则创建该目录。每个文件都必须以以下内容开头：
 
 ```
 [comment] PROTOTYPE - NOT FOR PRODUCTION
@@ -16,71 +14,43 @@ If yes, create the directory. Every file must begin with:
 [comment] Date: [Current date]
 ```
 
-Write `[comment]` in each file's own comment syntax — `#` in GDScript (`.gd`) and
-Python, `//` in C#, C++ and JavaScript, `--` in Lua, `<!-- … -->` in HTML and
-Markdown. A header in another language's syntax is a parse error, not a label.
-Files that cannot hold a comment (JSON, engine-generated scene and project
-files) are exempt.
+在每个文件自身的注释语法中写入 `[comment]`——GDScript（`.gd`）和 Python 中用 `#`，C#、C++ 和 JavaScript 中用 `//`，Lua 中用 `--`，HTML 和 Markdown 中用 `<!-- … -->`。使用其他语言语法的头部会导致解析错误，而不是标签。无法包含注释的文件（JSON、引擎生成的场景和项目文件）不受此限。
 
-Standards are intentionally relaxed:
+标准被有意放宽：
 
-- Hardcode values freely
-- Use placeholder assets (colored rectangles, debug shapes)
-- Skip error handling entirely
-- Use the simplest approach that works
-- Copy code rather than importing from production
-- No architecture, no patterns, no abstractions
+- 随意硬编码数值
+- 使用占位资源（彩色矩形、调试形状）
+- 完全跳过错误处理
+- 使用能奏效的最简单方法
+- 复制代码，而不是从生产代码中导入
+- 不要架构，不要模式，不要抽象
 
-**Do not add polish.** No menus, no game over screens, no music, no tutorial text
-unless the tutorial IS the mechanic being tested. Every addition beyond the
-hypothesis is waste.
+**不要添加润色。** 不要菜单，不要游戏结束画面，不要音乐，不要教程文本——除非教程本身就是正在测试的机制。任何超出假设的添加都是浪费。
 
-**Playtesting tip:** If you have access to anyone who hasn't seen the game —
-friends, family, strangers online — watching them play without explanation gives
-far better signal than testing it yourself. Watch silently; don't guide them.
-Confusion is data. Ask one question after: "What was confusing?" Not "Did you
-like it?"
+**试玩测试提示：** 如果你能接触到任何没见过这款游戏的人——朋友、家人、网上的陌生人——观察他们在没有解释的情况下游玩，能提供比你自己测试好得多的信号。安静地观察；不要引导他们。困惑就是数据。之后只问一个问题：“哪里让你感到困惑？”而不是“你喜欢它吗？”
 
-**No external testers available?** Use rotation: if you built system A, you're a
-naive tester for system B. In a two-person team this works well. Solo developer?
-Step away for 2-3 days before playing fresh — you won't have perfect first-impression
-signal, but you'll surface the worst blockers. Another option: play your own
-prototype as a speedrun (force yourself through it in 5 minutes without stopping
-to fix things) — the friction you feel is what strangers will hit.
+**没有外部测试者？** 使用轮换：如果你构建了系统 A，那么你就是系统 B 的天真测试者。在两人团队中这效果很好。单人开发者？先离开 2-3 天，再以全新的状态游玩——你无法获得完美的第一印象信号，但你会暴露出最严重的阻碍。另一个选择：把自己的原型当作速通来玩（强迫自己在 5 分钟内通关，不停下来修东西）——你感受到的摩擦就是陌生人会遇到的。
 
-**Want more granular UX data?** Ask the tester to **think aloud** as they play —
-narrate their thoughts in real time: "I'm pressing space... nothing happened... is
-that the jump key?" This surfaces confusion the moment it happens rather than
-waiting for a post-play debrief. Best for UI/UX and onboarding clarity. Silent
-observation is still better for testing raw feel; think-aloud changes how people
-play slightly but gives much richer data about why they're confused.
+**想要更细粒度的 UX 数据？** 请测试者在游玩时**出声思考**——实时叙述他们的想法：“我在按空格……什么都没发生……那是跳跃键吗？”这能在困惑发生的瞬间暴露出来，而不是等到游玩后的复盘。最适合 UI/UX 和引导清晰度。对于测试原始手感，安静观察仍然更好；出声思考会稍微改变人们的游玩方式，但能提供关于他们为何困惑的更丰富数据。
 
-**Testing AI, NPC, or complex system behavior before writing the code?** Use the
-**Wizard of Oz** technique: one person plays normally while a second person secretly
-controls the NPC, enemy, or system behavior in real time — making the decisions a
-human would make, not an algorithm. The player believes it's automated. This lets
-you validate whether your AI design *feels right* before writing a single line of
-pathfinding or decision tree code. When you observe what responses the human
-controller naturally produces, you learn exactly what the AI needs to do.
+**在编写代码之前测试 AI、NPC 或复杂系统行为？** 使用**绿野仙踪**技术：一个人正常游玩，另一个人秘密地实时控制 NPC、敌人或系统行为——做出人类会做的决定，而不是算法。玩家相信这是自动化的。这让你在编写一行寻路或决策树代码之前，就能验证你的 AI 设计是否*感觉正确*。当你观察人类控制者自然产生的反应时，你就能确切了解 AI 需要做什么。
 
-### Engine path: multi-turn loop
+### 引擎路径：多轮循环
 
-After writing the initial code:
+在编写初始代码之后：
 
-> "The prototype files are written. Run the project in your engine now.
-> If there are errors, paste them here and I'll fix them. If it runs,
-> describe what you see and whether it feels like it's answering the question."
+> “原型文件已写好。现在在你的引擎中运行项目。
+> 如果有错误，请粘贴到这里，我来修复。如果能运行，
+> 请描述你看到的内容，以及它是否感觉在回答那个问题。”
 
-Iterate until the prototype is playable. Each loop:
-1. User runs → reports errors or observations
-2. You fix errors or adjust the mechanic
-3. Repeat until playable or sunk cost rule triggers
+迭代直到原型可玩。每一轮：
+1. 用户运行 → 报告错误或观察结果
+2. 你修复错误或调整机制
+3. 重复直到可玩，或触发沉没成本规则
 
-### Paper path: document + log
+### 纸面路径：文档 + 日志
 
-Write `prototypes/[concept-name]-concept/rules.md` (the game rules) and
-`prototypes/[concept-name]-concept/play-log.md` (a simulated session walking
-through one complete play cycle step by step with dice rolls, decisions, and
-outcomes narrated).
+编写 `prototypes/[concept-name]-concept/rules.md`（游戏规则）和
+`prototypes/[concept-name]-concept/play-log.md`（一个模拟会话，逐步走完一个完整的游玩循环，叙述骰子掷出、决策和结果）。
 
 ---

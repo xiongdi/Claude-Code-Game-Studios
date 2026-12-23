@@ -1,150 +1,122 @@
-# /setup-engine — Section 2: Guided Mode
+# /setup-engine — 第 2 节：引导模式
 
-> Part of `/setup-engine`. `SKILL.md` names when to read this file; the settings it
-> resolved and the rules under its later headings still apply here.
+> 属于 `/setup-engine` 的一部分。`SKILL.md` 指明了何时读取本文件；它所解析的设置以及其后续标题下的规则在此仍然适用。
 
-## 2. Guided Mode (No Arguments)
+## 2. 引导模式（无参数）
 
-**In this file:**
+**本文件内容：**
 
-- An engine already there
-- Check for existing game concept
-- No engine named: offer web first
-- Help me choose
-- Produce a recommendation
+- 已有引擎
+- 检查是否存在游戏概念
+- 未指定引擎：优先提供 Web
+- 帮我选择
+- 给出推荐
 
-### An engine already there
+### 已有引擎
 
-An existing project keeps its engine. Web is the default for a new project only,
-never a change to an existing one.
+现有项目保留其引擎。Web 仅是新项目的默认选项，绝不用于更改现有项目的引擎。
 
-- **`engine.name` is set** in `project.yaml`: say which engine it is and carry on
-  with it, as if `/setup-engine <that engine>` had been typed. Offer no other
-  engine, web included. Changing it is the user's own call, typed as
-  `/setup-engine <engine>`.
-- **No engine set, but its files are on disk:** `project.godot` is Godot,
-  `ProjectSettings/ProjectVersion.txt` is Unity, a `*.uproject` is Unreal, and a
-  `package.json` is Web (`references/web.md` W1 records it as it is). Say what
-  you found and carry on with that engine; offer no other first.
+- **`project.yaml` 中已设置 `engine.name`**：说明是哪个引擎，并继续使用它，就像输入了 `/setup-engine <该引擎>` 一样。不提供其他引擎，包括 Web。更改引擎由用户自行决定，以 `/setup-engine <引擎>` 的形式输入。
+- **未设置引擎，但磁盘上存在其文件：** `project.godot` 表示 Godot，`ProjectSettings/ProjectVersion.txt` 表示 Unity，`*.uproject` 表示 Unreal，`package.json` 表示 Web（`references/web.md` 的 W1 会按原样记录）。说明你发现了什么，并继续使用该引擎；不要先提供其他引擎。
 
-Only a project with neither goes on below.
+只有两者皆无的项目才会继续往下走。
 
-### Check for existing game concept
-Read the design artifact for the resolved tier (see **Tier awareness** above), by
-section: list its headings with `bash .claude/scripts/md-section.sh list <file>` and read only
-the ones you need with `md-section.sh extract <file> "<heading>"`:
-- **`standard` / `full`**: read `design/gdd/game-concept.md` if it exists —
-  extract genre, scope, platform targets, art style, team size, and the engine
-  preference `/brainstorm` recorded (an engine the user named, or "undecided":
-  `/brainstorm` never recommends one, so the recommendation is made here).
-- **`minimal`**: read `design/game-brief.md` if it exists — extract genre,
-  scope, platform, and art direction from its fields. Its absence is **expected**
-  at `minimal` (the brief is authored *after* engine setup in the minimal path), so
-  do not treat a missing brief as a gap.
+### 检查是否存在游戏概念
+按章节读取已解析层级的设计产物（参见上文的 **层级感知**）：使用 `bash .claude/scripts/md-section.sh list <file>` 列出其标题，并仅使用 `md-section.sh extract <file> "<heading>"` 读取你需要的章节：
+- **`standard` / `full`**：如果 `design/gdd/game-concept.md` 存在则读取它——提取类型、范围、目标平台、美术风格、团队规模，以及 `/brainstorm` 记录的引擎偏好（用户指定的引擎，或“未决定”：`/brainstorm` 从不推荐引擎，因此推荐在此处给出）。
+- **`minimal`**：如果 `design/game-brief.md` 存在则读取它——从其字段中提取类型、范围、平台和美术方向。在 `minimal` 层级下，该文件缺失是**预期之内**的（在 minimal 路径中，简报是在引擎设置*之后*编写的），因此不要把缺失的简报视为缺口。
 
-An engine the user named, here or in the concept or brief, is the engine: go on
-with it (Section 1, Engine only). Otherwise no engine is named.
+用户在此处、或在概念或简报中指定的引擎就是所选引擎：继续使用它（第 1 节，仅引擎部分）。否则视为未指定引擎。
 
-### No engine named: offer web first
+### 未指定引擎：优先提供 Web
 
-Say one line first: "Godot, Unity or Unreal fit better for a big 3D game, a
-console or phone-store release, or an engine you already know."
+先说一句话：“对于大型 3D 游戏、主机或手机商店发行，或者你已经熟悉的引擎，Godot、Unity 或 Unreal 更合适。”
 
-Ask with the question tool: "Which engine? Web is the quickest start: the game
-runs in any browser, and Node is the only install." Options, Web always first:
-`Web (Recommended)` / `Godot` / `Unity` / `Unreal Engine 5`. The user may also
-type "help me choose" (without the question tool, list it as option 5).
+使用提问工具询问：“选择哪个引擎？Web 是最快的起步方式：游戏可在任何浏览器中运行，且只需安装 Node。”选项，Web 始终排在第一位：`Web (Recommended)` / `Godot` / `Unity` / `Unreal Engine 5`。用户也可以输入“帮我选择”（如果不使用提问工具，则将其列为选项 5）。
 
-When the concept or brief needs what web does not do (a console or phone-store
-release, a large 3D open world, photoreal 3D), Web stays first but loses
-`(Recommended)`: mark the engine that fits, and make the one line say why from
-their words ("Your brief says console: Unity or Unreal fit that better").
+当概念或简报需要 Web 无法做到的事情（主机或手机商店发行、大型 3D 开放世界、照片级写实 3D）时，Web 仍排在第一位，但去掉 `(Recommended)`：标记合适的引擎，并用用户的原话说明原因（“你的简报提到主机：Unity 或 Unreal 更合适”）。
 
-- **Web:** read `references/web.md` and follow it, as `/setup-engine web`.
-- **Godot, Unity or Unreal:** go on with it (Section 1, Engine only).
-- **Help me choose:** the questions below.
+- **Web：** 读取 `references/web.md` 并遵循它，如同 `/setup-engine web`。
+- **Godot、Unity 或 Unreal：** 继续使用它（第 1 节，仅引擎部分）。
+- **帮我选择：** 进入下面的问题。
 
-### Help me choose
+### 帮我选择
 
-**Question 1 — Prior experience.** Ask: "Have you made a game in any of these
-before?" Options: `Web (TypeScript or JavaScript)` / `Godot` / `Unity` /
-`Unreal Engine 5`; a typed "none" or "several" is an answer too.
-- A specific engine → recommend it. Prior experience outweighs all other factors. Confirm with them and skip the rest.
-- None or several → continue below.
+**问题 1 — 过往经验。** 询问：“你以前用这些做过游戏吗？”选项：`Web (TypeScript or JavaScript)` / `Godot` / `Unity` / `Unreal Engine 5`；输入“无”或“多个”也是有效回答。
+- 指定了某个引擎 → 推荐它。过往经验优先于所有其他因素。与用户确认并跳过其余问题。
+- 无或多个 → 继续往下。
 
-**Question 2 — Target platform.** Ask: "Where should the game be played?" Options:
-`Browser or PC` / `Phone` / `Console` / `Several`. Platform weighs engines before
-any other factor:
-  - Browser → Web; Godot exports to the web too; Unity's web build works; Unreal has no web build
-  - Mobile → Unity strongly preferred; Unreal is a poor fit; Godot is viable for simple mobile; Web needs a wrapper for the stores
-  - Console → Unity or Unreal; Godot console support requires third-party publishers or significant extra work; Web cannot
-  - PC only → all engines viable; other factors decide
-  - Several → Unity is the most portable across PC, mobile and console
+**问题 2 — 目标平台。** 询问：“游戏应该在哪里玩？”选项：`Browser or PC` / `Phone` / `Console` / `Several`。平台在考虑任何其他因素之前先权衡引擎：
+  - 浏览器 → Web；Godot 也可导出到 Web；Unity 的 Web 构建可用；Unreal 没有 Web 构建
+  - 移动端 → 强烈推荐 Unity；Unreal 不太合适；Godot 对简单移动游戏可行；Web 需要包装器才能上架商店
+  - 主机 → Unity 或 Unreal；Godot 的主机支持需要第三方发行商或大量额外工作；Web 无法做到
+  - 仅 PC → 所有引擎都可行；由其他因素决定
+  - 多个平台 → Unity 在 PC、移动端和主机之间的可移植性最好
 
-Then, in plain text:
-1. **What kind of game?** (2D, 3D, or both?)
-2. **Primary input method?** (keyboard/mouse, gamepad, touch, or mixed?)
-3. **Team size and experience?** (solo beginner, solo experienced, small team?)
-4. **Any strong language preferences?** (TypeScript, GDScript, C#, C++, visual scripting?)
-5. **Budget for engine licensing?** (free only, or commercial licenses OK?)
+然后，以纯文本形式询问：
+1. **什么类型的游戏？**（2D、3D，还是两者都有？）
+2. **主要输入方式？**（键盘/鼠标、手柄、触摸，还是混合？）
+3. **团队规模和经验？**（单人新手、单人老手、小团队？）
+4. **有强烈的语言偏好吗？**（TypeScript、GDScript、C#、C++、可视化脚本？）
+5. **引擎授权预算？**（仅免费，还是商业授权也可以？）
 
-### Produce a recommendation
+### 给出推荐
 
-Do not use a simple scoring matrix that eliminates engines. Instead, reason through the user's profile against the honest tradeoffs below, then present 1-2 recommendations with full context. Always end with the user choosing — never force a verdict.
+不要使用简单的评分矩阵来淘汰引擎。相反，根据以下坦诚的权衡，结合用户的情况进行推理，然后给出 1-2 个推荐并附上完整背景。始终以用户选择结束——绝不强加结论。
 
-**Engine honest tradeoffs:**
+**引擎的坦诚权衡：**
 
-**Web** (TypeScript, Vite, Canvas 2D and Web Audio; `docs/engine-reference/web/VERSION.md`)
-- Genuine strengths: plays in any browser, shared with one link or on itch.io; the quickest start (`/prototype` builds the same kind of game); no editor to learn; tests run headless; free and open source
-- Real limitations: no visual editor or asset store; heavy 3D and large worlds are limited by the browser; no console release; phone stores need a wrapper
-- Best fit: 2D and light 3D; first games, jams and games meant to be shared by link
+**Web**（TypeScript、Vite、Canvas 2D 和 Web Audio；`docs/engine-reference/web/VERSION.md`）
+- 真正的优势：可在任何浏览器中运行，通过一个链接或 itch.io 分享；起步最快（`/prototype` 构建同类游戏）；无需学习编辑器；测试可无头运行；免费且开源
+- 真实的局限：没有可视化编辑器或资源商店；重度 3D 和大型世界受浏览器限制；无法发行主机；手机商店需要包装器
+- 最适合：2D 和轻度 3D；第一款游戏、游戏开发活动（jam）以及通过链接分享的游戏
 
 **Godot 4**
-- Genuine strengths: 2D (best in class), stylized/indie 3D, rapid iteration, free forever (MIT), open source, gentlest learning curve, best for solo devs who want full control
-- Real limitations: 3D ecosystem is thin compared to Unity/Unreal (fewer tutorials, assets, community answers for 3D-specific problems); large open-world 3D is very hard and largely untested in Godot; console export requires third-party publishers or significant extra work; smaller professional job market
-- Licensing reality: Truly free with no revenue thresholds ever. MIT license means you own everything.
-- Best fit: 2D games of any scope; stylized/atmospheric 3D; contained 3D worlds (not open-world); first game projects where learning curve matters; projects where budget is a hard constraint at any scale
+- 真正的优势：2D（同类最佳）、风格化/独立 3D、快速迭代、永久免费（MIT）、开源、学习曲线最平缓、最适合想要完全掌控的单人开发者
+- 真实的局限：与 Unity/Unreal 相比，3D 生态较薄弱（针对 3D 特定问题的教程、资源和社区解答较少）；大型开放世界 3D 非常困难，且在 Godot 中基本未经检验；主机导出需要第三方发行商或大量额外工作；专业就业市场较小
+- 授权现实：真正免费，永远没有收入门槛。MIT 许可证意味着你拥有一切。
+- 最适合：任何规模的 2D 游戏；风格化/氛围感 3D；封闭式 3D 世界（非开放世界）；学习曲线重要的首个游戏项目；任何规模下预算都是硬性约束的项目
 
 **Unity**
-- Genuine strengths: Industry standard for mid-scope 3D and mobile; massive asset store and tutorial ecosystem; C# is a professional language; best console certification support for indie; strong community for almost every genre
-- Real limitations: Licensing controversy in 2023 damaged trust (runtime fee was proposed then walked back — the risk of policy changes remains real); C# has a steeper initial curve than GDScript; heavier editor than Godot for simple projects
-- Licensing reality: Unity Personal is free below a revenue ceiling; the terms changed several times in 2023–2024, so check Unity's current pricing page before quoting a threshold, and cite it.
-- Best fit: Mobile games; mid-scope 3D; games targeting console; developers with C# background; projects needing large asset store; teams of 2-5
+- 真正的优势：中等规模 3D 和移动端的行业标准；庞大的资源商店和教程生态；C# 是专业语言；对独立开发者而言主机认证支持最好；几乎每个类型都有强大的社区
+- 真实的局限：2023 年的授权争议损害了信任（曾提出运行时费用后又撤回——政策变化的风险依然真实存在）；C# 的初始学习曲线比 GDScript 更陡；对于简单项目，编辑器比 Godot 更重
+- 授权现实：Unity Personal 在收入上限以下免费；条款在 2023–2024 年间多次变更，因此在引用门槛之前请查看 Unity 当前的定价页面，并注明来源。
+- 最适合：移动游戏；中等规模 3D；面向主机的游戏；有 C# 背景的开发者；需要大型资源商店的项目；2-5 人的团队
 
 **Unreal Engine 5**
-- Genuine strengths: Best-in-class 3D visuals (Lumen, Nanite, Chaos physics); industry standard for AAA and photorealistic 3D; large open-world support is mature and production-tested; Blueprint visual scripting lowers C++ barrier; strong for games targeting high-end PC or console
-- Real limitations: Steepest learning curve; heaviest editor (slow compile times, large project sizes); overkill for stylized/2D/small-scope games; C++ is genuinely hard; not suitable for mobile or web; 5% royalty past USD 1M gross revenue
-- Licensing reality: 5% royalty only applies AFTER USD 1M gross revenue per title. For a first game or any game that doesn't reach USD 1M, it costs nothing. This threshold is high enough that most indie developers will never pay it.
-- Best fit: AAA-quality 3D; large open-world games; photorealistic visuals; developers with C++ experience or willing to use Blueprint; games targeting high-end PC/console where visual fidelity is a core selling point
+- 真正的优势：同类最佳的 3D 视觉效果（Lumen、Nanite、Chaos 物理）；AAA 和照片级写实 3D 的行业标准；大型开放世界支持成熟且经过生产验证；Blueprint 可视化脚本降低了 C++ 门槛；非常适合面向高端 PC 或主机的游戏
+- 真实的局限：学习曲线最陡；编辑器最重（编译时间长、项目体积大）；对于风格化/2D/小规模游戏来说过于强大；C++ 确实很难；不适合移动端或 Web；总收入超过 100 万美元后收取 5% 版税
+- 授权现实：5% 版税仅在每款游戏总收入超过 100 万美元**之后**才适用。对于第一款游戏或任何未达到 100 万美元的游戏，它不花一分钱。这个门槛足够高，大多数独立开发者永远不会支付。
+- 最适合：AAA 品质的 3D；大型开放世界游戏；照片级写实视觉效果；有 C++ 经验或愿意使用 Blueprint 的开发者；视觉保真度是核心卖点的高端 PC/主机游戏
 
-**Genre-specific guidance** (factor this into the recommendation):
-- Small 2D, puzzle, arcade or jam game, or one to share by link → Web
-- 2D any style → Godot strongly preferred
-- 3D stylized / atmospheric / contained world → Godot viable, Unity solid alternative
-- 3D open world (large, seamless) → Unity or Unreal; Godot is not production-proven for this
-- 3D photorealistic / AAA-quality → Unreal
-- Mobile-first → Unity strongly preferred
-- Console-first → Unity or Unreal; Godot console support requires extra work
-- Horror / narrative / walking sim → any engine; match to art style and team experience
-- Action RPG / Soulslike → Unity or Unreal for 3D; community support and assets matter here
-- Platformer 2D → Godot
-- Strategy / top-down / RTS → Godot or Unity depending on 2D vs 3D
+**类型特定指导**（将其纳入推荐考量）：
+- 小型 2D、解谜、街机或游戏开发活动游戏，或通过链接分享的游戏 → Web
+- 任何风格的 2D → 强烈推荐 Godot
+- 3D 风格化 / 氛围感 / 封闭世界 → Godot 可行，Unity 是可靠的替代方案
+- 3D 开放世界（大型、无缝）→ Unity 或 Unreal；Godot 在此方面未经生产验证
+- 3D 照片级写实 / AAA 品质 → Unreal
+- 移动优先 → 强烈推荐 Unity
+- 主机优先 → Unity 或 Unreal；Godot 的主机支持需要额外工作
+- 恐怖 / 叙事 / 步行模拟 → 任何引擎皆可；根据美术风格和团队经验匹配
+- 动作 RPG / 类魂 → 3D 用 Unity 或 Unreal；此处社区支持和资源很重要
+- 2D 平台跳跃 → Godot
+- 策略 / 俯视角 / RTS → 根据 2D 还是 3D 选择 Godot 或 Unity
 
-**Recommendation format:**
-1. Show a comparison table with the user's specific factors as rows
-2. Give a primary recommendation with honest reasoning
-3. Name the best alternative and when to choose it instead
-4. Explicitly state: "This is a starting point, not a verdict — you can always migrate engines, and many developers switch between projects."
-5. Ask: "Does this recommendation feel right, or would you like to explore a different engine?"
-   - Options: `[Primary engine] (Recommended)` / `[Alternative engine]` / `[Third engine]` / `Explore further`
+**推荐格式：**
+1. 展示一个对比表，以用户的具体因素作为行
+2. 给出主要推荐并附上坦诚的理由
+3. 指出最佳替代方案以及何时应改选它
+4. 明确说明：“这是一个起点，不是最终结论——你随时可以迁移引擎，许多开发者在不同项目之间切换。”
+5. 询问：“这个推荐感觉合适吗，还是你想探索其他引擎？”
+   - 选项：`[Primary engine] (Recommended)` / `[Alternative engine]` / `[Third engine]` / `Explore further`
 
-**If the user picks "Explore further":**
-Ask about concept-specific deep-dive topics; more than one may be picked. Always generate these options from the user's actual concept — do not use generic options. Always include at minimum:
-- The primary engine's specific limitations for this concept (e.g., "How far can Godot 3D actually go for [genre]?")
-- The alternative engine's specific tradeoffs for this concept
-- Language choice impact on this concept's technical challenges
-- Any concept-specific technical concern (e.g., adaptive audio, open-world streaming, multiplayer netcode)
+**如果用户选择“Explore further”：**
+询问与概念相关的深入探讨主题；可以选择多个。始终根据用户的实际概念生成这些选项——不要使用通用选项。至少始终包含：
+- 主要引擎针对此概念的具体局限（例如，“Godot 3D 对于 [类型] 实际能做到什么程度？”）
+- 替代引擎针对此概念的具体权衡
+- 语言选择对此概念技术挑战的影响
+- 任何与概念相关的技术关注点（例如，自适应音频、开放世界流式加载、多人网络代码）
 
-The user can select multiple topics. Answer each selected topic in depth before returning to the engine confirmation question.
+用户可以选择多个主题。在返回引擎确认问题之前，深入回答每个选定的主题。
 
 ---

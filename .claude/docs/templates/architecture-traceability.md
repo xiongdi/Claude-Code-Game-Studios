@@ -1,101 +1,95 @@
-# Architecture Traceability Index
+# 架构可追溯性索引
 
-<!-- Living document — updated by /architecture-review after each review run.
-     Do not edit manually unless correcting an error. -->
+<!-- 动态文档 — 每次评审运行后由 /architecture-review 更新。
+     除非纠正错误，否则请勿手动编辑。 -->
 
-## Document Status
+## 文档状态
 
-- **Last Updated**: [YYYY-MM-DD]
-- **Engine**: [e.g. Godot 4.7]
-- **GDDs Indexed**: [N]
-- **ADRs Indexed**: [M]
-- **Last Review**: [link to docs/architecture/architecture-review-[date].md]
+- **最后更新**：[YYYY-MM-DD]
+- **引擎**：[例如 Godot 4.7]
+- **已索引的 GDD 数量**：[N]
+- **已索引的 ADR 数量**：[M]
+- **最近一次评审**：[链接到 docs/architecture/architecture-review-[date].md]
 
-## Coverage Summary
+## 覆盖情况摘要
 
-| Status | Count | Percentage |
+| 状态 | 数量 | 百分比 |
 |--------|-------|-----------|
-| ✅ Covered | [X] | [%] |
-| ⚠️ Partial | [Y] | [%] |
-| ❌ Gap | [Z] | [%] |
-| **Total** | **[N]** | |
+| ✅ 已覆盖 | [X] | [%] |
+| ⚠️ 部分覆盖 | [Y] | [%] |
+| ❌ 缺口 | [Z] | [%] |
+| **总计** | **[N]** | |
 
 ---
 
-## Traceability Matrix
+## 可追溯性矩阵
 
-<!-- One row per technical requirement extracted from a GDD.
-     A "technical requirement" is any GDD statement that implies a specific
-     architectural decision: data structures, performance constraints, engine
-     capabilities needed, cross-system communication, state persistence. -->
+<!-- 从 GDD 中提取的每项技术需求占一行。
+     “技术需求”是指任何暗示特定架构决策的 GDD 陈述：
+     数据结构、性能约束、所需的引擎能力、跨系统通信、状态持久化。 -->
 
-| Req ID | GDD | System | Requirement Summary | ADR(s) | Status | Notes |
+| 需求 ID | GDD | 系统 | 需求摘要 | ADR | 状态 | 备注 |
 |--------|-----|--------|---------------------|--------|--------|-------|
 | TR-[system]-001 | [filename] | [system name] | [one-line summary] | [ADR-NNNN] | ✅ | |
-| TR-[system]-002 | [filename] | [system name] | [one-line summary] | — | ❌ GAP | Needs `/architecture-decision [title]` |
+| TR-[system]-002 | [filename] | [system name] | [one-line summary] | — | ❌ 缺口 | 需要 `/architecture-decision [title]` |
 
 ---
 
-## Known Gaps
+## 已知缺口
 
-Requirements with no ADR coverage, prioritised by layer (Foundation first):
+没有 ADR 覆盖的需求，按层级排序（基础层优先）：
 
-### Foundation Layer Gaps (BLOCKING — must resolve before coding)
-- [ ] TR-[id]: [requirement] — GDD: [file] — Suggested ADR: "[title]"
+### 基础层缺口（阻塞 — 必须在编码前解决）
+- [ ] TR-[id]：[需求] — GDD：[file] — 建议 ADR：“[title]”
 
-### Core Layer Gaps (must resolve before relevant system is built)
-- [ ] TR-[id]: [requirement] — GDD: [file] — Suggested ADR: "[title]"
+### 核心层缺口（必须在构建相关系统前解决）
+- [ ] TR-[id]：[需求] — GDD：[file] — 建议 ADR：“[title]”
 
-### Feature Layer Gaps (should resolve before feature sprint)
-- [ ] TR-[id]: [requirement] — GDD: [file] — Suggested ADR: "[title]"
+### 功能层缺口（应在功能冲刺前解决）
+- [ ] TR-[id]：[需求] — GDD：[file] — 建议 ADR：“[title]”
 
-### Presentation Layer Gaps (can defer to implementation)
-- [ ] TR-[id]: [requirement] — GDD: [file] — Suggested ADR: "[title]"
+### 表现层缺口（可推迟到实现阶段）
+- [ ] TR-[id]：[需求] — GDD：[file] — 建议 ADR：“[title]”
 
 ---
 
-## Cross-ADR Conflicts
+## ADR 之间的冲突
 
-<!-- Pairs of ADRs that make contradictory claims. Must be resolved. -->
+<!-- 做出相互矛盾声明的 ADR 对。必须解决。 -->
 
-| Conflict ID | ADR A | ADR B | Type | Status |
+| 冲突 ID | ADR A | ADR B | 类型 | 状态 |
 |-------------|-------|-------|------|--------|
-| CONFLICT-001 | ADR-NNNN | ADR-MMMM | Data ownership | 🔴 Unresolved |
+| CONFLICT-001 | ADR-NNNN | ADR-MMMM | 数据所有权 | 🔴 未解决 |
 
 ---
 
-## ADR → GDD Coverage (Reverse Index)
+## ADR → GDD 覆盖（反向索引）
 
-<!-- For each ADR, which GDD requirements does it address? -->
+<!-- 对于每个 ADR，它处理了哪些 GDD 需求？ -->
 
-| ADR | Title | GDD Requirements Addressed | Engine Risk |
+| ADR | 标题 | 已处理的 GDD 需求 | 引擎风险 |
 |-----|-------|---------------------------|-------------|
 | ADR-0001 | [title] | TR-combat-001, TR-combat-002 | HIGH |
 
 ---
 
-## Superseded Requirements
+## 已过时的需求
 
-<!-- Requirements that existed in a GDD when an ADR was written, but the GDD
-     has since changed. The ADR may need updating. -->
+<!-- 编写 ADR 时存在于 GDD 中、但 GDD 此后已发生变化的需求。
+     ADR 可能需要更新。 -->
 
-| Req ID | GDD | Change | Affected ADR | Status |
+| 需求 ID | GDD | 变更 | 受影响的 ADR | 状态 |
 |--------|-----|--------|-------------|--------|
-| TR-[id] | [file] | [what changed] | ADR-NNNN | 🔴 ADR needs update |
+| TR-[id] | [file] | [what changed] | ADR-NNNN | 🔴 ADR 需要更新 |
 
 ---
 
-## How to Use This Document
+## 如何使用本文档
 
-**When writing a new ADR**: Add it to the "ADR → GDD Coverage" table and mark
-the requirements it satisfies as ✅ in the matrix.
+**编写新 ADR 时**：将其添加到“ADR → GDD 覆盖”表中，并在矩阵中将其满足的需求标记为 ✅。
 
-**When approving a GDD change**: Scan the matrix for requirements from that GDD
-and check whether the change invalidates any existing ADR. Add to "Superseded
-Requirements" if so.
+**批准 GDD 变更时**：在矩阵中扫描来自该 GDD 的需求，并检查该变更是否使任何现有 ADR 失效。如果是，则添加到“已过时的需求”中。
 
-**When running `/architecture-review`**: The skill will update this document
-automatically with the current state.
+**运行 `/architecture-review` 时**：该技能会自动使用当前状态更新本文档。
 
-**Gate check**: The Pre-Production gate requires this document to exist and to
-have zero Foundation Layer Gaps.
+**关卡检查**：预制作关卡要求本文档存在，并且基础层缺口为零。

@@ -1,24 +1,24 @@
-# Claude Code Game Studios -- Game Studio Agent Architecture
+# Claude Code Game Studios -- 游戏工作室智能体架构
 
-Indie game development managed through 49 coordinated Claude Code subagents.
-Each agent owns a specific domain, enforcing separation of concerns and quality.
+通过 49 个协同工作的 Claude Code 子智能体管理独立游戏开发。
+每个智能体负责一个特定领域，确保关注点分离与质量。
 
-## Technology Stack
+## 技术栈
 
-- **Engine**: [CHOOSE: Web / Godot 4 / Unity / Unreal Engine 5]
-- **Language**: [CHOOSE: TypeScript / GDScript / C# / C++ / Blueprint]
-- **Version Control**: Git with trunk-based development
-- **Build System**: [SPECIFY after choosing engine]
-- **Asset Pipeline**: [SPECIFY after choosing engine]
+- **引擎**：[CHOOSE: Web / Godot 4 / Unity / Unreal Engine 5]
+- **语言**：[CHOOSE: TypeScript / GDScript / C# / C++ / Blueprint]
+- **版本控制**：Git，采用主干开发模式
+- **构建系统**：[SPECIFY after choosing engine]
+- **资源管线**：[SPECIFY after choosing engine]
 
-> **Note**: Engine-specialist agents exist for Godot, Unity, and Unreal with
-> dedicated sub-specialists. Use the set matching your engine.
+> **注意**：针对 Godot、Unity 和 Unreal 均有引擎专家智能体，并配有
+> 专门的子专家。请使用与你的引擎相匹配的那一组。
 
-## Project Structure
+## 项目结构
 
 @.claude/docs/directory-structure.md
 
-## Engine Version Reference
+## 引擎版本参考
 
 <!-- ENGINE-REFERENCE-IMPORT: the line under this comment is engine-specific,
      and there is none until an engine is set. /setup-engine, the grow's record
@@ -27,55 +27,41 @@ Each agent owns a specific domain, enforcing separation of concerns and quality.
      that need the pinned version read that file on demand either way. -->
 
 
-## Technical Preferences
+## 技术偏好
 
-`project.yaml` at the repo root is the primary config store — engine, specialists,
-naming, platform, performance, modes. Skills resolve it via `resolve_config`
-(see `.claude/docs/config-resolution.md`).
+仓库根目录下的 `project.yaml` 是主要配置存储——引擎、专家、命名、平台、性能、模式。技能通过 `resolve_config` 解析它（参见 `.claude/docs/config-resolution.md`）。
 
-`.claude/docs/technical-preferences.md` is the **legacy fallback**, read on demand
-when a key is absent from `project.yaml`. It is not imported here: before
-`/setup-engine` runs it is almost entirely `[TO BE CONFIGURED]` placeholders, and
-after it runs `project.yaml` holds the real values.
+`.claude/docs/technical-preferences.md` 是**旧版回退**，当某个键在 `project.yaml` 中缺失时按需读取。此处不导入它：在 `/setup-engine` 运行之前，它几乎全是 `[TO BE CONFIGURED]` 占位符；运行之后，`project.yaml` 中保存着真实值。
 
-## Coordination Rules
+## 协作规则
 
 @.claude/docs/coordination-rules.md
 
-## Collaboration Protocol
+## 协作协议
 
-**User-driven collaboration, not autonomous execution.**
-Every task follows: **Question -> Options -> Decision -> Draft -> Approval**
+**由用户驱动的协作，而非自主执行。**
+每项任务都遵循：**提问 -> 选项 -> 决策 -> 草稿 -> 批准**
 
-- Agents MUST ask "May I write this to [filepath]?" before using Write/Edit tools
-  (exempt: `active.md` appends, agent memory, a subagent's new file at the path
-  its orchestrating skill named; see `.claude/rules/agent-memory.md`)
-- Agents MUST show drafts or summaries before requesting approval
-- Multi-file changes require explicit approval for the full changeset
-- No commits without user instruction
-- A skipped or dismissed question is not an answer: act on nothing, re-ask in
-  plain text and wait
-- Started outside this file's folder? Warn first: hooks, deny rules and the
-  ask-first mode load only when Claude Code starts here
+- 智能体在使用 Write/Edit 工具之前必须询问“我可以将其写入 [filepath] 吗？”
+  （豁免：`active.md` 追加、智能体记忆、子智能体在其编排技能指定的路径上创建的新文件；参见 `.claude/rules/agent-memory.md`）
+- 智能体在请求批准之前必须展示草稿或摘要
+- 多文件更改需要针对整个变更集获得明确批准
+- 未经用户指示不得提交
+- 被跳过或忽略的问题不算回答：不要据此采取任何行动，用纯文本重新提问并等待
+- 在此文件所在文件夹之外启动？请先警告：钩子、拒绝规则和先询问模式仅在 Claude Code 从此处启动时加载
 
-See `docs/COLLABORATIVE-DESIGN-PRINCIPLE.md` for full protocol and examples.
+完整协议和示例参见 `docs/COLLABORATIVE-DESIGN-PRINCIPLE.md`。
 
-> **First session?** Say "make me a game" (`/prototype`), or run `/start` to begin
-> the guided onboarding flow.
+> **首次会话？** 说“make me a game”（`/prototype`），或运行 `/start` 开始
+> 引导式入门流程。
 
-## Coding Standards
+## 编码规范
 
 @.claude/docs/coding-standards.md
 
-## Context Management
+## 上下文管理
 
-Read `.claude/docs/context-management.md` on demand — it is a reference, not
-session context. Two of its conventions are load-bearing and cited by name
-elsewhere in the repo, so they are restated here rather than lost:
+按需阅读 `.claude/docs/context-management.md`——它是参考资料，而非会话上下文。其中有两项约定是承重性的，并在仓库其他地方被按名称引用，因此在此重述以免丢失：
 
-- **`production/session-state/active.md` is the session checkpoint.** The file is
-  the memory, not the conversation. Read it first after any compaction, crash, or
-  `/clear`.
-- **Helpers in `.claude/scripts/` emit observations, never verdicts.** A script
-  that scores or judges will eventually contradict a mode or override it cannot
-  see. (Cited by `artifact-check.sh` and `adr-dep-graph.sh`.)
+- **`production/session-state/active.md` 是会话检查点。** 文件才是记忆，而非对话。在任何压缩、崩溃或 `/clear` 之后，首先读取它。
+- **`.claude/scripts/` 中的辅助脚本只输出观察结果，绝不输出裁决。** 一个打分或评判的脚本最终会与它看不到的模式或覆盖设置相矛盾。（被 `artifact-check.sh` 和 `adr-dep-graph.sh` 引用。）

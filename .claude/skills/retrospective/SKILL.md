@@ -9,147 +9,145 @@ model: sonnet
 
 !`bash "${CLAUDE_SKILL_DIR}/../../hooks/yaml-helper.sh" resolve_config --keys automation,workflow,qa.level`
 
-# Retrospective
+# 回顾
 
 
 
-Every `AskUserQuestion` call follows `.claude/docs/automation-modes.md`
-(collaborative asks always · guided major-only · autonomous logs and proceeds;
-`automation_always_ask` categories always prompt).
+每次 `AskUserQuestion` 调用都遵循 `.claude/docs/automation-modes.md`
+（协作模式始终询问 · 引导模式仅询问重大事项 · 自主模式记录并继续；
+`automation_always_ask` 类别始终提示）。
 
-## Insufficient input — check this before producing any report
+## 输入不足——在生成任何报告之前先检查这一点
 
-**If the inputs this skill needs do not exist, the answer is "could not run" —
-not a filled-in report.** Check first, and stop if the check fails.
+**如果本技能所需的输入不存在，答案就是"无法运行"——而不是一份填好的报告。**
+先检查，如果检查失败就停止。
 
-1. List the inputs this skill reads (data files, prior reports, profiler output,
-   test results, registries, source code).
-2. For each, record `FOUND` or `ABSENT` — not "assumed present".
-3. If any input required for a section is ABSENT, that section is
-   **`NOT ASSESSED — NO DATA`**. Do not estimate it, do not infer it from an
-   adjacent artifact, and do not leave a mandated cell to be filled by whoever
-   reads the template next.
-4. If **every** required input is ABSENT, stop and report
-   **`NOT ASSESSED — NO DATA`** as the whole verdict, naming what was missing and
-   which skill produces it.
+1. 列出本技能读取的输入（数据文件、先前的报告、分析器输出、
+   测试结果、注册表、源代码）。
+2. 对每一项记录 `FOUND` 或 `ABSENT`——而不是"假定存在"。
+3. 如果某个章节所需的任何输入为 ABSENT，该章节就是
+   **`NOT ASSESSED — NO DATA`**。不要估算它，不要从相邻的产物推断它，
+   也不要留下一个规定好的单元格等着下一个读模板的人来填。
+4. 如果**所有**必需输入都为 ABSENT，就停止，并将
+   **`NOT ASSESSED — NO DATA`** 作为整个结论报告，同时说明缺少了什么以及
+   哪个技能会产出它。
 
-**A verdict of `NOT ASSESSED` is a success.** It is the correct, useful answer to
-"what does the data say?" when there is no data. The failure mode this prevents is
-specific: a report whose verdict enum has no "could not run" state produces
-**false clean passes** — an asset audit returning COMPLIANT on a project with no
-assets and no standards, or a performance profile reporting ">99% headroom against
-a 16.67ms budget" with zero profiler data and no budget ever set.
+**`NOT ASSESSED` 的结论是一种成功。** 当没有数据时，它是对
+"数据说明了什么？"这一问题的正确且有价值的回答。它防止的失败模式很具体：
+一份结论枚举中没有"无法运行"状态的报告会产生
+**虚假的干净通过**——一个资产审计在一个既没有资产也没有标准的项目上返回 COMPLIANT，
+或者一份性能分析报告在零分析器数据、从未设定预算的情况下报告
+"相对 16.67ms 预算有 >99% 的余量"。
 
-**Absence of evidence is never evidence of absence.** A scan that finds no
-matches because there are no files to scan has not verified anything. Say which of
-the two happened — a reader cannot tell from a green result.
-
----
-
-## Phase 1: Parse Arguments
-
-Determine whether this is a sprint retrospective (`sprint-N`) or a milestone retrospective (`milestone-name`).
+**没有证据永远不等于没有问题的证据。** 一次扫描因为没有文件可扫描而找不到匹配项，
+并没有验证任何东西。要说明发生的是这两种情况中的哪一种——读者无法从
+一个绿色的结果中分辨出来。
 
 ---
 
-## Phase 1b: Check for Existing Retrospective
+## 阶段 1：解析参数
 
-Before loading any data, glob for an existing retrospective file:
-
-- For sprint retrospectives: `production/retrospectives/retro-[sprint-slug]-*.md`
-  (also check `production/sprints/sprint-[N]-retrospective.md` as an alternate location)
-- For milestone retrospectives: `production/retrospectives/retro-[milestone-name]-*.md`
-
-If a matching file is found, use `AskUserQuestion`:
-- Prompt: "An existing retrospective was found: [filename]. How do you want to proceed?"
-- Options:
-  - `[A] Update existing — load it and add/revise sections with new data`
-  - `[B] Start fresh — generate a new retrospective (archive the old one)`
-
-If [A]: read the existing file and carry its content forward, revising sections with new data.
-If [B]: continue to Phase 2 with a blank slate. Before writing the new file, rename the existing one with a `-archived-[date]` suffix. That rename is a write too: it happens in Phase 5, only once the ask there — which names it — is approved.
+确定这是冲刺回顾（`sprint-N`）还是里程碑回顾（`milestone-name`）。
 
 ---
 
-## Phase 2: Load Sprint or Milestone Data
+## 阶段 1b：检查是否存在已有的回顾
 
-Read the sprint or milestone plan from the appropriate location:
+在加载任何数据之前，先用 glob 查找已有的回顾文件：
 
-- Sprint plans: `production/sprints/`
-- Milestone definitions: `production/milestones/`
+- 对于冲刺回顾：`production/retrospectives/retro-[sprint-slug]-*.md`
+  （同时检查 `production/sprints/sprint-[N]-retrospective.md` 作为备用位置）
+- 对于里程碑回顾：`production/retrospectives/retro-[milestone-name]-*.md`
 
-**Also check for `production/sprint-status.yaml`**: if it exists, read it alongside the sprint plan. It is the authoritative source for actual story completion status (status: done, completed dates, blockers). Use it as the primary source for completion metrics in Phase 3. Fall back to markdown scanning only if the yaml does not exist. Note discrepancies between the yaml and the sprint plan (e.g., stories in yaml not in plan, or vice versa).
+如果找到匹配的文件，使用 `AskUserQuestion`：
+- 提示："发现已有的回顾：[filename]。你希望如何继续？"
+- 选项：
+  - `[A] 更新已有文件——加载它，并用新数据添加/修订章节`
+  - `[B] 重新开始——生成一份新的回顾（归档旧的那份）`
 
-**If the file does not exist or is empty**, output:
+如果选 [A]：读取已有文件并沿用其内容，用新数据修订各章节。
+如果选 [B]：以空白状态继续阶段 2。在写入新文件之前，用 `-archived-[date]` 后缀重命名已有文件。该重命名也是一次写入：它发生在阶段 5，且只有在阶段 5 的询问（其中会指明该重命名）获得批准之后才执行。
 
-> "No sprint data found for [sprint/milestone]. Run `/sprint-plan new` to create a
-> sprint (`/sprint-status` only reads one), or provide the sprint details manually."
+---
 
-At `workflow: minimal` (resolved above) there are no sprints: offer to look back over the stories
-closed so far instead (`production/epics/*/story-*.md` with `Status: Complete`).
-At `qa.level: minimal` (resolved above) tests are waived, so a story closed
-without one is not a finding; a Visual/Feel or UI story closed without its
-retained screenshot still is.
+## 阶段 2：加载冲刺或里程碑数据
 
-Then use `AskUserQuestion` to present these options ([C] only at `workflow: minimal`):
+从适当的位置读取冲刺或里程碑计划：
 
-- **[A] Provide data manually** — ask the user to paste or describe the sprint
-  tasks, dates, and outcomes; use that as the source of truth for the retrospective.
-- **[B] Stop** — abort the skill. Verdict: **BLOCKED** — no sprint data available.
-- **[C] Look back over the closed stories** — use the stories with
-  `Status: Complete` as the record of what was done.
+- 冲刺计划：`production/sprints/`
+- 里程碑定义：`production/milestones/`
 
-If the user chooses [A], collect the data and continue to Phase 3 using what they provide.
-If the user chooses [B], stop here.
-If the user chooses [C], read those stories and continue to Phase 3. Sections that
-need sprint data (planned vs actual, velocity, carryover, estimation accuracy)
-are `NOT ASSESSED — NO DATA`.
+**同时检查 `production/sprint-status.yaml`**：如果它存在，就与冲刺计划一起读取。它是实际故事完成状态的权威来源（status: done、完成日期、阻塞项）。在阶段 3 中将其作为完成度指标的主要来源。仅当该 yaml 不存在时才回退到 markdown 扫描。记录 yaml 与冲刺计划之间的差异（例如，yaml 中有但计划中没有的故事，或反之）。
 
-Extract: planned tasks, estimated effort, owners, and goals.
+**如果文件不存在或为空**，输出：
 
-Run git log for the sprint period to understand what was actually committed and when. Use the Bash tool (which uses Git Bash on Windows — the `2>/dev/null` is bash syntax, not PowerShell):
+> "未找到 [sprint/milestone] 的冲刺数据。运行 `/sprint-plan new` 创建一个
+> 冲刺（`/sprint-status` 只读取一个），或手动提供冲刺详情。"
+
+在 `workflow: minimal`（已在上面解析）下没有冲刺：改为提议回顾目前
+已关闭的故事（`production/epics/*/story-*.md` 中 `Status: Complete` 的）。
+在 `qa.level: minimal`（已在上面解析）下测试被豁免，因此一个没有测试就关闭的
+故事不算问题；但一个 Visual/Feel 或 UI 故事在没有保留截图的情况下关闭仍然算。
+
+然后使用 `AskUserQuestion` 呈现这些选项（[C] 仅在 `workflow: minimal` 时提供）：
+
+- **[A] 手动提供数据**——请用户粘贴或描述冲刺
+  任务、日期和结果；将其作为回顾的事实来源。
+- **[B] 停止**——中止该技能。结论：**BLOCKED**——没有可用的冲刺数据。
+- **[C] 回顾已关闭的故事**——使用带有
+  `Status: Complete` 的故事作为已完成工作的记录。
+
+如果用户选择 [A]，收集数据并使用他们提供的内容继续阶段 3。
+如果用户选择 [B]，在此停止。
+如果用户选择 [C]，读取那些故事并继续阶段 3。需要冲刺数据的章节
+（计划 vs 实际、速度、遗留、估算准确度）
+为 `NOT ASSESSED — NO DATA`。
+
+提取：计划任务、估算工作量、负责人和目标。
+
+运行冲刺期间的 git log，以了解实际提交了什么以及何时提交。使用 Bash 工具（在 Windows 上使用 Git Bash——`2>/dev/null` 是 bash 语法，不是 PowerShell）：
 
 ```
 Bash: git log --oneline --since="4 weeks ago" 2>/dev/null || git log --oneline -20
 ```
 
-Adjust the `--since` date to match the sprint duration if known from the sprint plan.
+如果从冲刺计划中得知冲刺时长，调整 `--since` 日期以匹配。
 
 ---
 
-## Phase 3: Analyze Completion and Trends
+## 阶段 3：分析完成情况与趋势
 
-Scan for completed and incomplete tasks by comparing the plan against actual deliverables. Check for:
+通过将计划与实际交付物进行比较，扫描已完成和未完成的任务。检查：
 
-- Tasks completed as planned
-- Tasks completed but modified from the plan
-- Tasks carried over (not completed)
-- Tasks added mid-sprint (unplanned work)
-- Tasks removed or descoped
+- 按计划完成的任务
+- 已完成但与计划有修改的任务
+- 遗留的任务（未完成）
+- 冲刺中途新增的任务（计划外工作）
+- 移除或缩减范围的任务
 
-Every story with `status: blocked` in `production/sprint-status.yaml` goes under
-Blockers Encountered, with its `blocker` field as the Blocker, and gets an action
-item in Action Items for Next Iteration.
+`production/sprint-status.yaml` 中每个 `status: blocked` 的故事都归入
+遇到的阻塞项，以其 `blocker` 字段作为阻塞项，并在下一迭代的行动项中
+获得一个行动项。
 
-Scan the codebase for TODO/FIXME trends:
+扫描代码库中的 TODO/FIXME 趋势：
 
-- Count current TODO/FIXME/HACK comments
-- Compare to previous sprint counts if available (check previous retrospectives)
-- Note whether technical debt is growing or shrinking
+- 统计当前的 TODO/FIXME/HACK 注释数量
+- 如果可用，与之前的冲刺计数比较（检查先前的回顾）
+- 记录技术债务是在增长还是在减少
 
-Read previous retrospectives (if any) from `production/retrospectives/` to check:
+读取先前的回顾（如果有）从 `production/retrospectives/`，以检查：
 
-- Were previous action items addressed?
-- Are the same problems recurring?
-- How has velocity trended?
+- 先前的行动项是否已处理？
+- 同样的问题是否反复出现？
+- 速度趋势如何？
 
-With no earlier sprint or retrospective, Velocity Trend keeps only the current
-sprint's row and reads `NOT ASSESSED — NO DATA`, and Previous Action Items
-Follow-Up is that one line — no invented earlier rows, no empty table.
+如果没有更早的冲刺或回顾，速度趋势只保留当前
+冲刺的那一行并显示 `NOT ASSESSED — NO DATA`，而先前行动项
+跟进就是那一行——不编造更早的行，不留空表。
 
 ---
 
-## Phase 4: Generate the Retrospective
+## 阶段 4：生成回顾
 
 ```markdown
 ## Retrospective: [Sprint N / Milestone Name]
@@ -245,43 +243,43 @@ the single most important thing to change going forward?]
 
 ---
 
-## Phase 5: Save Retrospective
+## 阶段 5：保存回顾
 
-Present the retrospective and top findings to the user (completion rate, velocity trend, top blocker, most important action item).
+向用户呈现回顾和主要发现（完成率、速度趋势、最主要的阻塞项、最重要的行动项）。
 
-Ask: "May I write this to `production/retrospectives/retro-sprint-[N]-[date].md`?" (or `production/retrospectives/retro-[milestone-name]-[date].md` for milestone retrospectives)
+询问："我可以将其写入 `production/retrospectives/retro-sprint-[N]-[date].md` 吗？"（对于里程碑回顾则为 `production/retrospectives/retro-[milestone-name]-[date].md`）
 
-After Start fresh in Phase 1b, the same ask also names the rename: "…and rename
-`[old file]` to `[old file name]-archived-[date].md`?" On yes, rename first, then
-write; on no, neither happens.
+在阶段 1b 选择"重新开始"之后，同一个询问还会指明重命名："……并将
+`[old file]` 重命名为 `[old file name]-archived-[date].md`？" 若同意，先重命名，再
+写入；若不同意，两者都不执行。
 
-If yes, write the file, creating the `production/retrospectives/` directory if needed. Verdict: **COMPLETE** — retrospective saved.
+若同意，写入文件，必要时创建 `production/retrospectives/` 目录。结论：**COMPLETE**——回顾已保存。
 
-If no, stop here. Verdict: **BLOCKED** — user declined write.
+若不同意，在此停止。结论：**BLOCKED**——用户拒绝写入。
 
 ---
 
-## Phase 6: Next Steps
+## 阶段 6：后续步骤
 
-At `workflow: minimal` (resolved above), which has no sprints, skip this question:
-point to the retrospective file and say its action items go into the brief's build
-order.
+在 `workflow: minimal`（已在上面解析）下没有冲刺，跳过此问题：
+指向回顾文件，并说明其行动项会进入简报的构建
+顺序。
 
-Otherwise, use `AskUserQuestion`:
-- Prompt: "Retrospective complete. The action items and velocity data are ready. Would you like to start sprint planning now with this data pre-loaded?"
-- Options:
-  - `[A] Yes — open sprint planning with retro action items and velocity delta pre-populated`
-  - `[B] No — I'll reference the retrospective file manually when I'm ready`
+否则，使用 `AskUserQuestion`：
+- 提示："回顾完成。行动项和速度数据已就绪。你希望现在就用这些预加载的数据开始冲刺规划吗？"
+- 选项：
+  - `[A] 是——打开冲刺规划，预先填充回顾行动项和速度变化`
+  - `[B] 否——我准备好时会手动参考回顾文件`
 
-If the user selects [A]: Proceed to invoke `/sprint-plan new`, passing the retrospective file path and a summary of the action items and velocity change so the sprint planner can reference them.
+如果用户选择 [A]：继续调用 `/sprint-plan new`，传入回顾文件路径以及行动项和速度变化的摘要，以便冲刺规划器可以引用它们。
 
-- If this was a milestone retrospective, run `/gate-check` to formally assess readiness for the next phase.
+- 如果这是一次里程碑回顾，运行 `/gate-check` 以正式评估进入下一阶段的准备情况。
 
-### Guidelines
+### 指南
 
-- Be honest and specific. Vague retrospectives ("communication could be better") produce vague improvements. Use data and examples.
-- Focus on systemic issues, not individual blame.
-- Limit action items to 3-5. More than that dilutes focus.
-- Every action item must have an owner and a deadline.
-- Check whether previous action items were completed. Recurring unaddressed items are a process smell.
-- If this is a milestone retrospective, also evaluate whether the milestone goals were achieved and what that means for the overall project timeline.
+- 要诚实且具体。含糊的回顾（"沟通可以更好"）会产生含糊的改进。使用数据和例子。
+- 关注系统性问题，而不是个人责任。
+- 将行动项限制在 3-5 个。更多会分散注意力。
+- 每个行动项都必须有负责人和截止日期。
+- 检查先前的行动项是否已完成。反复出现且未处理的行动项是一种流程异味。
+- 如果这是一次里程碑回顾，还要评估里程碑目标是否达成，以及这对整体项目时间线意味着什么。

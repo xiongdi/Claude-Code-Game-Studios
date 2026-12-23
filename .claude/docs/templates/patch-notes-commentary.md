@@ -1,4 +1,4 @@
-## Developer Commentary
-### [Topic]
-> [Developer insight into a major change — why it was made, what was considered,
-> what the team learned. Written in first-person team voice.]
+## 开发者评论
+### [主题]
+> [开发者对重大变更的见解——为何做出该变更、考虑了哪些方案、
+> 团队学到了什么。以团队第一人称口吻撰写。]

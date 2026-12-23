@@ -9,35 +9,22 @@ model: sonnet
 
 !`bash "${CLAUDE_SKILL_DIR}/../../hooks/yaml-helper.sh" resolve_config --keys review_mode,review_gate,automation,workflow,docs.density,story_granularity,qa.level,system_overrides,engine_values,engine_row`
 
-Resolved above — use as-is; `--review` overrides `review_mode`. No block →
-defaults in `.claude/docs/config-resolution.md`.
+以上为解析结果——直接使用；`--review` 会覆盖 `review_mode`。若无输出块，则使用 `.claude/docs/config-resolution.md` 中的默认值。
 
-**Engine and roots** come from the `engine_values` and `engine_row` lines, never from
-anything else in context. `name=unset` means no engine is set: never assume one (not
-Godot, not web). The Engine field reads `not set (/setup-engine picks one; web for a new
-project)`, test paths take no engine's naming, and code and test roots are the ones
-`engine_row` gives (`unset` stays `unset`, per `.claude/docs/code-root-resolution.md`).
+**引擎与根目录**来自 `engine_values` 和 `engine_row` 行，绝不来自上下文中的其他任何内容。`name=unset` 表示未设置引擎：绝不假定某个引擎（不是 Godot，也不是 web）。Engine 字段显示为 `not set (/setup-engine picks one; web for a new project)`，测试路径不采用任何引擎的命名方式，代码根目录和测试根目录使用 `engine_row` 给出的值（`unset` 保持为 `unset`，依据 `.claude/docs/code-root-resolution.md`）。
 
-Ask with the question tool. Without one, list the options numbered and end your turn
-to wait. A skipped or dismissed question is not an answer: ask again in plain text.
+使用提问工具提问。若没有提问工具，则列出编号选项并结束本轮以等待回答。被跳过或关闭的问题不算回答：请用纯文本再次提问。
 
-# Create Stories
+# 创建故事
 
-A story is one implementable behaviour: small enough for the size
-`story_granularity` sets, self-contained, and traced to a requirement and the
-decision that governs it. Run this skill once per epic, in dependency order:
-Foundation epics first, then Core, Feature, Presentation.
+一个故事是一个可实现的行为：小到符合 `story_granularity` 设定的规模，自包含，并可追溯到某个需求以及支配该需求的决策。每个史诗运行一次此技能，按依赖顺序进行：先 Foundation 史诗，然后 Core、Feature、Presentation。
 
-**Writes:** `production/epics/[epic-slug]/story-NNN-[slug].md`, the epic's
-`EPIC.md` Stories table, and its row in `production/epics/index.md`.
-**Next:** `/dev-story [story-path]` at `workflow: minimal`; otherwise
-`/story-readiness [story-path]`, then `/dev-story`.
+**写入：** `production/epics/[epic-slug]/story-NNN-[slug].md`、该史诗的 `EPIC.md` 中的 Stories 表格，以及它在 `production/epics/index.md` 中的行。
+**下一步：** 在 `workflow: minimal` 时运行 `/dev-story [story-path]`；否则先运行 `/story-readiness [story-path]`，再运行 `/dev-story`。
 
-Asks follow `.claude/docs/automation-modes.md` (collaborative always asks, guided
-asks on major choices, autonomous logs and goes on; `automation_always_ask`
-categories always ask).
+提问遵循 `.claude/docs/automation-modes.md`（collaborative 总是提问，guided 在重大选择时提问，autonomous 记录后继续；`automation_always_ask` 类别总是提问）。
 
-Checklist (copy it and tick as you go):
+检查清单（复制它，并在进行时逐项勾选）：
 
 ```
 - [ ] Phase 1: epic found, tier resolved
@@ -49,203 +36,113 @@ Checklist (copy it and tick as you go):
 - [ ] Phase 8: next step asked, closing block printed
 ```
 
-## Phase 1: Epic and settings
+## 阶段 1：史诗与设置
 
-**Tier.** `workflow` for the epic's system: the `system_overrides` row for the epic
-slug (its GDD system) if there is one, else the project value.
+**层级。** 该史诗所属系统的 `workflow`：若存在该史诗 slug（其 GDD 系统）对应的 `system_overrides` 行，则使用它，否则使用项目值。
 
-**`story_granularity`** sets each story's acceptance-criteria load. Group or split
-criteria to hit it:
+**`story_granularity`** 决定每个故事的验收标准数量。对标准进行分组或拆分以达到该数量：
 
-| `story_granularity` | ACs per story | Size |
+| `story_granularity` | 每个故事的 AC 数 | 规模 |
 |---|---|---|
-| `coarse` (default, `rigor: minimal`) | 5-10 | a whole feature, multi-day |
-| `balanced` (`rigor: standard`) | 2-4 | one task, about one session |
-| `fine` | 1 | one criterion; the story name restates it |
+| `coarse`（默认，`rigor: minimal`） | 5-10 | 一个完整功能，多天 |
+| `balanced`（`rigor: standard`） | 2-4 | 一个任务，约一次会话 |
+| `fine` | 1 | 一条标准；故事名称重述该标准 |
 
-**`docs.density`** sets the depth of each story's prose (context, implementation
-notes, ADR summary), never the AC count or the AC text: `terse` (default) = bullet
-notes, no preamble; `balanced` = a short context paragraph plus notes; `thorough` =
-full context, guidance and ADR rationale. The TR-ID, ADR Version and acceptance
-criteria are never trimmed.
+**`docs.density`** 决定每个故事正文的深度（上下文、实现说明、ADR 摘要），绝不决定 AC 数量或 AC 文本：`terse`（默认）= 要点式说明，无前言；`balanced` = 一段简短的上下文段落加说明；`thorough` = 完整上下文、指导与 ADR 理由。TR-ID、ADR Version 和验收标准绝不被删减。
 
-**Which epic.** The text typed after the skill name, with any `--review <mode>`
-pair removed: an epic slug (`combat`) or a path (`production/epics/combat/EPIC.md`).
-With nothing typed, the epic the user's request names ("the loot epic") counts as
-named.
+**哪个史诗。** 技能名称后输入的文字，去掉任何 `--review <mode>` 对：可以是史诗 slug（`combat`）或路径（`production/epics/combat/EPIC.md`）。若未输入任何内容，用户请求中提到的史诗（“the loot epic”）视为已指定。
 
-- **Named, but no `EPIC.md` there:** at `standard` and `full`, stop: "No epic at
-  `production/epics/[slug]/EPIC.md`. Run `/create-epics` to create it, or check the
-  slug with `ls production/epics/`." Never decompose from a guess. At `minimal`,
-  say this tier needs no `/create-epics` epic, take Phase 2's `minimal` branch, and
-  name the slug it uses.
-- **Blank, at `minimal`:** take Phase 2's `minimal` branch.
-- **Blank, at `standard` or `full`:** list `production/epics/*/EPIC.md` with each
-  status, then ask: "Which epic would you like to break into stories?" with one
-  option per epic. **No epics found:** stop and say "No epics found under
-  `production/epics/`. Run `/create-epics layer: foundation` first." Never ask a
-  question with no options.
+- **已指定，但那里没有 `EPIC.md`：** 在 `standard` 和 `full` 时停止：“`production/epics/[slug]/EPIC.md` 处没有史诗。运行 `/create-epics` 创建它，或用 `ls production/epics/` 检查 slug。”绝不基于猜测进行分解。在 `minimal` 时，说明该层级不需要 `/create-epics` 史诗，走阶段 2 的 `minimal` 分支，并说明它使用的 slug。
+- **空白，且为 `minimal`：** 走阶段 2 的 `minimal` 分支。
+- **空白，且为 `standard` 或 `full`：** 列出 `production/epics/*/EPIC.md` 及其各自状态，然后提问：“你想把哪个史诗拆分成故事？”每个史诗一个选项。**未找到史诗：** 停止并说“在 `production/epics/` 下未找到史诗。请先运行 `/create-epics layer: foundation`。”绝不要提出没有选项的问题。
 
-## Phase 2: Load the inputs
+## 阶段 2：加载输入
 
-### `minimal`: build the epic from the brief
+### `minimal`：从简报构建史诗
 
-1. **No `design/game-brief.md`:** stop. "There is no brief to build stories from
-   yet: run `/prototype` and say the game in one line; it writes the one-page brief and a
-   first build (`/brainstorm` first if you have no idea yet)." When the code root
-   already holds the game (10 or more source files), name `/reverse-document design
-   [code root]` instead.
-2. Read `design/game-brief.md` in full (one page).
-3. **The epic.** `<slug>` is the brief's working title, slugified (`mvp` if it has
-   none), or the epic the user named.
-   - `production/epics/<slug>/EPIC.md` exists: it is the epic. Use its scope, still
-     traced to the brief, and never rewrite it.
-   - It does not: draft one, written in Phase 7 only after the Phase 6 ask names
-     it. Goal = the brief's pitch; scope = its Features list (MVP in briefs from
-     before 1.3.0); order = its **Build order**. Keep it terse.
-   - Stories already in the folder (a return visit): never rewrite an existing
-     `story-*.md`. Add stories only for brief items they do not cover, or new ones
-     the user names, and number on from the highest existing `story-NNN`.
-4. **One story per Features item not built yet (`[ ]`), in Build order**, each
-   traced to the brief. An item marked `[x]` is built already (the one-shot made
-   it): it gets no story, and the Phase 6 summary names it. An older brief's MVP
-   items are all unbuilt. No story is blocked on ADR grounds: this tier has none.
-   **Nothing left to build** (every Features item `[x]` or cut, and no `thin
-   stand-in` or `later` system without its stories): never write 0 stories. A
-   grown game is often here, since the one-shot built every item. Say "Every
-   feature in the brief is built." Ask what to add next, in their own words. Then
-   ask "May I add these to the brief's Features as `[ ]` items: <each item, one
-   line>?" and write them into `design/game-brief.md` only on a yes. They are
-   now the unbuilt items: go on from here with them. With nobody to ask (the
-   autonomous automation mode), write nothing and stop with that line and "say
-   what to add next".
-   A `## Your systems` list changes the order:
-   - **No `## Your systems` list** (or only its blank line): Build order.
-   - **A `## Your systems` list** (lines `- <system> · in the slice`, `· thin
-     stand-in` or `· later`, perhaps ending *(guessed)*): skeleton first, so the
-     whole game stands up thin before any one part grows. Three steps, in this
-     order:
-     1. **Core:** the unbuilt Features items for the core loop and the `in the
-        slice` systems, in Build order.
-     2. **Every system thin:** one story for each `later` system that makes it
-        there and wired to the rest, at its simplest, in the list's order; an
-        unbuilt `(thin stand-in)` Features item goes here too.
-     3. **Deepen, one system at a time:** one story for each `thin stand-in` and
-        `later` system that builds it out in full, in the list's order, one system
-        per story. Its criteria come from that system's design doc,
-        `design/gdd/<system>.md`, never from its bare name: with no doc yet, the
-        one criterion is "built out as `design/gdd/<system>.md` describes", and
-        `/design-system <system>` writes that doc before the story is built.
+1. **没有 `design/game-brief.md`：** 停止。“目前还没有可用于构建故事的简报：运行 `/prototype` 并用一句话说明游戏；它会写出一页简报和首个构建（如果还没有任何想法，先运行 `/brainstorm`）。”当代码根目录中已有游戏（10 个或更多源文件）时，改为指明 `/reverse-document design [code root]`。
+2. 完整阅读 `design/game-brief.md`（一页）。
+3. **史诗。** `<slug>` 是简报的工作标题经 slug 化后的结果（若没有则用 `mvp`），或用户指定的史诗。
+   - `production/epics/<slug>/EPIC.md` 存在：它就是该史诗。使用其范围，仍追溯到简报，且绝不重写它。
+   - 不存在：起草一个，仅在阶段 6 的提问点名它之后于阶段 7 写入。目标 = 简报的推介语；范围 = 其 Features 列表（1.3.0 之前的简报中为 MVP）；顺序 = 其 **Build order**。保持简洁。
+   - 文件夹中已有故事（再次访问）：绝不重写已有的 `story-*.md`。只为它们未覆盖的简报条目或用户点名的新条目添加故事，并从现有最高的 `story-NNN` 继续编号。
+4. **每个尚未构建（`[ ]`）的 Features 条目对应一个故事，按 Build order 排列**，每个都追溯到简报。标记为 `[x]` 的条目已经构建（由一次性构建完成）：它不生成故事，阶段 6 的摘要会点名它。旧版简报的 MVP 条目全部未构建。没有故事因 ADR 原因被阻塞：该层级没有 ADR。
+   **没有剩余要构建的内容**（每个 Features 条目都是 `[x]` 或已砍掉，且没有缺少故事的 `thin stand-in` 或 `later` 系统）：绝不写 0 个故事。成长中的游戏常常处于此状态，因为一次性构建已构建了每个条目。说“简报中的每个功能都已构建。”请用户用自己的话说明接下来要添加什么。然后问“我可以把这些作为 `[ ]` 条目添加到简报的 Features 中吗：<每个条目一行>？”仅在得到肯定回答后才将它们写入 `design/game-brief.md`。它们现在是未构建的条目：从这里继续处理它们。若无人可问（autonomous 自动化模式），不写入任何内容，并以该行和“说明接下来要添加什么”停止。
+   `## Your systems` 列表会改变顺序：
+   - **没有 `## Your systems` 列表**（或只有其空行）：Build order。
+   - **有 `## Your systems` 列表**（行如 `- <system> · in the slice`、`· thin stand-in` 或 `· later`，可能以 *(guessed)* 结尾）：先做骨架，使整个游戏在任何部分成长之前先以精简形式立起来。按此顺序分三步：
+     1. **Core：** 核心循环和 `in the slice` 系统的未构建 Features 条目，按 Build order 排列。
+     2. **每个系统精简版：** 为每个 `later` 系统各写一个故事，使其能运行并接入其余部分，以最简单形式实现，按列表顺序排列；未构建的 `(thin stand-in)` Features 条目也放在这里。
+     3. **深化，一次一个系统：** 为每个 `thin stand-in` 和 `later` 系统各写一个故事，将其完整构建出来，按列表顺序排列，每个故事一个系统。其标准来自该系统的设计文档 `design/gdd/<system>.md`，绝不来自其裸名称：若尚无文档，唯一标准是“按 `design/gdd/<system>.md` 所述完整构建”，而 `/design-system <system>` 会在故事构建之前写出该文档。
 
-     Each story's header names its step: `> **Build step**: core`, `thin —
-     <system>` or `deepen — <system>`. A Features item that names a system goes in
-     that system's step. Thin and deepen stories for a `later` system build what
-     Out of scope put off: the Phase 6 list says so, and the person can drop any.
+     每个故事的头部标明其步骤：`> **Build step**: core`、`thin — <system>` 或 `deepen — <system>`。点名某个系统的 Features 条目归入该系统的步骤。`later` 系统的 thin 和 deepen 故事构建的是 Out of scope 推迟的内容：阶段 6 的列表会说明这一点，用户可以删掉其中任何一个。
 
-Read no GDD, control manifest, TR registry or ADR at `minimal`. Go to Phase 3.
+在 `minimal` 时不读取任何 GDD、控制清单、TR 注册表或 ADR。转到阶段 3。
 
-### `standard` and `full`: the epic and what governs it
+### `standard` 和 `full`：史诗及其支配内容
 
-1. **The epic:** `production/epics/[epic-slug]/EPIC.md` in full (its layer, GDD,
-   governing ADRs, and the GDD Requirements table with TR-IDs).
-2. **The GDD:** its sections by heading, never the whole file:
-   `bash .claude/scripts/md-section.sh extract design/gdd/[file].md "Acceptance Criteria"`,
-   and the same for `Formulas`, `Edge Cases` and `Detailed Design` (exit 3: try
-   `Detailed Rules`, the design standard's name for the same section); at `full`
-   the other required sections too (`list` shows the headings).
-3. **The control manifest:** the epic's layer only, and the version:
-   `bash .claude/scripts/md-section.sh extract docs/architecture/control-manifest.md "[Layer] Layer Rules"`,
-   plus its `Manifest Version` line.
-4. **The TR registry:** this system's entries only: in
-   `docs/architecture/tr-registry.yaml`, the lines matching `system: <slug>\s*$`,
-   with each entry's `id` above and its text below. The anchor keeps `combat` from
-   matching `combat-ai`; `\s*` takes a Windows line ending.
-5. **The ADRs**, every one the epic names (governing, or in its requirements table,
-   Proposed ones included), in one call:
+1. **史诗：** 完整阅读 `production/epics/[epic-slug]/EPIC.md`（其层级、GDD、支配 ADR，以及带 TR-ID 的 GDD Requirements 表格）。
+2. **GDD：** 按标题读取其章节，绝不读取整个文件：
+   `bash .claude/scripts/md-section.sh extract design/gdd/[file].md "Acceptance Criteria"`，
+   对 `Formulas`、`Edge Cases` 和 `Detailed Design` 同样处理（退出码 3：尝试 `Detailed Rules`，这是设计标准中同一章节的名称）；在 `full` 时也读取其他必需章节（`list` 显示标题）。
+3. **控制清单：** 仅读取该史诗的层级，以及版本：
+   `bash .claude/scripts/md-section.sh extract docs/architecture/control-manifest.md "[Layer] Layer Rules"`，
+   外加其 `Manifest Version` 行。
+4. **TR 注册表：** 仅读取该系统的条目：在 `docs/architecture/tr-registry.yaml` 中，匹配 `system: <slug>\s*$` 的行，以及每个条目上方为其 `id`、下方为其文本。锚点可防止 `combat` 匹配到 `combat-ai`；`\s*` 可处理 Windows 行尾。
+5. **ADR**，史诗点名的每一个（支配的，或其需求表中的，包括 Proposed 的），一次调用：
    ```
    bash .claude/scripts/adr-status.sh ADR-0001 ADR-0003 ...
    ```
-   Each row gives the status, layer, `version` (the story's ADR Version stamp),
-   `depends_on`, and missing sections. Then read only `Summary`, `Decision` (its
-   Implementation Guidelines inside) and `Engine Compatibility` of each, with
-   `md-section.sh extract`. Engine Notes is a story field taken from Engine
-   Compatibility, not an ADR section. An ADR with none of these sections predates
-   the template: read it once, and flag it for `/architecture-decision retrofit
-   [file]`.
+   每行给出状态、层级、`version`（故事的 ADR Version 戳记）、`depends_on` 以及缺失的章节。然后仅用 `md-section.sh extract` 读取每个 ADR 的 `Summary`、`Decision`（其中的 Implementation Guidelines）和 `Engine Compatibility`。Engine Notes 是从 Engine Compatibility 取得的故事字段，不是 ADR 章节。若某个 ADR 没有这些章节中的任何一个，说明它早于模板：读取一次，并标记它以便运行 `/architecture-decision retrofit [file]`。
 
-**A named ADR with no file** (`NOT_FOUND`):
+**点名的 ADR 没有文件**（`NOT_FOUND`）：
 
-- `full`: stop before decomposing any story.
-- `standard`: stop only when it is critical (Foundation layer); otherwise warn, go
-  on, and write the stories it governs as `Blocked` until it exists.
-- On stopping: "Epic references [ADR-NNNN: title] but no file for it was found in
-  `docs/architecture/`. Check the epic's Governing ADRs list, or run
-  `/architecture-decision` to create it. Cannot create stories until the
-  referenced ADR files exist."
+- `full`：在分解任何故事之前停止。
+- `standard`：仅当它是关键的（Foundation 层级）时停止；否则警告、继续，并将它支配的故事写为 `Blocked`，直到它存在。
+- 停止时：“史诗引用了 [ADR-NNNN: title]，但在 `docs/architecture/` 中未找到其文件。检查史诗的 Governing ADRs 列表，或运行 `/architecture-decision` 创建它。在引用的 ADR 文件存在之前无法创建故事。”
 
-**Report before drafting**, with the real state, every ADR on its own with its
-status:
+**起草前报告**，使用真实状态，每个 ADR 单独列出其状态：
 
 ```
 Loaded: epic [name] · GDD [file] · manifest v[date], [layer] rules
 ADRs: ADR-0001 Accepted · ADR-0002 Accepted · ADR-0003 Accepted · ADR-0004 Proposed · [ADR-NNNN missing]
 ```
 
-Never say "all present" when one is missing, or name a manifest version when there
-is none.
+当有一个缺失时绝不说“全部存在”，当没有清单版本时绝不点名清单版本。
 
-## Phase 3: Type each story
+## 阶段 3：为每个故事定类型
 
-| Type | When its criteria reference |
+| 类型 | 当其标准涉及 |
 |---|---|
-| **Logic** | formulas, thresholds, state transitions, AI decisions, calculations |
-| **Integration** | two or more systems, signals across boundaries, save/load round-trips |
-| **Visual/Feel** | animation, VFX, "feels responsive", timing, screen shake, audio sync |
-| **UI** | menus, HUD, buttons, screens, dialogue boxes, tooltips |
-| **Config/Data** | balance values and data files only, no new logic |
+| **Logic** | 公式、阈值、状态转换、AI 决策、计算 |
+| **Integration** | 两个或更多系统、跨边界信号、存档/读档往返 |
+| **Visual/Feel** | 动画、VFX、“感觉响应灵敏”、时序、屏幕震动、音频同步 |
+| **UI** | 菜单、HUD、按钮、屏幕、对话框、工具提示 |
+| **Config/Data** | 仅平衡数值和数据文件，无新逻辑 |
 
-A mixed story takes the type with the highest implementation risk. The type sets
-the evidence `/story-done` needs.
+混合型故事采用实现风险最高的类型。类型决定 `/story-done` 所需的证据。
 
-## Phase 4: Draft the stories
+## 阶段 4：起草故事
 
-Group the requirements that need the same core implementation into one story, at
-the `story_granularity` load. Order: foundation behaviour first, edge cases later,
-UI last. For each story:
+将需要相同核心实现的需求归入一个故事，达到 `story_granularity` 的数量。顺序：基础行为在前，边界情况在后，UI 最后。对每个故事：
 
-- **Requirement:** the TR-ID from the registry, matched through the epic's GDD
-  Requirements table. Only when no entry matches, write `TR-[system]-???` and say
-  so.
-- **ADR:** the one that governs how to build it (the requirements table names it).
-  - `Accepted`: embed it.
-  - `Proposed`: `Status: Blocked`, with "BLOCKED: ADR-NNNN is Proposed — accept it
-    with `/architecture-decision accept ADR-NNNN` once decided".
-  - `Deprecated` or `Superseded`: `Status: Blocked`, with "BLOCKED: ADR-NNNN is
-    [status] — point the story at [successor] (edit its ADR field;
-    `/create-stories` never rewrites an existing story) before implementing".
-  - An `Accepted` ADR whose `depends_on` names an ADR that is not Accepted: Blocked
-    the same way, naming that ADR.
-  - Several apply: list them all, the most direct first.
-  - None applies: `ADR: N/A — [reason]`, e.g. "pure data configuration". Never
-    blank: blank means unchecked.
-- **ADR Version:** the story's **ADR Version** is the ADR's `## Last Verified`
-  date, else its `## Date`, else `unversioned` (the `version` column). `/dev-story`
-  trusts the story's ADR summary while this still matches the ADR.
-- **Engine risk:** from the ADR's Engine Compatibility (its knowledge risk).
-- **Estimate:** propose a t-shirt size from the criteria and the files the story
-  touches: `S` (a few hours), `M` (about a day) or `L` (several days). It is a
-  proposal: Phase 6 shows it and the user can change it. `/story-readiness` fails
-  a story whose Estimate is still the template's bracket, so never leave it.
+- **需求：** 来自注册表的 TR-ID，通过史诗的 GDD Requirements 表格匹配。仅当没有条目匹配时，写 `TR-[system]-???` 并说明。
+- **ADR：** 支配如何构建它的那一个（需求表会点名它）。
+  - `Accepted`：嵌入它。
+  - `Proposed`：`Status: Blocked`，并附“BLOCKED: ADR-NNNN is Proposed — accept it with `/architecture-decision accept ADR-NNNN` once decided”。
+  - `Deprecated` 或 `Superseded`：`Status: Blocked`，并附“BLOCKED: ADR-NNNN is [status] — point the story at [successor] (edit its ADR field; `/create-stories` never rewrites an existing story) before implementing”。
+  - 一个 `Accepted` 的 ADR 其 `depends_on` 点名了未 Accepted 的 ADR：以同样方式 Blocked，并点名该 ADR。
+  - 多个适用：全部列出，最直接的在前。
+  - 无适用：`ADR: N/A — [reason]`，例如“pure data configuration”。绝不空白：空白意味着未检查。
+- **ADR Version：** 故事的 **ADR Version** 是 ADR 的 `## Last Verified` 日期，否则其 `## Date`，否则 `unversioned`（`version` 列）。只要它仍与 ADR 匹配，`/dev-story` 就信任故事的 ADR 摘要。
+- **引擎风险：** 来自 ADR 的 Engine Compatibility（其知识风险）。
+- **估算：** 根据标准和故事涉及的文件提出一个 T 恤尺码：`S`（几小时）、`M`（约一天）或 `L`（几天）。这是一个提议：阶段 6 会显示它，用户可以更改。`/story-readiness` 会使 Estimate 仍为模板方括号的故事失败，因此绝不要留下它。
 
-## Phase 5: QA lead review
+## 阶段 5：QA 负责人审查
 
-Read the `review_gate` line above. `skill-gates=skip` (solo or lean): no review;
-note "QL-STORY-READY skipped — [Solo | Lean] mode" in the Phase 6 list and the
-closing block. `skill-gates=run`: read `references/qa-lead-gate.md` and
-`.claude/docs/director-gates.md`, and run it now, before the Phase 6 ask. On a skip,
-do not load it.
+读取上方的 `review_gate` 行。`skill-gates=skip`（solo 或 lean）：不审查；在阶段 6 列表和结束块中注明“QL-STORY-READY skipped — [Solo | Lean] mode”。`skill-gates=run`：读取 `references/qa-lead-gate.md` 和 `.claude/docs/director-gates.md`，并在阶段 6 提问之前立即运行它。跳过时不要加载它。
 
-## Phase 6: Show the stories, ask once
+## 阶段 6：展示故事，只问一次
 
 ```
 ## Stories for Epic: [name]
@@ -267,68 +164,40 @@ Story 003: [title] — Visual/Feel — ADR-0001 — Ready — Estimate S
 QL-STORY-READY: [skipped — Solo mode | its verdicts]
 ```
 
-At `qa.level: minimal`, a Logic or Integration story's `Test required:` line reads
-`Test: waived at qa.level minimal` instead: `/dev-story` writes no test there.
+在 `qa.level: minimal` 时，Logic 或 Integration 故事的 `Test required:` 行改为 `Test: waived at qa.level minimal`：`/dev-story` 在那里不写测试。
 
-At `minimal`, each line traces to `Brief MVP feature N` (N is the item's number in
-the brief's Features list), there is no ADRs line, and there is one story per
-unbuilt Features item: no extra stories for brief items outside the list, except
-the thin and deepen stories a `## Your systems` list adds. Those trace to `Brief
-Your systems: <system>`, and the list is shown under three headings in order,
-`Core`, `Every system thin` and `Deepen, one system at a time`, with one line under
-the last: "Each deepen story starts with `/design-system <system>` when that system
-has no design doc yet." Then
-ask: "May I write these [N] stories to `production/epics/[epic-slug]/`, and
-[create | update] `production/epics/[epic-slug]/EPIC.md` and update
-`production/epics/index.md`?" Options: Yes, write all [N] / Not yet, I want to
-adjust first; an adjustment can change any estimate. Name every file Phase 7 touches: *create* `EPIC.md` only when it
-does not exist, and leave `index.md` out when it does not exist. Write nothing
-before the yes.
+在 `minimal` 时，每行追溯到 `Brief MVP feature N`（N 是该条目在简报 Features 列表中的编号），没有 ADRs 行，且每个未构建的 Features 条目对应一个故事：不为列表之外的简报条目添加额外故事，除了 `## Your systems` 列表添加的 thin 和 deepen 故事。那些追溯到 `Brief Your systems: <system>`，列表按顺序显示在三个标题下：`Core`、`Every system thin` 和 `Deepen, one system at a time`，最后一个标题下有一行：“当该系统尚无设计文档时，每个 deepen 故事以 `/design-system <system>` 开始。”然后提问：“我可以把这些 [N] 个故事写入 `production/epics/[epic-slug]/`，并[创建 | 更新] `production/epics/[epic-slug]/EPIC.md` 以及更新 `production/epics/index.md` 吗？”选项：是，写入全部 [N] 个 / 还不行，我想先调整；调整可以更改任何估算。点名阶段 7 涉及的每个文件：仅当 `EPIC.md` 不存在时才*创建*它，当 `index.md` 不存在时不要包含它。在得到肯定回答之前不写入任何内容。
 
-## Phase 7: Write
+## 阶段 7：写入
 
-### The story files
+### 故事文件
 
-**Each story** is `production/epics/[epic-slug]/story-[NNN]-[slug].md`, laid out
-as `.claude/docs/templates/story.md`. Never reuse a story number. Write each file
-as a file, never through a shell command: a shell write skips the project's write
-checks.
+**每个故事**为 `production/epics/[epic-slug]/story-[NNN]-[slug].md`，按 `.claude/docs/templates/story.md` 的布局。绝不重用故事编号。将每个文件作为文件写入，绝不通过 shell 命令写入：shell 写入会跳过项目的写入检查。
 
-At `minimal` there is no GDD, ADR, TR registry or manifest. Fill these fields
-exactly:
+在 `minimal` 时没有 GDD、ADR、TR 注册表或清单。精确填写这些字段：
 
-| Field | Value at `minimal` |
+| 字段 | `minimal` 时的值 |
 |---|---|
 | GDD | `design/game-brief.md` |
-| Requirement | `Brief MVP feature N`, or `Brief Your systems: <system>` for a thin or deepen story; never a TR-ID |
-| Build step | with a `## Your systems` list only: `core`, `thin — <system>` or `deepen — <system>`, as Phase 2 set it |
+| Requirement | `Brief MVP feature N`，或 thin/deepen 故事用 `Brief Your systems: <system>`；绝不用 TR-ID |
+| Build step | 仅当有 `## Your systems` 列表时：`core`、`thin — <system>` 或 `deepen — <system>`，按阶段 2 设定 |
 | ADR Governing Implementation, ADR Decision Summary, ADR Version | `N/A (minimal — no ADRs)` |
 | Manifest Version, Control Manifest Rules | `N/A (minimal — no control manifest)` |
-| Engine | `engine.name` + `engine.version`; with no engine set, `not set (/setup-engine picks one; web for a new project)` |
-| Risk | the level `docs/engine-reference/<engine>/VERSION.md` gives the pinned version (its timeline row, or its overall rating). No file or no level: `NOT ASSESSED (no VERSION.md risk rating)`, never a guess. `/dev-story` reads NOT ASSESSED as HIGH |
+| Engine | `engine.name` + `engine.version`；未设置引擎时，`not set (/setup-engine picks one; web for a new project)` |
+| Risk | `docs/engine-reference/<engine>/VERSION.md` 为固定版本给出的级别（其时间线行，或其总体评级）。无文件或无级别：`NOT ASSESSED (no VERSION.md risk rating)`，绝不猜测。`/dev-story` 将 NOT ASSESSED 视为 HIGH |
 | Engine Notes | `none (no ADR engine-compatibility analysis at minimal)` |
-| Acceptance Criteria | from the brief's **Goal & fail state** (Player goal & fail state in older briefs) and the Features item, made concrete and testable; never invented from a bare bullet |
+| Acceptance Criteria | 来自简报的 **Goal & fail state**（旧版简报中为 Player goal & fail state）和 Features 条目，使其具体且可测试；绝不从裸要点凭空编造 |
 
-At every tier:
-- **QA Test Cases:** when the review was skipped, write
-  `*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*`.
-  Never improvise test cases.
-- **Test Evidence:** `qa.level` governs it. At `qa.level: minimal` tests are
-  waived (advisory), but a Visual/Feel or UI story's retained screenshot is not.
-- **Estimate:** the size from Phase 6, with any change the user made.
-- **Dependencies:** name each story this one needs by its path.
-- **Files:** the code and test files the story is planned to create or change,
-  under the code root and test root `engine_row` gives, each test named as
-  `.claude/rules/test-standards.md` says for the engine. A root that is `unset`
-  is written `[code root unset: no engine set]` or `[test root unset: no engine set]`,
-  never `src/` or `tests/` by guess. `/dev-story` replaces them with the real list.
+在每个层级：
+- **QA Test Cases：** 当审查被跳过时，写 `*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*`。绝不即兴编写测试用例。
+- **Test Evidence：** 由 `qa.level` 决定。在 `qa.level: minimal` 时测试被豁免（建议性），但 Visual/Feel 或 UI 故事的保留截图不豁免。
+- **Estimate：** 阶段 6 的尺码，加上用户所做的任何更改。
+- **Dependencies：** 按路径点名此故事所需的每个故事。
+- **Files：** 故事计划创建或更改的代码和测试文件，位于 `engine_row` 给出的代码根目录和测试根目录下，每个测试按 `.claude/rules/test-standards.md` 对该引擎的规定命名。为 `unset` 的根目录写为 `[code root unset: no engine set]` 或 `[test root unset: no engine set]`，绝不猜测为 `src/` 或 `tests/`。`/dev-story` 会用真实列表替换它们。
 
 ### `EPIC.md`
 
-At `minimal` with none yet, write the Phase 2 draft with the table
-below. Otherwise replace its "Stories: Not yet created" line with the table, or on
-a return visit append one row per new story and leave the rest of the file as it
-is:
+在 `minimal` 且尚无 `EPIC.md` 时，写入阶段 2 的草稿并附下表。否则将其“Stories: Not yet created”行替换为表格，或在再次访问时每个新故事追加一行，其余文件保持原样：
 
 ```markdown
 ## Stories
@@ -341,31 +210,20 @@ is:
 
 ### `production/epics/index.md`
 
-Set the epic's `Stories` cell to `[N] stories`,
-the epic's total after this run. When the file does not exist, say so:
-`Epics index not updated: production/epics/index.md absent`.
+将该史诗的 `Stories` 单元格设为 `[N] stories`，即本次运行后该史诗的总数。当文件不存在时，说明：`Epics index not updated: production/epics/index.md absent`。
 
-## Phase 8: Close
+## 阶段 8：结束
 
-Say "[N] stories written to `production/epics/[epic-slug]/`." and print the
-next command as a line: "Type `/dev-story [first-story-path]` to build the first
-one." at `minimal`, "Run `/story-readiness [first-story-path]` first." otherwise.
-`/dev-story` and `/story-done` start only when the person types them, so never offer to start one as an option: print it as a line to type.
-If other epics in `production/epics/` have no stories, list them. Then, when an
-option below other than stopping applies, ask "What next?" with those that apply:
+说“[N] 个故事已写入 `production/epics/[epic-slug]/`。”并将下一条命令作为一行打印：在 `minimal` 时为“输入 `/dev-story [first-story-path]` 构建第一个故事。”，否则为“先运行 `/story-readiness [first-story-path]`。”`/dev-story` 和 `/story-done` 仅在用户输入它们时启动，因此绝不要将其作为选项提供启动：将其作为要输入的一行打印。
+如果 `production/epics/` 中的其他史诗没有故事，列出它们。然后，当除停止之外的下方选项适用时，用适用的选项问“接下来做什么？”：
 
-- Create stories for [next epic]: `/create-stories [slug]` (only when an epic has
-  none)
-- Plan the sprint: `/sprint-plan new` (only when every epic has stories; never at
-  `minimal`, where the brief's build order is the plan)
-- Stop here for this session
+- 为 [next epic] 创建故事：`/create-stories [slug]`（仅当某个史诗没有故事时）
+- 规划冲刺：`/sprint-plan new`（仅当每个史诗都有故事时；绝不在 `minimal` 时，那里简报的构建顺序就是计划）
+- 本次会话到此为止
 
-Never start implementation or write code: this skill stops at the story files.
-Acceptance criteria come from the GDD (the brief at `minimal`), implementation
-notes from the ADRs, rules from the manifest; none are invented.
+绝不开始实现或编写代码：此技能止于故事文件。验收标准来自 GDD（`minimal` 时为简报），实现说明来自 ADR，规则来自清单；均不凭空编造。
 
-**The run's last reply ends with this block**, after the question above is
-answered (repeat it if you showed it earlier):
+**本次运行的最终回复以上述问题得到回答后，以下列块结束**（若之前已展示过则重复）：
 
 ```
 Verdict: COMPLETE — [N] stories written to production/epics/[epic-slug]/ ([N] Ready, [N] Blocked)
@@ -374,5 +232,4 @@ Index: [production/epics/index.md updated | Epics index not updated: production/
 Next step: [/dev-story [first-story-path] | /story-readiness [first-story-path]]
 ```
 
-When the user declines the write: `Verdict: BLOCKED — user declined. No story
-files written.`
+当用户拒绝写入时：`Verdict: BLOCKED — user declined. No story files written.`

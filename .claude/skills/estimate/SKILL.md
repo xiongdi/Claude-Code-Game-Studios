@@ -7,144 +7,144 @@ allowed-tools: Read, Glob, Grep
 model: sonnet
 ---
 
-# Estimate
+# 估算
 
-## Phase 1: Understand the Task
+## 阶段 1：理解任务
 
-Read the task description from the argument. If the description is too vague to estimate meaningfully, ask for clarification before proceeding.
+从参数中读取任务描述。如果描述过于模糊，无法进行有意义的估算，请在继续之前请求澄清。
 
-Read CLAUDE.md for project context: tech stack, coding standards, architectural patterns, and any estimation guidelines.
+读取 CLAUDE.md 以获取项目上下文：技术栈、编码标准、架构模式以及任何估算指南。
 
-Read relevant design documents from `design/gdd/` if the task relates to a documented feature or system. Read them by section: find the headings you need with the Grep tool (pattern `^#`, content mode) and Read those ranges with offset and limit.
-
----
-
-## Phase 2: Scan Affected Code
-
-Identify files and modules that would need to change:
-
-- Measure size and branching with Grep, per affected file — Read, Glob and Grep
-  are this skill's only tools, so these counts are the measurement:
-  - **Size:** `Grep pattern="[^[:space:]]" path="[file]" output_mode="count"` —
-    non-blank lines.
-  - **Branching:** `Grep pattern="(^|[^A-Za-z0-9_])(if|elif|for|foreach|while|match|switch|case|catch)([^A-Za-z0-9_]|$)|&&|[|][|]" path="[file]" output_mode="count"` —
-    lines holding a branch or a boolean operator. The count
-    approximates cyclomatic complexity (comments and strings count too); report
-    it as that, never as a measured complexity.
-  - **Dependencies:** what each file pulls in — `preload`/`load(` (GDScript),
-    `using` (C#), `#include` (C++) — and which other files reference it.
-  - Name any file Grep could not count (missing, binary, unreadable) under Notes
-    and Assumptions rather than leaving it out of the totals.
-- Identify integration points with other systems
-- Check for existing test coverage in the affected areas
-- Read past sprint data from `production/sprints/` for similar completed tasks and historical velocity.
-  **If there is none**, say so under Notes and Assumptions — "No sprint history found;
-  this estimate is not calibrated to the team's velocity" — and treat that as a risk
-  in the confidence level, not as a silent padding of the figures.
+如果任务与已记录的功能或系统相关，请从 `design/gdd/` 读取相关设计文档。按章节读取：使用 Grep 工具（模式 `^#`，内容模式）查找所需的标题，然后用 offset 和 limit 读取这些范围。
 
 ---
 
-## Phase 3: Analyze Complexity Factors
+## 阶段 2：扫描受影响的代码
 
-**Code Complexity:**
-- Size and branching of the affected files (Phase 2's Grep counts)
-- Number of dependencies and coupling level
-- Whether this touches core/engine code vs leaf/feature code
-- Whether existing patterns can be followed or new patterns are needed
+确定需要更改的文件和模块：
 
-**Scope:**
-- Number of systems touched
-- New code vs modification of existing code
-- Amount of new test coverage required
-- Data migration or configuration changes needed
-
-**Risk:**
-- New technology or unfamiliar libraries
-- Unclear or ambiguous requirements
-- Dependencies on unfinished work
-- Cross-system integration complexity
-- Performance sensitivity
+- 使用 Grep 按受影响文件测量大小和分支数——Read、Glob 和 Grep
+  是本技能仅有的工具，因此这些计数就是测量结果：
+  - **大小：** `Grep pattern="[^[:space:]]" path="[file]" output_mode="count"`——
+    非空行数。
+  - **分支：** `Grep pattern="(^|[^A-Za-z0-9_])(if|elif|for|foreach|while|match|switch|case|catch)([^A-Za-z0-9_]|$)|&&|[|][|]" path="[file]" output_mode="count"`——
+    包含分支或布尔运算符的行数。该计数
+    近似于圈复杂度（注释和字符串也会被计入）；请将其报告为
+    近似值，绝不要报告为实测复杂度。
+  - **依赖：** 每个文件引入的内容——`preload`/`load(`（GDScript）、
+    `using`（C#）、`#include`（C++）——以及哪些其他文件引用了它。
+  - 将 Grep 无法计数的任何文件（缺失、二进制、不可读）列在“备注
+    与假设”下，而不是将其排除在总计之外。
+- 确定与其他系统的集成点
+- 检查受影响区域中现有的测试覆盖情况
+- 从 `production/sprints/` 读取过往冲刺数据，查找类似的已完成任务和历史速度。
+  **如果没有**，请在“备注与假设”下说明——“未找到冲刺历史；
+  此估算未根据团队速度进行校准”——并将其视为置信度
+  水平中的一项风险，而不是悄悄抬高数字。
 
 ---
 
-## Phase 4: Generate the Estimate
+## 阶段 3：分析复杂度因素
+
+**代码复杂度：**
+- 受影响文件的大小和分支数（阶段 2 的 Grep 计数）
+- 依赖数量与耦合程度
+- 是否涉及核心/引擎代码还是叶子/功能代码
+- 是否可以沿用现有模式，还是需要新模式
+
+**范围：**
+- 涉及的系统数量
+- 新代码与修改现有代码
+- 所需的新测试覆盖量
+- 所需的数据迁移或配置更改
+
+**风险：**
+- 新技术或不熟悉的库
+- 不清晰或含糊的需求
+- 对未完成工作的依赖
+- 跨系统集成的复杂度
+- 性能敏感性
+
+---
+
+## 阶段 4：生成估算
 
 ```markdown
-## Task Estimate: [Task Name]
-Generated: [Date]
+## 任务估算：[任务名称]
+生成日期：[日期]
 
-### Task Description
-[Restate the task clearly in 1-2 sentences]
+### 任务描述
+[用 1-2 句话清楚地重述任务]
 
-### Complexity Assessment
+### 复杂度评估
 
-| Factor | Assessment | Notes |
+| 因素 | 评估 | 备注 |
 |--------|-----------|-------|
-| Systems affected | [List] | [Core, gameplay, UI, etc.] |
-| Files likely modified | [Count] | [Key files listed below] |
-| Size of affected files | [N non-blank lines; M branch lines] | Grep counts; branch lines approximate complexity |
-| New code vs modification | [Ratio] | |
-| Integration points | [Count] | [Which systems interact] |
-| Test coverage needed | [Low / Medium / High] | |
-| Existing patterns available | [Yes / Partial / No] | |
+| 受影响的系统 | [列表] | [核心、玩法、UI 等] |
+| 可能修改的文件 | [数量] | [下方列出关键文件] |
+| 受影响文件的大小 | [N 个非空行；M 个分支行] | Grep 计数；分支行近似复杂度 |
+| 新代码与修改 | [比例] | |
+| 集成点 | [数量] | [哪些系统交互] |
+| 所需测试覆盖 | [低 / 中 / 高] | |
+| 可用的现有模式 | [是 / 部分 / 否] | |
 
-**Key files likely affected:**
-- `[path/to/file1]` -- [what changes here]
+**可能受影响的关键文件：**
+- `[path/to/file1]` -- [此处更改什么]
 
-### Effort Estimate
+### 工作量估算
 
-| Scenario | Days | Assumption |
+| 场景 | 天数 | 假设 |
 |----------|------|------------|
-| Optimistic | [X] | Everything goes right, no surprises |
-| Expected | [Y] | Normal pace, minor issues, one round of review |
-| Pessimistic | [Z] | Significant unknowns surface, blocked for a day |
+| 乐观 | [X] | 一切顺利，没有意外 |
+| 预期 | [Y] | 正常节奏，小问题，一轮评审 |
+| 悲观 | [Z] | 出现重大未知因素，被阻塞一天 |
 
-**Recommended budget: [Y days]**
+**建议预算：[Y 天]**
 
-### Confidence: [High / Medium / Low]
+### 置信度：[高 / 中 / 低]
 
-[Explain which factors drive the confidence level for this specific task.]
+[解释哪些因素决定了此特定任务的置信度水平。]
 
-### Risk Factors
+### 风险因素
 
-| Risk | Likelihood | Impact | Mitigation |
+| 风险 | 可能性 | 影响 | 缓解措施 |
 |------|-----------|--------|------------|
 
-### Dependencies
+### 依赖
 
-| Dependency | Status | Impact if Delayed |
+| 依赖 | 状态 | 延迟时的影响 |
 |-----------|--------|-------------------|
 
-### Suggested Breakdown
+### 建议拆分
 
-| # | Sub-task | Estimate | Notes |
+| # | 子任务 | 估算 | 备注 |
 |---|----------|----------|-------|
-| 1 | [Research / spike] | [X days] | |
-| 2 | [Core implementation] | [X days] | |
-| 3 | [Testing and validation] | [X days] | |
-| | **Total** | **[Y days]** | |
+| 1 | [研究 / 技术验证] | [X 天] | |
+| 2 | [核心实现] | [X 天] | |
+| 3 | [测试与验证] | [X 天] | |
+| | **总计** | **[Y 天]** | |
 
-### Notes and Assumptions
-- [Key assumption that affects the estimate]
-- [Any caveats about scope boundaries]
+### 备注与假设
+- [影响估算的关键假设]
+- [关于范围边界的任何注意事项]
 ```
 
-Output the estimate with a brief summary: recommended budget, confidence level, and the single biggest risk factor.
+输出估算结果并附简要总结：建议预算、置信度水平以及最大的单一风险因素。
 
-This skill is read-only — no files are written. Verdict: **COMPLETE** — estimate generated.
+此技能为只读——不会写入任何文件。结论：**COMPLETE**——已生成估算。
 
 ---
 
-## Phase 5: Next Steps
+## 阶段 5：后续步骤
 
-- If confidence is Low: recommend a time-boxed spike (`/prototype`) before committing.
-- If the task is > 10 days: recommend breaking it into smaller stories via `/create-stories`.
-- To schedule the task: run `/sprint-plan update` to add it to the next sprint (if the project has no sprint plan, as on the default minimal workflow, add it to the brief's build order instead).
+- 如果置信度为低：建议在承诺之前进行有时间限制的技术验证（`/prototype`）。
+- 如果任务 > 10 天：建议通过 `/create-stories` 将其拆分为更小的故事。
+- 要安排任务：运行 `/sprint-plan update` 将其添加到下一个冲刺（如果项目没有冲刺计划，如默认最小工作流那样，则将其添加到简报的构建顺序中）。
 
-### Guidelines
+### 指南
 
-- Always give a range (optimistic / expected / pessimistic), never a single number
-- The recommended budget should be the expected estimate, not the optimistic one
-- Round to half-day increments — estimating in hours implies false precision for tasks longer than a day
-- Do not pad estimates silently — call out risk explicitly so the team can decide
-- Confidence is Low whenever the approach is undecided or the core requirements are still TBD — a range built on an unmade decision is a guess
+- 始终给出范围（乐观 / 预期 / 悲观），绝不要给出单一数字
+- 建议预算应为预期估算，而不是乐观估算
+- 以半天为增量取整——对于超过一天的任务，以小时估算意味着虚假的精确度
+- 不要悄悄抬高估算——明确说明风险，以便团队做出决定
+- 只要方法尚未确定或核心需求仍待定，置信度就是低——基于未做决定的范围只是猜测

@@ -1,64 +1,43 @@
-# Chipset: skate-and-surf
+# 芯片组：滑板与冲浪
 
-**Camera:** `chase`, behind the rider; `follow2d` for a side view.
-**Research:** needs primary research: our research has a few skating entries, on the manual and
-revert that carry a combo, speed from slopes and grind routes. It has no entry for the tricks
-themselves, flips and grabs on a press, or for a timed run with its listed goals.
+**相机：** `chase`，位于骑手身后；`follow2d` 用于侧视图。
+**研究：** 需要一手研究：我们的研究中有几条滑板条目，涉及 manual 和 revert 如何延续连招、斜坡带来的速度以及 grind 路线。但没有关于招式本身的条目，比如按键触发的翻转和抓板，也没有关于带所列目标的计时赛的条目。
 
-## Card defaults
+## 卡片默认值
 
-- **bank-on-landing**: Tricks chain into a combo whose points and multiplier grow on screen; a clean
-  landing banks it, a bail loses it, and the same trick twice in one combo scores less. Why: every
-  combo is a gamble on one more trick, and variety pays. Break it when: a calm ride with no score,
-  surfing for the view.
+- **bank-on-landing**：招式串联成连招，其分数和倍率在屏幕上增长；干净落地则将其收入囊中，摔倒则失去它，同一连招中重复同一招式得分更少。原因：每个连招都是对再来一个招式的赌博，而多样性有回报。打破时机：一次没有分数的悠闲滑行，为了看风景而冲浪。
 
-## Feel
+## 手感
 
-- **keep-the-line**: A balance move on flat ground, a manual or a carve along the wave's face, keeps
-  a combo alive between ramps and rails, with a balance meter that tips if held too long. Why: the
-  whole park becomes one route. Break it when: each trick is scored on its own, a contest of single
-  jumps.
-- **forgiving-landing**: Landing near level counts as clean and snaps the board straight, a sloppy
-  landing is a wobble, not a bail, and a bail rights you in a moment. Why: tricks are tried, not
-  feared. Break it when: the person wants a sim where every landing must be exact.
-- **slopes-give-speed**: Dropping into a ramp or down a wave's face builds speed, and a pump at the
-  bottom carries it on. Why: speed is earned from the ground, so a line has a rhythm. Break it when:
-  speed is set, a side-view run that scrolls on its own.
-- **rail-catch**: A rail or ledge close under the board catches a grind on a press, with a scrape
-  that runs while you hold it. Why: catching a rail feels sure, so lines are planned, not hoped for.
-  Break it when: surf or snow with no rails, where the wave's lip or a log takes that part.
+- **keep-the-line**：在平地上做平衡动作，即 manual，或沿浪面做 carve，可在坡道和栏杆之间保持连招不断，并配有平衡计，保持太久就会倾斜。原因：整个场地变成一条路线。打破时机：每个招式单独计分，成为单次跳跃的比赛。
+- **forgiving-landing**：接近水平落地即算干净并让滑板瞬间摆正，草率的落地只是晃动而非摔倒，摔倒后片刻即可恢复。原因：招式是用来尝试的，而不是令人畏惧的。打破时机：玩家想要一个每次落地都必须精确的模拟游戏。
+- **slopes-give-speed**：冲下坡道或沿浪面下滑会积累速度，在底部做一次 pump 可将其延续。原因：速度来自地面，因此一条路线有其节奏。打破时机：速度是固定的，即自行滚动的侧视跑酷。
+- **rail-catch**：靠近滑板下方的栏杆或台沿会在按键时接住 grind，按住时持续摩擦滑行。原因：接住栏杆感觉稳妥，因此路线是规划出来的，而非碰运气。打破时机：没有栏杆的冲浪或滑雪，由浪唇或原木承担这一部分。
 
-## Feel variants
+## 手感变体
 
-- **arcade**: Tight and arcade: big air, quick spins, tricks on a press, combos across the whole
-  park.
-- **flowing**: Flowing and calm: no clock, long carves on a wave or a slope, style over points.
-- **timing**: Precise timing: each trick lands on a press made just before touchdown, and a perfect
-  press scores more.
+- **arcade**：紧凑而街机化：大腾空、快速旋转、按键触发招式、贯穿整个场地的连招。
+- **flowing**：流畅而平静：没有计时，在浪面或斜坡上长时间 carve，风格重于分数。
+- **timing**：精确时机：每个招式在落地前一刻的按键上完成，完美按键得分更高。
 
-## Choices that shape the pitch
+## 塑造提案的选择
 
-- **What you ride:** a skateboard in a park (default) · a surfboard on a moving wave · a snowboard
-  down a mountain · a bike.
-- **Stakes:** a timed run for score and goals (default) · a race downhill, with tricks filling a
-  boost · a free ride with no clock.
-- **What the player sees:** behind the rider, `chase` (default) · a side view, `follow2d`.
-- **Feeling:** the player feels kinetic flow by linking a grind, a manual and a ramp into one combo,
-  because the balance move keeps the line alive and the landing forgives.
+- **你驾驭什么：** 场地里的滑板（默认）· 移动浪面上的冲浪板 · 沿山而下的单板滑雪板 · 自行车。
+- **赌注：** 以分数和目标为目标的计时赛（默认）· 下坡竞速，招式填充加速槽 · 没有计时的自由滑行。
+- **玩家看到什么：** 骑手身后，`chase`（默认）· 侧视图，`follow2d`。
+- **感受：** 玩家通过将 grind、manual 和坡道串联成一个连招来感受动感流畅，因为平衡动作让路线保持不断，而落地宽容。
 
-## Later, never in a one-shot
+## 后续内容，绝不在一次性生成中
 
-- A park editor → not tested yet: ask for it after play and the AI will try it untested
-- A career of parks and pro goals → grow it
-- Real board physics with flips and spins → not tested yet: ask for it after play and the AI will try it untested
-- A rider and board to dress up → change it after play
-- Music that builds with the combo → change it after play
-- Two players taking turns on one screen, copying each other's tricks → change it after play
-- Shared high scores → needs a server: not built yet
-- Online sessions → needs a server: not built yet
+- 场地编辑器 → 尚未测试：游玩后再提出，AI 会尝试未经测试的实现
+- 由多个场地和职业目标组成的生涯 → 逐步扩展
+- 带翻转和旋转的真实滑板物理 → 尚未测试：游玩后再提出，AI 会尝试未经测试的实现
+- 可装扮的骑手和滑板 → 游玩后修改
+- 随连招增强的音乐 → 游玩后修改
+- 两名玩家在同一屏幕上轮流，模仿彼此的招式 → 游玩后修改
+- 共享高分榜 → 需要服务器：尚未构建
+- 在线会话 → 需要服务器：尚未构建
 
-## In a mashup
+## 在混搭中
 
-Skate leads movement, tricks and the combo score. A racing half leads the course and the rivals, and
-tricks fill the boost. A platformer half leads the level's goals, and the board is how you move. A
-level-maker half leads the park editor. An arcade-classic half leads one screen and the high score.
+滑板主导移动、招式和连招得分。竞速部分主导赛道和对手，招式填充加速。平台跳跃部分主导关卡目标，而滑板是你移动的方式。关卡制作部分主导场地编辑器。街机经典部分主导单屏和高分。

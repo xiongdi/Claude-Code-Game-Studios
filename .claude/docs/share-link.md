@@ -1,79 +1,53 @@
-# Share your game
+# 分享你的游戏
 
-How to let friends play a web game once its build runs: a hidden itch.io page, or a web link
-from wherever you put the files. It covers a one-shot (`prototypes/<name>/`) and a grown web
-project (one with `package.json` and `npm run build`). Read when the person asks to share,
-send, upload or put the game online.
+当构建可以运行后，如何让朋友玩到一款网页游戏：一个隐藏的 itch.io 页面，或者一个指向你存放文件位置的网页链接。本文涵盖一次性项目（`prototypes/<name>/`）和成长起来的网页项目（带有 `package.json` 和 `npm run build` 的项目）。当对方要求分享、发送、上传或把游戏放到网上时阅读本文。
 
-**Nothing here makes the game public.** The itch.io page stays Draft or Restricted. Making it
-public, picking a price or entering a jam is the person's own step, outside this file.
+**这里的一切都不会让游戏公开。** itch.io 页面保持 Draft 或 Restricted 状态。将其公开、选择价格或参加 jam 是对方自己的步骤，不在本文范围内。
 
-## 1. Only a build that runs is shared
+## 1. 只有能运行的构建才会被分享
 
-| Game | Make the build | It runs when |
+| 游戏 | 制作构建 | 运行条件 |
 |---|---|---|
-| One-shot | `bash .claude/scripts/one-shot-share.sh prototypes/<name>` makes `prototypes/<name>/dist/` (no tweak panel, no working files) | its last check passed (the build's self-check, or the light check after a change) and no `found` row came back |
-| Grown web project | `npm run build` makes `dist/` | `npm run smoke` passed after the last change |
+| 一次性项目 | `bash .claude/scripts/one-shot-share.sh prototypes/<name>` 生成 `prototypes/<name>/dist/`（不含调整面板，不含工作文件） | 其最后一次检查通过（构建的自检，或改动后的轻量检查），且没有返回 `found` 行 |
+| 成长起来的网页项目 | `npm run build` 生成 `dist/` | 最后一次改动后 `npm run smoke` 通过 |
 
-If the check failed or was not run, say so and fix or run it first. Never share a build that has
-not run, and never the game's own folder.
+如果检查失败或未运行，请说明情况，并先修复或运行它。绝不要分享尚未运行过的构建，也绝不要分享游戏自身的文件夹。
 
-## 2. Pick the way
+## 2. 选择方式
 
-| Way | Good for | Who can play it |
+| 方式 | 适合 | 谁能玩 |
 |---|---|---|
-| **A hidden itch.io page** | Friends and testers, with a page you can make public later | Only people you give the page's link to (section 3) |
-| **A web link** | Anyone you send it to, with no itch.io account | Anyone who has the link. It is hidden, not private |
+| **隐藏的 itch.io 页面** | 朋友和测试者，且之后可以把页面公开 | 只有你给了页面链接的人（第 3 节） |
+| **网页链接** | 你发送给的任何人，无需 itch.io 账号 | 任何拿到链接的人。它是隐藏的，不是私密的 |
 
-Ask which, in one plain question. With no answer, offer the itch.io page.
+用一个简单的问题询问对方选哪种。如果没有回答，就提供 itch.io 页面。
 
-## 3. A hidden itch.io page
+## 3. 隐藏的 itch.io 页面
 
-**Make the zip.** `bash .claude/scripts/itch-zip.sh --dist <the build folder> --out <name>-web.zip`
-(the build folder is `prototypes/<name>/dist` or `dist`). It puts `index.html` at the top of
-the zip and checks itch.io's limits: at most 1,000 files, 500 MB in all, 200 MB for one file.
-An `over` row or `not_assessed` stops here: say what it found.
+**制作 zip。** `bash .claude/scripts/itch-zip.sh --dist <the build folder> --out <name>-web.zip`（构建文件夹是 `prototypes/<name>/dist` 或 `dist`）。它会把 `index.html` 放在 zip 的顶层，并检查 itch.io 的限制：最多 1,000 个文件，总计 500 MB，单个文件 200 MB。出现 `over` 行或 `not_assessed` 就停在这里：说明它发现了什么。
 
-**The person does these by hand.** Claude Code Game Studios never makes an account, never logs in and never sees a
-password or key.
+**以下步骤由对方手动完成。** Claude Code Game Studios 从不创建账号，从不登录，也从不查看密码或密钥。
 
-1. Make an itch.io account at itch.io, if they don't have one.
-2. Make a new project from their itch.io dashboard. Set its kind to **HTML** (not
-   Downloadable) and leave its visibility on **Draft**, the default. Save it.
-3. Upload the zip on that page, or install butler, itch.io's upload tool (from
-   itchio.itch.io/butler, or the itch app), and run `butler login` themselves. It opens their
-   browser and saves the login on their computer; `butler logout` removes it.
-4. On the edit page, mark the upload as playable in the browser, set the game's size (the
-   viewport), and fill in the AI disclosure section from the game's asset record
-   (`assets/provenance.yaml`).
-5. To let friends in, send them the page's **secret link**: a Draft page can be seen by its
-   owners and by anyone with that link. (Restricted works too, with download keys or a
-   password.) Never Public in this step.
+1. 如果对方还没有 itch.io 账号，就在 itch.io 上创建一个。
+2. 从他们的 itch.io 控制面板创建一个新项目。将其类型设为 **HTML**（不是 Downloadable），并将可见性保持为默认的 **Draft**。保存。
+3. 在该页面上上传 zip，或者安装 butler——itch.io 的上传工具（来自 itchio.itch.io/butler，或 itch 应用）——并自行运行 `butler login`。它会打开他们的浏览器并把登录信息保存在他们的电脑上；`butler logout` 会将其移除。
+4. 在编辑页面上，将上传内容标记为可在浏览器中游玩，设置游戏尺寸（视口），并根据游戏的素材记录（`assets/provenance.yaml`）填写 AI 披露部分。
+5. 要让朋友进入，把页面的**秘密链接**发给他们：Draft 页面可以被其所有者以及任何拥有该链接的人看到。（Restricted 也可以，通过下载密钥或密码。）此步骤中绝不要设为 Public。
 
-**With butler, Claude Code Game Studios may upload, after the person says yes.** First show the dry run, which lists
-the files it would send and sends nothing:
-`butler push --dry-run <the build folder> <user>/<game>:html5`. Then ask: "Upload this build to
-your itch.io page <user>/<game>? It stays a hidden draft." Only on a clear yes run
-`butler push <the build folder> <user>/<game>:html5`. A new channel's upload shows on the page
-at once, and only the page's visibility keeps it hidden, so ask the person to check the page
-still says Draft. A failed push is reported as it came back; never retry with other names or
-settings.
+**使用 butler 时，在对方同意后，Claude Code Game Studios 可以上传。** 首先展示试运行，它会列出将要发送的文件且不发送任何内容：
+`butler push --dry-run <the build folder> <user>/<game>:html5`。然后询问：“要把这个构建上传到你的 itch.io 页面 <user>/<game> 吗？它会保持为隐藏草稿。”只有在明确同意后才运行
+`butler push <the build folder> <user>/<game>:html5`。新频道的上传会立即显示在页面上，只有页面的可见性设置能让它保持隐藏，所以请对方检查页面是否仍显示 Draft。推送失败时按返回结果如实报告；绝不要用其他名称或设置重试。
 
-## 4. A web link
+## 4. 网页链接
 
-Any host that serves a folder of files works: put the build folder's contents there, with
-`index.html` at the top. The game's paths are relative, so it runs from any address. Uploading is
-the person's step, on their own account. Tell them plainly: anyone with the link can play it,
-and a search engine may find it. For one friend, sending the zip from section 3 also works:
-they unzip it and open `index.html`.
+任何提供文件夹服务的托管平台都可以：把构建文件夹的内容放到那里，并让 `index.html` 位于顶层。游戏的路径是相对的，因此它可以从任何地址运行。上传是对方自己的步骤，使用他们自己的账号。明确告诉他们：任何拿到链接的人都能玩，搜索引擎也可能找到它。如果只给一个朋友，发送第 3 节的 zip 也可以：他们解压后打开 `index.html`。
 
-## 5. The handover
+## 5. 交接
 
-End with what is done and what is theirs, in plain words:
+最后用平实的语言说明哪些已完成、哪些是对方的事：
 
-- the build folder and the zip, and that both ran;
-- the itch.io steps from section 3 they still have to do, numbered;
-- after an upload, the page address and "it is a hidden draft: only people with the secret link
-  can see it".
+- 构建文件夹和 zip，以及两者都已运行；
+- 第 3 节中对方仍需完成的 itch.io 步骤，按编号列出；
+- 上传之后，给出页面地址以及“这是一个隐藏草稿：只有拥有秘密链接的人才能看到它”。
 
-If nothing was uploaded, say "not shared yet", never "shared".
+如果什么都没上传，就说“尚未分享”，绝不要说“已分享”。

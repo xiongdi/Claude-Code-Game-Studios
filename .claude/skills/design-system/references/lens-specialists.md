@@ -1,61 +1,33 @@
-# Lenses: the routing-table specialists (Section C, Visual/Audio)
+# 透镜：路由表专家（C 节，视觉/音频）
 
-Read at Section C when its specialist step runs, and at Visual/Audio. Use only
-the rows SKILL.md §6 picks for this system: its Primary and Supporting roles.
-Each row is what that agent checked.
+当专家步骤运行时，在 C 节读取；在视觉/音频部分也读取。只使用 SKILL.md §6 为本系统挑选的行：即其 Primary 和 Supporting 角色。每一行就是该 agent 检查过的内容。
 
-## How to use them at Section C
+## 在 C 节如何使用它们
 
-Before drafting, look at the section's inputs (concept, pillars, dependency GDD
-excerpts) through **each picked role in turn**, and write one short block per
-role: what it would add, what it warns about. Then draft. Where two roles pull
-different ways (feel vs telegraph time, depth vs readability, design vs
-feasibility), **show both positions and put the choice to the person with
-`AskUserQuestion`**; never settle it inside the draft. A tension between the
-person's idea and a pillar or a dependency GDD is shown the same way.
+在起草之前，依次通过**每个被选中的角色**审视该节的输入（概念、支柱、依赖 GDD 摘录），并为每个角色写一个简短块：它会补充什么、它会警告什么。然后再起草。当两个角色朝不同方向拉扯时（手感 vs 预警时间、深度 vs 可读性、设计 vs 可行性），**展示双方立场，并用 `AskUserQuestion` 把选择交给对方**；绝不要在草稿内部自行裁定。对方的想法与某个支柱或依赖 GDD 之间的张力，也以同样的方式呈现。
 
-## Roles
+## 角色
 
-- **game-designer** — the core loop this system serves; the player's decisions
-  and what makes each interesting; what the player cannot do; whether the
-  rules deliver the Player Fantasy.
-- **systems-designer** — rules precise enough to implement; states and every
-  valid transition (flag an impossible or missing one); interaction matrices
-  where elements combine; feedback loops. See `lens-systems-designer.md`.
-- **economy-designer** — faucets and sinks; prices against progression;
-  dominant purchases; registry values for items.
-- **ai-programmer** — what enemies or agents perceive and decide; telegraphs
-  and reaction windows readable by the player; cost of the behaviour.
-- **gameplay-programmer** — feasibility: frame-rate independence, input
-  buffering, which rules are data-driven; what is expensive to build.
-- **engine-programmer** — integration: loading, save format, threading, what
-  the engine already gives.
-- **ux-designer** — the flow and its steps; the most important information is
-  the most prominent; feedback for every action; accessibility floor (nothing
-  by colour alone, remappable input, readable text).
-- **ui-programmer** — feasibility of the screens: states, transitions, data
-  binding, localisation room in text fields.
-- **art-director** — visual feedback for the system's events, style
-  constraints, which art bible principles apply.
-- **technical-artist** — render, shader and rig constraints; the budget the
-  effect fits in.
-- **narrative-director** — the story beat the system carries; consistency with
-  world and character arcs.
-- **writer** — the player-facing text the system needs and its voice.
-- **audio-director** / **sound-designer** — what each event sounds like and
-  why; the mix priority of a warning cue.
-- **level-designer** — the spaces the system needs; pacing across a level.
-- **world-builder** — lore consistency of names, factions, places.
+- **game-designer** — 该系统服务的核心循环；玩家的决策以及每个决策为何有趣；玩家不能做什么；规则是否兑现了玩家幻想。
+- **systems-designer** — 规则精确到足以实现；状态以及每一个有效转换（标出不可能或缺失的转换）；元素组合时的交互矩阵；反馈循环。参见 `lens-systems-designer.md`。
+- **economy-designer** — 水龙头与下水道；价格与进度；主导性购买；物品的注册表数值。
+- **ai-programmer** — 敌人或 agent 感知和决定什么；玩家可读的预警与反应窗口；该行为的开销。
+- **gameplay-programmer** — 可行性：帧率无关性、输入缓冲、哪些规则是数据驱动的；哪些构建起来代价高昂。
+- **engine-programmer** — 集成：加载、存档格式、线程、引擎已经提供了什么。
+- **ux-designer** — 流程及其步骤；最重要的信息最突出；每个动作都有反馈；无障碍底线（不单靠颜色传达信息、可重映射输入、可读文本）。
+- **ui-programmer** — 界面的可行性：状态、转换、数据绑定、文本字段中的本地化空间。
+- **art-director** — 系统事件的视觉反馈、风格约束、适用哪些美术圣经原则。
+- **technical-artist** — 渲染、着色器和绑定约束；效果所适配的预算。
+- **narrative-director** — 系统承载的故事节拍；与世界和角色弧线的一致性。
+- **writer** — 系统所需的面向玩家的文本及其语气。
+- **audio-director** / **sound-designer** — 每个事件听起来是什么样以及为什么；警告提示音的混音优先级。
+- **level-designer** — 系统所需的空间；跨关卡的节奏。
+- **world-builder** — 名称、阵营、地点的设定一致性。
 
-## Visual/Audio (the art-director row)
+## 视觉/音频（art-director 行）
 
-Read `design/art/art-bible.md` sections 1-4 by heading if it exists. Specify:
-(1) the VFX and visual feedback for each of this system's events, (2) the
-animation or style constraints, (3) the art bible principles that apply,
-cited by name. Without an art bible, say so and draft from the pillars; never
-leave a required Visual/Audio section `[To be designed]`.
+如果 `design/art/art-bible.md` 存在，按标题读取其第 1-4 节。明确：(1) 该系统每个事件的 VFX 和视觉反馈，(2) 动画或风格约束，(3) 适用的美术圣经原则，按名称引用。没有美术圣经时，说明这一点并依据支柱起草；绝不要将必需的视觉/音频部分留作 `[To be designed]`。
 
-## Limits
+## 限制
 
-These lenses advise the draft; the person decides. No code, no file writes
-outside the skill's own section cycle.
+这些透镜为草稿提供建议；由对方决定。不写代码，不在技能自身的章节循环之外写文件。

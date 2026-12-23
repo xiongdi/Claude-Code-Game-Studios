@@ -1,380 +1,311 @@
-> Authoring guidance for hud-design.md. Load only the part covering the section currently being authored — not the whole file at once.
+> hud-design.md 的编写指南。仅加载当前正在编写的章节所对应的部分——不要一次性加载整个文件。
 
-# HUD Design Template — Authoring Guidance
+# HUD 设计模板 — 编写指南
 
-Guidance is organized by template section number. When authoring a section of a
-project's HUD design document, read only that section's guidance below.
-
----
-
-## Section 1 — HUD Philosophy
-
-> **Why this section exists**: The HUD design philosophy is not decoration — it is a
-> design constraint that every subsequent decision is measured against. Without a
-> philosophy, individual elements get added on request ("the quest tracker wants a
-> bigger icon") without any principled way to push back. With a philosophy, there is
-> a shared, explicit standard. More importantly, the philosophy prevents the HUD from
-> slowly growing to cover the game world while each individual addition seemed
-> reasonable in isolation. Write this before specifying any elements.
-
-**Authoring the philosophy statement**:
-
-[One paragraph. This is a design statement, not a description of features. Consider
-the game's genre, pacing, and player fantasy. A stealth game's HUD philosophy might
-be: "The world is the interface. If the player has to look away from the environment
-to survive, the HUD has failed." A tactics game might say: "Complete situational
-awareness is the game. The HUD is not an overlay — it is the battlefield."
-
-Reference comparable games if helpful, but describe your specific stance:
-Example — diegetic-first action RPG: "We treat screen information as a concession,
-not a feature. Every HUD element must earn its pixel space by answering the question:
-would the player make demonstrably worse decisions without this information visible?
-If the answer is 'they'd adapt,' we put it in the environment instead."]
-
-**Authoring the visibility principle**:
-
-[State the default resolution for ambiguous cases. Options:
-- Default to HIDE: information is available on demand (e.g., Dark Souls — no quest tracker, no minimap, stats are in a menu)
-- Default to SHOW: players prefer to be informed; cluttered is better than uncertain
-- Default to CONTEXTUAL: information appears when it becomes relevant and fades when it does not
-Most games benefit from contextual defaults. State your game's default clearly so every element decision is consistent.]
-
-**Authoring the Rule of Necessity**:
-
-[Complete this sentence: "A HUD element earns its place when ______________."
-
-Example: "...the player would have to stop playing to find the same information
-elsewhere, or would make meaningfully worse decisions without it."
-
-Example: "...removing it in playtesting causes measurable frustration or confusion
-in more than 25% of testers within the first hour of play."
-
-This rule is the veto power over feature requests to add HUD elements. Document it
-so it can be cited in design reviews.]
+指南按模板章节编号组织。在编写项目 HUD 设计文档的某一章节时，只阅读下方该章节对应的指南。
 
 ---
 
-## Section 2 — Information Architecture
+## 第 1 节 — HUD 理念
 
-> **Why this section exists**: Before specifying any HUD element's visual design,
-> position, or behavior, you must answer a more fundamental question: should this
-> information be on the HUD at all? This section is a forcing function — it requires
-> you to categorize EVERY piece of information the game world generates and make an
-> explicit, intentional decision about how each is presented. "We'll figure that out
-> later" is how games end up with 18 elements competing for the player's peripheral
-> vision. This table is the master inventory of game information, not just HUD information.
+> **本节存在的原因**：HUD 设计理念不是装饰——它是后续每一项决策都要对照衡量的设计约束。没有理念，各个元素就会因需求而被逐个添加（“任务追踪器想要一个更大的图标”），而没有任何有原则的方式去拒绝。有了理念，就有了一个共享的、明确的标准。更重要的是，理念能防止 HUD 在每一次单独添加看起来都合理的情况下，慢慢扩张到覆盖整个游戏世界。在指定任何元素之前先写下这一节。
 
-**Worked example table** (typical information types and categorization reasoning):
+**编写理念陈述**：
 
-| Information Type | Always Show | Contextual (show when relevant) | On Demand (menu/button) | Hidden (environmental / diegetic) | Reasoning |
+[一段话。这是设计陈述，而不是功能描述。考虑游戏的类型、节奏和玩家幻想。潜行游戏的 HUD 理念可能是：“世界就是界面。如果玩家为了生存必须把视线从环境中移开，那么 HUD 就失败了。”策略游戏可能会说：“完整的态势感知就是游戏本身。HUD 不是叠加层——它就是战场。”
+
+如有帮助，可引用同类游戏，但要描述你自己的具体立场：
+示例——以叙事内元素优先的动作 RPG：“我们把屏幕信息视为一种让步，而非一项功能。每个 HUD 元素都必须通过回答这个问题来挣得它的像素空间：如果这条信息不可见，玩家是否会做出明显更差的决策？如果答案是‘他们会适应’，我们就把它放进环境里。”]
+
+**编写可见性原则**：
+
+[说明模糊情况下的默认处理方式。选项：
+- 默认隐藏：信息按需获取（例如 Dark Souls——没有任务追踪器，没有小地图，属性在菜单中）
+- 默认显示：玩家更愿意被充分告知；杂乱好过不确定
+- 默认情境化：信息在变得相关时出现，在不相关时淡出
+大多数游戏受益于情境化默认值。明确说明你游戏的默认值，以便每个元素决策都保持一致。]
+
+**编写必要性法则**：
+
+[补全这句话：“当 ______________ 时，一个 HUD 元素才配得上它的位置。”
+
+示例：“……玩家必须停止游玩才能在其他地方找到同样的信息，或者没有它就会做出明显更差的决策。”
+
+示例：“……在游玩测试中移除它，会导致超过 25% 的测试者在游玩的第一小时内产生可测量的挫败感或困惑。”
+
+这条法则是针对添加 HUD 元素的功能请求的否决权。把它记录下来，以便在设计评审中引用。]
+
+---
+
+## 第 2 节 — 信息架构
+
+> **本节存在的原因**：在指定任何 HUD 元素的视觉设计、位置或行为之前，你必须回答一个更根本的问题：这条信息到底应不应该出现在 HUD 上？本节是一个强制机制——它要求你对游戏世界生成的每一条信息进行分类，并对每条信息的呈现方式做出明确、有意的决策。“我们以后再想”正是游戏最终出现 18 个元素争夺玩家周边视野的原因。这张表是游戏信息的完整清单，而不仅仅是 HUD 信息。
+
+**示例表格**（典型信息类型与分类理由）：
+
+| 信息类型 | 始终显示 | 情境化（相关时显示） | 按需（菜单/按钮） | 隐藏（环境/叙事内） | 理由 |
 |-----------------|-------------|--------------------------------|------------------------|----------------------------------|-----------|
-| [Health / Vitality] | [X if action game — player needs constant awareness] | [X if exploration game — show only when injured] | [ ] | [ ] | [Example: always visible because health decisions (retreat, heal) must be instant in combat] |
-| [Primary resource (mana / stamina / ammo)] | [ ] | [X — show when resource is being consumed or is critically low] | [ ] | [ ] | [Example: contextual because stable resource levels are not decision-relevant] |
-| [Secondary resource (currency / materials)] | [ ] | [ ] | [X — check in inventory] | [ ] | [Example: on-demand because resource totals don't affect immediate gameplay decisions] |
-| [Minimap / Compass] | [X] | [ ] | [ ] | [ ] | [Example: always visible because navigation decisions are constant during exploration] |
-| [Quest objective] | [ ] | [X — show when objective changes or player is near it] | [ ] | [ ] | [Example: contextual — player knows their objective; only remind at key moments] |
-| [Enemy health bar] | [ ] | [X — show only during combat encounters] | [ ] | [ ] | [Example: contextual because enemy health is irrelevant outside combat] |
-| [Status effects (buffs/debuffs)] | [ ] | [X — show when active] | [ ] | [ ] | [Example: contextual because status effects only affect decisions when present] |
-| [Dialogue subtitles] | [X when dialogue is playing] | [ ] | [ ] | [ ] | [Example: always show while dialogue is active — accessibility requirement] |
-| [Combo / streak counter] | [ ] | [X — show while combo is active, hide on reset] | [ ] | [ ] | [Example: contextual because it communicates active performance, not baseline state] |
-| [Timer] | [ ] | [X — show only in timed sequences] | [ ] | [ ] | [Example: contextual because timers only exist in specific encounter types] |
-| [Tutorial prompts] | [ ] | [X — show for first-time situations only] | [ ] | [ ] | [Example: contextual and one-time; never repeat to experienced players] |
-| [Score / points] | [ ] | [X — show in score-relevant modes only] | [ ] | [ ] | [Example: contextual by game mode; hidden in modes where score is irrelevant] |
-| [XP / level progress] | [ ] | [ ] | [X — available via character screen] | [ ] | [Example: on-demand because progression does not affect in-moment gameplay decisions] |
-| [Waypoint / objective marker] | [ ] | [X — show when player is navigating to objective] | [ ] | [ ] | [Example: contextual — suppress during cutscenes, cinematic moments, and free exploration] |
+| [生命值 / 活力] | [动作游戏中为 X——玩家需要持续感知] | [探索游戏中为 X——仅在受伤时显示] | [ ] | [ ] | [示例：始终可见，因为战斗中生命值决策（撤退、治疗）必须即时做出] |
+| [主要资源（法力 / 耐力 / 弹药）] | [ ] | [X——在资源被消耗或极低时显示] | [ ] | [ ] | [示例：情境化，因为稳定的资源水平与决策无关] |
+| [次要资源（货币 / 材料）] | [ ] | [ ] | [X——在物品栏中查看] | [ ] | [示例：按需显示，因为资源总量不影响即时玩法决策] |
+| [小地图 / 罗盘] | [X] | [ ] | [ ] | [ ] | [示例：始终可见，因为探索过程中导航决策持续存在] |
+| [任务目标] | [ ] | [X——目标变化或玩家接近目标时显示] | [ ] | [ ] | [示例：情境化——玩家知道自己的目标；只在关键时刻提醒] |
+| [敌人生命条] | [ ] | [X——仅在战斗遭遇中显示] | [ ] | [ ] | [示例：情境化，因为战斗之外敌人生命值无关紧要] |
+| [状态效果（增益/减益）] | [ ] | [X——激活时显示] | [ ] | [ ] | [示例：情境化，因为状态效果只在存在时才影响决策] |
+| [对话字幕] | [对话播放时为 X] | [ ] | [ ] | [ ] | [示例：对话激活时始终显示——无障碍要求] |
+| [连击 / 连击计数] | [ ] | [X——连击激活时显示，重置时隐藏] | [ ] | [ ] | [示例：情境化，因为它传达的是当前表现，而非基线状态] |
+| [计时器] | [ ] | [X——仅在限时序列中显示] | [ ] | [ ] | [示例：情境化，因为计时器只存在于特定遭遇类型中] |
+| [教程提示] | [ ] | [X——仅首次遇到的情况显示] | [ ] | [ ] | [示例：情境化且一次性；绝不对有经验的玩家重复] |
+| [分数 / 得分] | [ ] | [X——仅在分数相关的模式中显示] | [ ] | [ ] | [示例：按游戏模式情境化；在分数无关的模式中隐藏] |
+| [经验值 / 等级进度] | [ ] | [ ] | [X——可通过角色界面查看] | [ ] | [示例：按需显示，因为进度不影响当下的玩法决策] |
+| [路径点 / 目标标记] | [ ] | [X——玩家正在前往目标时显示] | [ ] | [ ] | [示例：情境化——在过场动画、电影化时刻和自由探索期间抑制显示] |
 
 ---
 
-## Section 3 — Layout Zones
+## 第 3 节 — 布局区域
 
-> **Why this section exists**: The game world is the primary content — the HUD is a
-> frame around it. Before placing any element, divide the screen into named zones
-> with explicit positions and safe zone margins. This section prevents two failure
-> modes: (1) elements placed ad-hoc until the screen is cluttered, and (2) elements
-> that overlap platform-required safe zones and get rejected in certification.
-> Every element in Section 4 must be assigned to a zone defined here.
+> **本节存在的原因**：游戏世界是主要内容——HUD 是围绕它的画框。在放置任何元素之前，将屏幕划分为具有明确位置和安全区边距的命名区域。本节防止两种失败模式：(1) 元素被临时放置，直到屏幕变得杂乱；(2) 元素与平台要求的安全区重叠，导致认证被拒。第 4 节中的每个元素都必须分配到此处定义的某个区域。
 
-**Worked example — zone specification table**:
+**示例——区域规范表**：
 
-| Zone Name | Screen Position | Safe Zone Compliant | Primary Elements | Max Simultaneous Elements | Notes |
+| 区域名称 | 屏幕位置 | 符合安全区 | 主要元素 | 最大同时元素数 | 备注 |
 |-----------|----------------|---------------------|-----------------|--------------------------|-------|
-| [Top Left] | [Top-left corner, within safe margin] | [Yes — 10% from top, 10% from left] | [Health bar, stamina bar, shield bar] | [3] | [Vital status — player's own resources. Priority zone for player state.] |
-| [Top Center] | [Top edge, centered horizontally] | [Yes — 10% from top] | [Quest objective, area name (on enter)] | [1 — only one message at a time] | [Use for narrative context, not mechanical information. Keep text minimal.] |
-| [Top Right] | [Top-right corner, within safe margin] | [Yes — 10% from top, 10% from right] | [Ammo count, ability cooldowns] | [2] | [Weapon/ability state. Most relevant during active combat.] |
-| [Center] | [Screen center ±15%] | [N/A — not a margin zone] | [Crosshair, interaction prompt, hit marker] | [1 active at a time] | [CRITICAL: Nothing persistent here. Only momentary indicators.] |
-| [Bottom Left] | [Bottom-left corner, within safe margin] | [Yes — 10% from bottom, 10% from left] | [Minimap, ability icons] | [2] | [Navigation and ability readout. Small, non-intrusive.] |
-| [Bottom Center] | [Bottom edge, centered horizontally] | [Yes — 10% from bottom] | [Subtitles, tutorial prompts] | [2 — subtitle + tutorial may coexist] | [Highest-priority accessibility zone. Never place other elements here.] |
-| [Bottom Right] | [Bottom-right corner, within safe margin] | [Yes — 10% from bottom, 10% from right] | [Notification toasts, pick-up feedback] | [3 stacked] | [Transient notifications. Stack vertically. Oldest disappears first.] |
+| [左上] | [左上角，位于安全边距内] | [是——距顶部 10%，距左侧 10%] | [生命条、耐力条、护盾条] | [3] | [关键状态——玩家自身资源。玩家状态的优先区域。] |
+| [顶部居中] | [顶部边缘，水平居中] | [是——距顶部 10%] | [任务目标、区域名称（进入时）] | [1——一次只显示一条消息] | [用于叙事语境，而非机制信息。保持文字精简。] |
+| [右上] | [右上角，位于安全边距内] | [是——距顶部 10%，距右侧 10%] | [弹药计数、技能冷却] | [2] | [武器/技能状态。在主动战斗中最为相关。] |
+| [中央] | [屏幕中心 ±15%] | [不适用——非边距区域] | [准星、交互提示、命中标记] | [1 个同时激活] | [关键：此处不得有任何常驻内容。只允许瞬时指示器。] |
+| [左下] | [左下角，位于安全边距内] | [是——距底部 10%，距左侧 10%] | [小地图、技能图标] | [2] | [导航与技能读数。小巧、不具侵入性。] |
+| [底部居中] | [底部边缘，水平居中] | [是——距底部 10%] | [字幕、教程提示] | [2——字幕与教程可共存] | [最高优先级的无障碍区域。绝不要在此放置其他元素。] |
+| [右下] | [右下角，位于安全边距内] | [是——距底部 10%，距右侧 10%] | [通知浮层、拾取反馈] | [3 个堆叠] | [瞬时通知。垂直堆叠。最旧的先消失。] |
 
-**Worked example — safe zone margins by platform**:
+**示例——各平台安全区边距**：
 
-| Platform | Top | Bottom | Left | Right | Notes |
+| 平台 | 顶部 | 底部 | 左侧 | 右侧 | 备注 |
 |----------|-----|--------|------|-------|-------|
-| [PC — windowed] | [0% — no safe zone required] | [0%] | [0%] | [0%] | [But respect minimum resolution — elements must not crowd at 1280x720] |
-| [PC — fullscreen] | [3%] | [3%] | [3%] | [3%] | [Slight margin for 4K TV-connected PCs] |
-| [Console — TV] | [10%] | [10%] | [10%] | [10%] | [Action-safe zone for broadcast-spec TVs. Some TVs overscan beyond this.] |
-| [Steam Deck] | [5%] | [5%] | [5%] | [5%] | [Small screen; safe zone is smaller but crowding risk is higher] |
-| [Mobile — portrait] | [15% top] | [10% bottom] | [5%] | [5%] | [15% top avoids notch/camera cutout on most devices] |
-| [Mobile — landscape] | [5%] | [5%] | [15% left] | [15% right] | [Thumb placement on landscape — side zones are obscured by hands] |
+| [PC——窗口化] | [0%——无需安全区] | [0%] | [0%] | [0%] | [但需尊重最低分辨率——元素在 1280x720 下不得拥挤] |
+| [PC——全屏] | [3%] | [3%] | [3%] | [3%] | [为连接 4K 电视的 PC 留出少量边距] |
+| [主机——电视] | [10%] | [10%] | [10%] | [10%] | [广播规格电视的动作安全区。部分电视会在此之外过扫描。] |
+| [Steam Deck] | [5%] | [5%] | [5%] | [5%] | [小屏幕；安全区更小，但拥挤风险更高] |
+| [移动端——竖屏] | [顶部 15%] | [底部 10%] | [5%] | [5%] | [顶部 15% 可避开大多数设备的刘海/摄像头开孔] |
+| [移动端——横屏] | [5%] | [5%] | [左侧 15%] | [右侧 15%] | [横屏时的拇指放置——侧边区域会被手遮挡] |
 
 ---
 
-## Section 4 — HUD Element Specifications
+## 第 4 节 — HUD 元素规范
 
-> **Why this section exists**: Each HUD element needs its own specification to be
-> built correctly. Ad-hoc implementation of HUD elements produces inconsistent
-> sizing, mismatched update frequencies, missing urgency states, and accessibility
-> failures. This section is the implementation brief for every element — fill it
-> completely before any element moves into development.
+> **本节存在的原因**：每个 HUD 元素都需要自己的规范才能被正确构建。临时实现 HUD 元素会导致尺寸不一致、更新频率不匹配、缺少紧急状态以及无障碍失败。本节是每个元素的实现简报——在任何元素进入开发之前，请完整填写。
 
-**Worked example — element overview table (4.1)**:
+**示例——元素总览表（4.1）**：
 
-| Element Name | Zone | Always Visible | Visibility Trigger | Data Source | Update Frequency | Max Size (% screen W) | Min Readable Size | Overlap Priority | Accessibility Alt |
+| 元素名称 | 区域 | 始终可见 | 可见性触发条件 | 数据来源 | 更新频率 | 最大尺寸（屏幕宽度 %） | 最小可读尺寸 | 重叠优先级 | 无障碍替代方案 |
 |-------------|------|---------------|-------------------|-------------|-----------------|----------------------|------------------|-----------------|------------------|
-| [Health Bar] | [Top Left] | [Yes] | [N/A] | [PlayerStats] | [On value change] | [20%] | [120px wide] | [1 — highest] | [Numerical text label showing current/max: "80/100"] |
-| [Stamina Bar] | [Top Left] | [No — context] | [Show when consuming stamina; hide 3s after full] | [PlayerStats] | [Realtime during use] | [15%] | [80px wide] | [2] | [Numerical label, or hide if full (accessible assumption)] |
-| [Shield Indicator] | [Top Left] | [No — context] | [Show when shield is active or recently hit] | [PlayerStats] | [On value change] | [20%] | [120px wide] | [3] | [Numerical label. Must not use color alone — add shield icon.] |
-| [Ammo Counter] | [Top Right] | [No — context] | [Show when weapon is equipped; hide when unarmed] | [WeaponSystem] | [On fire / on reload] | [10%] | ["88/888" readable at game's min resolution] | [4] | [Text-only fallback: "32 / 120"] |
-| [Minimap] | [Bottom Left] | [Yes] | [N/A — but suppressed in cinematic mode] | [NavigationSystem] | [Realtime] | [18%] | [150x150px] | [5] | [Cardinal direction compass strip as fallback; must be toggleable] |
-| [Quest Objective] | [Top Center] | [No — context] | [Show on objective change; show when near objective location; hide after 5s] | [QuestSystem] | [On event] | [30%] | [Legible at body text size] | [6] | [Read aloud on objective change via screen reader] |
-| [Crosshair] | [Center] | [No — context] | [Show when ranged weapon equipped; hide in melee or unarmed] | [WeaponSystem / AimSystem] | [Realtime] | [3%] | [12px diameter minimum] | [1 — center zone priority] | [Reduce motion: static crosshair only. Option to enlarge.] |
-| [Interaction Prompt] | [Center] | [No — context] | [Show when player is within interaction range of an interactive object] | [InteractionSystem] | [On enter/exit interaction range] | [15%] | [24px icon + readable text] | [2 — center zone] | [Text description of interaction always present, not icon-only] |
-| [Subtitles] | [Bottom Center] | [No — always on when dialogue plays, if setting enabled] | [Show during any voiced line or ambient dialogue] | [DialogueSystem] | [Per dialogue line] | [60%] | [Minimum 24px font] | [1 — highest in zone] | [This IS the accessibility feature — see Section 8 for subtitle spec] |
-| [Damage Numbers] | [World-space / anchored to entity] | [No — context] | [Show on any damage event; duration 800ms] | [CombatSystem] | [On event] | [5% per number] | [18px minimum] | [3] | [Option to disable; numbers can overwhelm for photosensitive players] |
-| [Status Effect Icons] | [Top Left — below health bar] | [No — context] | [Show when any status effect is active on player] | [StatusSystem] | [On effect add/remove] | [3% per icon] | [24px per icon] | [3] | [Icon + text label on hover/focus. Never icon-only.] |
-| [Notification Toast] | [Bottom Right] | [No — event-driven] | [On loot, XP gain, achievement, quest update] | [Multiple — see Section 6] | [On event] | [25%] | [Legible at body text size] | [7 — lowest] | [Queued; never overlapping. Read by screen reader if subtitle mode on.] |
+| [生命条] | [左上] | [是] | [不适用] | [PlayerStats] | [数值变化时] | [20%] | [宽 120px] | [1——最高] | [显示当前/最大值的数字文本标签：“80/100”] |
+| [耐力条] | [左上] | [否——情境化] | [消耗耐力时显示；满值后 3 秒隐藏] | [PlayerStats] | [使用时实时] | [15%] | [宽 80px] | [2] | [数字标签，或满值时隐藏（无障碍假设）] |
+| [护盾指示器] | [左上] | [否——情境化] | [护盾激活或最近受击时显示] | [PlayerStats] | [数值变化时] | [20%] | [宽 120px] | [3] | [数字标签。不得仅依赖颜色——添加护盾图标。] |
+| [弹药计数] | [右上] | [否——情境化] | [装备武器时显示；徒手时隐藏] | [WeaponSystem] | [开火时 / 装填时] | [10%] | [“88/888”在游戏最低分辨率下可读] | [4] | [纯文本回退：“32 / 120”] |
+| [小地图] | [左下] | [是] | [不适用——但在电影化模式下抑制显示] | [NavigationSystem] | [实时] | [18%] | [150x150px] | [5] | [以基本方位罗盘条作为回退；必须可切换] |
+| [任务目标] | [顶部居中] | [否——情境化] | [目标变化时显示；接近目标位置时显示；5 秒后隐藏] | [QuestSystem] | [事件触发时] | [30%] | [正文文本大小下可读] | [6] | [目标变化时通过屏幕阅读器朗读] |
+| [准星] | [中央] | [否——情境化] | [装备远程武器时显示；近战或徒手时隐藏] | [WeaponSystem / AimSystem] | [实时] | [3%] | [直径最小 12px] | [1——中央区域优先] | [减少动态效果：仅静态准星。可选择放大。] |
+| [交互提示] | [中央] | [否——情境化] | [玩家处于可交互物体的交互范围内时显示] | [InteractionSystem] | [进入/离开交互范围时] | [15%] | [24px 图标 + 可读文本] | [2——中央区域] | [始终提供交互的文本描述，而非仅图标] |
+| [字幕] | [底部居中] | [否——若设置启用，对话播放时始终开启] | [任何配音台词或环境对话期间显示] | [DialogueSystem] | [每句对话] | [60%] | [最小 24px 字体] | [1——区域内最高] | [这本身就是无障碍功能——字幕规范见第 8 节] |
+| [伤害数字] | [世界空间 / 锚定到实体] | [否——情境化] | [任何伤害事件时显示；持续 800ms] | [CombatSystem] | [事件触发时] | [每个数字 5%] | [最小 18px] | [3] | [可选择禁用；数字可能对光敏玩家造成不适] |
+| [状态效果图标] | [左上——生命条下方] | [否——情境化] | [玩家身上有任何状态效果激活时显示] | [StatusSystem] | [效果添加/移除时] | [每个图标 3%] | [每个图标 24px] | [3] | [悬停/聚焦时显示图标 + 文本标签。绝不只用图标。] |
+| [通知浮层] | [右下] | [否——事件驱动] | [拾取战利品、获得经验值、成就、任务更新时] | [多个——见第 6 节] | [事件触发时] | [25%] | [正文文本大小下可读] | [7——最低] | [排队；绝不重叠。若字幕模式开启则由屏幕阅读器朗读。] |
 
-**Worked example — element detail blocks (4.2)**:
-
----
-
-**Health Bar**
-
-- Visual description: [Horizontal fill bar. Left-to-right fill direction. Segmented at 25/50/75% to aid reading at a glance. Background: dark semi-transparent (40% opacity). Fill color: context-dependent — see Urgency States.]
-- Data displayed: [Current HP as fill percentage. Numerical value displayed as text below bar at all times: "80 / 100".]
-- Update behavior: [Bar fill decreases or increases smoothly using a lerp over 150ms per change. Large damage (>25% single hit) triggers a brief flash (1 frame white, then drain).]
-- Urgency states:
-  - Normal (>50% HP): [Green fill, no special behavior]
-  - Caution (25–50% HP): [Yellow fill, low warning pulse every 4 seconds]
-  - Critical (<25% HP): [Red fill, persistent slow pulse (1 Hz), vignette appears at screen edges]
-  - Zero (0% HP): [Bar empties and turns grey; death state begins]
-- Interaction: [Display only. Not interactive. Player cannot click, hover, or focus this element as an action target.]
-- Player customization: [Opacity adjustable (see Section 7 Tuning Knobs). Can be repositioned to any corner by player in accessibility settings.]
+**示例——元素详情块（4.2）**：
 
 ---
 
-**Minimap**
+**生命条**
 
-- Visual description: [Circular mask, radius = 75px at reference resolution 1920x1080. Player icon at center. North always up unless player has unlocked "Rotate minimap" setting. Range = configurable, default 80 world units radius.]
-- Data displayed: [Player position, nearby enemies (if detection perk unlocked), quest markers within range, points of interest icons, traversal obstacles (walls, drops).]
-- Update behavior: [Realtime. Updates every frame. Enemy icons fade in/out as they enter/leave detection range over 300ms.]
-- Urgency states: [None for the map itself. Enemy icons turn red when they are in combat-alert state.]
-- Interaction: [Not interactive in-game. Press dedicated Map button to open the full map screen (separate UX spec).]
-- Player customization: [Size: S/M/L (70/90/110px radius). Opacity: 30–100%. Rotation: locked-north or player-relative. Can be disabled entirely (compass strip shows as fallback).]
+- 视觉描述：[水平填充条。从左到右填充方向。在 25/50/75% 处分段，便于一眼读取。背景：深色半透明（40% 不透明度）。填充颜色：依情境而定——见紧急状态。]
+- 显示数据：[当前生命值以填充百分比表示。数值始终以文本形式显示在条下方：“80 / 100”。]
+- 更新行为：[条填充通过 lerp 平滑减少或增加，每次变化 150ms。大额伤害（单次命中 >25%）触发短暂闪烁（1 帧白色，然后流失）。]
+- 紧急状态：
+  - 正常（>50% 生命值）：[绿色填充，无特殊行为]
+  - 警戒（25–50% 生命值）：[黄色填充，每 4 秒一次低强度警告脉冲]
+  - 危急（<25% 生命值）：[红色填充，持续缓慢脉冲（1 Hz），屏幕边缘出现暗角]
+  - 归零（0% 生命值）：[条清空并变灰；死亡状态开始]
+- 交互：[仅显示。不可交互。玩家不能将此元素作为操作目标进行点击、悬停或聚焦。]
+- 玩家自定义：[不透明度可调（见第 7 节调节旋钮）。玩家可在无障碍设置中将其重新定位到任意角落。]
 
 ---
 
-## Section 5 — HUD States by Gameplay Context
+**小地图**
 
-> **Why this section exists**: The HUD is not a static overlay — it is a dynamic
-> system that must adapt to what the player is doing. A HUD designed only for
-> standard gameplay will look wrong in cutscenes, feel cluttered in exploration,
-> and occlude critical information in boss fights. This section defines the
-> transformations the HUD undergoes in each gameplay context. It is also the spec
-> for the system that manages HUD visibility — the HUD state machine.
+- 视觉描述：[圆形遮罩，参考分辨率 1920x1080 下半径 = 75px。玩家图标位于中心。除非玩家解锁了“旋转小地图”设置，否则北方始终朝上。范围 = 可配置，默认 80 世界单位半径。]
+- 显示数据：[玩家位置、附近敌人（若已解锁侦测技能）、范围内的任务标记、兴趣点图标、通行障碍（墙壁、落差）。]
+- 更新行为：[实时。每帧更新。敌人图标在进入/离开侦测范围时于 300ms 内淡入/淡出。]
+- 紧急状态：[地图本身无。敌人图标在处于战斗警戒状态时变红。]
+- 交互：[游戏内不可交互。按专用地图按钮打开完整地图界面（单独的 UX 规范）。]
+- 玩家自定义：[尺寸：S/M/L（半径 70/90/110px）。不透明度：30–100%。旋转：锁定北方或相对玩家。可完全禁用（以罗盘条作为回退显示）。]
 
-**Worked example table**:
+---
 
-| Context | Elements Shown | Elements Hidden | Elements Modified | Transition Into This State |
+## 第 5 节 — 按玩法情境划分的 HUD 状态
+
+> **本节存在的原因**：HUD 不是静态叠加层——它是一个必须适应玩家正在做什么的动态系统。仅为标准玩法设计的 HUD 在过场动画中会显得不对，在探索中会显得杂乱，在 Boss 战中会遮挡关键信息。本节定义 HUD 在每种玩法情境中所经历的变换。它也是管理 HUD 可见性的系统——HUD 状态机——的规范。
+
+**示例表格**：
+
+| 情境 | 显示的元素 | 隐藏的元素 | 修改的元素 | 进入此状态的过渡 |
 |---------|---------------|-----------------|------------------|---------------------------|
-| [Exploration — no threats] | [Minimap, Quest Objective (faded, 60%), Subtitles (if active)] | [Ammo Counter, Crosshair, Damage Numbers, Status Effects (if none active)] | [Health Bar fades to 40% opacity — visible but not dominant] | [Fade transition, 500ms, when no enemies detected for 10s] |
-| [Combat — active threat] | [Health Bar (full opacity), Stamina Bar (when used), Ammo Counter, Crosshair, Damage Numbers, Status Effects, Enemy Health Bars] | [Quest Objective (temporarily hidden), Notification Toasts (paused queue)] | [Minimap scales down 15% and raises opacity to 100%] | [Immediate snap in on first enemy detection — no fade. Combat readiness requires instant info.] |
-| [Dialogue / Cutscene] | [Subtitles, Dialogue speaker name] | [All gameplay HUD elements: health, ammo, minimap, crosshair, damage numbers] | [N/A] | [All gameplay elements fade out over 300ms when cutscene flag is set] |
-| [Cinematic (scripted camera sequence)] | [Subtitles only] | [Everything else including speaker name] | [Letterbox bars appear (if applicable to this game's style)] | [Immediate on cinematic flag; letterbox slides in from top/bottom over 400ms] |
-| [Inventory / Menu open] | [None — inventory renders full-screen or as overlay] | [All HUD elements] | [Game world visible but paused behind inventory screen] | [All HUD elements hide over 150ms as menu opens] |
-| [Death / Respawn pending] | [Death screen overlay — separate spec] | [All gameplay HUD elements] | [Screen desaturates and darkens over 800ms] | [Death state begins when HP reaches 0 — HUD elements fade over 600ms] |
-| [Loading / Transition] | [Loading indicator, tip text] | [All gameplay HUD elements] | [N/A] | [Instant on level transition trigger] |
-| [Tutorial — new mechanic] | [Standard context HUD + Tutorial Prompt overlay] | [Nothing additional hidden] | [Tutorial prompt dims background subtly to draw attention to prompt] | [Tutorial system fires ShowTutorial event; prompt fades in over 200ms] |
-| [Boss Encounter] | [Boss health bar appears (large, bottom of screen or top center), all combat elements] | [Quest Objective] | [Boss bar renders in a distinct visual style — must not be confused with player health] | [Boss health bar slides in on boss encounter trigger over 400ms] |
+| [探索——无威胁] | [小地图、任务目标（淡化，60%）、字幕（若激活）] | [弹药计数、准星、伤害数字、状态效果（若无激活）] | [生命条淡至 40% 不透明度——可见但不占主导] | [10 秒内未检测到敌人时，500ms 淡入淡出过渡] |
+| [战斗——存在主动威胁] | [生命条（完全不透明）、耐力条（使用时）、弹药计数、准星、伤害数字、状态效果、敌人生命条] | [任务目标（暂时隐藏）、通知浮层（队列暂停）] | [小地图缩小 15% 并将不透明度提升至 100%] | [首次检测到敌人时立即切换——无淡入淡出。战斗准备需要即时信息。] |
+| [对话 / 过场动画] | [字幕、对话说话者名称] | [所有玩法 HUD 元素：生命、弹药、小地图、准星、伤害数字] | [不适用] | [设置过场动画标志时，所有玩法元素在 300ms 内淡出] |
+| [电影化（脚本化镜头序列）] | [仅字幕] | [其他所有内容，包括说话者名称] | [出现黑边（若适用于本游戏风格）] | [电影化标志设置时立即生效；黑边在 400ms 内从顶部/底部滑入] |
+| [物品栏 / 菜单打开] | [无——物品栏以全屏或叠加层渲染] | [所有 HUD 元素] | [游戏世界可见但在物品栏界面后方暂停] | [菜单打开时所有 HUD 元素在 150ms 内隐藏] |
+| [死亡 / 等待重生] | [死亡界面叠加层——单独规范] | [所有玩法 HUD 元素] | [屏幕在 800ms 内去饱和并变暗] | [生命值归零时死亡状态开始——HUD 元素在 600ms 内淡出] |
+| [加载 / 过渡] | [加载指示器、提示文本] | [所有玩法 HUD 元素] | [不适用] | [关卡过渡触发时立即生效] |
+| [教程——新机制] | [标准情境 HUD + 教程提示叠加层] | [无额外隐藏] | [教程提示轻微调暗背景以吸引对提示的注意] | [教程系统触发 ShowTutorial 事件；提示在 200ms 内淡入] |
+| [Boss 遭遇] | [出现 Boss 生命条（大型，屏幕底部或顶部居中）、所有战斗元素] | [任务目标] | [Boss 条以独特的视觉风格渲染——不得与玩家生命值混淆] | [Boss 遭遇触发时 Boss 生命条在 400ms 内滑入] |
 
 ---
 
-## Section 6 — Information Hierarchy
+## 第 6 节 — 信息层级
 
-> **Why this section exists**: Not all HUD information is equally important. When
-> screen space is limited, when the player is under high stress, or when elements
-> compete for the same zone, there must be a principled priority order that governs
-> which elements survive and which get suppressed. This section formalizes that
-> hierarchy so it can be enforced systematically and not just "feels obvious" decisions
-> made at implementation time.
+> **本节存在的原因**：并非所有 HUD 信息都同等重要。当屏幕空间有限、玩家处于高压之下，或元素争夺同一区域时，必须有一个有原则的优先级顺序来决定哪些元素保留、哪些被抑制。本节将这一层级形式化，以便能够系统性地执行，而不是在实现时做出“感觉很明显”的决策。
 
-**Worked example table**:
+**示例表格**：
 
-| Element | Priority Tier | Reasoning | What Replaces It If Hidden |
+| 元素 | 优先级层级 | 理由 | 隐藏时由什么替代 |
 |---------|--------------|-----------|---------------------------|
-| [Subtitles] | [MUST KEEP — never hide during dialogue] | [Accessibility requirement. Legal requirement in some markets. Story clarity.] | [N/A — nothing replaces subtitles] |
-| [Health Bar] | [MUST KEEP — during any state where the player can be damaged] | [Without health visibility, survival decisions become impossible] | [Auditory cues (heartbeat, breathing) supplement but do not replace] |
-| [Crosshair] | [MUST KEEP — while aiming with a ranged weapon] | [Targeting without a crosshair is a precision failure, not a difficulty feature] | [Alternative: dot-only mode for minimalists; never fully hidden while aiming] |
-| [Interaction Prompt] | [MUST KEEP — when player is in interaction range] | [Without it, interactive objects are invisible to the player] | [Environmental visual cues can supplement but interaction affordance must be explicit] |
-| [Ammo Counter] | [SHOULD KEEP] | [Low ammo decisions (switch weapon, reload) require awareness; can be contextual] | [Auditory "click" on empty chamber is acceptable fallback for experienced players] |
-| [Minimap] | [SHOULD KEEP] | [Navigation requires spatial awareness; loss forces repeated map opens] | [Compass strip (simplified directional indicator) is acceptable fallback] |
-| [Status Effects] | [SHOULD KEEP — while active] | [Active debuffs change what actions are viable; invisible debuffs feel unfair] | [Character animation states can partially communicate status effects (limping, sparks)] |
-| [Quest Objective] | [CAN HIDE] | [Player can hold objective in memory for extended periods; contextual is correct default] | [Player remembers objective from context] |
-| [Damage Numbers] | [CAN HIDE] | [Feedback element, not decision-critical. Many players turn these off.] | [Hit sounds and enemy reactions communicate hit registration] |
-| [Notification Toasts] | [CAN HIDE in high-intensity moments] | [Mid-combat "You gained 50 XP" is noise, not signal. Queue and show after combat.] | [Queue held and released when combat ends] |
-| [Combo Counter] | [ALWAYS HIDE when combo resets or player is not attacking] | [Stale combo information is actively misleading] | [N/A — simply hidden] |
+| [字幕] | [必须保留——对话期间绝不隐藏] | [无障碍要求。部分市场的法律要求。故事清晰度。] | [不适用——没有任何东西能替代字幕] |
+| [生命条] | [必须保留——在玩家可能受到伤害的任何状态下] | [没有生命值可见性，生存决策将无法做出] | [听觉线索（心跳、呼吸）作为补充，但不能替代] |
+| [准星] | [必须保留——使用远程武器瞄准时] | [没有准星的瞄准是精度失败，而非难度特性] | [替代方案：极简主义者的仅圆点模式；瞄准时绝不完全隐藏] |
+| [交互提示] | [必须保留——玩家处于交互范围内时] | [没有它，可交互物体对玩家而言是不可见的] | [环境视觉线索可作为补充，但交互可供性必须明确] |
+| [弹药计数] | [应当保留] | [低弹药决策（切换武器、装填）需要感知；可情境化] | [空膛时的听觉“咔哒”声对有经验的玩家是可接受的回退] |
+| [小地图] | [应当保留] | [导航需要空间感知；失去它会迫使反复打开地图] | [罗盘条（简化的方向指示器）是可接受的回退] |
+| [状态效果] | [应当保留——激活期间] | [激活的减益会改变哪些行动可行；不可见的减益让人感到不公平] | [角色动画状态可部分传达状态效果（跛行、火花）] |
+| [任务目标] | [可隐藏] | [玩家可在较长时间内记住目标；情境化是正确的默认值] | [玩家从语境中记住目标] |
+| [伤害数字] | [可隐藏] | [反馈元素，非决策关键。许多玩家会关闭它们。] | [命中音效和敌人反应传达命中判定] |
+| [通知浮层] | [在高强度时刻可隐藏] | [战斗中的“你获得了 50 经验值”是噪音，而非信号。排队并在战斗后显示。] | [队列保留并在战斗结束时释放] |
+| [连击计数] | [连击重置或玩家未攻击时始终隐藏] | [过时的连击信息具有主动误导性] | [不适用——直接隐藏] |
 
 ---
 
-## Section 7 — Visual Budget
+## 第 7 节 — 视觉预算
 
-> **Why this section exists**: Without explicit budget constraints, HUD elements
-> accumulate until the game world is nearly invisible. These numbers are hard limits,
-> not guidelines. Every element addition that would breach a limit requires explicit
-> approval and must displace or reduce an existing element.
+> **本节存在的原因**：没有明确的预算约束，HUD 元素会不断累积，直到游戏世界几乎不可见。这些数字是硬性限制，而非指导原则。任何会突破限制的元素添加都需要明确批准，并且必须置换或缩减现有元素。
 
-> **How to apply these budgets**: For every new HUD element proposed during
-> production, require the proposer to state (1) which budget line it affects,
-> (2) what the new total will be, and (3) what existing element will be reduced or
-> made contextual to stay within budget. "It's a small icon" is not an analysis.
+> **如何应用这些预算**：对于制作过程中提出的每个新 HUD 元素，要求提出者说明 (1) 它影响哪条预算线，(2) 新的总数将是多少，(3) 将缩减或情境化哪个现有元素以保持在预算内。“它只是个小图标”不是分析。
 
 ---
 
-## Section 8 — Feedback & Notification Systems
+## 第 8 节 — 反馈与通知系统
 
-> **Why this section exists**: Notifications are the most frequently-added and
-> worst-controlled part of most HUDs. Every system wants to tell the player
-> something. Without explicit rules about notification priority, stacking limits,
-> and queue behavior, the notification zone becomes a firehose of overlapping
-> toasts that players learn to ignore entirely. This section establishes the
-> notification contract for all systems.
+> **本节存在的原因**：通知是大多数 HUD 中最常被添加、也最缺乏控制的部分。每个系统都想告诉玩家一些事情。如果没有关于通知优先级、堆叠限制和队列行为的明确规则，通知区域就会变成一条由重叠浮层组成的消防水带，玩家会学会完全忽略它。本节为所有系统建立通知契约。
 
-**Worked example table**:
+**示例表格**：
 
-| Notification Type | Trigger System | Screen Position | Duration (ms) | Animation In / Out | Max Simultaneous | Priority | Queue Behavior | Dismissible? |
+| 通知类型 | 触发系统 | 屏幕位置 | 持续时间（ms） | 进入 / 退出动画 | 最大同时数 | 优先级 | 队列行为 | 可关闭？ |
 |------------------|---------------|-----------------|--------------|-------------------|-----------------|----------|---------------|-------------|
-| [Item Pickup] | [InventorySystem] | [Bottom Right — toast] | [2000] | [Slide in from right 200ms / fade out 300ms] | [3 stacked] | [Low] | [FIFO queue; older toasts pushed up as new ones enter] | [No — auto-dismiss] |
-| [XP Gain] | [ProgressionSystem] | [Bottom Right — toast, below item toasts] | [1500] | [Fade in 150ms / fade out 300ms] | [1 — XP messages merge: "XP +150"] | [Very Low — suppress during combat, queue for post-combat] | [Combat-aware queue] | [No] |
-| [Level Up] | [ProgressionSystem] | [Center screen — persistent until dismissed] | [Persistent — requires input to dismiss] | [Scale up from 80% + fade in 400ms] | [1] | [High — interrupts normal toasts] | [Pauses all other notifications until dismissed] | [Yes — any input] |
-| [Quest Update] | [QuestSystem] | [Top Center] | [4000] | [Slide down from top 250ms / fade out 400ms] | [1 — top center is single-message zone] | [Medium] | [If quest update arrives while previous is visible, extend duration by 2000ms; do not stack] | [No] |
-| [Objective Complete] | [QuestSystem] | [Top Center] | [3000] | [Same as Quest Update but with additional completion sound] | [1] | [Medium-High — preempts Quest Update] | [Preempts any queued top-center message] | [No] |
-| [Critical Warning (low health, hazard)] | [CombatSystem / EnvironmentSystem] | [Screen edge vignette + text at center-bottom] | [Persistent while condition active] | [Fade in 200ms; fades out 500ms when condition clears] | [1 per warning type] | [Critical — never suppressed] | [Renders immediately, bypasses all queues] | [No] |
-| [Achievement Unlocked] | [AchievementSystem] | [Bottom Right — distinct from item toasts] | [4000] | [Slide in from right with icon expansion 300ms / fade out 400ms] | [1] | [Low] | [Queues behind item toasts; never more than one achievement toast at a time] | [No] |
-| [Hint / Tutorial] | [TutorialSystem] | [Bottom Center] | [Persistent — until player performs the action or dismisses] | [Fade in 300ms] | [1] | [Medium] | [Only one tutorial hint at a time; queue others] | [Yes — B button / Esc] |
+| [物品拾取] | [InventorySystem] | [右下——浮层] | [2000] | [从右侧滑入 200ms / 淡出 300ms] | [3 个堆叠] | [低] | [FIFO 队列；新浮层进入时旧浮层上推] | [否——自动消失] |
+| [经验值获得] | [ProgressionSystem] | [右下——浮层，位于物品浮层下方] | [1500] | [淡入 150ms / 淡出 300ms] | [1——经验值消息合并：“经验值 +150”] | [极低——战斗中抑制，排队至战斗后] | [战斗感知队列] | [否] |
+| [升级] | [ProgressionSystem] | [屏幕中央——持续至关闭] | [持续——需要输入才能关闭] | [从 80% 放大 + 淡入 400ms] | [1] | [高——打断普通浮层] | [暂停所有其他通知直至关闭] | [是——任意输入] |
+| [任务更新] | [QuestSystem] | [顶部居中] | [4000] | [从顶部滑下 250ms / 淡出 400ms] | [1——顶部居中是单消息区域] | [中] | [若前一条可见时新任务更新到达，延长持续时间 2000ms；不堆叠] | [否] |
+| [目标完成] | [QuestSystem] | [顶部居中] | [3000] | [同任务更新，但附加完成音效] | [1] | [中高——抢占任务更新] | [抢占任何已排队的顶部居中消息] | [否] |
+| [危急警告（低生命值、危险）] | [CombatSystem / EnvironmentSystem] | [屏幕边缘暗角 + 底部居中文本] | [条件激活期间持续] | [淡入 200ms；条件解除时 500ms 淡出] | [每种警告类型 1 个] | [危急——绝不抑制] | [立即渲染，绕过所有队列] | [否] |
+| [成就解锁] | [AchievementSystem] | [右下——与物品浮层区分] | [4000] | [从右侧滑入并伴随图标展开 300ms / 淡出 400ms] | [1] | [低] | [排在物品浮层之后；一次绝不超过一个成就浮层] | [否] |
+| [提示 / 教程] | [TutorialSystem] | [底部居中] | [持续——直至玩家执行该操作或关闭] | [淡入 300ms] | [1] | [中] | [一次只显示一个教程提示；其他排队] | [是——B 键 / Esc] |
 
-**Worked example — notification queue rules**:
-1. Combat-aware queue: notifications tagged as Low priority are queued, not displayed, when the player is in combat state. The queue is flushed in a batch when the player exits combat, with a max of 3 items displayed in sequence.
-2. Merge rule: identical notification types that fire within 500ms of each other are merged into a single notification with a combined value (e.g., "Item Pickup x3" rather than three separate toasts).
-3. Critical notifications (health warning, environmental hazard) are never queued, never merged, and always displayed immediately regardless of combat state or existing notifications.
+**示例——通知队列规则**：
+1. 战斗感知队列：标记为低优先级的通知在玩家处于战斗状态时排队而不显示。玩家退出战斗时，队列批量释放，最多按顺序显示 3 项。
+2. 合并规则：彼此在 500ms 内触发的相同通知类型合并为一条带合并值的通知（例如“物品拾取 x3”，而非三个独立浮层）。
+3. 危急通知（生命值警告、环境危险）绝不排队、绝不合并，无论战斗状态或现有通知如何，始终立即显示。
 
 ---
 
-## Section 9 — Platform Adaptation
+## 第 9 节 — 平台适配
 
-> **Why this section exists**: A HUD designed at 1920x1080 on a monitor may be
-> illegible on a 55-inch TV at 4K, broken at 1280x720 on Steam Deck, or hidden
-> behind a notch on mobile. Platform adaptation is not optional post-ship work —
-> it is a design requirement that must be specified before implementation so the
-> architecture can support it from the start. Every platform listed here requires
-> explicit layout testing before certification.
+> **本节存在的原因**：在显示器上以 1920x1080 设计的 HUD，在 4K 的 55 英寸电视上可能无法辨认，在 Steam Deck 的 1280x720 下可能错乱，或在移动端可能被刘海遮挡。平台适配不是可选的发布后工作——它是必须在实现之前指定的设计要求，以便架构从一开始就能支持它。此处列出的每个平台都需要在认证前进行明确的布局测试。
 
-**Worked example table**:
+**示例表格**：
 
-| Platform | Safe Zone | Resolution Range | Input Method | HUD-Specific Notes |
+| 平台 | 安全区 | 分辨率范围 | 输入方式 | HUD 特定备注 |
 |----------|-----------|-----------------|-------------|-------------------|
-| [PC — Windows, 1920x1080 reference] | [3% margin] | [1280x720 min to 3840x2160 max] | [Mouse + keyboard, controller optional] | [HUD must scale correctly at all resolutions. Test at 1280x720 — minimum before cert. Consider ultrawide (21:9) — minimap must not stretch.] |
-| [PC — Steam Deck, 1280x800] | [5% margin] | [Fixed 1280x800] | [Controller + touchscreen] | [Smaller screen means minimum text sizes are critical. Test ALL elements at this resolution. Touch targets irrelevant (controller-only by default).] |
-| [PlayStation 5 / Xbox Series X] | [10% margin] | [1080p to 4K] | [Controller] | [Console certification requires TV safe zone compliance. Action-safe is 90% of screen area. Test on a real TV, not a monitor — overscan behavior differs.] |
-| [Mobile — iOS / Android] | [15% top, 10% other sides] | [360x640 min to 414x896 common] | [Touch] | [Notch/camera cutout avoidance at top. Bottom home indicator zone avoidance. Portrait and landscape layouts may differ significantly — specify both.] |
+| [PC——Windows，1920x1080 参考] | [3% 边距] | [最低 1280x720 至最高 3840x2160] | [鼠标 + 键盘，手柄可选] | [HUD 必须在所有分辨率下正确缩放。在 1280x720 下测试——认证前的最低要求。考虑超宽屏（21:9）——小地图不得拉伸。] |
+| [PC——Steam Deck，1280x800] | [5% 边距] | [固定 1280x800] | [手柄 + 触摸屏] | [更小的屏幕意味着最小文本尺寸至关重要。在此分辨率下测试所有元素。触摸目标无关（默认仅手柄）。] |
+| [PlayStation 5 / Xbox Series X] | [10% 边距] | [1080p 至 4K] | [手柄] | [主机认证要求符合电视安全区。动作安全区为屏幕面积的 90%。在真实电视上测试，而非显示器——过扫描行为不同。] |
+| [移动端——iOS / Android] | [顶部 15%，其他边 10%] | [最低 360x640 至常见 414x896] | [触摸] | [顶部避开刘海/摄像头开孔。底部避开主屏幕指示条区域。竖屏和横屏布局可能差异显著——两者都要指定。] |
 
 ---
 
-## Section 10 — Accessibility
+## 第 10 节 — 无障碍
 
-> **Why this section exists**: HUD accessibility failures are the most visible
-> accessibility failures in games — players encounter the HUD in every session,
-> in every gameplay moment. Color-blind failures, illegible text at minimum scale,
-> and inability to disable distracting animations are among the top accessibility
-> complaints in game reviews. This section defines HUD-specific requirements; refer
-> to the project's `design/accessibility-requirements.md` for the full project standard.
+> **本节存在的原因**：HUD 无障碍失败是游戏中最显眼的无障碍失败——玩家在每次会话、每个玩法时刻都会遇到 HUD。色盲失败、最小缩放下的不可读文本，以及无法禁用分散注意力的动画，是游戏评测中最常见的无障碍投诉之一。本节定义 HUD 特定要求；完整项目标准请参阅项目的 `design/accessibility-requirements.md`。
 
-**Worked example — colorblind modes table (10.1)**:
+**示例——色盲模式表（10.1）**：
 
-| Element | Color-Only Information Risk | Colorblind Mode Fix |
+| 元素 | 仅靠颜色的信息风险 | 色盲模式修复 |
 |---------|----------------------------|---------------------|
-| [Health bar fill] | [Red = low health uses red/green distinction] | [Add icon pulse + vignette as non-color indicators. Red fill is supplemental, not sole indicator.] |
-| [Damage numbers] | [Red = taken, green = healed] | [Add minus (-) prefix for damage, plus (+) for healing. Symbols, not color.] |
-| [Enemy health bars] | [If colored by faction or threat level] | [Add text label or icon badge for faction/threat level. Never color-only.] |
-| [Status effect icons] | [If icon tint communicates status type] | [All status icons must have distinct shapes, not just distinct colors. Shape encodes meaning; color is secondary.] |
-| [Minimap icons] | [If player vs. enemy vs. objective distinguished by color] | [Distinct icon shapes: circle = player, triangle = enemy, star = objective. Color supplements shape.] |
+| [生命条填充] | [红色 = 低生命值依赖红/绿区分] | [添加图标脉冲 + 暗角作为非颜色指示器。红色填充是补充，而非唯一指示器。] |
+| [伤害数字] | [红色 = 受到伤害，绿色 = 治疗] | [为伤害添加减号 (-) 前缀，为治疗添加加号 (+)。用符号，而非颜色。] |
+| [敌人生命条] | [若按阵营或威胁等级着色] | [为阵营/威胁等级添加文本标签或图标徽章。绝不只用颜色。] |
+| [状态效果图标] | [若图标色调传达状态类型] | [所有状态图标必须具有不同的形状，而不仅仅是不同的颜色。形状编码含义；颜色是次要的。] |
+| [小地图图标] | [若玩家 vs. 敌人 vs. 目标靠颜色区分] | [不同的图标形状：圆形 = 玩家，三角形 = 敌人，星形 = 目标。颜色补充形状。] |
 
-**Authoring the text scaling narrative (10.2)**:
+**编写文本缩放叙述（10.2）**：
 
-[Describe what happens when the player sets the UI text scale to 150% (the maximum required for your Accessibility Tier). Which elements reflow? Which elements clip? Which elements are architecturally blocked from scaling (e.g., fixed-size canvases)?
+[描述当玩家将 UI 文本缩放设为 150%（你的无障碍等级所要求的最大值）时会发生什么。哪些元素会重排？哪些元素会裁切？哪些元素在架构上无法缩放（例如固定尺寸的画布）？
 
-Example: "Health bar numerical label grows with text scale — bar expands slightly to accommodate. Quest objective text wraps at 150% scale — verify Top Center zone can accommodate two-line objectives. Damage numbers do not scale (they are world-space, not screen-space) — this is an accepted limitation documented here."]
+示例：“生命条数字标签随文本缩放增大——条略微扩展以容纳。任务目标文本在 150% 缩放下换行——验证顶部居中区域能容纳两行目标。伤害数字不缩放（它们是世界空间，而非屏幕空间）——这是此处记录的可接受限制。”]
 
-**Worked example — text scaling test matrix (10.2)**:
+**示例——文本缩放测试矩阵（10.2）**：
 
-| Element | 100% (baseline) | 125% | 150% | Overflow behavior |
+| 元素 | 100%（基线） | 125% | 150% | 溢出行为 |
 |---------|----------------|------|------|-------------------|
-| [Health bar label] | [Pass] | [Pass] | [TBD] | [Bar expands; does not overlap stamina bar] |
-| [Quest objective text] | [Pass] | [TBD] | [TBD] | [Wraps to second line; zone height expands] |
-| [Notification toast text] | [Pass] | [TBD] | [TBD] | [Toast width expands to max 35% screen width, then wraps] |
-| [Subtitle text] | [Pass] | [TBD] | [TBD] | [Dedicated subtitle zone — must accommodate scale] |
+| [生命条标签] | [通过] | [通过] | [待定] | [条扩展；不与耐力条重叠] |
+| [任务目标文本] | [通过] | [待定] | [待定] | [换行至第二行；区域高度扩展] |
+| [通知浮层文本] | [通过] | [待定] | [待定] | [浮层宽度扩展至最大屏幕宽度 35%，然后换行] |
+| [字幕文本] | [通过] | [待定] | [待定] | [专用字幕区域——必须容纳缩放] |
 
-**Worked example — motion sensitivity table (10.3)**:
+**示例——动态敏感度表（10.3）**：
 
-| Animation / Motion Element | Severity | Disabled by Reduced Motion Setting? | Replacement Behavior |
+| 动画 / 动态元素 | 严重程度 | 是否由“减少动态效果”设置禁用？ | 替代行为 |
 |---------------------------|----------|-------------------------------------|---------------------|
-| [Health bar low-HP pulse] | [Mild] | [Yes] | [Solid fill, no pulse. Vignette remains as it is less likely to trigger sensitivity.] |
-| [Screen edge vignette] | [Moderate] | [Optional — separate toggle] | [Replace with static darkened corners at 30% opacity] |
-| [Damage numbers float upward] | [Mild] | [Yes] | [Instant appear/disappear in place, no float] |
-| [Notification toast slide-in] | [Mild] | [Yes] | [Instant appear at final position] |
-| [Level up center animation] | [High] | [Yes — required] | [Static level up card, no scale animation, no particle effects] |
-| [Combo counter scale pulse] | [Mild] | [Yes] | [Number increments without scale animation] |
+| [生命条低生命值脉冲] | [轻微] | [是] | [纯色填充，无脉冲。暗角保留，因为它较不易触发敏感。] |
+| [屏幕边缘暗角] | [中等] | [可选——单独开关] | [替换为 30% 不透明度的静态变暗角落] |
+| [伤害数字向上飘浮] | [轻微] | [是] | [原地即时出现/消失，无飘浮] |
+| [通知浮层滑入] | [轻微] | [是] | [在最终位置即时出现] |
+| [升级中央动画] | [高] | [是——必需] | [静态升级卡片，无缩放动画，无粒子效果] |
+| [连击计数缩放脉冲] | [轻微] | [是] | [数字递增，无缩放动画] |
 
 ---
 
-## Section 11 — Tuning Knobs
+## 第 11 节 — 调节旋钮
 
-> **Why this section exists**: HUD behavior should be data-driven to the same degree
-> as gameplay systems. Values that are hardcoded are values that require an engineer
-> to change. Values that are in config can be tuned by a designer or adjusted for
-> player preferences. Document all tunable parameters before implementation so the
-> programmer knows which values to externalize.
+> **本节存在的原因**：HUD 行为应当与玩法系统一样数据驱动。硬编码的值就是需要工程师才能更改的值。配置中的值可以由设计师调节，或根据玩家偏好调整。在实现之前记录所有可调参数，以便程序员知道哪些值需要外部化。
 
-**Worked example table**:
+**示例表格**：
 
-| Parameter | Current Value | Range | Effect of Increase | Effect of Decrease | Player Adjustable? | Notes |
+| 参数 | 当前值 | 范围 | 增大效果 | 减小效果 | 玩家可调？ | 备注 |
 |-----------|-------------|-------|-------------------|-------------------|-------------------|-------|
-| [Notification display duration (default)] | [2000ms] | [500ms – 5000ms] | [Toasts persist longer — less likely to be missed, more screen clutter] | [Toasts disappear faster — cleaner, higher miss risk] | [No — but player can adjust verbosity level] | [Per-type overrides in Section 8 take precedence] |
-| [Notification queue max size] | [8] | [3 – 15] | [More messages preserved but queue takes longer to clear] | [Older messages dropped earlier] | [No] | [Expand if playtesting reveals important messages being lost] |
-| [Health bar low-HP pulse frequency] | [1 Hz] | [0.5 – 2 Hz] | [More urgent feeling — can become fatiguing] | [Calmer — may fail to communicate urgency] | [No — but Reduced Motion disables it] | [Linked to accessibility setting] |
-| [Combat HUD reveal duration] | [0ms (instant)] | [0 – 300ms] | [Softer reveal — feels less jarring] | [Instant — highest responsiveness] | [No] | [Keep at 0ms — combat information must be instant] |
-| [Exploration HUD fade-out delay] | [10000ms (10s after last threat)] | [3000 – 30000ms] | [HUD fades sooner — cleaner exploration] | [HUD stays longer — more reassurance] | [No] | [Tune based on playtest; 10s is a starting estimate] |
-| [Minimap range (world units visible)] | [80] | [40 – 200] | [More map context visible] | [Tighter local view] | [Yes — Small/Medium/Large preset] | [Exposed as S/M/L, not raw unit value] |
-| [Minimap size (px radius at 1080p)] | [75] | [50 – 120] | [Larger map, more screen space consumed] | [Smaller, less intrusive] | [Yes — S/M/L preset] | [Three sizes exposed to player] |
-| [Damage number duration (ms)] | [800] | [400 – 1500] | [Numbers linger longer — easier to read, more cluttered] | [Numbers clear faster — cleaner, harder to parse] | [No] | [Tune based on visual noise in dense combat] |
-| [Global HUD opacity] | [100%] | [0 – 100%] | [Fully visible] | [Fully hidden] | [Yes — opacity slider in Accessibility settings] | [0% = full HUD off; some players prefer this] |
+| [通知显示持续时间（默认）] | [2000ms] | [500ms – 5000ms] | [浮层持续更久——更不易被错过，屏幕更杂乱] | [浮层消失更快——更整洁，错过风险更高] | [否——但玩家可调节详细程度] | [第 8 节中的按类型覆盖优先] |
+| [通知队列最大长度] | [8] | [3 – 15] | [保留更多消息，但队列清空更慢] | [较早的消息更早被丢弃] | [否] | [若游玩测试发现重要消息丢失则扩大] |
+| [生命条低生命值脉冲频率] | [1 Hz] | [0.5 – 2 Hz] | [更紧迫的感觉——可能变得令人疲劳] | [更平静——可能无法传达紧迫感] | [否——但“减少动态效果”会禁用它] | [与无障碍设置关联] |
+| [战斗 HUD 显示持续时间] | [0ms（即时）] | [0 – 300ms] | [更柔和的显示——感觉不那么突兀] | [即时——最高响应性] | [否] | [保持 0ms——战斗信息必须即时] |
+| [探索 HUD 淡出延迟] | [10000ms（最后威胁后 10 秒）] | [3000 – 30000ms] | [HUD 更早淡出——探索更整洁] | [HUD 停留更久——更多安心感] | [否] | [根据游玩测试调整；10 秒是起始估计] |
+| [小地图范围（可见世界单位）] | [80] | [40 – 200] | [可见更多地图语境] | [更紧凑的局部视图] | [是——小/中/大预设] | [以 S/M/L 暴露，而非原始单位值] |
+| [小地图尺寸（1080p 下半径 px）] | [75] | [50 – 120] | [地图更大，占用更多屏幕空间] | [更小，更不具侵入性] | [是——S/M/L 预设] | [向玩家暴露三种尺寸] |
+| [伤害数字持续时间（ms）] | [800] | [400 – 1500] | [数字停留更久——更易阅读，更杂乱] | [数字清除更快——更整洁，更难解析] | [否] | [根据密集战斗中的视觉噪音调整] |
+| [全局 HUD 不透明度] | [100%] | [0 – 100%] | [完全可见] | [完全隐藏] | [是——无障碍设置中的不透明度滑块] | [0% = 完全关闭 HUD；部分玩家偏好此设置] |
 
 ---
 
-## Section 12 — Acceptance Criteria
+## 第 12 节 — 验收标准
 
-> **Why this section exists**: These criteria are the certification checklist for the
-> HUD. Every item must pass before the HUD can be marked Approved. QA must be able
-> to verify each item independently.
+> **本节存在的原因**：这些标准是 HUD 的认证检查清单。在 HUD 被标记为“已批准”之前，每一项都必须通过。QA 必须能够独立验证每一项。
 
 ---
 
-## Section 13 — Open Questions
+## 第 13 节 — 待决问题
 
-**Worked example questions**:
+**示例问题**：
 
-| Question | Owner | Deadline | Resolution |
+| 问题 | 负责人 | 截止日期 | 解决方案 |
 |----------|-------|----------|-----------|
-| [e.g., Should the minimap show enemy positions by default, or only after a detection skill is unlocked?] | [systems-designer + ux-designer] | [Sprint 5, Day 2] | [Pending — depends on progression GDD decision] |
-| [e.g., Does the game have a boss health bar, or do bosses use the standard enemy health bar? Bosses need a visually distinct treatment if they are significantly more important than normal enemies.] | [game-designer] | [Sprint 5, Day 1] | [Pending] |
-| [e.g., Damage numbers: diegetic (floating in world space, occluded by geometry) or screen space (always readable, overlaid on HUD layer)?] | [ux-designer + lead-programmer] | [Sprint 4, Day 5] | [Pending — architecture decision affects rendering layer choice] |
-| [e.g., Mobile portrait vs. landscape: does the game support both orientations? If yes, each requires its own zone layout.] | [producer] | [Sprint 3, Day 3] | [Pending — platform scope decision required first] |
+| [例如：小地图是否应默认显示敌人位置，还是仅在解锁侦测技能后显示？] | [systems-designer + ux-designer] | [第 5 冲刺，第 2 天] | [待定——取决于进度 GDD 决策] |
+| [例如：游戏是否有 Boss 生命条，还是 Boss 使用标准敌人生命条？如果 Boss 比普通敌人重要得多，则需要视觉上独特的处理。] | [game-designer] | [第 5 冲刺，第 1 天] | [待定] |
+| [例如：伤害数字：叙事内（在世界空间中飘浮，被几何体遮挡）还是屏幕空间（始终可读，叠加在 HUD 层上）？] | [ux-designer + lead-programmer] | [第 4 冲刺，第 5 天] | [待定——架构决策影响渲染层选择] |
+| [例如：移动端竖屏 vs. 横屏：游戏是否支持两种方向？如果是，每种都需要自己的区域布局。] | [producer] | [第 3 冲刺，第 3 天] | [待定——需先做出平台范围决策] |

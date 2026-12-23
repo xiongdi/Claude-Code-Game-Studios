@@ -1,73 +1,46 @@
-# Chipset: action-adventure
+# 芯片组：动作冒险
 
-**Camera:** `topdown`, a view from above that follows; `fixed` for a set 3D angle that follows, as
-in Tunic, `orbit` for a free third-person view.
+**相机：** `topdown`，从上方跟随的视角；`fixed` 用于固定的 3D 跟随角度，如 Tunic 中那样；`orbit` 用于自由第三人称视角。
 
-## Card defaults
+## 卡牌默认项
 
-- **lock-before-key**: A locked door or a blocked path is in view early, and the key or new tool
-  that opens it is found later, in a fight or a puzzle; a new tool works elsewhere too. Why: the
-  player sees the goal before the way to it, and the find makes sense the moment it is made. Break
-  it when: the world is open from the start, a ride across a field with nothing locked.
-- **puzzle-rooms**: Between fights, a few rooms hold a small puzzle (push a block, light the
-  torches, hit a switch), and leaving a room puts its puzzle back as it was. Why: thinking and
-  fighting take turns, and no puzzle is ever stuck for good. Break it when: the adventure is all
-  fighting and riding, a straight run of set pieces.
-- **hearts-and-retry**: Health is a row of hearts, and losing them all puts you back at the room's
-  door with full hearts, the rooms you cleared still clear. Why: health is read at a glance, and a
-  loss costs a room, never the adventure. Break it when: the person asks for hard stakes, a rest
-  spot far behind with the enemies back.
+- **先锁后钥**：一扇锁着的门或一条被堵住的路很早就出现在视野中，而打开它的钥匙或新工具则在之后通过战斗或解谜获得；新工具在其他地方也能用。原因：玩家先看到目标，再看到通往目标的路，而发现的那一刻就说得通。何时打破：世界从一开始就是开放的，一段穿越原野的骑行，没有任何东西被锁住。
+- **解谜房间**：在战斗之间，有几个房间放着一个小谜题（推方块、点燃火把、按下开关），离开房间后谜题会恢复原样。原因：思考与战斗轮流进行，而且没有任何谜题会永远卡住。何时打破：冒险全是战斗和骑行，一段直截了当的固定桥段。
+- **心与重试**：生命值是一排心，全部失去后你会回到房间门口并恢复满心，已清理的房间仍然保持清理状态。原因：生命值一眼就能读出，一次失败只损失一个房间，绝不会损失整个冒险。何时打破：对方要求高风险的赌注，休息点远在后方且敌人也会复活。
 
-## Feel
+## 手感
 
-- **sword-swing**: The sword starts at once, sweeps a wide arc in front of you, and a hit knocks the
-  enemy back a step, on top of the starter's hit kit. Why: a swing that reaches and pushes gives the
-  player room to think. Break it when: there is no sword, a puzzle adventure with no fights.
-- **roll-or-block**: A quick roll or a raised shield answers an attack, and a press a little early
-  or late still counts. Why: the player wins by reading the attack and answering it, not by trading
-  hits. Break it when: the hero is meant to be fragile, a chase where running is the only answer.
-- **item-get**: An opened chest or a found tool stops play for a beat: the hero holds it up, a short
-  jingle plays and its name shows. Why: every find is a small event the player wants to repeat.
-  Break it when: finds happen so often that a beat each would drag, a loot game.
-- **world-reacts**: Grass cuts, pots break and bushes shake when the sword or the hero touches them,
-  and some drop a heart. Why: the world answers the player's sword, and a hurt player can find
-  health nearby. Break it when: the world is stone and still on purpose, a ruin of bare rooms.
+- **挥剑**：剑立即起手，在你面前扫出宽阔的弧线，命中会把敌人击退一步，叠加在起始套件的命中套件之上。原因：一次既有范围又有推力的挥砍给玩家留出思考的空间。何时打破：没有剑，一个没有战斗的解谜冒险。
+- **翻滚或格挡**：快速翻滚或举起盾牌可以应对攻击，稍微早一点或晚一点按下仍然算数。原因：玩家靠读懂攻击并作出应对来取胜，而不是靠互相换血。何时打破：主角本就该是脆弱的，一场只能靠奔跑的追逐。
+- **获得物品**：打开的宝箱或找到的工具会让游戏停顿一拍：主角将其举起，播放一段短小的音效，并显示其名称。原因：每一次发现都是玩家想要重复的小事件。何时打破：发现太频繁，每次停顿一拍会拖慢节奏，一个刷装备的游戏。
+- **世界有反应**：剑或主角碰到草会割断、罐子会打碎、灌木会摇晃，其中一些会掉落一颗心。原因：世界回应玩家的剑，受伤的玩家可以在附近找到生命值。何时打破：世界有意做成石头般静止不动，一片只有空房间的废墟。
 
-## Feel variants
+## 手感变体
 
-- **nimble**: Quick and light: fast steps, quick swings, a roll to dodge, enemies down in a few
-  hits.
-- **weighty**: Heavy and grounded: committed swings, a shield to block, enemies that take patience.
-- **curious**: Calm and curious: rare, easy fights, more to find, puzzles that give the eureka.
+- **轻灵**：快速而轻盈：步伐快、挥砍快、翻滚闪避，敌人几下就能打倒。
+- **厚重**：沉重而扎实：挥砍有硬直、用盾牌格挡、敌人需要耐心对付。
+- **好奇**：平静而好奇：战斗稀少且轻松，有更多可发现的东西，谜题能带来顿悟的喜悦。
 
-## Choices that shape the pitch
+## 塑造提案的选择
 
-- **The world:** a small dungeon of connected rooms (default) · an open field with a landmark and a
-  few things to find · a straight path of set pieces, linear action.
-- **Fights:** sword and roll, by hand (default) · rare fights, mostly finding and puzzles · riding a
-  mount across the field.
-- **Stakes:** back to the room's door with full hearts (default) · back to the last rest spot, with
-  the enemies back too.
-- **What the player sees:** from above, `topdown` (default) · a set 3D angle, `fixed` · behind
-  the hero, `orbit`.
-- **Feeling:** the player feels clever and brave by opening the door they saw at the start, because
-  the key was won in a fight and a puzzle they solved.
+- **世界：** 由相连房间组成的小型地牢（默认）· 一片开阔的原野，带有一个地标和几样可发现的东西 · 一条由固定桥段组成的直线路径，线性动作。
+- **战斗：** 手动使用剑与翻滚（默认）· 战斗稀少，主要是探索与解谜 · 骑着坐骑穿越原野。
+- **赌注：** 回到房间门口并恢复满心（默认）· 回到上一个休息点，敌人也会复活。
+- **玩家所见：** 从上方俯视，`topdown`（默认）· 固定的 3D 角度，`fixed` · 主角身后，`orbit`。
+- **感受：** 玩家因为打开了一开始就看到的那扇门而感到聪明又勇敢，因为钥匙是在一场战斗中赢得的，而谜题也是自己解开的。
 
-## Later, never in a one-shot
+## 之后再做，绝不在一次性生成中做
 
-- A world map with markers and fast travel → grow it
-- New tools over time that open old places → grow it
-- A boss with phases → change it after play
-- Several dungeons and a quest line → grow it
-- Companions who help in fights → not tested yet: ask for it after play and the AI will try it untested
-- Caring for a mount → add it as a feature
-- Shortcuts that loop back to a safe spot → change it after play
-- Locking on to one enemy in 3D → change it after play
-- Townsfolk who notice what you did → add it as a feature
+- 带标记和快速旅行的世界地图 → 逐步扩展
+- 随时间获得、能打开旧地点的新工具 → 逐步扩展
+- 分阶段的 Boss → 试玩后修改
+- 多个地牢和一条任务线 → 逐步扩展
+- 在战斗中帮忙的同伴 → 尚未测试：试玩后提出要求，AI 会尝试未经测试的实现
+- 照料坐骑 → 作为功能添加
+- 绕回安全点的捷径 → 试玩后修改
+- 在 3D 中锁定单个敌人 → 试玩后修改
+- 会注意到你所做之事的镇民 → 作为功能添加
 
-## In a mashup
+## 在混搭中
 
-The action adventure leads the world, movement and fights. A puzzle half leads the room puzzles'
-rules and their resets. An RPG leads levels and gear. A metroidvania leads the map and its ability
-gates. A detective half leads the clues, and knowledge can open a door the way a tool does. A
-survival half leads hunger and crafting.
+动作冒险主导世界、移动和战斗。解谜部分主导房间谜题的规则及其重置。RPG 主导等级和装备。类银河战士恶魔城主导地图及其能力门。侦探部分主导线索，而知识可以像工具一样打开一扇门。生存部分主导饥饿和制作。

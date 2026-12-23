@@ -1,62 +1,39 @@
-# Chipset: logic-puzzle
+# 芯片组：logic-puzzle
 
-**Camera:** `static`, the board fits the window.
+**相机：** `static`，棋盘适配窗口。
 
-## Card defaults
+## 卡片默认值
 
-- **one-board-graded**: One board solved in minutes, picked from a few difficulties graded by the
-  kind of reasoning each needs, not only by its size. Why: the player picks a challenge that fits.
-  Break it when: a hand-made run of boards, each teaching one technique.
-- **logic-alone**: The solver proves every board can be solved by reasoning alone from the first
-  move: a mine board's first click is safe, and no guess is ever needed. Why: a loss is the player's
-  slip, never a coin toss. Break it when: a clearly labelled lucky mode.
+- **one-board-graded**：一块棋盘在几分钟内解完，从若干难度中挑选，难度按每种解法所需的推理类型分级，而不仅仅按棋盘大小。原因：玩家可以挑选适合自己的挑战。何时打破：手工制作的一系列棋盘，每块都教授一种技巧。
+- **logic-alone**：求解器证明每块棋盘从第一步起就能仅凭推理解出：扫雷棋盘的第一下点击是安全的，永远不需要猜测。原因：失败是玩家自己的失误，绝不是碰运气。何时打破：一个明确标注的幸运模式。
 
-## Feel
+## 手感
 
-- **mark-what-you-know**: One button fills a cell and another marks it surely empty, a drag marks a
-  whole run at once, and cells are big enough to hit easily. Why: the player writes down each
-  deduction and builds on it. Break it when: cells take numbers, not marks, and notes are small
-  pencil numbers instead.
-- **clues-answer**: A clue greys out once its row or region meets it, and a rule broken by your own
-  marks, two of one number in a row, shows in red; whether a mark is right stays hidden until the
-  board is done. Why: each deduction gets an answer without the game solving it for you. Break it
-  when: the person wants a strict mode where nothing answers until the end.
-- **undo-marks**: Undo takes marks back one at a time with no limit, restart clears the board, and a
-  fatal click on a mine board can be undone once. Why: a slip never ruins a board half solved, so
-  the player keeps reasoning. Break it when: a strict mode where a mine ends the board.
-- **picture-reveal**: The last right cell finishes the board at once: the picture colours in, or the
-  safe cells flip over in a wave, with a chime and the time taken. Why: a board of reasoning ends on
-  a beat of payoff. Break it when: boards come back to back in a timed race, and the next one starts
-  at once.
+- **mark-what-you-know**：一个按钮填充格子，另一个按钮将其标记为确定为空，拖动可一次标记一整段，且格子足够大，容易点中。原因：玩家写下每一个推论并在此基础上继续推理。何时打破：格子填入的是数字而非标记，笔记则是小小的铅笔数字。
+- **clues-answer**：当某条线索所在的行或区域满足它时，该线索会变灰；被你自己的标记破坏的规则（例如一行中出现两个相同数字）会显示为红色；而标记是否正确会一直隐藏到棋盘完成。原因：每个推论都能得到回应，而游戏不会替你解出答案。何时打破：玩家想要一个严格模式，在结束前什么都不给出回应。
+- **undo-marks**：撤销会一次撤回一个标记，没有次数限制；重新开始会清空棋盘；扫雷棋盘上致命的一击可以撤销一次。原因：一次失误绝不会毁掉一块解了一半的棋盘，因此玩家可以继续推理。何时打破：一个严格模式，踩到地雷即结束棋盘。
+- **picture-reveal**：最后一个正确的格子会立刻完成棋盘：图片上色，或者安全格以波浪形式翻开，伴随一声提示音和所用时间。原因：一块推理棋盘以一段回报感收尾。何时打破：棋盘在计时赛中接连出现，下一块立即开始。
 
-## Feel variants
+## 手感变体
 
-- **relaxed**: Calm and gentle: no timer, broken rules shown in red, a hint on request.
-- **strict**: Sharp and strict: a timer and best times, nothing confirmed until the whole board is
-  done.
+- **relaxed**：平静而温和：没有计时器，违反规则显示为红色，可按需提供提示。
+- **strict**：锐利而严格：有计时器和最佳时间，在整块棋盘完成前不做任何确认。
 
-## Choices that shape the pitch
+## 塑造卖点的选择
 
-- **The puzzle:** picture logic, number clues on rows and columns (default) · mines, where a number
-  counts the hidden mines next to it · number place, each number once per row, column and box · a
-  logic grid of who-owns-what clues.
-- **Boards:** generated each game and proven by the solver (default) · a hand-made set, each
-  teaching one technique · a daily board, the same for everyone.
-- **Feeling:** the player feels sharp and independent by proving a cell that no single clue names,
-  because two clues together settle it and nothing pointed the way.
+- **谜题：** 图片逻辑，行和列上的数字线索（默认）· 扫雷，数字表示其周围隐藏的地雷数 · 数独，每个数字在每行、每列和每个宫格中各出现一次 · 逻辑网格，关于谁拥有什么的线索。
+- **棋盘：** 每局生成并由求解器证明（默认）· 手工制作的一套，每块教授一种技巧 · 每日棋盘，所有人相同。
+- **感受：** 玩家通过证明一个没有任何单一线索指明的格子，感到敏锐而独立，因为两条线索合在一起就能确定它，而没有任何东西指明方向。
 
-## Later, never in a one-shot
+## 以后再做，绝不在一次性版本中
 
-- Hints that point to the next deduction without giving it → change it after play
-- Big boards in parts, and picture logic in colour → grow it
-- Logic grids told as a whodunit, confirmed in batches → add it as a feature
-- A campaign of hand-made boards → grow it
-- Mixed rules on one board, or rules that change mid-board → add it as a feature
-- Daily boards with times compared online → needs a server: not built yet
+- 指向下一个推论但不直接给出的提示 → 在游玩后修改
+- 分部分的大棋盘，以及彩色图片逻辑 → 扩展它
+- 以侦探故事形式讲述的逻辑网格，分批确认 → 作为功能添加
+- 手工制作棋盘组成的战役 → 扩展它
+- 一块棋盘上混合规则，或棋盘中途改变规则 → 作为功能添加
+- 每日棋盘及在线比较时间 → 需要服务器：尚未构建
 
-## In a mashup
+## 在混搭中
 
-Logic leads the board, the clues and the proof that no guess is needed. A mystery or detective half
-leads the story, and a logic grid is its deduction, confirmed in batches. An adventure half leads
-the world, and boards are its locks. A cozy half leads theme and pace. A roguelike half leads the
-run, and what a solved board earns carries over.
+逻辑主导棋盘、线索以及无需猜测的证明。悬疑或侦探部分主导故事，逻辑网格是其推论，分批确认。冒险部分主导世界，棋盘是其锁。温馨部分主导主题和节奏。Roguelike 部分主导一局流程，解出棋盘所获得的奖励会延续下去。

@@ -1,25 +1,22 @@
-> Gate definition. The spawning skill passes this file's path to the director agent; the AGENT reads it — the parent session should not.
+> 门禁定义。生成技能会将此文件的路径传递给总监代理；由该 AGENT 读取此文件——父会话不应读取。
 
-# TD-CHANGE-IMPACT — Design Change Impact Review
+# TD-CHANGE-IMPACT — 设计变更影响评审
 
-Agent: `technical-director` | Model tier: Opus | Domain: Architecture, engine risk, performance
+代理：`technical-director` | 模型层级：Opus | 领域：架构、引擎风险、性能
 
-**Trigger**: After the Design Change Impact Report is produced
-(`/propagate-design-change` Phase 6), before the resolution workflow begins
+**触发时机**：在设计变更影响报告生成之后
+（`/propagate-design-change` 第 6 阶段），在解决流程开始之前
 
-**Context to pass**:
-- The full Design Change Impact Report from Phase 6 — change summary, every
-  affected ADR with its Still Valid / Needs Review / Likely Superseded
-  classification, and the recommended actions
+**需传递的上下文**：
+- 第 6 阶段的完整设计变更影响报告——变更摘要、每个受影响的 ADR
+  及其“仍然有效 / 需要评审 / 可能被取代”分类，以及建议采取的行动
 
-**Prompt**:
-> "Review this design-change impact assessment before any ADR is revised. Are the
-> impact classifications correct — in particular, is any ADR under-classified
-> (marked Still Valid when the change actually contradicts its assumptions)? Are
-> the recommended actions architecturally sound? Were any cascading effects on
-> other ADRs or systems missed — decisions that depend on the ones already
-> flagged? Return APPROVE, CONCERNS [the specific ADRs or recommendations to
-> revisit], or REJECT [the assessment must be re-analyzed before resolution
-> begins — say what was missed]."
+**提示词**：
+> “在任何 ADR 被修订之前，请评审这份设计变更影响评估。影响分类是否正确——
+> 特别是，是否有任何 ADR 被低估了分类（在变更实际上与其假设相矛盾时却被标记为
+> 仍然有效）？建议采取的行动在架构上是否合理？是否遗漏了对其他 ADR 或系统的
+> 级联影响——即依赖于已被标记的那些决策的决策？请返回 APPROVE、CONCERNS
+> [需要重新审视的具体 ADR 或建议]，或 REJECT [在解决流程开始之前必须重新分析
+> 该评估——说明遗漏了什么]。”
 
-**Verdicts**: APPROVE / CONCERNS / REJECT
+**裁决**：APPROVE / CONCERNS / REJECT

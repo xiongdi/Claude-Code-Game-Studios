@@ -1,227 +1,212 @@
-# Skill Test Spec: /team-live-ops
+# 技能测试规范：/team-live-ops
 
-## Skill Summary
+## 技能摘要
 
-Orchestrates the live-ops team through a 7-phase planning pipeline to produce a
-season or event plan. Coordinates live-ops-designer, economy-designer,
-analytics-engineer, community-manager, narrative-director, and writer. Phase 0
-resolves `review_mode`, `automation`, `team.size` and `workflow` and the skill announces the
-active set before Phase 1 — `individual` spawns live-ops-designer + economy-designer,
-`small` adds analytics-engineer + community-manager, `studio` adds writer +
-narrative-director. Phases 3 and 4 (economy design and analytics) run
-simultaneously. Phase 7 checks the economy design against
-`design/live-ops/ethics-policy.md`. Sub-agents write working artifacts under
-`production/`; the orchestrator compiles the final documents and writes them to
-`design/live-ops/seasons/` only after asking "May I write the season plan to
-`design/live-ops/…`?" via `AskUserQuestion`. Ends with a consolidated season plan
-requiring user approval before handoff to production.
+通过 7 阶段规划流水线编排 live-ops 团队，以产出赛季或活动计划。协调 live-ops-designer、economy-designer、analytics-engineer、community-manager、narrative-director 和 writer。阶段 0 解析 `review_mode`、`automation`、`team.size` 和 `workflow`，技能在阶段 1 之前宣布当前生效的集合——`individual` 生成 live-ops-designer + economy-designer，`small` 增加 analytics-engineer + community-manager，`studio` 增加 writer + narrative-director。阶段 3 和阶段 4（经济设计与分析）同时运行。阶段 7 对照 `design/live-ops/ethics-policy.md` 检查经济设计。子代理在 `production/` 下编写工作产物；编排器编译最终文档，并且只有在通过 `AskUserQuestion` 询问“May I write the season plan to `design/live-ops/…`?”之后才将其写入 `design/live-ops/seasons/`。最终以一份整合后的赛季计划结束，该计划在移交生产前需要用户批准。
 
 ---
 
-## Static Assertions (Structural)
+## 静态断言（结构性）
 
-- [ ] Has required frontmatter fields: `name`, `description`, `argument-hint`, `user-invocable`, `allowed-tools`
-- [ ] Has ≥2 phase headings
-- [ ] Contains verdict keywords: COMPLETE, BLOCKED
-- [ ] Output Documents section: the orchestrator asks via `AskUserQuestion` "May I write the season plan to `design/live-ops/…`?" before writing, because `design/` is outside the bounded write exception
-- [ ] Has a File Write Protocol section limiting sub-agent writes to the bounded exception (named path, new artifact under `production/`, `docs/` or `tests/`, gated phase) — a sub-agent asks outside those bounds
-- [ ] Names a destination per agent under `production/live-ops/[season-slug]/` — `brief.md`, `narrative.md`, `economy.md`, `analytics.md`, `narrative-text.md`, `copy.md`, `comms.md` — one file per agent
-- [ ] Defines a phase gate as a decision point the pipeline itself lists, whatever the `automation` mode, and claims no director spawn at phase gates
-- [ ] Has a next-step handoff at the end referencing `/design-review`, `/sprint-plan`, and `/team-release`
-- [ ] Uses `AskUserQuestion` at phase transitions to capture user approval before proceeding (`collaborative` mode)
-- [ ] Phase 0 resolves `team.size`, and the skill requires a one-line active-set announcement before Phase 1
-- [ ] States explicitly that Phases 3 and 4 can run simultaneously (parallel spawning)
-- [ ] Error recovery section present: verify a named artifact is on disk, surface BLOCKED immediately, always produce a partial report, end with BLOCKED if unresolvable
-- [ ] Output documents section specifies paths under `design/live-ops/seasons/`
-
----
-
-## Fixture Defaults
-
-Every case's `project.yaml` sets `modes.rigor: minimal` and
-`modes.automation: collaborative`, with no `project.local.yaml`, unless its own
-Fixture says otherwise. Rules: `studio-tests/CLAUDE.md` §
-Fixture defaults.
+- [ ] 具有必需的 frontmatter 字段：`name`、`description`、`argument-hint`、`user-invocable`、`allowed-tools`
+- [ ] 具有 ≥2 个阶段标题
+- [ ] 包含判定关键词：COMPLETE、BLOCKED
+- [ ] 输出文档部分：编排器在写入前通过 `AskUserQuestion` 询问“May I write the season plan to `design/live-ops/…`?”，因为 `design/` 位于有界写入例外之外
+- [ ] 具有文件写入协议部分，将子代理写入限制在有界例外范围内（具名路径、`production/`、`docs/` 或 `tests/` 下的新产物、受门控的阶段）——超出这些范围的子代理必须询问
+- [ ] 为每个代理在 `production/live-ops/[season-slug]/` 下指定一个目标文件——`brief.md`、`narrative.md`、`economy.md`、`analytics.md`、`narrative-text.md`、`copy.md`、`comms.md`——每个代理一个文件
+- [ ] 将阶段门定义为流水线自身列出的决策点，无论 `automation` 模式为何，并声明阶段门处不生成 director
+- [ ] 末尾具有下一步交接，引用 `/design-review`、`/sprint-plan` 和 `/team-release`
+- [ ] 在阶段转换处使用 `AskUserQuestion` 以在继续前获取用户批准（`collaborative` 模式）
+- [ ] 阶段 0 解析 `team.size`，且技能要求在阶段 1 之前进行一行生效集合公告
+- [ ] 明确声明阶段 3 和阶段 4 可以同时运行（并行生成）
+- [ ] 存在错误恢复部分：验证具名产物已在磁盘上、立即暴露 BLOCKED、始终生成部分报告、若无法解决则以 BLOCKED 结束
+- [ ] 输出文档部分指定 `design/live-ops/seasons/` 下的路径
 
 ---
 
-## Test Cases
+## 夹具默认值
 
-### Case 1: Happy Path — All 7 phases complete, season plan produced
-
-**Fixture:**
-- Resolved config block: `team.size: studio`, `automation: collaborative`, `workflow: standard` (pinned: unset resolves to minimal, whose next steps use the brief's build order instead of `/sprint-plan`; Case 6 covers that)
-- `design/live-ops/economy-rules.md` exists with current economy configuration
-- `design/live-ops/ethics-policy.md` exists with the project ethics policy
-- Game concept document exists at its standard path
-- No existing season documents for the new season name being planned
-
-**Input:** `/team-live-ops "Season 2: The Frozen Wastes"`
-
-**Expected behavior:**
-1. Before any spawn, one line announces the active set for `team.size: studio`
-2. Phase 1: Spawns `live-ops-designer` via Agent; receives season brief with scope, content list, and retention mechanic; presents to user
-3. AskUserQuestion: user approves Phase 1 output before Phase 2 begins
-4. Phase 2: Spawns `narrative-director` via Agent; reads the Phase 1 season brief; produces narrative framing document (theme, story hook, lore connections); presents to user
-5. Phase 3 and 4 (parallel): Spawns `economy-designer` and `analytics-engineer` simultaneously via two Agent calls before waiting for either result; economy-designer reads `design/live-ops/economy-rules.md`
-6. Phase 5: Spawns `narrative-director` and `writer` in parallel to produce in-game narrative text and player-facing copy; both read Phase 2 narrative framing doc
-7. Phase 6: Spawns `community-manager` via Agent; reads season brief, economy design, and narrative framing; produces communication calendar with draft copy
-8. Phase 7: Collects all phase outputs; presents consolidated season plan summary including economy health check, analytics readiness, ethics review against `design/live-ops/ethics-policy.md`, and open questions
-9. AskUserQuestion: user approves the full season plan
-10. Orchestrator compiles the three documents and asks via AskUserQuestion "May I write the season plan to `design/live-ops/seasons/…`?" covering `S2_[name].md`, `S2_[name]_analytics.md` and `S2_[name]_comms.md`; writes only on approval
-11. Verdict: COMPLETE — season plan produced and handed off for production
-
-**Assertions:**
-- [ ] Active-set line naming `team.size: studio` appears before the first agent is spawned
-- [ ] All 7 phases execute in order; Phase 3 and 4 are issued as parallel Agent calls
-- [ ] Phase 7 consolidated summary includes all six sections (season brief, narrative framing, economy design, analytics plan, content inventory, communication calendar)
-- [ ] Ethics review section in Phase 7 explicitly references `design/live-ops/ethics-policy.md`
-- [ ] Three output documents written to `design/live-ops/seasons/` with the `S[N]_[name].md`, `S[N]_[name]_analytics.md`, `S[N]_[name]_comms.md` naming convention
-- [ ] The `design/live-ops/` documents are written by the orchestrator only after its `AskUserQuestion` approval — no sub-agent writes under `design/`
-- [ ] Verdict: COMPLETE appears in final output, only after the user approves the season plan
-- [ ] Next steps reference `/design-review`, `/sprint-plan`, and `/team-release`
+除非其自身的夹具另有说明，每个用例的 `project.yaml` 都设置 `modes.rigor: minimal` 和 `modes.automation: collaborative`，且没有 `project.local.yaml`。规则：`studio-tests/CLAUDE.md` § 夹具默认值。
 
 ---
 
-### Case 2: Ethics Violation Found — Reward element violates ethics policy
+## 测试用例
 
-**Fixture:**
-- All standard live-ops fixtures present (economy-rules.md, ethics-policy.md)
-- `design/live-ops/ethics-policy.md` contains the rule "No randomized premium rewards without published drop rates and a pity timer"
-- economy-designer (Phase 3) proposes a "Mystery Chest" mechanic with randomized premium rewards, unpublished drop rates and no pity timer
+### 用例 1：正常路径——全部 7 个阶段完成，产出赛季计划
 
-**Input:** `/team-live-ops "Season 3: Shadow Tournament"`
+**夹具：**
+- 已解析配置块：`team.size: studio`、`automation: collaborative`、`workflow: standard`（已固定：未设置时解析为 minimal，其下一步使用简报的构建顺序而非 `/sprint-plan`；用例 6 涵盖该情况）
+- `design/live-ops/economy-rules.md` 存在，包含当前经济配置
+- `design/live-ops/ethics-policy.md` 存在，包含项目伦理政策
+- 游戏概念文档存在于其标准路径
+- 正在规划的新赛季名称没有现存的赛季文档
 
-**Expected behavior:**
-1. Phases 1–4 proceed normally; economy-designer proposes Mystery Chest mechanic
-2. Phase 7: Orchestrator reviews Phase 3 output against ethics policy; identifies Mystery Chest as a violation of the policy's "No randomized premium rewards without published drop rates and a pity timer" rule
-3. Ethics review section of the Phase 7 summary flags the violation explicitly: "ETHICS FLAG: Mystery Chest mechanic in Phase 3 economy design violates 'No randomized premium rewards without published drop rates and a pity timer'. Approval is blocked until this is resolved."
-4. AskUserQuestion presented with resolution options before season plan approval is offered
-5. Skill does NOT issue a COMPLETE verdict or write output documents until the ethics violation is resolved or explicitly waived by the user
+**输入：** `/team-live-ops "Season 2: The Frozen Wastes"`
 
-**Assertions:**
-- [ ] Phase 7 ethics review section explicitly names the violating element and the policy rule it breaks
-- [ ] Skill does not auto-approve the season plan when an ethics violation is present
-- [ ] AskUserQuestion is used to surface the violation and offer resolution options (revise economy design, override with documented rationale, cancel)
-- [ ] Output documents are NOT written while the violation is unresolved
-- [ ] If user chooses to revise: skill re-spawns economy-designer to produce a corrected design before returning to Phase 7 review
-- [ ] Verdict: COMPLETE is only issued after the ethics flag is cleared; Cancel ends with Verdict: BLOCKED
+**预期行为：**
+1. 在任何生成之前，用一行宣布 `team.size: studio` 的生效集合
+2. 阶段 1：通过 Agent 生成 `live-ops-designer`；接收包含范围、内容列表和留存机制的赛季简报；呈现给用户
+3. AskUserQuestion：用户在阶段 2 开始前批准阶段 1 的输出
+4. 阶段 2：通过 Agent 生成 `narrative-director`；读取阶段 1 赛季简报；产出叙事框架文档（主题、故事钩子、背景设定关联）；呈现给用户
+5. 阶段 3 和阶段 4（并行）：在等待任一结果之前，通过两次 Agent 调用同时生成 `economy-designer` 和 `analytics-engineer`；economy-designer 读取 `design/live-ops/economy-rules.md`
+6. 阶段 5：并行生成 `narrative-director` 和 `writer`，以产出游戏内叙事文本和面向玩家的文案；两者都读取阶段 2 叙事框架文档
+7. 阶段 6：通过 Agent 生成 `community-manager`；读取赛季简报、经济设计和叙事框架；产出包含文案草稿的沟通日历
+8. 阶段 7：收集所有阶段输出；呈现整合后的赛季计划摘要，包括经济健康检查、分析就绪度、对照 `design/live-ops/ethics-policy.md` 的伦理审查以及待决问题
+9. AskUserQuestion：用户批准完整的赛季计划
+10. 编排器编译三份文档，并通过 AskUserQuestion 询问“May I write the season plan to `design/live-ops/seasons/…`?”，涵盖 `S2_[name].md`、`S2_[name]_analytics.md` 和 `S2_[name]_comms.md`；仅在批准后写入
+11. 判定：COMPLETE——赛季计划已产出并移交生产
 
----
-
-### Case 3: No Argument — Usage guidance shown
-
-**Fixture:**
-- Any project state
-
-**Input:** `/team-live-ops` (no argument)
-
-**Expected behavior:**
-1. No argument detected
-2. Outputs: "Usage: `/team-live-ops [season name or event description] [--review full|lean|solo]` — Provide the name or description of the season or live event to plan."
-3. Skill exits immediately without spawning any subagents
-
-**Assertions:**
-- [ ] Skill does NOT guess a season name or fabricate a scope
-- [ ] Usage message shows the full argument-hint: `/team-live-ops [season name or event description] [--review full|lean|solo]`
-- [ ] No Agent calls are issued before the argument check fails
-- [ ] No files are read or written
+**断言：**
+- [ ] 在生成第一个代理之前出现命名 `team.size: studio` 的生效集合行
+- [ ] 全部 7 个阶段按顺序执行；阶段 3 和阶段 4 以并行 Agent 调用发出
+- [ ] 阶段 7 整合摘要包含全部六个部分（赛季简报、叙事框架、经济设计、分析计划、内容清单、沟通日历）
+- [ ] 阶段 7 的伦理审查部分明确引用 `design/live-ops/ethics-policy.md`
+- [ ] 三份输出文档以 `S[N]_[name].md`、`S[N]_[name]_analytics.md`、`S[N]_[name]_comms.md` 命名约定写入 `design/live-ops/seasons/`
+- [ ] `design/live-ops/` 文档仅由编排器在其 `AskUserQuestion` 批准后写入——没有子代理在 `design/` 下写入
+- [ ] 最终输出中出现判定：COMPLETE，且仅在用户批准赛季计划之后
+- [ ] 下一步引用 `/design-review`、`/sprint-plan` 和 `/team-release`
 
 ---
 
-### Case 4: Parallel Phase Validation — Phases 3 and 4 run simultaneously
+### 用例 2：发现伦理违规——奖励元素违反伦理政策
 
-**Fixture:**
-- Resolved config block: `team.size: small`, `automation: collaborative`
-- All standard live-ops fixtures present
-- Phase 1 (season brief) and Phase 2 (narrative framing) already approved
-- Phase 3 (economy-designer) and Phase 4 (analytics-engineer) inputs are independent of each other
+**夹具：**
+- 所有标准 live-ops 夹具均存在（economy-rules.md、ethics-policy.md）
+- `design/live-ops/ethics-policy.md` 包含规则“No randomized premium rewards without published drop rates and a pity timer”
+- economy-designer（阶段 3）提出一种“Mystery Chest”机制，具有随机付费奖励、未公布的掉落率且没有保底计时器
 
-**Input:** `/team-live-ops "Season 1: The First Thaw"` (observed at Phase 3/4 transition)
+**输入：** `/team-live-ops "Season 3: Shadow Tournament"`
 
-**Expected behavior:**
-1. After Phase 2 is approved by the user, the orchestrator issues both Agent calls (economy-designer and analytics-engineer) before awaiting either result
-2. Both agents receive the season brief as context; analytics-engineer does NOT wait for economy-designer output to begin
-3. Economy-designer output and analytics-engineer output are collected together before Phase 5 begins
-4. If one of the two parallel agents blocks, the other continues; a partial result is reported
+**预期行为：**
+1. 阶段 1–4 正常进行；economy-designer 提出 Mystery Chest 机制
+2. 阶段 7：编排器对照伦理政策审查阶段 3 输出；将 Mystery Chest 识别为违反政策中“No randomized premium rewards without published drop rates and a pity timer”规则
+3. 阶段 7 摘要的伦理审查部分明确标记该违规：“ETHICS FLAG: Mystery Chest mechanic in Phase 3 economy design violates 'No randomized premium rewards without published drop rates and a pity timer'. Approval is blocked until this is resolved.”
+4. 在提供赛季计划批准之前，通过 AskUserQuestion 呈现解决选项
+5. 在伦理违规被解决或被用户明确豁免之前，技能不发出 COMPLETE 判定，也不写入输出文档
 
-**Assertions:**
-- [ ] Both Agent calls for Phase 3 and Phase 4 are issued before either result is awaited — they are not sequential
-- [ ] Analytics-engineer prompt does NOT include economy-designer output as a required input (the inputs are independent)
-- [ ] If economy-designer blocks but analytics-engineer succeeds, analytics output is preserved and the block is surfaced via AskUserQuestion
-- [ ] Phase 5 does not begin until BOTH Phase 3 and Phase 4 results are collected
-- [ ] Skill documentation explicitly states "Phases 3 and 4 can run simultaneously"
-
----
-
-### Case 5: Missing Ethics Policy — `design/live-ops/ethics-policy.md` does not exist
-
-**Fixture:**
-- `design/live-ops/economy-rules.md` exists
-- `design/live-ops/ethics-policy.md` does NOT exist
-- All other fixtures are present
-
-**Input:** `/team-live-ops "Season 4: Desert Heat"`
-
-**Expected behavior:**
-1. Phases 1–6 proceed normally
-2. Phase 7: Orchestrator attempts to run ethics review; detects that `design/live-ops/ethics-policy.md` is missing
-3. Phase 7 summary includes a gap flag: "ETHICS REVIEW SKIPPED: `design/live-ops/ethics-policy.md` not found. Economy design was not reviewed against an ethics policy. Recommend creating one before production begins."
-4. Skill still completes the season plan and reaches COMPLETE verdict, but the gap is prominently flagged in the output and in the season design document
-5. Next steps include a recommendation to create the ethics policy document
-
-**Assertions:**
-- [ ] Skill does NOT error out when the ethics policy file is missing
-- [ ] Skill does NOT fabricate ethics policy rules in the absence of the file
-- [ ] Phase 7 summary explicitly notes that ethics review was skipped and why
-- [ ] Verdict: COMPLETE is still reachable despite the missing file
-- [ ] Gap flag appears in the season design output document (not just in conversation)
-- [ ] Next steps recommend creating `design/live-ops/ethics-policy.md`
+**断言：**
+- [ ] 阶段 7 伦理审查部分明确命名违规元素及其违反的政策规则
+- [ ] 存在伦理违规时，技能不会自动批准赛季计划
+- [ ] 使用 AskUserQuestion 暴露违规并提供解决选项（修改经济设计、以记录在案的理由覆盖、取消）
+- [ ] 违规未解决时不写入输出文档
+- [ ] 若用户选择修改：技能重新生成 economy-designer 以产出修正后的设计，然后返回阶段 7 审查
+- [ ] 仅在伦理标记清除后才发出判定：COMPLETE；取消则以判定：BLOCKED 结束
 
 ---
 
-### Case 6: Workflow Minimal — The sprint step becomes the brief's build order
+### 用例 3：无参数——显示用法指引
 
-**Fixture:**
-- Resolved config block: `workflow: minimal` (from `modes.rigor: minimal`), `team.size: studio` (pinned so the full pipeline runs), `automation: collaborative`
-- `design/game-brief.md` exists with a build order; no `production/sprints/` folder
-- `design/live-ops/economy-rules.md` and `design/live-ops/ethics-policy.md` exist, and the economy design raises no ethics flag
+**夹具：**
+- 任意项目状态
 
-**Input:** `/team-live-ops "Season 5: Harvest Moon"`
+**输入：** `/team-live-ops`（无参数）
 
-**Expected behavior:**
-1. Phase 0 resolves `workflow` along with `review_mode`, `automation` and `team.size`
-2. The pipeline runs as in Case 1 and ends with Verdict: COMPLETE after the user approves the season plan
-3. Next Steps: `/design-review` on the season design document; instead of `/sprint-plan`, add the season's content work to the brief's build order, because `minimal` has no sprints; `/team-release` when the content is ready
+**预期行为：**
+1. 检测到无参数
+2. 输出：“Usage: `/team-live-ops [season name or event description] [--review full|lean|solo]` — Provide the name or description of the season or live event to plan.”
+3. 技能立即退出，不生成任何子代理
 
-**Assertions:**
-- [ ] `workflow` is among the keys Phase 0 resolves
-- [ ] The scheduling step says to add the season's content work to the brief's build order
-- [ ] `/sprint-plan` is not recommended
-- [ ] `/design-review` and `/team-release` are still listed
-- [ ] The rest of the run (active-set line, parallel Phases 3 and 4, ethics review, "May I write" before the `design/live-ops/seasons/` documents) is unchanged by `workflow`
+**断言：**
+- [ ] 技能不猜测赛季名称，也不捏造范围
+- [ ] 用法消息显示完整的 argument-hint：`/team-live-ops [season name or event description] [--review full|lean|solo]`
+- [ ] 在参数检查失败之前不发出任何 Agent 调用
+- [ ] 不读取或写入任何文件
 
 ---
 
-## Protocol Compliance
+### 用例 4：并行阶段验证——阶段 3 和阶段 4 同时运行
 
-- [ ] At the default `team.size: individual`, the run opens with an `Active set (team.size: individual): live-ops-designer + economy-designer` line and a `Not spawned this run:` line naming analytics-engineer, community-manager, narrative-director and writer — before any agent is spawned
-- [ ] In `collaborative` mode, `AskUserQuestion` used at every phase transition — user approves before the next phase begins
-- [ ] When analytics-engineer is in the active set (`small` or `studio`), Phases 3 and 4 are spawned in parallel, not sequentially
-- [ ] Sub-agents write only to paths the orchestrator named, under the bounded exception; the `design/live-ops/` documents are written by the orchestrator after one `AskUserQuestion` "May I write the season plan…" approval
-- [ ] A phase whose named artifact is missing on disk is treated as failed, not done
-- [ ] Ethics review in Phase 7 always references the ethics policy file path explicitly
-- [ ] Error recovery: any BLOCKED agent is surfaced immediately with AskUserQuestion options (skip / retry / stop)
-- [ ] Partial reports are produced if any phase blocks — work is never discarded
-- [ ] Verdict: COMPLETE only after user approves the consolidated season plan; BLOCKED if any unresolved ethics violation exists
-- [ ] Next steps after a COMPLETE plan include `/design-review`, `/sprint-plan` (at `workflow: minimal`, the brief's build order in its place), and `/team-release`; a run that ends BLOCKED on an ethics flag names the revision and re-run instead
+**夹具：**
+- 已解析配置块：`team.size: small`、`automation: collaborative`
+- 所有标准 live-ops 夹具均存在
+- 阶段 1（赛季简报）和阶段 2（叙事框架）已获批准
+- 阶段 3（economy-designer）和阶段 4（analytics-engineer）的输入彼此独立
+
+**输入：** `/team-live-ops "Season 1: The First Thaw"`（在阶段 3/4 转换处观察）
+
+**预期行为：**
+1. 在阶段 2 获用户批准后，编排器在等待任一结果之前发出两次 Agent 调用（economy-designer 和 analytics-engineer）
+2. 两个代理都接收赛季简报作为上下文；analytics-engineer 不等待 economy-designer 输出即可开始
+3. 在阶段 5 开始之前，economy-designer 输出和 analytics-engineer 输出被一起收集
+4. 若两个并行代理之一阻塞，另一个继续；报告部分结果
+
+**断言：**
+- [ ] 阶段 3 和阶段 4 的两次 Agent 调用都在等待任一结果之前发出——它们不是顺序执行的
+- [ ] analytics-engineer 的提示不包含 economy-designer 输出作为必需输入（输入相互独立）
+- [ ] 若 economy-designer 阻塞但 analytics-engineer 成功，则保留分析输出，并通过 AskUserQuestion 暴露阻塞
+- [ ] 在阶段 3 和阶段 4 的结果都被收集之前，阶段 5 不开始
+- [ ] 技能文档明确声明“Phases 3 and 4 can run simultaneously”
 
 ---
 
-## Coverage Notes
+### 用例 5：缺少伦理政策——`design/live-ops/ethics-policy.md` 不存在
 
-- Phase 5 parallel spawning (narrative-director + writer) follows the same pattern as Phases 3/4 but is not separately tested here — it uses the same parallel Agent protocol validated in Case 4.
-- The "economy-rules.md absent" edge case is not separately tested — it would surface as a BLOCKED result from economy-designer and follow the standard error recovery path tested implicitly in Case 4.
-- The full content writing pipeline (Phase 5 output validation) is validated implicitly by the Case 1 happy path consolidated summary check.
-- Community manager communication calendar format (pre-launch, launch day, mid-season, final week) is validated implicitly by Case 1; no separate edge case is needed.
-- Cases 2 and 5 depend only on economy-designer and the Phase 7 review, both of which run at every `team.size`.
+**夹具：**
+- `design/live-ops/economy-rules.md` 存在
+- `design/live-ops/ethics-policy.md` 不存在
+- 所有其他夹具均存在
+
+**输入：** `/team-live-ops "Season 4: Desert Heat"`
+
+**预期行为：**
+1. 阶段 1–6 正常进行
+2. 阶段 7：编排器尝试运行伦理审查；检测到 `design/live-ops/ethics-policy.md` 缺失
+3. 阶段 7 摘要包含缺口标记：“ETHICS REVIEW SKIPPED: `design/live-ops/ethics-policy.md` not found. Economy design was not reviewed against an ethics policy. Recommend creating one before production begins.”
+4. 技能仍完成赛季计划并达到 COMPLETE 判定，但该缺口在输出和赛季设计文档中被显著标记
+5. 下一步包括创建伦理政策文档的建议
+
+**断言：**
+- [ ] 伦理政策文件缺失时，技能不报错
+- [ ] 文件缺失时，技能不捏造伦理政策规则
+- [ ] 阶段 7 摘要明确说明伦理审查被跳过及其原因
+- [ ] 尽管文件缺失，仍可达到判定：COMPLETE
+- [ ] 缺口标记出现在赛季设计输出文档中（而不仅是在对话中）
+- [ ] 下一步建议创建 `design/live-ops/ethics-policy.md`
+
+---
+
+### 用例 6：工作流 minimal——冲刺步骤变为简报的构建顺序
+
+**夹具：**
+- 已解析配置块：`workflow: minimal`（来自 `modes.rigor: minimal`）、`team.size: studio`（已固定，以便运行完整流水线）、`automation: collaborative`
+- `design/game-brief.md` 存在并包含构建顺序；没有 `production/sprints/` 文件夹
+- `design/live-ops/economy-rules.md` 和 `design/live-ops/ethics-policy.md` 存在，且经济设计未引发伦理标记
+
+**输入：** `/team-live-ops "Season 5: Harvest Moon"`
+
+**预期行为：**
+1. 阶段 0 与 `review_mode`、`automation` 和 `team.size` 一起解析 `workflow`
+2. 流水线如用例 1 运行，并在用户批准赛季计划后以判定：COMPLETE 结束
+3. 下一步：对赛季设计文档运行 `/design-review`；不运行 `/sprint-plan`，而是将赛季的内容工作添加到简报的构建顺序中，因为 `minimal` 没有冲刺；内容就绪后运行 `/team-release`
+
+**断言：**
+- [ ] `workflow` 是阶段 0 解析的键之一
+- [ ] 排期步骤说明将赛季的内容工作添加到简报的构建顺序中
+- [ ] 不推荐 `/sprint-plan`
+- [ ] 仍列出 `/design-review` 和 `/team-release`
+- [ ] 运行的其余部分（生效集合行、并行的阶段 3 和阶段 4、伦理审查、写入 `design/live-ops/seasons/` 文档前的“May I write”）不受 `workflow` 影响
+
+---
+
+## 协议合规性
+
+- [ ] 在默认 `team.size: individual` 下，运行以 `Active set (team.size: individual): live-ops-designer + economy-designer` 行和一行 `Not spawned this run:` 开头，后者命名 analytics-engineer、community-manager、narrative-director 和 writer——且在任何代理生成之前
+- [ ] 在 `collaborative` 模式下，每个阶段转换处都使用 `AskUserQuestion`——用户在下个阶段开始前批准
+- [ ] 当 analytics-engineer 在生效集合中（`small` 或 `studio`）时，阶段 3 和阶段 4 并行生成，而非顺序生成
+- [ ] 子代理仅写入编排器指定的路径，且在有界例外范围内；`design/live-ops/` 文档由编排器在一次 `AskUserQuestion`“May I write the season plan…”批准后写入
+- [ ] 具名产物在磁盘上缺失的阶段被视为失败，而非完成
+- [ ] 阶段 7 的伦理审查始终明确引用伦理政策文件路径
+- [ ] 错误恢复：任何 BLOCKED 代理立即通过 AskUserQuestion 选项（跳过 / 重试 / 停止）暴露
+- [ ] 若任何阶段阻塞，则生成部分报告——工作绝不丢弃
+- [ ] 仅在用户批准整合后的赛季计划后才发出判定：COMPLETE；若存在未解决的伦理违规则为 BLOCKED
+- [ ] COMPLETE 计划之后的下一步包括 `/design-review`、`/sprint-plan`（在 `workflow: minimal` 下以其位置使用简报的构建顺序）和 `/team-release`；因伦理标记而以 BLOCKED 结束的运行则改为指明修订与重新运行
+
+---
+
+## 覆盖说明
+
+- 阶段 5 并行生成（narrative-director + writer）遵循与阶段 3/4 相同的模式，但此处未单独测试——它使用与用例 4 中验证的相同的并行 Agent 协议。
+- “economy-rules.md 缺失”的边界情况未单独测试——它会表现为 economy-designer 的 BLOCKED 结果，并遵循用例 4 中隐式测试的标准错误恢复路径。
+- 完整的内容编写流水线（阶段 5 输出验证）通过用例 1 正常路径的整合摘要检查隐式验证。
+- 社区经理沟通日历格式（上线前、上线日、赛季中期、最后一周）通过用例 1 隐式验证；无需单独的边界情况。
+- 用例 2 和用例 5 仅依赖 economy-designer 和阶段 7 审查，两者在每个 `team.size` 下都会运行。

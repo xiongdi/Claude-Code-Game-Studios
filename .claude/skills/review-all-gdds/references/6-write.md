@@ -1,35 +1,31 @@
-# /review-all-gdds — Phase 6: Write Report and Flag GDDs
+# /review-all-gdds — 阶段 6：撰写报告并标记 GDD
 
-> Part of `/review-all-gdds`. `SKILL.md` names when to read this file; the settings it
-> resolved and the rules under its later headings still apply here.
+> 属于 `/review-all-gdds` 的一部分。`SKILL.md` 说明了何时读取本文件；它所解析的设置以及其后续标题下的规则在此仍然适用。
 
-## Phase 6: Write Report and Flag GDDs
+## 阶段 6：撰写报告并标记 GDD
 
-Use `AskUserQuestion` for write permission:
-- Prompt: "May I write this review to `design/gdd/gdd-cross-review-[date].md`?"
-- Options: `[A] Yes — write the report` / `[B] No — skip`
+使用 `AskUserQuestion` 获取写入权限：
+- 提示："我可以将此评审写入 `design/gdd/gdd-cross-review-[date].md` 吗？"
+- 选项：`[A] 是 — 写入报告` / `[B] 否 — 跳过`
 
-> **`[date]` here means ISO 8601 — `YYYY-MM-DD`, e.g.
-> `gdd-cross-review-2026-08-19.md`. This is not a style preference.**
-> `.claude/scripts/review-scope.sh` picks the prior review with
-> `sort | tail -1`, so lexical order IS chronological order only for ISO dates.
-> Written as `aug-19-2026` or `19-08-2026`, the wrong file is chosen as the
-> baseline, the changed-set is computed from it, and GDDs modified since the
-> real last review silently escape the next one. That is the same
-> quiet-escape failure the three fixes documented at the top of that script
-> exist to prevent.
+> **此处的 `[date]` 指 ISO 8601 格式 — `YYYY-MM-DD`，例如
+> `gdd-cross-review-2026-08-19.md`。这不是风格偏好。**
+> `.claude/scripts/review-scope.sh` 使用
+> `sort | tail -1` 选取上一次评审，因此只有在 ISO 日期格式下，字典序才等于时间顺序。
+> 若写成 `aug-19-2026` 或 `19-08-2026`，就会选错基线文件，基于它计算变更集，
+> 而自真正上一次评审以来修改过的 GDD 会悄无声息地逃过下一次评审。这正是该脚本
+> 顶部记录的三项修复所要防止的同一种悄无声息逃逸的失败。
 
-If any GDDs are flagged for revision, use a second `AskUserQuestion`:
-- Prompt: "Should I update the systems index to mark these GDDs as needing revision? ([list of flagged GDDs])"
-- Options: `[A] Yes — update systems index` / `[B] No — leave as-is`
-- If yes: update each flagged GDD's Status field in systems-index.md to "Needs Revision".
-  (Do NOT append parentheticals to the status value — other skills match "Needs Revision"
-  as an exact string and parentheticals break that match.)
+如果有任何 GDD 被标记为需要修订，使用第二个 `AskUserQuestion`：
+- 提示："我应该更新系统索引，将这些 GDD 标记为需要修订吗？（[被标记的 GDD 列表]）"
+- 选项：`[A] 是 — 更新系统索引` / `[B] 否 — 保持原样`
+- 如果是：将 systems-index.md 中每个被标记 GDD 的 Status 字段更新为 "Needs Revision"。
+  （不要在状态值后附加括号说明 — 其他技能会将 "Needs Revision" 作为精确字符串匹配，括号说明会破坏该匹配。）
 
-### Session State Update
+### 会话状态更新
 
-After writing the report (and updating systems index if approved), silently
-append to `production/session-state/active.md`:
+在写入报告之后（以及如果获得批准则更新系统索引之后），静默地
+追加到 `production/session-state/active.md`：
 
     ## Session Extract — /review-all-gdds [date]
     - Verdict: [PASS / NOT ASSESSED / CONCERNS / FAIL]
@@ -41,9 +37,9 @@ append to `production/session-state/active.md`:
     - Report: design/gdd/gdd-cross-review-[date].md   ← only if user approved the write
     - Report: (not written — user declined at [date])  ← only if user declined the write
 
-Use the appropriate line based on the user's response to the write-permission widget in Phase 6.
+根据用户在阶段 6 中对写入权限控件的响应，使用相应的行。
 
-If `active.md` does not exist, create it with this block as the initial content.
-Confirm in conversation: "Session state updated."
+如果 `active.md` 不存在，则以此块作为初始内容创建它。
+在对话中确认："会话状态已更新。"
 
 ---

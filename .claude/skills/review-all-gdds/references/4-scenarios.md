@@ -1,87 +1,63 @@
-# /review-all-gdds — Phase 4: Cross-System Scenario Walkthrough
+# /review-all-gdds — 阶段 4：跨系统场景走查
 
-> Part of `/review-all-gdds`. `SKILL.md` names when to read this file; the settings it
-> resolved and the rules under its later headings still apply here.
+> 属于 `/review-all-gdds` 的一部分。`SKILL.md` 说明了何时阅读本文件；它所解析的设置以及其后续标题下的规则在此处仍然适用。
 
-## Phase 4: Cross-System Scenario Walkthrough
+## 阶段 4：跨系统场景走查
 
-Walk through the game from the player's perspective to find problems that only
-appear at the interaction boundary between multiple systems — things static
-analysis of individual GDDs cannot surface.
+从玩家的视角走查游戏，以发现仅在多个系统之间的交互边界处才会出现的问题——即对单个 GDD 进行静态分析无法暴露的问题。
 
-### 4a: Identify Key Multi-System Moments
+### 4a：识别关键的多系统时刻
 
-Scan all GDDs and identify the 3–5 most important player-facing moments where
-multiple systems activate simultaneously. Look specifically for:
+扫描所有 GDD，识别 3–5 个最重要的、面向玩家的、多个系统同时激活的时刻。特别关注：
 
-- **Combat + Economy overlap**: killing enemies that drop resources, spending
-  resources during combat, death/respawn interacting with economy state
-- **Progression + Difficulty overlap**: level-up triggering mid-fight, ability
-  unlocks changing combat viability, difficulty scaling at progression milestones
-- **Narrative + Gameplay overlap**: dialogue choices locking/unlocking mechanics,
-  story beats interrupting resource loops, quest completion triggering system
-  state changes
-- **3+ system chains**: any player action that triggers System A, which feeds
-  into System B, which triggers System C (these are highest-risk interaction paths)
+- **战斗 + 经济重叠**：击杀掉落资源的敌人、在战斗中消耗资源、死亡/重生与经济状态交互
+- **成长 + 难度重叠**：战斗中途触发升级、能力解锁改变战斗可行性、在成长里程碑处进行难度缩放
+- **叙事 + 玩法重叠**：对话选择锁定/解锁机制、剧情节点打断资源循环、任务完成触发系统状态变化
+- **3 个及以上系统的链条**：任何触发系统 A、进而输入系统 B、再触发系统 C 的玩家操作（这些是风险最高的交互路径）
 
-List each identified scenario with a one-line description before proceeding.
+在继续之前，用一行描述列出每个识别出的场景。
 
-### 4b: Walk Through Each Scenario
+### 4b：走查每个场景
 
-For each scenario, step through the sequence explicitly:
+对每个场景，明确地逐步推演其序列：
 
-1. **Trigger** — what player action or game event starts this?
-2. **Activation order** — which systems activate, in what sequence?
-3. **Data flow** — what does each system output, and is that output a valid
-   input for the next system in the chain?
-4. **Player experience** — what does the player see, hear, or feel at each step?
-5. **Failure modes** — are there any of the following?
-   - **Race conditions**: two systems trying to modify the same state simultaneously
-   - **Feedback loops**: System A amplifies System B which re-amplifies System A
-     with no cap or dampener
-   - **Broken state transitions**: a system assumes a state that a previous
-     system may have changed (e.g., "player is alive" assumption after a combat
-     step that could have caused death)
-   - **Contradictory messaging**: player receives conflicting feedback from two
-     systems reacting to the same event (e.g., "success" sound + "failure" UI)
-   - **Compounding difficulty spikes**: two systems both scaling up at the same
-     progression point, multiplying the intended difficulty increase
-   - **Reward conflicts**: two systems both reacting to the same trigger with
-     rewards that together exceed the intended value (double-dipping)
-   - **Undefined behavior**: the GDDs don't specify what happens in this combined
-     state (neither system's rules cover it)
+1. **触发** — 什么玩家操作或游戏事件启动了它？
+2. **激活顺序** — 哪些系统被激活，以什么顺序？
+3. **数据流** — 每个系统输出什么，该输出是否是链条中下一个系统的有效输入？
+4. **玩家体验** — 玩家在每一步看到、听到或感受到什么？
+5. **失败模式** — 是否存在以下任何一种？
+   - **竞态条件**：两个系统试图同时修改同一状态
+   - **反馈循环**：系统 A 放大系统 B，系统 B 又反过来放大系统 A，且没有上限或抑制机制
+   - **状态转换断裂**：某个系统假设了一种可能已被前一个系统改变的状态（例如，在某个可能导致死亡的战斗步骤之后仍假设“玩家存活”）
+   - **信息矛盾**：玩家从两个对同一事件作出反应的系统中收到相互冲突的反馈（例如，“成功”音效 + “失败”UI）
+   - **叠加的难度尖峰**：两个系统在同一成长点同时上调，使预期的难度提升成倍放大
+   - **奖励冲突**：两个系统都对同一触发作出反应，其奖励合计超出预期值（重复领取）
+   - **未定义行为**：GDD 未说明在此组合状态下会发生什么（两个系统的规则都未覆盖）
 
 ```
-Example walkthrough:
-Scenario: Player kills elite enemy at level-up threshold during active quest
+走查示例：
+场景：玩家在活跃任务期间于升级阈值处击杀精英敌人
 
-Trigger: Player lands killing blow on elite enemy
-→ combat.md: awards kill XP (100 pts)
-→ progression.md: XP total crosses level threshold → triggers level-up
-  Output: new level, stat increases, ability unlock popup
-→ quest.md: kill-count criterion met → triggers quest completion event
-  Output: quest reward XP (500 pts), completion fanfare
-→ progression.md (again): quest XP added → triggers SECOND level-up in same frame
-  ⚠️  Data flow issue: quest.md awards XP without checking if a level-up
-  is already in progress. progression.md has no guard against concurrent
-  level-up events. Undefined behavior: does the player level up once or twice?
-  Does the ability popup fire twice? Does the second level use the updated or
-  pre-update stat baseline?
+触发：玩家对精英敌人打出致命一击
+→ combat.md：给予击杀经验（100 点）
+→ progression.md：经验总值越过等级阈值 → 触发升级
+  输出：新等级、属性提升、能力解锁弹窗
+→ quest.md：击杀计数条件达成 → 触发任务完成事件
+  输出：任务奖励经验（500 点）、完成庆祝效果
+→ progression.md（再次）：任务经验被加入 → 在同一帧内触发第二次升级
+  ⚠️  数据流问题：quest.md 给予经验时未检查是否已有升级正在进行。
+  progression.md 没有针对并发升级事件的防护。未定义行为：玩家是升一级还是两级？
+  能力弹窗会触发两次吗？第二次升级使用的是更新后的还是更新前的属性基线？
 ```
 
-### 4c: Flag Scenario Issues
+### 4c：标记场景问题
 
-For each problem found during the walkthrough, categorize severity:
+对走查过程中发现的每个问题，按严重程度分类：
 
-- **BLOCKER**: undefined behavior, broken state transition, or contradictory
-  player messaging — the experience is broken or incoherent in this scenario
-- **WARNING**: compounding spikes, feedback loops without caps, reward conflicts —
-  the experience works but produces unintended outcomes
-- **INFO**: minor ordering ambiguity or messaging overlap — worth noting but
-  unlikely to cause player-visible problems
+- **BLOCKER**：未定义行为、状态转换断裂或玩家信息矛盾——在此场景中体验是损坏的或不连贯的
+- **WARNING**：叠加尖峰、无上限的反馈循环、奖励冲突——体验可以运行，但会产生非预期的结果
+- **INFO**：轻微的顺序歧义或信息重叠——值得注意，但不太可能导致玩家可见的问题
 
-Add all findings to the output report under **"Cross-System Scenario Issues"**.
-Each finding must cite: the scenario name, the specific systems involved, the
-step where the issue occurs, and the nature of the failure mode.
+将所有发现添加到输出报告的 **“跨系统场景问题”** 部分下。每条发现必须引用：场景名称、涉及的具体系统、问题发生的步骤，以及失败模式的性质。
 
 ---

@@ -1,66 +1,44 @@
-# Chipset: fishing
+# 芯片组：钓鱼
 
-**Camera:** `static`, the water seen from the shore or a boat; `topdown` to walk or sail between
-spots; `follow2d` for a line that drops deep, a game like Ridiculous Fishing.
-**Research:** needs primary research: our research has three fishing entries, on the wait, the bite
-and the reel, and a few hunting entries on where creatures live. It has no entry for a log of the
-kinds caught, or for selling the catch to buy better gear.
+**镜头：** `static`，从岸边或船上看到的水面；`topdown`，在钓点之间行走或航行；`follow2d`，用于一条垂入深水的钓线，类似《Ridiculous Fishing》这样的游戏。
+**调研：** 需要一手调研：我们的调研中有三条钓鱼条目，分别关于等待、咬钩和收线，以及几条关于生物栖息地的狩猎条目。它没有关于所钓种类记录的条目，也没有关于出售渔获以购买更好装备的条目。
 
-## Card defaults
+## 卡片默认值
 
-- **spots-differ**: A few spots, shallows, deep water and the rocks, each with its own fish, and
-  some fish bite only at dusk or in rain. Why: where and when to cast is the player's choice. Break
-  it when: one spot is the whole game, a quick reflex test.
+- **spots-differ**：几个钓点，浅水、深水和礁石，各有自己的鱼，有些鱼只在黄昏或雨天咬钩。原因：在哪里、何时抛竿是玩家的选择。打破它当：一个钓点就是整个游戏，一场快速反应测试。
 
-## Feel
+## 手感
 
-- **quiet-wait**: After the cast the float rests on calm water with soft sound, and the wait is
-  never long. Why: the quiet makes the bite land. Break it when: frantic arcade fishing, fish
-  leaping at the line.
-- **true-bite**: Nibbles tug the float first; the real bite pulls it under with a splash, a sound
-  and a shake that cannot be missed, and a missed strike is quick to retry. Why: the player watches
-  closely instead of pressing on reflex. Break it when: every bite is real, a gentle one-button
-  fishing.
-- **reel-fight**: Reeling is a short contest: hold to pull, ease off when the line strains, and the
-  fish fights back in bursts, harder for a big one. Why: the catch is won by skill after the wait.
-  Break it when: the person wants the catch to be one timed press.
-- **catch-show**: A landed fish is held up with its name, size and a jingle, bigger for a new kind
-  or a record. Why: every catch is a small reward, a new kind a big one. Break it when: nets haul
-  fish by the dozen and the haul is the reward.
+- **quiet-wait**：抛竿后浮漂停在平静的水面上，伴有轻柔的声音，而且等待从不会太久。原因：安静让咬钩显得突出。打破它当：狂乱的街机式钓鱼，鱼跃向钓线。
+- **true-bite**：先是轻啄拉动浮漂；真正的咬钩会伴随水花、声音和无法错过的震动将浮漂拉入水下，而错过提竿后可以快速重试。原因：玩家会仔细观察，而不是凭反射按键。打破它当：每次咬钩都是真的，一个温和的单键钓鱼。
+- **reel-fight**：收线是一场短暂的较量：按住来拉，钓线绷紧时放松，鱼会一阵阵地反抗，大鱼更难。原因：等待之后，渔获靠技巧赢得。打破它当：玩家希望渔获只需一次计时按键。
+- **catch-show**：钓上来的鱼会被举起，显示其名称、大小并伴随一段叮当声，若是新种类或纪录则更隆重。原因：每次渔获都是一份小奖励，新种类则是一份大奖励。打破它当：渔网成打地捞鱼，渔获本身就是奖励。
 
-## Feel variants
+## 手感变体
 
-- **calm**: Calm: long quiet waits, a forgiving reel, nothing lost.
-- **arcade**: Arcade: quick bites, a reel that tests reflexes, a score against the clock.
-- **eerie**: Eerie: fishing at night pays more and risks more, and strange things bite.
+- **calm**：平静：漫长安静的等待，宽容的收线，什么都不会失去。
+- **arcade**：街机：快速的咬钩，考验反射的收线，与时间赛跑的得分。
+- **eerie**：诡异：夜间钓鱼收益更高、风险更大，而且会有奇怪的东西咬钩。
 
-## Choices that shape the pitch
+## 塑造提案的选择
 
-- **What you catch:** fish (default) · animals tracked by trails and dens, hunting · junk and
-  treasure among the fish.
-- **Stakes:** none, a lost fish just swims off (default) · a quota to fill before dark (a day clock)
-  · the night is dangerous and a long trip risks the catch.
-- **Progression:** a better rod and bait from selling fish (default) · a boat that reaches new
-  waters · the log alone.
-- **What the player sees:** water from the shore, `static` (default) · from above, walking or
-  sailing, `topdown` · a line dropping deep, `follow2d`.
-- **Feeling:** the player feels the weight of a big catch by fighting it in on a straining line
-  after a quiet wait, because the true bite is clear and the reel rewards skill.
+- **你钓到什么：** 鱼（默认）· 通过踪迹和巢穴追踪的动物，狩猎 · 鱼群中的垃圾和宝藏。
+- **赌注：** 无，跑掉的鱼只是游走（默认）· 天黑前要完成的配额（一天时钟）· 夜晚很危险，长途出行会让渔获面临风险。
+- **成长：** 卖鱼换更好的鱼竿和鱼饵（默认）· 一艘能到达新水域的船 · 仅靠记录。
+- **玩家看到什么：** 从岸边看到的水面，`static`（默认）· 从上方看，行走或航行，`topdown` · 一条垂入深水的钓线，`follow2d`。
+- **感受：** 玩家在安静等待之后，通过绷紧的钓线与大鱼搏斗，从而感受到大渔获的分量，因为真正的咬钩清晰明确，而收线奖励技巧。
 
-## Later, never in a one-shot
+## 以后再做，绝不在一次性制作中
 
-- Many waters on a map, each with its own fish → grow it
-- A boat to sail and upgrade → add it as a feature
-- Cooking and eating the catch → change it after play
-- An aquarium or museum to show the catch → change it after play
-- Night horrors and a fraying nerve, as in Dredge → add it as a feature
-- Fish and game that roam, feed and flee on their own → not tested yet: ask for it after play and the AI will try it untested
-- Weather and seasons that change what bites → add it as a feature
-- Contests and records against other players → needs a server: not built yet
+- 地图上的许多水域，各有自己的鱼 → 逐步扩展
+- 一艘可航行和升级的船 → 作为功能添加
+- 烹饪和食用渔获 → 试玩后更改
+- 展示渔获的水族馆或博物馆 → 试玩后更改
+- 夜间恐怖与紧绷的神经，如《Dredge》 → 作为功能添加
+- 自行游荡、觅食和逃跑的鱼与猎物 → 尚未测试：试玩后提出要求，AI 会尝试未经测试的实现
+- 改变咬钩情况的天气和季节 → 作为功能添加
+- 与其他玩家的比赛和纪录 → 需要服务器：尚未构建
 
-## In a mashup
+## 在混搭中
 
-Fishing leads the cast, the bite and the reel. A farming or life sim leads the day clock, and fish
-sell where crops sell. Survival-crafting leads hunger, and fish are food. Horror leads the dark and
-what lurks in it, and fishing leads the catch. An adventure leads the world, and fishing sits in it
-as a calm side activity.
+钓鱼主导抛竿、咬钩和收线。农场或生活模拟主导一天时钟，鱼在作物出售的地方出售。生存制作主导饥饿，鱼是食物。恐怖主导黑暗及其潜伏之物，钓鱼主导渔获。冒险主导世界，钓鱼作为一项平静的支线活动存在于其中。

@@ -7,312 +7,184 @@ allowed-tools: Read, Glob, Grep, AskUserQuestion, Skill, Bash(bash .claude/scrip
 model: sonnet
 ---
 
-# Guided Onboarding
+# 引导式入门
 
-The entry point for a new user. It assumes no game idea, no engine and no experience: it reads
-the project, asks where the user is starting from, shows what it assumes about the project, and
-names the one next step. It never runs that step itself, except for a game the person described
-in their own words, which goes straight to `/prototype` (One-shot 1).
+新用户的入口。它假定用户没有游戏想法、没有引擎、也没有经验：它读取项目，询问用户从哪里开始，展示它对项目的假设，并指出唯一的下一步。它从不自己运行那一步，除非用户用自己的话描述了一个游戏，这种情况会直接进入 `/prototype`（一次性路线 1）。
 
-The main path leads: make a game (`/prototype`), change it after play, grow it into a project.
-The design documents, the agents and the `team-*` pipelines are studio mode, the path at rigor
-`standard` and `full` (Phase 6).
+主路径是：做一个游戏（`/prototype`），试玩后修改它，再把它发展成一个项目。设计文档、agent 和 `team-*` 流水线属于工作室模式，即 rigor 为 `standard` 和 `full` 时的路径（阶段 6）。
 
-It writes these settings to `project.yaml`, all through helpers, and only after an explicit yes:
-`project.stage` (with its legacy mirror `production/stage.txt`), `project.goal`, `modes.rigor`
-and `modes.automation`. It never writes `modes.review_mode` or `production/review-mode.txt`, and none
-of the other knobs rigor fronts (`modes.workflow`, `docs.density`, `qa.level`,
-`modes.story_granularity`, `team.size`): a written value pins that knob over the rigor expansion,
-and a mirror file outranks it. The make-me-a-game route writes nothing: `/prototype`'s card is
-that route's assumptions card.
+它通过辅助脚本把这些设置写入 `project.yaml`，且仅在用户明确同意后：`project.stage`（及其旧版镜像 `production/stage.txt`）、`project.goal`、`modes.rigor` 和 `modes.automation`。它从不写入 `modes.review_mode` 或 `production/review-mode.txt`，也不写入 rigor 所前置的其他任何开关（`modes.workflow`、`docs.density`、`qa.level`、`modes.story_granularity`、`team.size`）：写入的值会固定该开关，覆盖 rigor 的展开结果，而镜像文件的优先级更高。给我做个游戏这条路线不写入任何内容：`/prototype` 的卡片就是该路线的假设卡片。
 
-Ask with the question tool. Without one, list the options numbered and end your turn to wait. The
-question is the last thing in the reply: no path, note or advice after it. A skipped or dismissed
-question is not an answer: ask again in plain text.
+使用提问工具提问。没有提问工具时，把选项编号列出并结束本轮以等待回答。问题必须是回复中的最后一项：其后不得有任何路径、说明或建议。被跳过或关闭的问题不算回答：用纯文本再问一次。
 
-The questions in Phases 2, 4 and 5 shape the project, so they are asked in every automation mode.
-The engine is not one of them: `/setup-engine` chooses it. Phase 6's last question follows a
-`modes.automation` already in `project.yaml`, per `.claude/docs/automation-modes.md`; with none
-set, ask it.
+阶段 2、4、5 中的问题会塑造项目，因此在任何自动化模式下都会询问。引擎不在其中：由 `/setup-engine` 选择。阶段 6 的最后一个问题取决于 `project.yaml` 中是否已设置 `modes.automation`，依据 `.claude/docs/automation-modes.md`；若未设置，则询问。
 
-## Phase 1: Read the project
+## 阶段 1：读取项目
 
-**A game already asked for.** When the message that started this skill asks for a game itself
-("make me a game", or a description of one: "a game where you herd sheep with a dog") and the
-person did not type `/start`, ask nothing and read nothing. Say in one line that you are taking
-them straight to the build, then start `/prototype` with the Skill tool and no arguments: it
-reads their message as their words and asks only what is missing. This is the one step this
-skill runs itself, and only because it was started for them: a typed `/start` runs its turn on
-this skill's own model, and the build must run on the session's (Phase 7).
+**已经要求做一个游戏。** 当启动本技能的消息本身要求一个游戏（“给我做个游戏”，或对游戏的描述：“一个用狗赶羊的游戏”）且用户没有输入 `/start` 时，不提问也不读取任何内容。用一行说明你将直接带他们进入构建，然后用 Skill 工具以无参数方式启动 `/prototype`：它会把用户的消息当作他们自己的话，只询问缺失的内容。这是本技能唯一自己运行的一步，且仅因为它是由用户触发的：手动输入的 `/start` 在本技能自己的模型上运行，而构建必须在会话的模型上运行（阶段 7）。
 
-**A game brought.** When that message brings a game the person already has (a path to an
-`.html` file or a folder, or "bring in my game"), do the same with `/prototype --from <path>`.
+**引入一个游戏。** 当该消息引入用户已有的游戏（指向 `.html` 文件或文件夹的路径，或“引入我的游戏”）时，同样处理，使用 `/prototype --from <path>`。
 
-Run `bash .claude/scripts/project-state.sh` and keep its rows. Do not show them yet; they check
-the user's answer in Phase 2.
+运行 `bash .claude/scripts/project-state.sh` 并保留其各行。暂时不要展示；它们用于在阶段 2 校验用户的回答。
 
-| Row | Use |
+| 行 | 用途 |
 |---|---|
-| `engine`, `code_root`, `source_files` | Is an engine set, and how much code is there. `source_files` of `unknown` means the code root could not be found: say that, never "no code" |
-| `concept` | `design/gdd/game-concept.md` or `design/game-brief.md` exists |
-| `gdd_files`, `adr` | Design documents and architecture decisions on disk (they set the stage in Phase 4) |
-| `prototype`, `sprint`, `milestone`, `story` | Other existing work |
-| `origin_url` | Contains `donchitos/claude-code-game-studios`, matched case-insensitively: the clone still points at the template repo, so a push or pull request would go there. A fork under another owner is the user's own |
-| `stage` | The stage already recorded, if any |
+| `engine`、`code_root`、`source_files` | 是否已设置引擎，以及有多少代码。`source_files` 为 `unknown` 表示找不到代码根目录：要说明这一点，绝不能说“没有代码” |
+| `concept` | `design/gdd/game-concept.md` 或 `design/game-brief.md` 是否存在 |
+| `gdd_files`、`adr` | 磁盘上的设计文档和架构决策（它们在阶段 4 决定阶段） |
+| `prototype`、`sprint`、`milestone`、`story` | 其他已有工作 |
+| `origin_url` | 包含 `donchitos/claude-code-game-studios`（不区分大小写匹配）：克隆仍指向模板仓库，因此推送或拉取请求会发往那里。其他所有者下的 fork 属于用户自己 |
+| `stage` | 已记录的阶段（若有） |
 
-Ignore `phase_inferred`: it guesses from file counts, and a project with code but no design
-documents is not in Production. If the helper fails, say so and read the same facts by hand
-(engine in `project.yaml`, the two concept files, the code root's files, `design/gdd/`).
+忽略 `phase_inferred`：它根据文件数量猜测，而有代码但没有设计文档的项目并不处于 Production。如果辅助脚本失败，说明这一点并手动读取相同事实（`project.yaml` 中的引擎、两个概念文件、代码根目录中的文件、`design/gdd/`）。
 
-The helper does not report rigor, automation or the goal. Read `project.yaml`, if it exists, and
-note whether `modes.rigor`, `modes.automation` and `project.goal` are set: a set value is kept,
-and it is neither guessed nor asked again (Phases 4 and 5).
+辅助脚本不报告 rigor、automation 或 goal。读取 `project.yaml`（若存在），并记录 `modes.rigor`、`modes.automation` 和 `project.goal` 是否已设置：已设置的值会被保留，既不猜测也不再询问（阶段 4 和 5）。
 
-**Returning user** (an engine is set and `concept` is present): ask nothing. Say the engine, the
-concept or brief found, and the review mode: `modes.review_mode` if set, otherwise the one
-`modes.rigor` implies (`minimal` → `solo`, `standard` → `lean`, `full` → `full`). Suggest `/next-step` for the next step, add the
-template-remote note if it applies, and stop.
+**回访用户**（已设置引擎且 `concept` 存在）：不提问。说明找到的引擎、概念或简报，以及评审模式：若设置了 `modes.review_mode` 则用它，否则用 `modes.rigor` 所隐含的模式（`minimal` → `solo`，`standard` → `lean`，`full` → `full`）。建议下一步使用 `/next-step`，若适用则加上模板远程仓库的说明，然后停止。
 
-## Phase 2: Ask where the user is
+## 阶段 2：询问用户从哪里开始
 
-Ask with the question tool: "Welcome! Where are you starting from with your game?" Options:
-- `A) Make me a game (playable in your browser)`: a browser game built from a few quick answers, any
-  of which can be "you pick".
-- `B) An idea, or none yet`: nothing yet, or a theme, feeling or genre ("something with space",
-  "a cozy farming game").
-- `C) Clear concept`: the core idea and genre are known, nothing is written down yet.
-- `D) Existing work`: design documents, prototypes, code or plans already exist.
+用提问工具提问：“欢迎！你的游戏从哪里开始？”选项：
+- `A) 给我做一个游戏（可在浏览器中游玩）`：根据几个快速回答构建的浏览器游戏，任何回答都可以是“你来选”。
+- `B) 有一个想法，或者还没有`：还没有任何东西，或只有一个主题、感觉或类型（“太空题材的”、“温馨的农场游戏”）。
+- `C) 明确的概念`：核心想法和类型已知，但还没有写下来。
+- `D) 已有工作`：设计文档、原型、代码或计划已经存在。
 
-With `engine.name` set to an engine other than `web`, A reads `A) Make me a game`: a throwaway
-prototype of one mechanic in that engine, with a browser sketch as one option.
+当 `engine.name` 设置为 `web` 以外的引擎时，A 显示为 `A) 给我做一个游戏`：在该引擎中做一个一次性的单机制原型，浏览器草图作为其中一个选项。
 
-Wait for the answer. If it contradicts Phase 1, say what you found once and ask again: D on an
-empty project ("this looks like a fresh template; would A or B fit better?"), or B with code on
-disk ("I found code in `[code_root]`; did you mean D?"). D on an empty project with no game
-found (Phase 3) asks first, in plain text, where their game is: a path, or drop it in this
-folder; an answer with no game in it gets the A-or-B question. If no option fits, let the user
-describe their situation and route from that.
+等待回答。如果它与阶段 1 矛盾，说明一次你发现的内容并再次询问：空项目上选 D（“这看起来像是一个全新的模板；A 或 B 是否更合适？”），或磁盘上有代码时选 B（“我在 `[code_root]` 中找到了代码；你是指 D 吗？”）。空项目上选 D 且未找到游戏（阶段 3）时，先用纯文本询问他们的游戏在哪里：一个路径，或把它放进这个文件夹；回答中没有游戏则回到 A 或 B 的问题。如果没有选项合适，让用户描述他们的情况并据此路由。
 
-## Phase 3: Route
+## 阶段 3：路由
 
-Name the immediate next step only. The full path waits for Phase 6, after the rigor is known.
+只指出紧接着的下一步。完整路径留到阶段 6，在 rigor 已知之后。
 
-- **A, make me a game:** ask nothing more. `/prototype` asks the quick questions and shows a card
-  of what it will build before it builds anything. Skip Phases 4 to 6: that card is this route's
-  assumptions card, and this route writes no setting (a rigor left unset reads as `minimal`). Go
-  to Phase 7 with `/prototype`.
-- **B, an idea or none yet:** ask in plain text: "What's the idea, in a few words? A theme,
-  feeling or genre is enough, or say none." None: `/brainstorm open`, which explores freely. A
-  hint: `/brainstorm [their words]`, taken as it is. A hint, with no engine set: ask "How would
-  you like to go on?" with `Build it now (Recommended)` (`/prototype [their words]`: pitches
-  from the idea, then a playable browser game) / `Shape the idea first`
-  (`/brainstorm [their words]`). `Build it now` goes on as route A. Describe it as "turns an idea, or none, into
-  a written design the next step builds from"; how long that design is depends on the rigor, so
-  leave that for Phase 6.
-- **C, clear concept:** ask for the concept in one sentence (genre and core mechanic), as plain
-  text. Then ask: "How would you like to proceed?" With no engine set and none named in the
-  sentence, the options are `Build it now (Recommended)` (`/prototype` makes it a playable
-  browser game) / `Formalize it first` (`/brainstorm [concept]` writes it down) /
-  `Jump straight in` (`/setup-engine` now, write the design after). With an engine set or named:
-  `Formalize it first` / `Jump straight in` / `Browser sketch first` (`/prototype --path html`, a
-  throwaway in the browser; not recommended, since the game is rebuilt in the engine). The next
-  step is their pick. `Build it now` goes on as route A, and so does `Browser sketch first`, with
-  `/prototype --path html` as the skill to type.
-- **D, existing work, a game first:** look for a game they made elsewhere: an `.html` file up to
-  two folders deep, outside `prototypes/`, `.claude/`, `docs/`, `design/`, `production/`,
-  `references/`, `node_modules/`, `dist/` and `build/`, whose page has a `<script>` and a
-  `<canvas>`, `requestAnimationFrame` or an engine loader; or a folder holding such an
-  `index.html` (Glob, then Grep). One to three found: offer each by name, plus "Something else".
-  A pick ends on "Type `/prototype --from <path>` to begin: it brings a copy in exactly as it
-  is." Skip Phases 4 to 6, as on route A. A folder with a `package.json` at its top is not one of
-  these: it is a web project with its own build (`/setup-engine web`). A page with no script is
-  not offered.
-- **D, existing work:** say what Phase 1 found ("N source files under `[code_root]`, N design
-  documents, engine [X / not set]"). When `gdd_files` is 1 or more and Glob finds no
-  `prototypes/*/index.html`, the design is written but there is nothing to play yet:
-  - No engine set, or `web`: the next step is a playable first, `/prototype` built from their
-    concept doc (`/prototype design/gdd/game-concept.md`; with no concept doc, the GDD that
-    describes the whole game). Say in one line: "Your design documents stay the source of truth;
-    the brief `/prototype` writes is only a summary for the build."
-  - An engine other than `web`: the next step stays `/project-stage-detect`. Say in one line that
-    `/prototype --path html` is the fast option: a browser sketch of the core game,
-    thrown away when the engine build starts.
+- **A，给我做一个游戏：** 不再提问。`/prototype` 会询问快速问题，并在构建任何东西之前展示一张它将构建什么的卡片。跳过阶段 4 到 6：那张卡片就是该路线的假设卡片，且该路线不写入任何设置（未设置的 rigor 按 `minimal` 读取）。带着 `/prototype` 进入阶段 7。
+- **B，有一个想法或还没有：** 用纯文本询问：“用几个词说说这个想法？一个主题、感觉或类型就够了，或者说没有。”没有：`/brainstorm open`，自由探索。有提示：`/brainstorm [他们的话]`，原样采用。有提示但未设置引擎：询问“你想怎么继续？”选项为 `立即构建（推荐）`（`/prototype [他们的话]`：从想法出发提出方案，然后做一个可玩的浏览器游戏）/ `先塑造想法`（`/brainstorm [他们的话]`）。`立即构建` 按路线 A 继续。把它描述为“把一个想法（或没有想法）变成下一步构建所依据的书面设计”；该设计有多长取决于 rigor，所以留到阶段 6 再说。
+- **C，明确的概念：** 用纯文本请用户用一句话描述概念（类型和核心机制）。然后询问：“你想如何继续？”未设置引擎且句子中未提到引擎时，选项为 `立即构建（推荐）`（`/prototype` 把它做成可玩的浏览器游戏）/ `先正式化`（`/brainstorm [概念]` 把它写下来）/ `直接开始`（现在运行 `/setup-engine`，之后再写设计）。已设置引擎或已提到引擎时：`先正式化` / `直接开始` / `先做浏览器草图`（`/prototype --path html`，浏览器中的一次性原型；不推荐，因为游戏会在引擎中重建）。下一步就是他们的选择。`立即构建` 按路线 A 继续，`先做浏览器草图` 也是如此，要输入的命令是 `/prototype --path html`。
+- **D，已有工作，先找游戏：** 寻找他们在别处做过的游戏：最多两层文件夹深、位于 `prototypes/`、`.claude/`、`docs/`、`design/`、`production/`、`references/`、`node_modules/`、`dist/` 和 `build/` 之外的 `.html` 文件，其页面包含 `<script>` 以及 `<canvas>`、`requestAnimationFrame` 或引擎加载器；或包含此类 `index.html` 的文件夹（先用 Glob，再用 Grep）。找到一到三个：按名称逐个提供，外加“其他”。选择后以“输入 `/prototype --from <path>` 开始：它会原样引入一份副本。”结束。像路线 A 一样跳过阶段 4 到 6。顶层有 `package.json` 的文件夹不属于此类：它是一个有自己构建流程的 Web 项目（`/setup-engine web`）。没有脚本的页面不提供。
+- **D，已有工作：** 说明阶段 1 发现的内容（“`[code_root]` 下有 N 个源文件，N 份设计文档，引擎 [X / 未设置]”）。当 `gdd_files` 为 1 或更多且 Glob 找不到 `prototypes/*/index.html` 时，设计已写好但还没有可玩的东西：
+  - 未设置引擎，或为 `web`：下一步是先做一个可玩版本，`/prototype` 根据他们的概念文档构建（`/prototype design/gdd/game-concept.md`；没有概念文档时，用描述整个游戏的 GDD）。用一行说明：“你的设计文档仍是事实来源；`/prototype` 写的简报只是构建用的摘要。”
+  - 引擎为 `web` 以外：下一步仍是 `/project-stage-detect`。用一行说明 `/prototype --path html` 是快速选项：核心游戏的浏览器草图，在引擎构建开始时丢弃。
 
-  Otherwise: `/setup-engine` when no engine is set and there is no more than a concept; else
-  `/project-stage-detect`.
+  否则：未设置引擎且最多只有概念时用 `/setup-engine`；否则用 `/project-stage-detect`。
 
-Then, except on route A, say: "I'll lay out the full path in a moment."
+然后，除路线 A 外，说：“我稍后会为你列出完整路径。”
 
-## Phase 4: Show what you assume, then save it
+## 阶段 4：展示你的假设，然后保存
 
-Work out three values.
+算出三个值。
 
-**Stage.** Paths B and C: `Concept`. Path D, from the Phase 1 rows:
+**阶段。** 路径 B 和 C：`Concept`。路径 D，根据阶段 1 的各行：
 
-| On disk | Stage |
+| 磁盘上 | 阶段 |
 |---|---|
-| no engine, or nothing beyond a concept (`gdd_files` 0) | `Concept` |
-| `gdd_files` 1 or more, `adr` 0 | `Systems Design` |
-| `adr` 1 or more | `Technical Setup` |
+| 没有引擎，或除概念外没有其他内容（`gdd_files` 为 0） | `Concept` |
+| `gdd_files` 为 1 或更多，`adr` 为 0 | `Systems Design` |
+| `adr` 为 1 或更多 | `Technical Setup` |
 
-**Rigor.** If `modes.rigor` is already set in `project.yaml`, keep it and say so. Otherwise infer
-it from what the user said in Phases 2 and 3, using the signals in
-`.claude/docs/settings-guidance.md` §3:
+**Rigor。** 如果 `project.yaml` 中已设置 `modes.rigor`，保留它并说明。否则根据用户在阶段 2 和 3 所说的话推断，使用 `.claude/docs/settings-guidance.md` §3 中的信号：
 
-| The user's words mention | Rigor |
+| 用户的话中提到 | Rigor |
 |---|---|
-| open world, RPG, sim, sandbox, factions, crafting, economy, MMO, multiplayer, many systems | `full` |
-| release, commercial, Steam, one clear core loop | `standard` |
-| jam, weekend, prototype, first game, small, just trying | `minimal` |
-| nothing above, or no idea yet | `minimal` (the default) |
+| 开放世界、RPG、模拟、沙盒、派系、制作、经济、MMO、多人、许多系统 | `full` |
+| 发布、商业、Steam、一个清晰的核心循环 | `standard` |
+| 游戏马拉松、周末、原型、第一个游戏、小、只是试试 | `minimal` |
+| 以上都没有，或还没有想法 | `minimal`（默认） |
 
-A path B hint is still a description: "some kind of open-world survival sim" is `full`.
+路径 B 的提示仍是一种描述：“某种开放世界生存模拟”是 `full`。
 
-On path D, count the system GDDs: `gdd_files` less `game-concept.md` and `systems-index.md`
-when they exist. About 9 or more (`.claude/docs/settings-guidance.md` §4) proposes `standard`,
-with the reason "[N] system design documents; most projects this size run `standard`", unless
-the words above point to `full`. A `modes.rigor` already set is still kept.
+在路径 D 上，统计系统 GDD：`gdd_files` 减去 `game-concept.md` 和 `systems-index.md`（若存在）。约 9 个或更多（`.claude/docs/settings-guidance.md` §4）建议 `standard`，理由为“[N] 份系统设计文档；这种规模的项目大多使用 `standard`”，除非上面的话指向 `full`。已设置的 `modes.rigor` 仍会保留。
 
-**Goal.** If `project.goal` is already set, keep it and say so. Otherwise guess it from what the
-user said in Phases 2 and 3; it is never a question of its own:
+**Goal。** 如果 `project.goal` 已设置，保留它并说明。否则根据用户在阶段 2 和 3 所说的话猜测；它从不单独提问：
 
-| The user's words mention | Goal |
+| 用户的话中提到 | Goal |
 |---|---|
-| a game jam, or a theme with a deadline | `jam` |
-| learning, a first game, practice, a course or class | `learn` |
-| a portfolio, a job, showing their work | `portfolio` |
-| selling it, Steam, a price, commercial, wishlists | `sell` |
-| early access | `early_access` |
-| a publisher, a pitch, funding | `publisher` |
-| mobile, a phone, iOS, Android, an app store | `mobile` |
-| a purpose none of the rows above fits | `other` |
-| fun, themselves or friends, or nothing above | `hobby` (the default) |
+| 游戏马拉松，或有截止日期的主题 | `jam` |
+| 学习、第一个游戏、练习、课程或课堂 | `learn` |
+| 作品集、工作、展示自己的作品 | `portfolio` |
+| 出售、Steam、价格、商业、愿望单 | `sell` |
+| 抢先体验 | `early_access` |
+| 发行商、提案、融资 | `publisher` |
+| 移动端、手机、iOS、Android、应用商店 | `mobile` |
+| 以上各行都不符合的用途 | `other` |
+| 好玩、自己或朋友，或以上都没有 | `hobby`（默认） |
 
-When two fit, a selling goal wins over the others, and `early_access` or `publisher` over `sell`.
+当两个都符合时，出售类目标优先于其他，`early_access` 或 `publisher` 优先于 `sell`。
 
-Show the card:
+展示卡片：
 
 ```
-What I'll set up
-  Stage:  [stage]  ([why, from what was found or picked])
-  Rigor:  [value]  ([why, in the user's words] | [N] system design documents | already set)
-          minimal: short brief, coarse stories, tests optional; about 4 steps to code
-          standard: studio mode; about 8 design documents before code; standard QA evidence
-          full: studio mode; standard plus validation builds; evidence everywhere
-  Goal:   [value]  ([why, in the user's words] | guessed | already set)
-          jam, learn, hobby, portfolio, sell, early_access, publisher, mobile or other
-  /project-settings changes any of these any time.
+我将设置
+  阶段：  [stage]  （[原因，来自发现或选择的内容]）
+  Rigor：  [value]  （[原因，用用户的话] | [N] 份系统设计文档 | 已设置）
+          minimal：简短简报、粗粒度故事、测试可选；到代码约 4 步
+          standard：工作室模式；写代码前约 8 份设计文档；标准 QA 证据
+          full：工作室模式；standard 加上验证构建；处处有证据
+  Goal：   [value]  （[原因，用用户的话] | 猜测 | 已设置）
+          jam、learn、hobby、portfolio、sell、early_access、publisher、mobile 或 other
+  /project-settings 可随时更改其中任何一项。
 ```
 
-Then ask with the question tool: "Save these to `project.yaml` (and the stage to
-`production/stage.txt`)?" Options: `Save them` / `Change something` / `Don't save`. Ask no
-question about the rigor or the goal itself: the card shows them, and the user changes them there
-or later with `/project-settings`.
+然后用提问工具询问：“把这些保存到 `project.yaml`（并把阶段保存到 `production/stage.txt`）？”选项：`保存` / `修改某项` / `不保存`。不要就 rigor 或 goal 本身提问：卡片会展示它们，用户可以在那里或之后用 `/project-settings` 修改。
 
-- **Change something:** ask what to change, starting with a *guessed* goal, then show the card
-  again with the new value and "you said" as its reason, and ask the save question again. A value
-  changed here is saved even when it was already set.
-- **Save them:** run `bash .claude/scripts/set-stage.sh "[stage]"`, then
-  `bash .claude/scripts/config-set.sh modes.rigor [value]` and
-  `bash .claude/scripts/config-set.sh project.goal [value]`, each only when that key was not
-  already set or was changed on the card. Check the read-back rows match. Say: "Saved. Rigor
-  `[value]` sets six other settings; `/project-settings` shows them and changes any of them."
-- **Don't save**, or anything other than an explicit yes: write nothing, keep the values for this
-  run, and say they were not saved.
+- **修改某项：** 询问要改什么，从*猜测的* goal 开始，然后用新值再次展示卡片，并以“你说了”作为理由，再次询问保存问题。在此处更改的值即使之前已设置也会保存。
+- **保存：** 运行 `bash .claude/scripts/set-stage.sh "[stage]"`，然后运行 `bash .claude/scripts/config-set.sh modes.rigor [value]` 和 `bash .claude/scripts/config-set.sh project.goal [value]`，每个仅在对应键尚未设置或在卡片上被更改时运行。检查回读的行是否匹配。说：“已保存。Rigor `[value]` 会设置另外六项设置；`/project-settings` 会显示它们并可更改其中任何一项。”
+- **不保存**，或任何非明确同意的回答：不写入任何内容，保留本次运行的值，并说明它们未被保存。
 
-If a helper exits non-zero, show its output, say which setting was not written, and go on with the
-value for this run.
+如果辅助脚本以非零退出，展示其输出，说明哪项设置未被写入，并继续使用本次运行的值。
 
-## Phase 5: Ask how much to confirm
+## 阶段 5：询问确认程度
 
-If `modes.automation` is already set, say "Automation is `[value]`" and go on. Otherwise ask:
-"Last one: how much should I confirm with you as we work?" Options:
-- `Guided (Recommended)`: I decide small things and still stop for big ones (scope changes,
-  deletions, schema changes).
-- `Collaborative`: I ask before each significant step and show drafts before writing.
-- `Autonomous`: I proceed and log decisions, stopping only for the always-ask categories. Fastest,
-  most tokens.
+如果 `modes.automation` 已设置，说“自动化模式为 `[value]`”并继续。否则询问：“最后一个问题：我们在工作中应该向你确认多少？”选项：
+- `引导式（推荐）`：小事由我决定，大事仍会停下来问你（范围变更、删除、schema 变更）。
+- `协作式`：每个重要步骤前都问你，写入前展示草稿。
+- `自主式`：我自行推进并记录决策，只在始终需要询问的类别上停下。最快，消耗 token 最多。
 
-Mapping: `Guided` → `guided`, `Collaborative` → `collaborative`, `Autonomous` → `autonomous`. The
-pick is the consent to write it: run `bash .claude/scripts/config-set.sh modes.automation [value]`,
-unless the Phase 4 save was declined (then say it was not saved).
+映射：`引导式` → `guided`，`协作式` → `collaborative`，`自主式` → `autonomous`。选择即表示同意写入：运行 `bash .claude/scripts/config-set.sh modes.automation [value]`，除非阶段 4 的保存被拒绝（此时说明它未被保存）。
 
-## Phase 6: Show the path
+## 阶段 6：展示路径
 
-Say: "Here's your path at rigor `[value]`. Every skill still runs at any rigor; rigor changes
-what's required, not what's allowed."
+说：“这是你在 rigor `[value]` 下的路径。每个技能在任何 rigor 下仍可运行；rigor 改变的是要求什么，而不是允许什么。”
 
-Except on path D, lead with the main path, in one line: "The main path: make a game
-(`/prototype`), change it after you play it (ask in plain words), then grow it into a project
-with the steps below." At `standard` or `full`, add one line after the path: "This is studio
-mode: the design documents, agents and `team-*` pipelines. It fits a team, a long project, or
-someone who wants the paperwork."
+除路径 D 外，先用一行引出主路径：“主路径：做一个游戏（`/prototype`），试玩后修改它（用平实的语言提出），然后用下面的步骤把它发展成一个项目。”在 `standard` 或 `full` 下，在路径后加一行：“这是工作室模式：设计文档、agent 和 `team-*` 流水线。它适合团队、长期项目，或想要完整文档的人。”
 
-The path starts with the step Phase 3 named. When that was `/brainstorm` (path B and C's
-`Formalize it first`), list `/brainstorm` first and `/setup-engine` after it: each runs without
-the other. With no engine set, `/prototype` goes between them.
+路径从阶段 3 指出的步骤开始。当那是 `/brainstorm`（路径 B 和 C 的 `先正式化`）时，先列出 `/brainstorm`，再列出 `/setup-engine`：两者各自独立运行。未设置引擎时，`/prototype` 放在两者之间。
 
-**`minimal`: 4 steps to running code**
-1. `/setup-engine`: choose and configure the engine (web, unless you name another)
-2. `/brainstorm`: write the one-page `design/game-brief.md`
-3. `/create-stories`: turn the brief's Features list into stories (no epics or sprint plan needed)
-4. `/dev-story`: the first line of game code
+**`minimal`：到可运行代码的 4 步**
+1. `/setup-engine`：选择并配置引擎（默认 web，除非你指定其他）
+2. `/brainstorm`：写一页的 `design/game-brief.md`
+3. `/create-stories`：把简报的 Features 列表变成故事（不需要 epic 或 sprint 计划）
+4. `/dev-story`：第一行游戏代码
 
-With no engine set, `/prototype` builds the brief as a playable browser game: list it
-straight after `/brainstorm`, as the recommended next step, and `/setup-engine` after it.
+未设置引擎时，`/prototype` 会把简报构建成可玩的浏览器游戏：把它紧接在 `/brainstorm` 之后列为推荐的下一步，`/setup-engine` 放在其后。
 
-**`standard`** (studio mode)
-- Concept: `/setup-engine` → `/brainstorm` → `/prototype` → `/art-bible` → `/map-systems` →
-  `/gate-check`. With no engine set, `/setup-engine` moves after `/prototype`: the playable
-  first, the engine last
-- Systems Design: `/design-system` (once per system) → `/review-all-gdds` → `/gate-check`
-- Architecture: `/create-architecture` → `/architecture-decision` (once per decision) →
-  `/architecture-review` → `/create-control-manifest` → `/ux-design` (accessibility and
-  interaction patterns) → `/test-setup` → `/gate-check`
-- Pre-Production: `/ux-design` (HUD and key screens) → `/create-epics` → `/create-stories` →
-  `/sprint-plan` → `/gate-check`
-- Production: `/dev-story`
+**`standard`**（工作室模式）
+- 概念：`/setup-engine` → `/brainstorm` → `/prototype` → `/art-bible` → `/map-systems` → `/gate-check`。未设置引擎时，`/setup-engine` 移到 `/prototype` 之后：先做可玩版本，最后选引擎
+- 系统设计：`/design-system`（每个系统一次）→ `/review-all-gdds` → `/gate-check`
+- 架构：`/create-architecture` → `/architecture-decision`（每个决策一次）→ `/architecture-review` → `/create-control-manifest` → `/ux-design`（无障碍和交互模式）→ `/test-setup` → `/gate-check`
+- 预制作：`/ux-design`（HUD 和关键界面）→ `/create-epics` → `/create-stories` → `/sprint-plan` → `/gate-check`
+- 制作：`/dev-story`
 
-Each `/gate-check` moves the project one stage, and only when it passes.
+每个 `/gate-check` 都会把项目推进一个阶段，且仅在通过时。
 
-**`full`** (studio mode): everything in `standard`, plus `/vertical-slice` and `/playtest-report`
-in Pre-Production and `/design-review` after each GDD.
+**`full`**（工作室模式）：`standard` 中的全部内容，外加预制作中的 `/vertical-slice` 和 `/playtest-report`，以及每个 GDD 之后的 `/design-review`。
 
-**Path D with existing work** (stage `Systems Design` or later, or code on disk) gets this instead.
-Print only the steps that apply, and for the brief only the one source that applies. When Phase 3
-named `/prototype` from their design documents, list it first, before the numbered steps; with an
-engine other than `web`, add `/prototype --path html` after step 1 as the fast option. At
-`minimal`:
-1. `/project-stage-detect`: what stage the project is at and what is missing
-2. `/adopt`: whether the existing files are in the format the skills read
-3. `/setup-engine`: only when no engine is set; leave it out when `engine` names one
-4. The brief, only if `concept` is absent: `/reverse-document design [code_root]` when the code
-   root holds 10 or more source files (it writes the brief from the game), and then do not mention
-   `/brainstorm` at all; `/brainstorm` only when it holds fewer
+**路径 D 且已有工作**（阶段为 `Systems Design` 或更晚，或磁盘上有代码）改用以下内容。只打印适用的步骤，简报只打印适用的那一个来源。当阶段 3 根据他们的设计文档指定了 `/prototype` 时，先列出它，在编号步骤之前；引擎为 `web` 以外时，在第 1 步之后加上 `/prototype --path html` 作为快速选项。在 `minimal` 下：
+1. `/project-stage-detect`：项目处于哪个阶段以及缺少什么
+2. `/adopt`：现有文件是否采用技能可读取的格式
+3. `/setup-engine`：仅在未设置引擎时；`engine` 已指定时省略
+4. 简报，仅在 `concept` 不存在时：当代码根目录有 10 个或更多源文件时用 `/reverse-document design [code_root]`（它从游戏写出简报），此时完全不要提 `/brainstorm`；文件更少时才用 `/brainstorm`
 
-At `standard` and `full`, steps 1 to 3, then `/design-system retrofit [path]`,
-`/architecture-decision retrofit [path]`, `/architecture-review` and `/gate-check`.
+在 `standard` 和 `full` 下，步骤 1 到 3，然后是 `/design-system retrofit [path]`、`/architecture-decision retrofit [path]`、`/architecture-review` 和 `/gate-check`。
 
-Present `minimal` as the documented floor, not a lesser mode, and name its trade once: no GDDs, so
-design problems show up in code.
+把 `minimal` 呈现为有文档记录的最低档，而不是较差的模式，并说明一次它的取舍：没有 GDD，因此设计问题会在代码中暴露。
 
-If `origin_url` pointed at the template repo, add: "Your clone's `origin` still points at the
-Claude Code Game Studios template repo, so a push or pull request would go there. When you're ready, run
-`git remote rename origin template`, then `git remote add origin <your repo URL>`. `UPGRADING.md`
-pulls updates from `template`; skip its own `git remote add template` step, since that remote now
-exists." Suggest it; do not run it.
+如果 `origin_url` 指向模板仓库，加上：“你的克隆的 `origin` 仍指向 Claude Code Game Studios 模板仓库，因此推送或拉取请求会发往那里。准备好后，运行 `git remote rename origin template`，然后 `git remote add origin <你的仓库 URL>`。`UPGRADING.md` 会从 `template` 拉取更新；跳过它自己的 `git remote add template` 步骤，因为该远程仓库现在已存在。”建议它；不要运行它。
 
-Ask: "Would you like to start with [first step]?" Options: `Yes, start with [first step]` /
-`Something else first`. Either answer leads to Phase 7, never to running the step.
+询问：“你想从 [第一步] 开始吗？”选项：`是，从 [第一步] 开始` / `先做别的`。任一回答都进入阶段 7，绝不运行该步骤。
 
-## Phase 7: Hand off
+## 阶段 7：交接
 
-Respond with exactly one line: "Type `[skill]` to begin." Do not start that skill yourself,
-even after a yes: the user types it, so it runs on the session's model and not this skill's. If
-they picked something else, name the skill for that instead, the same way. On route A the line
-is "Type `/prototype` to begin." and `/prototype` reads the person's answers from this
-conversation; after `Browser sketch first` it is "Type `/prototype --path html` to begin."
+只回复一行：“输入 `[skill]` 开始。”不要自己启动该技能，即使在回答“是”之后：由用户输入，这样它会在会话的模型上运行，而不是本技能的模型。如果他们选了别的，同样方式指出对应的技能。在路线 A 上，该行是“输入 `/prototype` 开始。”，`/prototype` 会从本次对话中读取用户的回答；在 `先做浏览器草图` 之后，该行是“输入 `/prototype --path html` 开始。”
 
-Verdict: **COMPLETE**, the user is oriented and handed off. A game already asked for (Phase 1)
-gives no verdict: `/prototype` takes over. If the user stopped before Phase 7, say which settings
-were saved and which were not.
+结论：**COMPLETE**，用户已得到指引并完成交接。已经要求做一个游戏（阶段 1）不给出结论：由 `/prototype` 接管。如果用户在阶段 7 之前停止，说明哪些设置已保存、哪些未保存。

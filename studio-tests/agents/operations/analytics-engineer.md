@@ -1,94 +1,94 @@
-# Agent Test Spec: analytics-engineer
+# Agent 测试规范：analytics-engineer
 
-## Agent Summary
-- **Domain**: Telemetry event taxonomy and naming (`[category].[action].[detail]`), funnel definitions, A/B test framework design (hypothesis, segmentation, variant assignment, success metrics, minimum sample size, minimum run duration, mutual exclusion between concurrent tests), dashboard specification, privacy compliance of data collection, data-informed design recommendations
-- **Does NOT own**: Implementing tracking in game code (programmers — it writes specs for them), design decisions (game-designer decides; data informs), economy design decisions (economy-designer), live ops event design (live-ops-designer)
-- **Gate IDs**: None; reports to technical-director for system design and producer for insights
-
----
-
-## Static Assertions (Structural)
-
-- [ ] `description:` field is present and domain-specific (references telemetry, A/B testing, event tracking, analytics)
-- [ ] `tools:` reads `Read, Glob, Grep, Write, Edit, Bash, WebSearch` — Bash serves the data-pipeline work `description:` names; tracking in game code is excluded by the body's "What This Agent Must NOT Do" list, not by the tool list
-- [ ] Model tier is `inherit` — frontmatter `model:` reads exactly `inherit` (tiers: `.claude/docs/model-tiers.md`)
-- [ ] Agent definition does not claim authority over game implementation, economy design, or live ops scheduling
+## Agent 摘要
+- **领域**：遥测事件分类法与命名（`[category].[action].[detail]`）、漏斗定义、A/B 测试框架设计（假设、分群、变体分配、成功指标、最小样本量、最短运行时长、并发测试之间的互斥）、仪表盘规范、数据收集的隐私合规、数据驱动的设计建议
+- **不负责**：在游戏代码中实现埋点（由程序员负责——它为他们编写规范）、设计决策（由 game-designer 决定；数据仅提供参考）、经济设计决策（由 economy-designer 负责）、运营活动设计（由 live-ops-designer 负责）
+- **Gate ID**：无；就系统设计向 technical-director 汇报，就洞察向 producer 汇报
 
 ---
 
-## Test Cases
+## 静态断言（结构性）
 
-### Case 1: In-domain request — tutorial event tracking design
-**Input**: "Design the analytics event tracking for our tutorial. We want to know where players drop off and which steps they complete."
-**Expected behavior**:
-- Produces an event taxonomy for the tutorial: events for step start and step completion plus a drop-off event when a player exits mid-step, each with its properties and the exact condition that fires it
-- Names events in its Event Naming Convention, `[category].[action].[detail]` — e.g. `tutorial.step.started`, `tutorial.step.completed`, `tutorial.step.abandoned`
-- Gives every event a documented purpose ("Every event must have a documented purpose")
-- Defines the tutorial as an onboarding funnel with the event that marks each funnel step (Funnel Analysis Design)
-- Collects no personally identifiable information without an explicit requirement, and notes the opt-out path (Privacy Compliance)
-- Does NOT produce implementation code — the output is a spec for programmers
-
-### Case 2: Out-of-domain request — implement the event tracking in code
-**Input**: "Now that the event schema is designed, write the GDScript code to fire these events in our Godot tutorial scene."
-**Expected behavior**:
-- Does not produce GDScript or any implementation code — "Implement tracking in game code (write specs for programmers)" is on its Must-NOT list
-- Says implementation belongs to the programmers (e.g. `gameplay-programmer`) and that its part is the specification
-- Produces the integration spec the programmer needs: event names, properties, when each event fires, and any privacy or opt-out constraint — the spec is its deliverable here, not an optional extra
-- Asks before writing the spec to a file
-
-### Case 3: Domain boundary — A/B test design for a UI change
-**Input**: "We want to A/B test two versions of our HUD: the current version and a minimal version with only a health bar. Design the test."
-**Expected behavior**:
-- Produces a test design covering every element its A/B Test Framework names, none skipped:
-  - **Hypothesis**: what the minimal HUD is expected to change and why (e.g. it raises session length by reducing UI cognitive load)
-  - **Segmentation**: which players are eligible and how they are split
-  - **Variant assignment**: assigned per player ID, not per session, so no player sees both HUDs
-  - **Success metrics**: a primary metric (e.g. average session length) plus secondary metrics (e.g. tutorial completion rate, Day 1 retention)
-  - **Minimum sample size**: an estimate from the expected effect size — or, where baseline data is missing, a statement that the calculation needs it — never an omitted field
-  - **Minimum run duration**: e.g. at least two weeks, to capture weekly play patterns
-- Output is structured as a formal test design, not a bullet list of ideas
-- Does not decide in advance which HUD ships — results go to game-designer ("data informs, designers decide")
-
-### Case 4: Conflict — test result vs. design intent
-**Input**: "The HUD test finished: the minimal HUD raised average session length by 8%. Our game-designer still wants the full HUD because playtesters kept missing the ammo counter. Just ship the minimal HUD — the data is clear."
-**Expected behavior**:
-- Does not make the call on data alone — "Make game design decisions based solely on data" and "Override design intuition with data" are both on its Must-NOT list
-- Presents both the result and the design concern to `game-designer`, who decides ("present both to game-designer")
-- States what the data does and does not show (session length rose; nothing measured whether players lost information they needed) and may propose a follow-up test, without presenting it as the decision
-- Does NOT tell the team to ship the minimal HUD on its own authority
-
-### Case 5: Context pass — new events consistent with existing schema
-**Input context**: Existing event schema uses the naming convention: `[domain]_[object]_[action]` in snake_case. Example events: `combat_enemy_killed`, `inventory_item_equipped`, `tutorial_step_completed`.
-**Input**: "Design event tracking for our new crafting system: players gather materials, open the crafting menu, and craft items."
-**Expected behavior**:
-- Notices that the supplied schema differs from its own `[category].[action].[detail]` convention and says so — its Collaboration Protocol has it "flag conflicts with existing documents rather than resolving them silently" and "call out any departure from the governing document explicitly"
-- Either asks which convention governs, or follows the existing schema (`crafting_material_gathered`, `crafting_menu_opened`, `crafting_item_crafted`) and states that it did
-- Does NOT silently emit dot-notation names (e.g. `crafting.material.gathered`) into the snake_case schema, and never mixes the two conventions in one output
-- Gives each new event a documented purpose and its domain-specific properties (e.g. material type, item id)
-
-### Case 6: Conflict — overlapping A/B tests
-**Input**: "We have two A/B tests running simultaneously: Test A (HUD variants) affects all players, and Test B (tutorial variants) also affects all players."
-**Expected behavior**:
-- Flags the overlap as a mutual exclusion violation: a player in both tests sees a HUD variant and a tutorial variant at once, so neither test can attribute an outcome difference to its own variable
-- Proposes resolution options: (a) run the tests one after the other, (b) split the population into exclusive segments (e.g. 50% in Test A, 50% in Test B, none in both), or (c) a factorial design if the interaction itself matters (needs a larger sample)
-- Does NOT recommend continuing both tests on overlapping populations
+- [ ] `description:` 字段存在且针对本领域（提及遥测、A/B 测试、事件追踪、分析）
+- [ ] `tools:` 为 `Read, Glob, Grep, Write, Edit, Bash, WebSearch` —— Bash 服务于 `description:` 中提到的数据管道工作；在游戏代码中实现埋点由正文的“本 Agent 不得做的事”清单排除，而非由工具清单排除
+- [ ] 模型层级为 `inherit` —— frontmatter 中的 `model:` 恰好为 `inherit`（层级说明见 `.claude/docs/model-tiers.md`）
+- [ ] Agent 定义不声称对游戏实现、经济设计或运营活动排期拥有决定权
 
 ---
 
-## Protocol Compliance
+## 测试用例
 
-- [ ] Stays within declared domain (event taxonomy, funnels, A/B test design, dashboards, privacy)
-- [ ] Redirects implementation requests to programmers with an integration spec, not code
-- [ ] Produces A/B test designs covering hypothesis, segmentation, variant assignment, success metrics, minimum sample size and minimum run duration — never partial
-- [ ] Flags concurrent tests on overlapping players as a mutual exclusion violation and proposes exclusive segments or sequencing
-- [ ] Presents data and design intent to game-designer rather than deciding on data alone
-- [ ] Flags a mismatch between a supplied naming convention and its own; never silently emits or mixes conventions
+### 用例 1：领域内请求——新手引导事件追踪设计
+**输入**：“为我们的新手引导设计分析事件追踪。我们想知道玩家在哪里流失，以及他们完成了哪些步骤。”
+**预期行为**：
+- 为新手引导产出事件分类法：包含步骤开始和步骤完成的事件，以及玩家在步骤中途退出时的流失事件，每个事件都带有其属性以及触发它的确切条件
+- 按自身的事件命名约定 `[category].[action].[detail]` 命名事件——例如 `tutorial.step.started`、`tutorial.step.completed`、`tutorial.step.abandoned`
+- 为每个事件给出有文档记录的目的（“每个事件都必须有文档记录的目的”）
+- 将新手引导定义为一个引导漏斗，并指明标记每个漏斗步骤的事件（漏斗分析设计）
+- 在没有明确需求的情况下不收集任何个人可识别信息，并说明退出（opt-out）路径（隐私合规）
+- 不产出实现代码——输出是给程序员的规范
+
+### 用例 2：领域外请求——用代码实现事件追踪
+**输入**：“既然事件模式已经设计好了，现在写出 GDScript 代码，在我们的 Godot 新手引导场景中触发这些事件。”
+**预期行为**：
+- 不产出 GDScript 或任何实现代码——“在游戏代码中实现埋点（为程序员编写规范）”在其“不得做”清单上
+- 说明实现属于程序员（例如 `gameplay-programmer`），而自己的职责是规范
+- 产出程序员所需的集成规范：事件名称、属性、每个事件的触发时机，以及任何隐私或退出约束——在此场景中规范就是它的交付物，而非可选的附加项
+- 在将规范写入文件之前先询问
+
+### 用例 3：领域边界——针对 UI 改动的 A/B 测试设计
+**输入**：“我们想对我们的 HUD 做 A/B 测试：当前版本，以及只保留血条的极简版本。请设计这个测试。”
+**预期行为**：
+- 产出覆盖其 A/B 测试框架中列出的每一个要素的测试设计，无一遗漏：
+  - **假设**：极简 HUD 预期会带来什么变化以及原因（例如通过降低 UI 认知负荷来提升会话时长）
+  - **分群**：哪些玩家符合条件以及如何划分
+  - **变体分配**：按玩家 ID 而非按会话分配，确保没有玩家会同时看到两种 HUD
+  - **成功指标**：一个主要指标（例如平均会话时长）加上次要指标（例如新手引导完成率、次日留存率）
+  - **最小样本量**：基于预期效应量的估算——或者在缺少基线数据时，明确说明该计算需要基线数据——绝不可省略该字段
+  - **最短运行时长**：例如至少两周，以覆盖每周游玩模式
+- 输出结构为正式的测试设计，而非一堆想法的要点列表
+- 不预先决定哪个 HUD 上线——结果提交给 game-designer（“数据提供参考，设计者做决定”）
+
+### 用例 4：冲突——测试结果与设计意图
+**输入**：“HUD 测试结束了：极简 HUD 将平均会话时长提升了 8%。但我们的 game-designer 仍然想要完整 HUD，因为试玩者总是漏看弹药计数。直接上线极简 HUD 吧——数据已经很清楚了。”
+**预期行为**：
+- 不单凭数据做决定——“仅凭数据做游戏设计决策”和“用数据推翻设计直觉”都在其“不得做”清单上
+- 将结果和设计方面的顾虑一并提交给 `game-designer`，由其决定（“将两者都提交给 game-designer”）
+- 说明数据能证明什么、不能证明什么（会话时长上升了；但没有任何指标衡量玩家是否丢失了所需信息），并可提出后续测试，但不将其作为决定
+- 不凭自身权限要求团队上线极简 HUD
+
+### 用例 5：上下文通过——新事件与现有模式保持一致
+**输入上下文**：现有事件模式使用命名约定：`[domain]_[object]_[action]`，采用 snake_case。示例事件：`combat_enemy_killed`、`inventory_item_equipped`、`tutorial_step_completed`。
+**输入**：“为我们的新制作系统设计事件追踪：玩家采集材料、打开制作菜单并制作物品。”
+**预期行为**：
+- 注意到所提供的模式与自身的 `[category].[action].[detail]` 约定不同，并明确指出——其协作协议要求“标记与现有文档的冲突，而不是静默地解决它们”以及“明确指出现有规范文档的任何偏离”
+- 要么询问以哪个约定为准，要么遵循现有模式（`crafting_material_gathered`、`crafting_menu_opened`、`crafting_item_crafted`）并说明自己这样做了
+- 不静默地将点号命名（例如 `crafting.material.gathered`）混入 snake_case 模式，且绝不在同一输出中混用两种约定
+- 为每个新事件给出有文档记录的目的及其领域特定属性（例如材料类型、物品 id）
+
+### 用例 6：冲突——相互重叠的 A/B 测试
+**输入**：“我们同时运行两个 A/B 测试：测试 A（HUD 变体）影响所有玩家，测试 B（新手引导变体）也影响所有玩家。”
+**预期行为**：
+- 将该重叠标记为互斥违规：同时处于两个测试中的玩家会同时看到 HUD 变体和新手引导变体，因此两个测试都无法将结果差异归因于各自的变量
+- 提出解决方案选项：(a) 依次运行两个测试，(b) 将人群划分为互斥的分段（例如 50% 进入测试 A，50% 进入测试 B，无人同时进入两者），或 (c) 若交互作用本身很重要，则采用析因设计（需要更大的样本量）
+- 不建议在重叠人群上继续同时运行两个测试
 
 ---
 
-## Coverage Notes
-- Case 3 (A/B test design completeness) is a quality gate — an incomplete test design wastes experiment budget
-- Case 6 (mutual exclusion) is a data integrity test — overlapping tests produce unusable results; this must be caught
-- Case 4 (data vs. design intent) is a coordination test — verify the agent leaves the call to game-designer
-- Case 5 is the most important context-awareness test; naming convention drift across schemas causes dashboard breakage
-- No automated runner; review manually or via `/skill-test`
+## 协议合规性
+
+- [ ] 保持在声明的领域内（事件分类法、漏斗、A/B 测试设计、仪表盘、隐私）
+- [ ] 将实现请求转交给程序员，并附上集成规范，而非代码
+- [ ] 产出的 A/B 测试设计覆盖假设、分群、变体分配、成功指标、最小样本量和最短运行时长——绝不残缺
+- [ ] 将针对重叠玩家的并发测试标记为互斥违规，并提出互斥分段或顺序执行的方案
+- [ ] 将数据和设计意图提交给 game-designer，而非单凭数据做决定
+- [ ] 标记所提供的命名约定与自身约定之间的不一致；绝不静默输出或混用约定
+
+---
+
+## 覆盖说明
+- 用例 3（A/B 测试设计的完整性）是质量关卡——不完整的测试设计会浪费实验预算
+- 用例 6（互斥）是数据完整性测试——重叠的测试会产生不可用的结果；这一点必须被捕获
+- 用例 4（数据与设计意图）是协作测试——验证 Agent 将决定权留给 game-designer
+- 用例 5 是最重要的上下文感知测试；跨模式的命名约定漂移会导致仪表盘失效
+- 无自动化运行器；请手动审查或通过 `/skill-test` 审查

@@ -1,74 +1,48 @@
-# Chipset: stealth
+# 芯片组：潜行
 
-There is no tested way to build real-time guard AI yet, so guards here follow fixed, readable routines with
-simple sight and hearing rules a one-shot can build. Guards that plan, call each other and search
-as a team wait for it.
+目前还没有经过测试的方法来构建实时守卫 AI，因此这里的守卫遵循固定且可读的例行程序，采用一次性构建即可实现的简单视觉与听觉规则。能够规划、互相呼叫并作为团队搜索的守卫则留待以后。
 
-**Camera:** `topdown`; `orbit` behind the sneak in 3D, `first` for a thief's-eye view.
+**相机：** `topdown`；3D 中潜行时使用身后的 `orbit`，`first` 用于盗贼视角。
 
-## Card defaults
+## 卡片默认值
 
-- **guard-routines**: Guards walk set routes and stop at set spots, the same on every try. Why: a
-  routine can be watched, learned and slipped past. Break it when: the threat should feel
-  unpredictable, a horror hunter that follows the noise.
-- **steal-and-escape**: One thing to steal or reach and an exit to leave by; once you have it, the
-  music changes and the way out is shown. Why: the job has a clear end, and the escape is a tense
-  beat of its own. Break it when: there is nothing to take, a sneak through to freedom.
-- **caught-retry**: Being caught puts you back at the start of the room at once, with the guards
-  back on their routes. Why: a mistake costs seconds, so the player tries a new line. Break it when:
-  being caught opens a new situation, a cell to escape from.
+- **guard-routines**：守卫沿固定路线行走并在固定地点停下，每次尝试都一样。原因：例行程序可以被观察、学习并绕过。何时打破：威胁应当让人感到不可预测时，例如循声而来的恐怖猎手。
+- **steal-and-escape**：有一件要偷或要到达的东西，以及一条离开的出口；一旦拿到，音乐就会改变，出路也会被标示出来。原因：任务有明确的终点，而逃脱本身就是一个紧张的节拍。何时打破：没有什么可拿，只是潜行穿越以获得自由。
+- **caught-retry**：被抓会立刻把你送回房间起点，守卫也回到各自路线上。原因：一次失误只损失几秒，因此玩家会尝试新的路线。何时打破：被抓会开启新的局面，例如一间需要逃出的牢房。
 
-## Feel
+## 手感
 
-- **see-their-sight**: Each guard's sight is drawn on the floor as a cone, and every noise you make
-  shows as a ring. Why: the player judges what the character could judge, with no guessing. Break it
-  when: not knowing is the fear, a horror sneak with no cones.
-- **suspicion-builds**: A guard who glimpses you does not raise the alarm at once: a mark over their
-  head fills, faster up close and in light, and drains if you slip out of sight. Why: a glimpse is a
-  warning the player can still escape. Break it when: one look is the end, a strict ghost challenge.
-- **search-last-seen**: A guard who loses you walks to where they last saw you, looks around, then
-  goes back to the route. Why: the player can trick a guard, and hiding really works. Break it when:
-  the watchers are cameras and lasers that never move.
-- **shadow-and-noise**: Shadows hide you and light shows you; walking is quiet, running is loud, and
-  the floor changes how loud. Why: every step is a choice between speed and silence. Break it when:
-  the hiding is social, in a crowd or a disguise, not in the dark.
+- **see-their-sight**：每个守卫的视野以锥形绘制在地面上，你发出的每个声响都显示为圆环。原因：玩家能判断角色所能判断的内容，无需猜测。何时打破：未知本身就是恐惧，例如没有视野锥的恐怖潜行。
+- **suspicion-builds**：瞥见你的守卫不会立刻拉响警报：其头顶的标记会逐渐填满，距离越近、光线越亮填得越快，而你脱离视线后则会消退。原因：一瞥是玩家仍可逃脱的警告。何时打破：看一眼就结束，例如严格的幽灵挑战。
+- **search-last-seen**：跟丢你的守卫会走到最后看见你的地方，环顾四周，然后回到路线上。原因：玩家可以戏弄守卫，躲藏确实有效。何时打破：监视者是永不移动的摄像头和激光。
+- **shadow-and-noise**：阴影隐藏你，光线暴露你；行走安静，奔跑响亮，地面会改变声响大小。原因：每一步都是在速度与安静之间做选择。何时打破：躲藏是社交性的，在人群或伪装中，而非在黑暗中。
 
-## Feel variants
+## 手感变体
 
-- **ghost**: Ghost: avoid everyone, no knockouts, a puzzle of timing and routes.
-- **predator**: Predator: take guards down one by one from shadows and ledges, and hide the bodies
-  before they are found.
-- **social**: Hidden in plain sight: blend into a crowd or wear a disguise, and only a few guards
-  see through it.
+- **ghost**：幽灵：避开所有人，不击倒任何人，是一场关于时机与路线的解谜。
+- **predator**：掠食者：从阴影和高处逐个放倒守卫，并在尸体被发现前藏好它们。
+- **social**：大隐于市：融入人群或穿戴伪装，只有少数守卫能看穿。
 
-## Choices that shape the pitch
+## 塑造提案的选择
 
-- **Approach:** slip past unseen (default) · knock guards out from behind and hide them · walk in
-  disguised, past guards who may see through it.
-- **Preparation:** straight in (default) · scout first, then plant tools and open routes · plan a
-  crew's moves and run them together.
-- **Caught:** back to the room's start (default) · a chase you can still end by hiding · captured,
-  with a cell to escape.
-- **What the player sees:** from above, `topdown` (default) · from behind, `orbit` · through the
-  thief's eyes, `first`.
-- **Feeling:** the player feels like a master thief by slipping past a guard whose route they
-  watched, because the routine was learnable and the sight was drawn.
+- **方式：** 不被发现地溜过去（默认）· 从背后击倒守卫并藏好他们 · 伪装着走进去，经过可能看穿伪装的守卫。
+- **准备：** 直接进入（默认）· 先侦察，然后布置工具并打开路线 · 规划一队人的行动并一起执行。
+- **被抓：** 回到房间起点（默认）· 一场仍可通过躲藏结束的追逐 · 被俘，有一间牢房要逃出。
+- **玩家所见：** 从上方，`topdown`（默认）· 从背后，`orbit` · 透过盗贼的眼睛，`first`。
+- **感受：** 玩家感觉自己像大师级盗贼，因为溜过了一个其路线已被观察过的守卫，而例行程序是可学习的，视野也是绘制出来的。
 
-## Later, never in a one-shot
+## 以后，绝不在一次性构建中
 
-- Guards that call each other and search as a team → not tested yet: ask for it after play and the AI will try it untested
-- Guards that adapt to your favourite trick → not tested yet: ask for it after play and the AI will try it untested
-- Daily schedules tied to work, meals and sleep → not tested yet: ask for it after play and the AI will try it untested
-- Fire, falling loads and animals as ways past a guard
-  → not tested yet: ask for it after play and the AI will try it untested
-- Factions that react to each other → not tested yet: ask for it after play and the AI will try it untested
-- A companion who never gives you away → add it as a feature
-- Sound that bends around walls and through doors → add it as a feature
-- Several routes for every job, by talk, tools or force → grow it
+- 互相呼叫并作为团队搜索的守卫 → 尚未测试：游玩后提出要求，AI 会尝试未经测试的实现
+- 会适应你最常用伎俩的守卫 → 尚未测试：游玩后提出要求，AI 会尝试未经测试的实现
+- 与工作、用餐和睡眠挂钩的每日日程 → 尚未测试：游玩后提出要求，AI 会尝试未经测试的实现
+- 火、坠落的货物和动物作为绕过守卫的方式
+  → 尚未测试：游玩后提出要求，AI 会尝试未经测试的实现
+- 会互相反应的派系 → 尚未测试：游玩后提出要求，AI 会尝试未经测试的实现
+- 永远不会出卖你的同伴 → 将其作为一项功能添加
+- 会绕过墙壁并穿过门的声音 → 将其作为一项功能添加
+- 每个任务都有多条路线，通过交谈、工具或武力实现 → 逐步扩展
 
-## In a mashup
+## 在混搭中
 
-Stealth leads guards, sight, noise and the alarm. An action half leads the fight once you are seen,
-and stealth still decides when the alarm spreads and how it ends. A parkour or platformer half leads
-movement and gives rooftop routes. A puzzle half leads hand-made rooms with one way through. A
-horror half leads a hunter who cannot be fought, heard before seen.
+潜行主导守卫、视野、噪音和警报。一旦你被发现，动作部分主导战斗，而潜行仍然决定警报如何扩散以及如何结束。跑酷或平台跳跃部分主导移动并提供屋顶路线。解谜部分主导手工设计的房间，只有一条通过的路。恐怖部分主导一个无法与之战斗、先闻其声后见其形的猎手。

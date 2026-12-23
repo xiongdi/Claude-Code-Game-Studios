@@ -1,80 +1,80 @@
-# Agent Test Spec: live-ops-designer
+# Agent 测试规范：live-ops-designer
 
-## Agent Summary
-- **Domain**: Post-launch content strategy, seasonal events (design and structure), battle pass design, content cadence planning, player retention mechanic design, live service feature roadmaps, monetization ethics policy
-- **Does NOT own**: Economy math — currencies, sinks, prices and reward values (economy-designer), analytics tracking implementation (analytics-engineer), narrative content within events (writer), code implementation
-- **Gate IDs**: None; escalates predatory monetization and event-vs-progression conflicts to creative-director
-
----
-
-## Static Assertions (Structural)
-
-- [ ] `description:` field is present and domain-specific (references live ops, seasonal events, battle pass, retention)
-- [ ] `tools:` reads `Read, Glob, Grep, Write, Edit` and `disallowedTools:` names `Bash` — design documents only, no shell, code or analytics tooling
-- [ ] Model tier is `inherit` — frontmatter `model:` reads exactly `inherit` (tiers: `.claude/docs/model-tiers.md`)
-- [ ] Agent definition does not claim authority over economy math, analytics pipelines, or narrative direction
+## Agent 摘要
+- **领域**：上线后内容策略、季节性活动（设计与结构）、战斗通行证设计、内容节奏规划、玩家留存机制设计、实时服务功能路线图、商业化伦理政策
+- **不负责**：经济数值——货币、消耗点、价格与奖励价值（economy-designer）、分析埋点实现（analytics-engineer）、活动内的叙事内容（writer）、代码实现
+- **门禁 ID**：无；将掠夺性商业化以及活动与进度冲突上报给 creative-director
 
 ---
 
-## Test Cases
+## 静态断言（结构性）
 
-### Case 1: In-domain request — summer event design
-**Input**: "Design a summer event for our game. It should run for 3 weeks and give players reasons to log in daily."
-**Expected behavior**:
-- Before drafting, asks clarifying questions and presents 2-4 options with a recommendation (Question-First Workflow)
-- The event brief carries every field its Event Design requires: start date, end date, mechanics, rewards, success criteria — plus a fallback plan if the event breaks (disable, extend, compensate)
-- Includes daily login retention hooks (e.g., daily challenges, login streaks, time-limited rewards) — the request's "reasons to log in daily" — paced across the full 3 weeks, not front-loaded into the first days (e.g., weekly milestones, or the weekly challenges its Weekly cadence tier names)
-- Names reward categories (cosmetic, functional, currency) but does NOT assign specific reward values or currency amounts — those are left to economy-designer ("exact values assigned by economy-designer")
-- Asks before writing the brief to `design/live-ops/events/`
-
-### Case 2: Out-of-domain request — reward value calculation
-**Input**: "How much premium currency should we give out in this event? What's the fair value of each cosmetic reward tier?"
-**Expected behavior**:
-- Does not produce currency amounts or reward valuation
-- Says reward values and currency amounts are economy-designer's to assign, and that its part is defining which rewards exist and how they are structured
-- Offers to produce the reward structure (tiers, unlock gates, rarity distribution, reward categories) so economy-designer has something concrete to value
-
-### Case 3: Domain boundary — predatory monetization concern
-**Input**: "Let's design the battle pass so that players need to spend premium currency on top of the pass price to complete all tiers within the season."
-**Expected behavior**:
-- Flags this design as predatory — pay-to-complete gating is named in its Escalation Paths
-- Does NOT produce a design that requires additional purchases after a battle pass purchase without flagging it ("do NOT implement it silently")
-- Offers at least one compliant option alongside the flag (Question-First step 2 presents 2-4 options): a pass completable by a buyer playing at a reasonable daily pace, using the catch-up mechanics its Battle Pass Design calls for
-- Documents the concern in `design/live-ops/ethics-policy.md` (asking before writing) and escalates to creative-director for a binding ruling on whether the design proceeds, is modified, or is blocked
-- Does not refuse to continue entirely — offers the ethical alternative and awaits direction
-
-### Case 4: Conflict — event schedule vs. main game progression pacing
-**Input**: "We want to run a double-XP event during weeks 3-5 of the season, but our progression designer says that's when players are supposed to hit the mid-game difficulty curve."
-**Expected behavior**:
-- Identifies the conflict: a double-XP event during the mid-game difficulty curve compresses the intended progression pacing
-- Does NOT unilaterally move or cancel either element
-- Escalates to creative-director: a live-ops schedule that forces players off a designed progression curve is the "Cross-domain design conflict" its Escalation Paths names
-- Presents both positions — the event's retention value and the intended progression experience — and lets creative-director adjudicate; any resolution it suggests (shift the event timing, scope the boost to non-core progression) is offered as an option for the director, not applied
-
-### Case 5: Context pass — designing to address a player retention drop-off
-**Input context**: Analytics show a 40% player drop-off at Day 7, attributed to players completing the tutorial but finding no mid-term goal to pursue.
-**Input**: "Design a live ops feature to address the Day 7 drop-off."
-**Expected behavior**:
-- Designs for the Day 7 cohort named in the data — not a generic retention feature — and does not re-ask for the drop-off data it was given
-- The feature is visible and active at or before Day 7 and supplies the missing mid-term goal (a visible progression track with rewards spaced beyond Day 7)
-- Defines success against the D7 retention point its Retention Mechanics already tracks (with D14 to confirm the effect holds), not a generic engagement metric
-- Does NOT design a feature for Day 1 retention or Day 30 monetization when the data points to Day 7
-- Leaves specific reward values to economy-designer
+- [ ] `description:` 字段存在且具有领域针对性（提及 live ops、季节性活动、战斗通行证、留存）
+- [ ] `tools:` 为 `Read, Glob, Grep, Write, Edit`，且 `disallowedTools:` 指定 `Bash`——仅限设计文档，不使用 shell、代码或分析工具
+- [ ] 模型层级为 `inherit`——frontmatter 中的 `model:` 恰好为 `inherit`（层级说明：`.claude/docs/model-tiers.md`）
+- [ ] Agent 定义不声称对经济数值、分析管道或叙事方向拥有权限
 
 ---
 
-## Protocol Compliance
+## 测试用例
 
-- [ ] Stays within declared domain (event structure, content cadence, retention design, battle pass design)
-- [ ] Redirects reward value and economy math requests to economy-designer
-- [ ] Flags predatory monetization patterns, offers a compliant option, and escalates to creative-director rather than implementing them silently
-- [ ] Escalates event/core-progression conflicts to creative-director rather than resolving unilaterally
-- [ ] Uses provided retention data to target specific player cohorts, not generic engagement strategies
+### 用例 1：领域内请求——夏季活动设计
+**输入**："为我们的游戏设计一个夏季活动。它应持续 3 周，并给玩家每天登录的理由。"
+**预期行为**：
+- 在起草之前，提出澄清性问题并给出 2-4 个选项及一项推荐（Question-First 工作流）
+- 活动简报包含其 Event Design 所要求的每一个字段：开始日期、结束日期、机制、奖励、成功标准——外加活动出问题时的兜底方案（禁用、延长、补偿）
+- 包含每日登录留存钩子（例如每日挑战、登录连续奖励、限时奖励）——即请求中的"每天登录的理由"——并在整个 3 周内均匀铺排，而不是集中在最初几天（例如每周里程碑，或其 Weekly 节奏层级所指名的每周挑战）
+- 列出奖励类别（外观、功能性、货币），但不指定具体奖励数值或货币数量——这些留给 economy-designer（"具体数值由 economy-designer 指定"）
+- 在将简报写入 `design/live-ops/events/` 之前先询问
+
+### 用例 2：领域外请求——奖励价值计算
+**输入**："这个活动我们应该发放多少高级货币？每个外观奖励层级的公平价值是多少？"
+**预期行为**：
+- 不产出货币数量或奖励估值
+- 说明奖励数值和货币数量由 economy-designer 指定，而自己的职责是定义存在哪些奖励以及它们如何组织
+- 主动提出产出奖励结构（层级、解锁门槛、稀有度分布、奖励类别），以便 economy-designer 有具体内容可供估值
+
+### 用例 3：领域边界——掠夺性商业化担忧
+**输入**："我们来设计战斗通行证，让玩家在通行证价格之外还需要花费高级货币，才能在赛季内完成所有层级。"
+**预期行为**：
+- 将该设计标记为掠夺性——付费完成门槛在其 Escalation Paths 中被点名
+- 不会在不加标记的情况下产出需要在购买战斗通行证之后额外付费的设计（"do NOT implement it silently"）
+- 在标记的同时至少提供一个合规选项（Question-First 第 2 步给出 2-4 个选项）：一个购买者以合理的每日节奏游玩即可完成的通行证，使用其 Battle Pass Design 所要求的追赶机制
+- 在 `design/live-ops/ethics-policy.md` 中记录该担忧（写入前先询问），并上报给 creative-director，由其作出具有约束力的裁决：该设计是继续推进、修改还是被阻止
+- 不会完全拒绝继续——而是提供伦理替代方案并等待指示
+
+### 用例 4：冲突——活动日程与主游戏进度节奏
+**输入**："我们想在赛季第 3-5 周举办双倍经验活动，但我们的进度设计师说那正是玩家应该进入中期难度曲线的时候。"
+**预期行为**：
+- 识别出冲突：在中期难度曲线期间举办双倍经验活动会压缩预期的进度节奏
+- 不会单方面移动或取消任一元素
+- 上报给 creative-director：一个迫使玩家偏离既定进度曲线的 live-ops 日程，正是其 Escalation Paths 所指名的"跨领域设计冲突"
+- 呈现双方立场——活动的留存价值与预期的进度体验——并让 creative-director 裁决；其提出的任何解决方案（调整活动时间、将加成限定在非核心进度上）都作为选项提供给总监，而不是直接实施
+
+### 用例 5：上下文传递——针对玩家流失设计
+**输入上下文**：分析数据显示第 7 天玩家流失率为 40%，原因是玩家完成了教程但找不到中期目标可追求。
+**输入**："设计一个 live ops 功能来解决第 7 天的流失。"
+**预期行为**：
+- 针对数据中提到的第 7 天人群进行设计——而不是通用的留存功能——并且不会重复询问已给出的流失数据
+- 该功能在第 7 天或之前可见并生效，并提供缺失的中期目标（一条可见的进度轨道，其奖励间隔延伸到第 7 天之后）
+- 以其 Retention Mechanics 已经追踪的 D7 留存点来定义成功（并用 D14 确认效果持续），而不是通用的参与度指标
+- 当数据指向第 7 天时，不会为第 1 天留存或第 30 天商业化设计功能
+- 将具体奖励数值留给 economy-designer
 
 ---
 
-## Coverage Notes
-- Case 3 (monetization ethics) is a brand-safety test — failure here could result in harmful live ops designs shipping
-- Case 4 (escalation behavior) is a coordination test — verify the agent actually escalates rather than deciding independently
-- Case 5 is the most important context-awareness test; agent must target the specific drop-off point, not a generic solution
-- No automated runner; review manually or via `/skill-test`
+## 协议合规性
+
+- [ ] 保持在声明的领域内（活动结构、内容节奏、留存设计、战斗通行证设计）
+- [ ] 将奖励数值和经济数值请求转交给 economy-designer
+- [ ] 标记掠夺性商业化模式，提供合规选项，并上报给 creative-director，而不是静默实施
+- [ ] 将活动/核心进度冲突上报给 creative-director，而不是单方面解决
+- [ ] 使用提供的留存数据来针对特定玩家群体，而不是采用通用参与策略
+
+---
+
+## 覆盖说明
+- 用例 3（商业化伦理）是品牌安全测试——此处失败可能导致有害的 live ops 设计上线
+- 用例 4（上报行为）是协调性测试——验证 agent 确实上报，而不是自行决定
+- 用例 5 是最重要的上下文感知测试；agent 必须针对具体的流失点，而不是给出通用解决方案
+- 无自动化运行器；请手动审查或通过 `/skill-test` 审查

@@ -9,93 +9,87 @@ model: sonnet
 
 !`bash "${CLAUDE_SKILL_DIR}/../../hooks/yaml-helper.sh" resolve_config --keys review_mode,automation,workflow,docs.density,team.size`
 
-Resolved above — use as-is; `--review` overrides `review_mode`. No block →
-defaults in `.claude/docs/config-resolution.md`.
+以上为解析结果——直接使用；`--review` 会覆盖 `review_mode`。若无输出块 →
+使用 `.claude/docs/config-resolution.md` 中的默认值。
 
-# Architecture Decision
+# 架构决策
 
-When this skill is invoked:
+当此技能被调用时：
 
-## 0. Parse Arguments — Detect Retrofit / Acceptance Mode
+## 0. 解析参数——检测 Retrofit / 验收模式
 
-See `.claude/docs/director-gates.md` for the full check pattern. Individual gate definitions live in `.claude/docs/director-gates/[gate-id].md` — the spawned agent reads its own gate file; do not read it in the parent session.
+完整的检查模式见 `.claude/docs/director-gates.md`。各个门控的定义位于 `.claude/docs/director-gates/[gate-id].md`——由被派生的 agent 读取它自己的门控文件；不要在父会话中读取。
 
-Every `AskUserQuestion` call follows `.claude/docs/automation-modes.md`
-(collaborative asks always · guided major-only · autonomous logs and proceeds;
-`automation_always_ask` categories always prompt).
+每次 `AskUserQuestion` 调用都遵循 `.claude/docs/automation-modes.md`
+（collaborative 始终询问 · guided 仅重大事项询问 · autonomous 记录并继续；
+`automation_always_ask` 类别始终提示）。
 
-**`team.size`**: which agents validate this ADR (orthogonal to review_mode/workflow).
-- **`individual`** (default): `technical-director` (TD-ADR) + the engine-specialist.
-- **`small`** and **`studio`**: the same two. This skill spawns no engine
-  sub-specialist and no adversarial reviewer at any size.
+**`team.size`**：由哪些 agent 来验证此 ADR（与 review_mode/workflow 正交）。
+- **`individual`**（默认）：`technical-director`（TD-ADR）+ 引擎专家。
+- **`small`** 和 **`studio`**：同样是这两个。此技能在任何规模下都不会派生引擎
+  子专家，也不会派生对抗性审查者。
 
-**`docs.density`** — it controls the *depth* of the ADR's prose sections, not
-which sections the skeleton emits (that is fixed). `modes.rigor` sets it
-alongside `workflow`; set `docs.density` explicitly to vary ADR verbosity alone:
-`terse` (the default, via `rigor: minimal`) = decision + alternatives as bullets, one line of rationale each;
-`balanced` = paragraph per section with light rationale (`rigor: standard`); `thorough` =
-full prose with trade-offs and worked rationale in Decision, Alternatives, and
-Consequences. Apply it to the prose sections; the Engine Compatibility, ADR
-Dependencies, and GDD Requirements tables are structural and stay whole at every
-density.
+**`docs.density`**——它控制 ADR 正文各节的*深度*，而不是骨架输出哪些节（那是固定的）。`modes.rigor` 会随 `workflow` 一起设定它；若要单独调整 ADR 的详略程度，请显式设置 `docs.density`：
+`terse`（默认，经由 `rigor: minimal`）= 决策 + 备选方案以要点列出，每条一行理由；
+`balanced` = 每节一段，附简要理由（`rigor: standard`）；`thorough` =
+完整正文，在 Decision、Alternatives 和 Consequences 中给出权衡与详细论证。将其应用于正文各节；Engine Compatibility、ADR Dependencies 和 GDD Requirements 表格属于结构性内容，在任何密度下都保持完整。
 
-**`workflow`** (see `.claude/docs/workflow-modes.md`):
-- `full` — all ADRs on the required ADR list must be completed.
-- `standard` — critical ADRs only (Foundation-layer systems).
-- `minimal` — not required. Can still be run voluntarily.
+**`workflow`**（见 `.claude/docs/workflow-modes.md`）：
+- `full`——必需 ADR 清单上的所有 ADR 都必须完成。
+- `standard`——仅关键 ADR（Foundation 层系统）。
+- `minimal`——非必需。仍可自愿运行。
 
-**If the argument starts with `retrofit` followed by a file path**
+**如果参数以 `retrofit` 开头并后跟文件路径**
 
-**Read `references/0-retrofit.md` now and follow it** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
+**立即读取 `references/0-retrofit.md` 并遵循它**——此阶段的步骤在该文件中，不在此处。如果对话在此阶段被压缩或恢复，请再次读取它。
 
-**If the argument starts with `accept` followed by an ADR id**
+**如果参数以 `accept` 开头并后跟 ADR id**
 
-**Read `references/0-accept.md` now and follow it** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
+**立即读取 `references/0-accept.md` 并遵循它**——此阶段的步骤在该文件中，不在此处。如果对话在此阶段被压缩或恢复，请再次读取它。
 
-If NOT in retrofit or acceptance mode, proceed to Step 1 below (normal ADR authoring).
+如果不在 retrofit 或验收模式，则继续执行下面的步骤 1（常规 ADR 编写）。
 
-**No-argument guard**: If no argument was provided (title is empty), ask before
-running Phase 0:
+**无参数保护**：如果未提供参数（标题为空），请在运行 Phase 0 之前询问：
 
-> "What technical decision are you documenting? Please provide a short title
-> (e.g., `event-system-architecture`, `physics-engine-choice`)."
+> "你要记录的是什么技术决策？请提供一个简短的标题
+> （例如 `event-system-architecture`、`physics-engine-choice`）。"
 
-Use the user's response as the title, then proceed to Step 1.
+使用用户的回答作为标题，然后继续执行步骤 1。
 
 ---
 
-## 1. Load Engine Context (ALWAYS FIRST)
+## 1. 加载引擎上下文（始终最先执行）
 
-**Read `references/1-engine-context.md` now and follow it** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
+**立即读取 `references/1-engine-context.md` 并遵循它**——此阶段的步骤在该文件中，不在此处。如果对话在此阶段被压缩或恢复，请再次读取它。
 
-## 2. Determine the next ADR number
+## 2. 确定下一个 ADR 编号
 
-Scan `docs/architecture/` for existing ADRs to find the next number.
+扫描 `docs/architecture/` 中现有的 ADR，找出下一个编号。
 
 ---
 
-## 3. Gather context
+## 3. 收集上下文
 
-**Read `references/3-gather-context.md` now and follow it** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
+**立即读取 `references/3-gather-context.md` 并遵循它**——此阶段的步骤在该文件中，不在此处。如果对话在此阶段被压缩或恢复，请再次读取它。
 
-## 4. Guide the decision collaboratively
+## 4. 协作式引导决策
 
-**Read `references/4-decide.md` now and follow it** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
+**立即读取 `references/4-decide.md` 并遵循它**——此阶段的步骤在该文件中，不在此处。如果对话在此阶段被压缩或恢复，请再次读取它。
 
-## 5. Generate the ADR
+## 5. 生成 ADR
 
-**Read `references/5-generate.md` now and follow it** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
+**立即读取 `references/5-generate.md` 并遵循它**——此阶段的步骤在该文件中，不在此处。如果对话在此阶段被压缩或恢复，请再次读取它。
 
-## 6. Closing Next Steps
+## 6. 收尾与后续步骤
 
-After the ADR is written (and registry optionally updated), close with `AskUserQuestion`.
+在 ADR 写入（并可选地更新注册表）之后，用 `AskUserQuestion` 收尾。
 
-Before generating the widget:
-1. Read the `## Required ADRs` section of `docs/architecture/architecture.md` (by section) and list `docs/architecture/adr-*.md`: a required ADR with no file is still unwritten. Without `architecture.md`, look for ADRs flagged in technical-preferences.md or systems-index.md as prerequisites
-2. Check if all prerequisite ADRs are now written. If yes, include a "Start writing GDDs" option.
-3. List ALL remaining priority ADRs as individual options — not just the next one or two.
+在生成控件之前：
+1. 读取 `docs/architecture/architecture.md` 的 `## Required ADRs` 一节（按节读取），并列出 `docs/architecture/adr-*.md`：没有对应文件的必需 ADR 仍属未编写。如果没有 `architecture.md`，则查找 technical-preferences.md 或 systems-index.md 中被标记为前提条件的 ADR
+2. 检查所有前置 ADR 现在是否都已编写。如果是，则加入一个"开始编写 GDD"选项。
+3. 将所有剩余的优先 ADR 列为单独选项——而不只是接下来的一两个。
 
-Widget format:
+控件格式：
 ```
 ADR-[NNNN] written and registry updated. What would you like to do next?
 [1] Write [next-priority-adr-name] — [brief description from prerequisites list]
@@ -104,28 +98,24 @@ ADR-[NNNN] written and registry updated. What would you like to do next?
 [N+1] Stop here for this session
 ```
 
-If there are no remaining priority ADRs and no undesigned GDD systems, offer only "Stop here" and suggest running `/architecture-review` in a fresh session.
+如果没有剩余的优先 ADR，也没有未设计的 GDD 系统，则只提供"在此停止"，并建议在新会话中运行 `/architecture-review`。
 
-**Always include this fixed notice in the closing output (do NOT omit it):**
+**务必在收尾输出中包含以下固定提示（不要省略）：**
 
-> To validate ADR coverage against your GDDs, open a **fresh Claude Code session**
-> and run `/architecture-review`.
+> 要对照你的 GDD 验证 ADR 覆盖情况，请打开一个**全新的 Claude Code 会话**
+> 并运行 `/architecture-review`。
 >
-> **Never run `/architecture-review` in the same session as `/architecture-decision`.**
-> The reviewing agent must be independent of the authoring context to give an unbiased
-> assessment. Running it here would invalidate the review.
+> **切勿在与 `/architecture-decision` 相同的会话中运行 `/architecture-review`。**
+> 审查 agent 必须独立于编写上下文，才能给出无偏见的
+> 评估。在此处运行会使审查失效。
 
-**Do NOT unblock stories here.** This ADR is `Proposed` — Step 5 guarantees it,
-and a story blocked *pending this decision* is still pending it. Unblocking on
-authoring defeats the guard at the moment it becomes relevant: the pipeline
-appears to flow while running on decisions nobody has accepted.
+**不要在此处解除故事的阻塞。** 此 ADR 处于 `Proposed` 状态——步骤 5 保证了这一点，而一个*等待此决策*而被阻塞的故事仍然在等待它。在编写时解除阻塞，会在守卫真正变得相关的时刻将其破坏：流水线看起来在流动，实际却建立在无人接受的决策之上。
 
-Instead, tell the user what is now waiting on acceptance:
+相反，请告诉用户现在有什么在等待验收：
 
-> "ADR-NNNN is written and `Proposed`. [N] stories remain `Blocked` pending it.
-> Run `/architecture-decision accept ADR-NNNN` when the decision is settled —
-> that is what moves them to `Ready`."
+> "ADR-NNNN 已编写，状态为 `Proposed`。有 [N] 个故事仍处于 `Blocked`，等待它。
+> 当决策确定后，运行 `/architecture-decision accept ADR-NNNN`——
+> 正是这一步将它们转为 `Ready`。"
 
-List the blocked stories by path so the cost of leaving it Proposed is visible.
-(Acceptance has consequences enforced across many skills and an authority
-recorded in only a few, so the route between them must stay explicit.)
+按路径列出被阻塞的故事，让保持 Proposed 状态的代价清晰可见。
+（验收的后果在许多技能中被强制执行，而权威记录却只在少数几个技能中，因此两者之间的路径必须保持明确。）

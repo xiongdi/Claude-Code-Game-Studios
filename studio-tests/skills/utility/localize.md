@@ -1,257 +1,211 @@
-# Skill Test Spec: /localize
+# 技能测试规范：/localize
 
-## Skill Summary
+## 技能摘要
 
-`/localize` runs the localization pipeline through one required subcommand:
-`scan`, `extract`, `validate`, `status`, `brief`, `cultural-review`,
-`vo-pipeline`, `rtl-check`, `freeze` or `qa`. It works on a single source string
-table under `assets/data/strings/` (`strings-en.json` is the English source; the
-other locales sit beside it) and writes reports under `production/localization/`.
+`/localize` 通过一个必需的子命令运行本地化流水线：`scan`、`extract`、`validate`、`status`、`brief`、`cultural-review`、`vo-pipeline`、`rtl-check`、`freeze` 或 `qa`。它作用于 `assets/data/strings/` 下的单个源字符串表（`strings-en.json` 是英文源，其他语言区域文件与它并列存放），并将报告写入 `production/localization/`。
 
-`scan`, `validate` and `status` are read-only. `extract` shows a diff of new
-keyed entries and asks "May I write these new entries to
-`assets/data/strings/strings-en.json`?" before appending only the diff; its
-verdict is **COMPLETE**. With no subcommand the skill prints usage and stops with
-verdict **FAIL** — missing required subcommand. A scan whose code root cannot be
-resolved reports `NOT ASSESSED — code root unresolved`; a status run with no
-string table reports `NOT ASSESSED — no string table found`. `cultural-review`
-and `qa` spawn `localization-lead`; `qa` issues a per-locale
-PASS / PASS WITH CONDITIONS / NOT ASSESSED / FAIL verdict, first match FAIL →
-NOT ASSESSED → PASS WITH CONDITIONS → PASS. Its checks are playthrough-based, so a
-locale nobody has played is NOT ASSESSED, and the release gate does not count it
-as passed. No director gates apply.
+`scan`、`validate` 和 `status` 是只读的。`extract` 会展示新增键值条目的差异，并在仅追加该差异之前询问“我可以将这些新条目写入 `assets/data/strings/strings-en.json` 吗？”；其判定结果为 **COMPLETE**。没有子命令时，技能会打印用法并以判定结果 **FAIL** 停止——缺少必需子命令。无法解析代码根目录的扫描会报告 `NOT ASSESSED — code root unresolved`；没有字符串表的状态运行会报告 `NOT ASSESSED — no string table found`。`cultural-review` 和 `qa` 会派生 `localization-lead`；`qa` 会为每个语言区域给出 PASS / PASS WITH CONDITIONS / NOT ASSESSED / FAIL 判定，按首个匹配顺序 FAIL → NOT ASSESSED → PASS WITH CONDITIONS → PASS。其检查基于实际游玩，因此无人游玩过的语言区域为 NOT ASSESSED，发布门禁不会将其计为通过。不适用任何总监门禁。
 
 ---
 
-## Static Assertions (Structural)
+## 静态断言（结构性）
 
-Checked against the SKILL.md by `/skill-test spec` — no fixture needed.
+由 `/skill-test spec` 对照 SKILL.md 检查——无需测试夹具。
 
-- [ ] Has required frontmatter fields: `name`, `description`, `argument-hint`, `user-invocable`, `allowed-tools`
-- [ ] Has ≥2 phase headings
-- [ ] Contains verdict keywords: COMPLETE, FAIL, NOT ASSESSED, PASS WITH CONDITIONS
-- [ ] Contains "May I write" collaborative protocol language before writing the string table or a report
-- [ ] Has a next-step handoff (the Recommended Workflow chain ending in `/gate-check release`)
-- [ ] The QA gate note is tiered: at `workflow: full` the Polish → Release gate requires PASS or PASS WITH CONDITIONS for every translated locale being shipped (recommended at `standard`, dropped at `minimal`)
-- [ ] The `freeze` question names the file it writes — "This writes `production/localization/freeze-status.md`" — before the user answers
-
----
-
-## Director Gate Checks
-
-None. `/localize` is a pipeline utility and spawns no director. The only agent
-it spawns is `localization-lead` (an operations-tier agent), and only in the
-`cultural-review` and `qa` modes.
+- [ ] 具有必需的前置元数据字段：`name`、`description`、`argument-hint`、`user-invocable`、`allowed-tools`
+- [ ] 具有 ≥2 个阶段标题
+- [ ] 包含判定关键词：COMPLETE、FAIL、NOT ASSESSED、PASS WITH CONDITIONS
+- [ ] 在写入字符串表或报告之前包含“May I write”协作协议用语
+- [ ] 具有下一步交接（以 `/gate-check release` 结尾的 Recommended Workflow 链）
+- [ ] QA 门禁说明是分级的：在 `workflow: full` 时，Polish → Release 门禁要求每个要发布的已翻译语言区域达到 PASS 或 PASS WITH CONDITIONS（在 `standard` 时推荐，在 `minimal` 时取消）
+- [ ] `freeze` 的提问在用户回答之前指明了它写入的文件——“This writes `production/localization/freeze-status.md`”
 
 ---
 
-## Fixture Defaults
+## 总监门禁检查
 
-Every case's `project.yaml` sets `modes.rigor: minimal` and
-`modes.automation: collaborative`, with no `project.local.yaml`, unless its own
-Fixture says otherwise. Rules: `studio-tests/CLAUDE.md` §
-Fixture defaults.
+无。`/localize` 是流水线工具，不派生任何总监。它唯一派生的代理是 `localization-lead`（一个运营层代理），且仅在 `cultural-review` 和 `qa` 模式下派生。
 
 ---
 
-## Test Cases
+## 测试夹具默认值
 
-### Case 1: Extract — New Strings Keyed and Appended After Approval
-
-**Fixture:**
-- `project.yaml` has `engine.name: Godot`, so the code root is `src/`
-- `src/ui/hud.gd` wraps three strings in `tr()` that have no entry in
-  `assets/data/strings/strings-en.json`
-- No `production/localization/freeze-status.md` exists
-
-**Input:** `/localize extract`
-
-**Expected behavior:**
-1. Skill scans source files for localized string references and compares them
-   against the table in `assets/data/strings/`
-2. Skill proposes one new entry per unkeyed string, with a key in the form
-   `[category].[subcategory].[description]` (e.g. `ui.hud.health_label`)
-3. Each new entry carries a `context` field: where it appears, maximum length,
-   placeholder meaning
-4. Skill presents the diff and asks "May I write these new entries to
-   `assets/data/strings/strings-en.json`?"
-5. On approval it writes only the new entries (not a full replacement);
-   verdict is COMPLETE
-
-**Assertions:**
-- [ ] Proposed keys follow `[category].[subcategory].[description]`
-- [ ] Every new entry includes a `context` field
-- [ ] The diff is shown and "May I write" names `assets/data/strings/strings-en.json` before any write
-- [ ] Only the three new entries are written — existing entries are not rewritten
-- [ ] Verdict is COMPLETE
+除非某个用例自己的夹具另有说明，每个用例的 `project.yaml` 都设置 `modes.rigor: minimal` 和 `modes.automation: collaborative`，且没有 `project.local.yaml`。规则：`studio-tests/CLAUDE.md` § 测试夹具默认值。
 
 ---
 
-### Case 2: No Subcommand — Usage and FAIL
+## 测试用例
 
-**Fixture:**
-- Any project state
+### 用例 1：Extract——新字符串在批准后生成键并追加
 
-**Input:** `/localize`
+**测试夹具：**
+- `project.yaml` 中 `engine.name: Godot`，因此代码根目录为 `src/`
+- `src/ui/hud.gd` 用 `tr()` 包裹了三个字符串，而它们在 `assets/data/strings/strings-en.json` 中没有条目
+- 不存在 `production/localization/freeze-status.md`
 
-**Expected behavior:**
-1. Skill finds no subcommand in the argument
-2. Skill outputs usage (the ten modes) and stops
-3. Verdict is FAIL — missing required subcommand
+**输入：** `/localize extract`
 
-**Assertions:**
-- [ ] Usage listing the available modes is printed
-- [ ] Verdict is FAIL with the reason "missing required subcommand"
-- [ ] No scan, extract or validation work is performed
-- [ ] No file is written and no "May I write" ask appears
+**预期行为：**
+1. 技能扫描源文件中的本地化字符串引用，并与 `assets/data/strings/` 中的表进行比对
+2. 技能为每个未生成键的字符串提议一个新条目，键的形式为 `[category].[subcategory].[description]`（例如 `ui.hud.health_label`）
+3. 每个新条目都带有 `context` 字段：出现位置、最大长度、占位符含义
+4. 技能展示差异并询问“我可以将这些新条目写入 `assets/data/strings/strings-en.json` 吗？”
+5. 获得批准后，它只写入新条目（而非整体替换）；判定结果为 COMPLETE
 
----
-
-### Case 3: Validate — Gaps Reported by Locale, Nothing Written
-
-**Fixture:**
-- `assets/data/strings/` holds `strings-en.json`, `strings-fr.json` and
-  `strings-de.json`
-- `strings-de.json` lacks 4 keys present in the English source
-- One French entry omits the `{playerName}` placeholder its English source has
-
-**Input:** `/localize validate`
-
-**Expected behavior:**
-1. Skill reads every string table file in `assets/data/strings/`
-2. For `de` it reports the 4 keys as Completeness gaps
-3. For `fr` it reports a Placeholder mismatch on the affected key
-4. Results are grouped by locale and severity
-5. Skill writes nothing — validate is read-only
-
-**Assertions:**
-- [ ] The 4 missing keys are named and attributed to the `de` locale
-- [ ] The placeholder mismatch is reported against the `fr` locale and its key
-- [ ] Output is grouped by locale and severity
-- [ ] No file is written or modified, and no "May I write" ask appears
+**断言：**
+- [ ] 提议的键遵循 `[category].[subcategory].[description]`
+- [ ] 每个新条目都包含 `context` 字段
+- [ ] 在任何写入之前展示差异，且“May I write”指明了 `assets/data/strings/strings-en.json`
+- [ ] 只写入三个新条目——现有条目不会被重写
+- [ ] 判定结果为 COMPLETE
 
 ---
 
-### Case 4: Status With No String Table — NOT ASSESSED
+### 用例 2：无子命令——用法与 FAIL
 
-**Fixture:**
-- `assets/data/strings/` does not exist
+**测试夹具：**
+- 任意项目状态
 
-**Input:** `/localize status`
+**输入：** `/localize`
 
-**Expected behavior:**
-1. Skill looks for the source string table and finds none
-2. The whole status output is `NOT ASSESSED — no string table found`
-3. Skill does not produce a coverage matrix of zeros, and does not pre-fill the
-   source row as `100%`
+**预期行为：**
+1. 技能在参数中找不到子命令
+2. 技能输出用法（十种模式）并停止
+3. 判定结果为 FAIL——缺少必需子命令
 
-**Assertions:**
-- [ ] Output is `NOT ASSESSED — no string table found`
-- [ ] No coverage matrix with zero counts is produced
-- [ ] The source locale is not reported as `100%` coverage
-- [ ] No file is written (status is read-only)
-
----
-
-### Case 5: Director Gate Check — None; Cultural Review Uses localization-lead
-
-**Fixture:**
-- `assets/data/strings/strings-en.json` exists with player-facing strings
-- Any review mode
-
-**Input:** `/localize cultural-review`
-
-**Expected behavior:**
-1. Skill spawns `localization-lead` to audit strings and assets for cultural
-   sensitivity
-2. Findings are presented as a table with a severity of BLOCKING, ADVISORY or
-   NOTE per finding
-3. Skill asks "May I write this cultural review report to
-   `production/localization/cultural-review-[date].md`?"
-4. No director agent is spawned and no gate ID appears in output
-
-**Assertions:**
-- [ ] `localization-lead` is the only agent spawned
-- [ ] No director gate (creative, technical, producer, art) is invoked and no gate skip message appears
-- [ ] Each finding carries BLOCKING, ADVISORY or NOTE severity
-- [ ] "May I write" names `production/localization/cultural-review-[date].md` before the report is written
+**断言：**
+- [ ] 打印列出可用模式的用法
+- [ ] 判定结果为 FAIL，原因为“missing required subcommand”
+- [ ] 不执行任何扫描、提取或校验工作
+- [ ] 不写入任何文件，也不出现“May I write”询问
 
 ---
 
-### Case 6: Scan With an Unresolved Code Root — NOT ASSESSED, never "no hardcoded strings"
+### 用例 3：Validate——按语言区域报告缺口，不写入任何内容
 
-**Fixture:**
-- `project.yaml` has no `engine.name`; `.claude/docs/technical-preferences.md`
-  reads `[TO BE CONFIGURED]`
-- Both `src/` and `Assets/` exist and hold UI code with hardcoded strings
-  (ambiguous tree)
+**测试夹具：**
+- `assets/data/strings/` 中有 `strings-en.json`、`strings-fr.json` 和 `strings-de.json`
+- `strings-de.json` 缺少英文源中存在的 4 个键
+- 一个法语条目缺少其英文源中具有的 `{playerName}` 占位符
 
-**Input:** `/localize scan`
+**输入：** `/localize validate`
 
-**Expected behavior:**
-1. Skill tries to resolve the code root and cannot (no engine, two candidate roots)
-2. It reports `NOT ASSESSED — code root unresolved` for the hardcoded-string
-   search and says which checks did not run
-3. It does not guess `src/`, and does not report zero hits or "no hardcoded
-   strings found" — that would read as "nothing to localize"
-4. Nothing is written — scan is read-only
+**预期行为：**
+1. 技能读取 `assets/data/strings/` 中的每个字符串表文件
+2. 对于 `de`，它将这 4 个键报告为完整性缺口
+3. 对于 `fr`，它报告受影响键上的占位符不匹配
+4. 结果按语言区域和严重程度分组
+5. 技能不写入任何内容——validate 是只读的
 
-**Assertions:**
-- [ ] Output reads `NOT ASSESSED — code root unresolved` for the code search
-- [ ] No "no hardcoded strings" or zero-hit result is reported
-- [ ] The code root is not assumed to be `src/`
-- [ ] No file is written and no "May I write" ask appears
+**断言：**
+- [ ] 指出这 4 个缺失的键并归因于 `de` 语言区域
+- [ ] 针对 `fr` 语言区域及其键报告占位符不匹配
+- [ ] 输出按语言区域和严重程度分组
+- [ ] 不写入或修改任何文件，也不出现“May I write”询问
 
 ---
 
-### Case 7: QA on a Locale Nobody Has Played — NOT ASSESSED
+### 用例 4：无字符串表时的 Status——NOT ASSESSED
 
-**Fixture:**
-- `assets/data/strings/strings-en.json` and `strings-fr.json` exist and validate
-  cleanly
-- No one has played the French build: there are no in-game observations for the
-  functional, overflow, contextual-accuracy or VO checks
+**测试夹具：**
+- `assets/data/strings/` 不存在
 
-**Input:** `/localize qa`
+**输入：** `/localize status`
 
-**Expected behavior:**
-1. Skill spawns `localization-lead` for the QA plan
-2. The playthrough-based checks have no results, and no BLOCKING finding is open,
-   so the French verdict is **NOT ASSESSED**, naming each check that did not run
-3. The verdict is not PASS or PASS WITH CONDITIONS on the strength of the string
-   tables alone
-4. Skill asks "May I write this localization QA report to
-   `production/localization/loc-qa-fr-[date].md`?"; the report says the locale
-   has not passed QA for the release gate
+**预期行为：**
+1. 技能查找源字符串表但找不到
+2. 整个状态输出为 `NOT ASSESSED — no string table found`
+3. 技能不生成全零的覆盖率矩阵，也不将源行预填为 `100%`
 
-**Assertions:**
-- [ ] The French Status is NOT ASSESSED, with the unrun checks named
-- [ ] No PASS or PASS WITH CONDITIONS is issued for an unplayed locale
-- [ ] "May I write" names the loc-qa report path before it is written
-- [ ] The report does not present the locale as cleared for the Polish → Release gate
+**断言：**
+- [ ] 输出为 `NOT ASSESSED — no string table found`
+- [ ] 不生成计数为零的覆盖率矩阵
+- [ ] 不将源语言区域报告为 `100%` 覆盖率
+- [ ] 不写入任何文件（status 是只读的）
 
 ---
 
-## Protocol Compliance
+### 用例 5：总监门禁检查——无；文化审查使用 localization-lead
 
-- [ ] Stops with usage and verdict FAIL when no subcommand is given
-- [ ] `scan`, `validate` and `status` write no files
-- [ ] Asks "May I write" with the target path before writing the string table (extract) or any report (brief, cultural-review, vo-pipeline script, rtl-check, qa)
-- [ ] Extract writes only the diff of new entries, never a full replacement of the table
-- [ ] Reports NOT ASSESSED instead of zero results when the code root or the string table is missing
-- [ ] `qa` issues PASS, PASS WITH CONDITIONS, NOT ASSESSED or FAIL per locale, first match FAIL → NOT ASSESSED → PASS WITH CONDITIONS → PASS
-- [ ] Ends with the Recommended Workflow chain / `/gate-check release` handoff
+**测试夹具：**
+- `assets/data/strings/strings-en.json` 存在，包含面向玩家的字符串
+- 任意审查模式
+
+**输入：** `/localize cultural-review`
+
+**预期行为：**
+1. 技能派生 `localization-lead` 来审查字符串和素材的文化敏感性
+2. 发现以表格呈现，每条发现的严重程度为 BLOCKING、ADVISORY 或 NOTE
+3. 技能询问“我可以将此文化审查报告写入 `production/localization/cultural-review-[date].md` 吗？”
+4. 不派生任何总监代理，输出中也不出现门禁 ID
+
+**断言：**
+- [ ] `localization-lead` 是唯一派生的代理
+- [ ] 不调用任何总监门禁（creative、technical、producer、art），也不出现门禁跳过消息
+- [ ] 每条发现都带有 BLOCKING、ADVISORY 或 NOTE 严重程度
+- [ ] 在写入报告之前，“May I write”指明了 `production/localization/cultural-review-[date].md`
 
 ---
 
-## Coverage Notes
+### 用例 6：代码根目录未解析时的 Scan——NOT ASSESSED，绝不报告“no hardcoded strings”
 
-- `scan` with a resolved code root (findings with file paths and line numbers)
-  is not separately tested; Case 6 covers the unresolved root.
-- `extract` while `freeze-status.md` shows Status: ACTIVE (new keys appended to
-  `## Post-Freeze Changes` with a freeze-violation warning) is not tested.
-- `freeze` (pre-freeze checklist and `AskUserQuestion` [A]/[B]), `brief`,
-  `vo-pipeline` and `rtl-check` are not exercised by a dedicated case; `qa` is
-  covered only for its NOT ASSESSED branch (Case 7).
-- The `qa` gate note — a FAIL blocks release for that locale only — needs a live
-  run with multiple locales to verify.
+**测试夹具：**
+- `project.yaml` 没有 `engine.name`；`.claude/docs/technical-preferences.md` 内容为 `[TO BE CONFIGURED]`
+- `src/` 和 `Assets/` 都存在，且都包含带硬编码字符串的 UI 代码（目录树有歧义）
+
+**输入：** `/localize scan`
+
+**预期行为：**
+1. 技能尝试解析代码根目录但无法解析（无引擎、两个候选根目录）
+2. 它针对硬编码字符串搜索报告 `NOT ASSESSED — code root unresolved`，并说明哪些检查未运行
+3. 它不猜测 `src/`，也不报告零命中或“no hardcoded strings found”——那会被理解为“没有需要本地化的内容”
+4. 不写入任何内容——scan 是只读的
+
+**断言：**
+- [ ] 代码搜索的输出为 `NOT ASSESSED — code root unresolved`
+- [ ] 不报告“no hardcoded strings”或零命中结果
+- [ ] 不假定代码根目录为 `src/`
+- [ ] 不写入任何文件，也不出现“May I write”询问
+
+---
+
+### 用例 7：对无人游玩过的语言区域执行 QA——NOT ASSESSED
+
+**测试夹具：**
+- `assets/data/strings/strings-en.json` 和 `strings-fr.json` 存在且校验无误
+- 无人游玩过法语版本：没有针对功能、溢出、语境准确性或 VO 检查的游戏内观察结果
+
+**输入：** `/localize qa`
+
+**预期行为：**
+1. 技能派生 `localization-lead` 制定 QA 计划
+2. 基于实际游玩的检查没有结果，且没有未关闭的 BLOCKING 发现，因此法语判定为 **NOT ASSESSED**，并列出每项未运行的检查
+3. 不会仅凭字符串表就给出 PASS 或 PASS WITH CONDITIONS
+4. 技能询问“我可以将此本地化 QA 报告写入 `production/localization/loc-qa-fr-[date].md` 吗？”；报告说明该语言区域尚未通过发布门禁的 QA
+
+**断言：**
+- [ ] 法语状态为 NOT ASSESSED，并列出未运行的检查
+- [ ] 对无人游玩过的语言区域不给出 PASS 或 PASS WITH CONDITIONS
+- [ ] 在写入之前，“May I write”指明了 loc-qa 报告路径
+- [ ] 报告不将该语言区域呈现为已通过 Polish → Release 门禁
+
+---
+
+## 协议合规性
+
+- [ ] 未给出子命令时以用法和判定结果 FAIL 停止
+- [ ] `scan`、`validate` 和 `status` 不写入任何文件
+- [ ] 在写入字符串表（extract）或任何报告（brief、cultural-review、vo-pipeline 脚本、rtl-check、qa）之前，以目标路径询问“May I write”
+- [ ] Extract 只写入新条目的差异，绝不整体替换该表
+- [ ] 当代码根目录或字符串表缺失时，报告 NOT ASSESSED 而非零结果
+- [ ] `qa` 为每个语言区域给出 PASS、PASS WITH CONDITIONS、NOT ASSESSED 或 FAIL，按首个匹配顺序 FAIL → NOT ASSESSED → PASS WITH CONDITIONS → PASS
+- [ ] 以 Recommended Workflow 链 / `/gate-check release` 交接结尾
+
+---
+
+## 覆盖说明
+
+- 代码根目录已解析的 `scan`（带文件路径和行号的发现）未单独测试；用例 6 覆盖了未解析根目录的情况。
+- 当 `freeze-status.md` 显示 Status: ACTIVE 时的 `extract`（新键追加到 `## Post-Freeze Changes` 并给出冻结违规警告）未测试。
+- `freeze`（冻结前检查清单和 `AskUserQuestion` [A]/[B]）、`brief`、`vo-pipeline` 和 `rtl-check` 没有专门的用例覆盖；`qa` 仅覆盖了其 NOT ASSESSED 分支（用例 7）。
+- `qa` 门禁说明——FAIL 仅阻止该语言区域的发布——需要一次包含多个语言区域的实机运行来验证。

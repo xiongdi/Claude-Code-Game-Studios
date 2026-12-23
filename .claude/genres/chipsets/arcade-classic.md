@@ -1,70 +1,46 @@
-# Chipset: arcade-classic
+# 芯片组：街机经典
 
-Our research has few entries on single-screen arcade games: snake, maze chase, breakout, invaders,
-asteroids and growth games share these lines, which carry the nearest score, input and growth
-entries. A named game is a reference; the card's fan-game rule handles copies.
+我们的研究在单屏街机游戏方面条目不多：贪吃蛇、迷宫追逐、打砖块、太空侵略者、小行星和成长类游戏共用这些条目，它们承载了最接近的分数、输入和成长条目。具名游戏仅作参考；卡片的同人游戏规则负责处理仿制作品。
 
-**Camera:** `static`, one screen that fits the window; `follow2d` for a growth game whose view
-follows and zooms out as you grow.
+**镜头：** `static`，一屏适配窗口；`follow2d` 用于成长类游戏，其视野会跟随玩家并在成长时拉远。
 
-## Card defaults
+## 卡片默认项
 
-- **best-score**: The score sits at the top beside the best score, which is kept between visits, and
-  the game-over screen says when it is beaten. Why: every run has a number to beat. Break it when: a
-  growth game played for size, or a calm toy with no score.
-- **lives-and-extra**: A few lives, shown as icons, an extra life at a score, and a short safe
-  moment after each death. Why: arcade stakes, with a reward for playing well. Break it when: one
-  life a run, a quick game that restarts at once.
-- **gets-faster**: Each cleared screen or wave comes back faster or busier, and the level number is
-  on screen. Why: the same screen stays a challenge as the player gets better. Break it when: a
-  growth game, where getting bigger is the change.
+- **best-score**：分数显示在顶部，旁边是最佳分数，最佳分数在多次访问之间保留，游戏结束画面会说明何时被打破。原因：每一局都有一个要超越的数字。何时打破：以体型为目标的成长类游戏，或没有分数的休闲玩具。
+- **lives-and-extra**：几条命，以图标显示，达到某个分数时奖励一条命，每次死亡后有一段短暂的安全时间。原因：街机式的赌注，玩得好有奖励。何时打破：每局只有一条命，或一局很快、立即重开的游戏。
+- **gets-faster**：每清完一屏或一波，回来时速度更快或更繁忙，屏幕上显示关卡编号。原因：同一屏在玩家变强后仍保持挑战性。何时打破：成长类游戏，变大本身就是变化。
 
-## Feel
+## 手感
 
-- **instant-turns**: The player moves the moment a key is pressed, and a turn pressed a moment early
-  is remembered, so a quick pair of turns both count. Why: a death is the player's mistake, never a
-  dropped key. Break it when: a drifting ship with momentum, where the slide is the skill.
-- **fair-collisions**: The player's hit area sits a little inside the sprite, and pickups are caught
-  a little outside it. Why: a near miss looks like one, and a grab that looks like a grab counts.
-  Break it when: exact edges are the challenge on purpose, squeezing through the tightest gaps.
-- **score-pops**: Every score pops up where it was earned, and quick kills or pickups in a row raise
-  a multiplier shown beside the score. Why: playing fast and close is seen to pay. Break it when:
-  the score is plain counting, as a snake's length.
+- **instant-turns**：按键的瞬间玩家就移动，提前一点按下的转向会被记住，因此快速连按两次转向都会生效。原因：死亡是玩家自己的失误，绝不是按键被丢弃。何时打破：带惯性的漂移飞船，滑行本身就是技巧。
+- **fair-collisions**：玩家的碰撞区域略小于精灵图，拾取物的判定范围略大于精灵图。原因：擦身而过看起来就像擦身而过，看起来抓到了就算抓到。何时打破：故意以精确边缘为挑战，从最窄的缝隙中挤过去。
+- **score-pops**：每个分数都在获得处弹出，连续快速击杀或拾取会提升倍率，倍率显示在分数旁边。原因：快速且贴近地游玩能看出回报。何时打破：分数只是简单计数，比如贪吃蛇的长度。
 
-## Feel variants
+## 手感变体
 
-- **frantic**: Fast and frantic: the speed climbs quickly, big chains, short runs.
-- **steady**: Steady and readable: a slow start, a pattern to learn, long runs.
-- **snowball**: Snowballing: you grow, and what chased you becomes what you eat.
+- **frantic**：快速而疯狂：速度迅速攀升，大连击，短局。
+- **steady**：稳定而清晰：起步缓慢，有可学习的规律，长局。
+- **snowball**：滚雪球：你不断变大，曾经追你的东西变成了你吃的东西。
 
-## Choices that shape the pitch
+## 塑造提案的选择
 
-- **What you play:** a maze chase, eat every dot while enemies hunt you (default) · a snake that
-  grows · a ball and paddle against bricks · a descending fleet to shoot down · a ship among
-  drifting rocks · eat smaller things to grow.
-- **Stakes:** a few lives, then game over (default) · one life, restart at once · no
-  failure, a timed round for score.
-- **Speed:** each level faster (default) · speed that rises with the score · the same speed,
-  more enemies.
-- **What the player sees:** one screen, `static` (default) · a view that follows and zooms out as
-  you grow, `follow2d`.
-- **Feeling:** the player feels the pull of one more go by beating their best by a little, because
-  the run was short, the death was their own and the restart is one key.
+- **你玩什么：** 迷宫追逐，吃掉每个点同时敌人追捕你（默认）· 一条不断变长的蛇 · 球拍对砖块 · 一支向下俯冲的舰队等你击落 · 一艘在漂移岩石间的飞船 · 吃掉更小的东西来成长。
+- **赌注：** 几条命，然后游戏结束（默认）· 一条命，立即重开 · 不会失败，限时一局计分。
+- **速度：** 每关更快（默认）· 速度随分数上升 · 速度不变，敌人更多。
+- **玩家看到什么：** 一屏，`static`（默认）· 随成长跟随并拉远的视野，`follow2d`。
+- **感受：** 玩家因为一局很短、死亡是自己的失误、重开只需一个键，而感受到再玩一局的吸引力——只要稍微超越自己的最佳成绩。
 
-## Later, never in a one-shot
+## 后续，绝不在一次性构建中
 
-- An online high-score table → needs a server: not built yet
-- Initials on a high-score table → change it after play
-- Each enemy with its own chase rule → change it after play
-- Two players taking turns or together → change it after play
-- A demo that plays itself on the title screen → change it after play
-- Growth through many stages of scale → grow it
-- A daily seeded challenge → change it after play
-- A level editor → not tested yet: ask for it after play and the AI will try it untested
+- 在线高分榜 → 需要服务器：尚未构建
+- 高分榜上的姓名缩写 → 游玩后修改
+- 每个敌人有自己的追逐规则 → 游玩后修改
+- 两名玩家轮流或合作 → 游玩后修改
+- 标题画面上自动演示的 demo → 游玩后修改
+- 跨越多个尺度阶段的成长 → 扩展它
+- 每日种子挑战 → 游玩后修改
+- 关卡编辑器 → 尚未测试：游玩后提出，AI 会尝试但未经测试
 
-## In a mashup
+## 混搭时
 
-The arcade game leads the screen, the score and the lives. A roguelite leads upgrades between
-runs and what carries over. A puzzle half leads the rules of the board. Rhythm leads timing, and
-moves land on the beat. A management half leads money spent between rounds, and the arcade game
-keeps each round short.
+街机游戏主导屏幕、分数和生命。Roguelite 主导局间升级和跨局保留的内容。解谜部分主导棋盘规则。节奏部分主导时机，动作落在节拍上。经营部分主导轮次之间花费的金钱，而街机游戏让每一轮保持简短。

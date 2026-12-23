@@ -1,71 +1,44 @@
-# Chipset: fighting
+# 芯片组：格斗
 
-**Camera:** `static`, one stage that fits the window; `follow2d` for a wider stage, kept on both
-fighters; `fixed` for a 3D fighter seen from the side.
+**相机：** `static`，一个适配窗口的舞台；`follow2d` 用于更宽的舞台，并保持在双方格斗者身上；`fixed` 用于从侧面观看的 3D 格斗。
 
-## Card defaults
+## 卡牌默认值
 
-- **rounds-and-bars**: Mirrored health bars in the top corners with a round timer between them, best
-  of three rounds, then a winner screen. Why: the state of the fight reads at a glance, and a lost
-  round is not a lost match. Break it when: a platform fighter, where damage builds up and a fall
-  off the stage decides.
-- **cpu-rival**: The computer fights at a level picked on the title screen: it reacts after a short,
-  human delay, blocks some of the time and never reads a press before it happens. Why: a rival that
-  can be beaten and still feels like a person. Break it when: the game is for two players only, on
-  one keyboard or two gamepads.
-- **move-list**: The pause screen lists each fighter's moves and keys, and every special also has a
-  one-key shortcut. Why: a new player finds and throws the special in the first round. Break it
-  when: every move is already one key, a party brawler with nothing to look up.
+- **rounds-and-bars**：顶部两角镜像对称的血条，中间是回合计时器，三局两胜，然后是获胜画面。原因：战斗状态一目了然，输掉一回合不等于输掉整场比赛。何时打破：平台格斗游戏，伤害会累积，掉下舞台决定胜负。
+- **cpu-rival**：电脑以标题画面上选定的水平进行战斗：它在短暂的人类反应延迟后作出反应，有时会格挡，并且绝不会提前读取按键。原因：一个可以被击败、却仍然感觉像人的对手。何时打破：游戏仅供两名玩家游玩，共用一块键盘或两个手柄。
+- **move-list**：暂停画面列出每位格斗者的招式和按键，每个必杀技还有一个单键快捷方式。原因：新玩家在第一回合就能找到并放出必杀技。何时打破：每个招式本来就只需一个按键，一个没什么可查的派对乱斗游戏。
 
-## Feel
+## 手感
 
-- **light-and-heavy**: A light attack comes out at once; a heavy winds up, commits you and hits
-  hard; every press shows its pose straight away. Why: the choice between quick and safe or slow and
-  strong is felt in the hands. Break it when: everyone shares one simple attack, a party game for
-  people who never played a fighter.
-- **forgiving-inputs**: A special is a short direction-then-button motion that forgives small slips,
-  and a press made just before a move ends comes out the moment it ends. Why: the move the player
-  meant is the move they get. Break it when: specials are one direction and one key, as in Smash
-  Bros, with no motions to learn.
-- **face-and-block**: Fighters always turn to face each other; holding away blocks with a solid
-  guard sound and a small slide back, and a blocked heavy leaves its user open for a moment. Why:
-  defence is a choice from the first exchange, and a careless heavy costs. Break it when: fighters
-  roam an open arena and dodge instead of facing off.
+- **light-and-heavy**：轻攻击立刻出手；重攻击有蓄力、会让你陷入硬直并造成重创；每次按键都会立刻显示其姿势。原因：在快速安全与缓慢强力之间的选择能在手中感受到。何时打破：所有人都共用一种简单攻击，一个面向从未玩过格斗游戏的人的派对游戏。
+- **forgiving-inputs**：必杀技是一个简短的方向加按键动作，能容忍小失误，而在招式结束前一刻按下的按键会在招式结束的瞬间放出。原因：玩家想出的招就是他们得到的招。何时打破：必杀技只需一个方向和一个按键，就像《任天堂明星大乱斗》那样，没有需要学习的指令动作。
+- **face-and-block**：格斗者总是转身面向对方；按住反方向会格挡，伴随扎实的防御音效和轻微的后滑，而被格挡的重攻击会让使用者短暂露出破绽。原因：从第一次交锋起防御就是一种选择，而草率的重攻击要付出代价。何时打破：格斗者在开放竞技场中游走，用闪避代替对峙。
 
-## Feel variants
+## 手感变体
 
-- **combo**: Fast and combo-heavy: quick walks, short moves, light into heavy into special.
-- **heavy**: Heavy and deliberate: slow, big blows that commit, a few clean hits win a round.
-- **duel**: A duel of counters: a well-timed block turns into a counter and breaks the other's
-  guard.
+- **combo**：快速且连招密集：移动迅速、招式短促，轻攻击接连重攻击再接必杀技。
+- **heavy**：沉重而审慎：缓慢、大幅且会陷入硬直的重击，几次干净命中就能赢下一回合。
+- **duel**：反击的对决：时机恰当的格挡会转化为反击，并击破对方的防御。
 
-## Choices that shape the pitch
+## 塑造卖点的选择
 
-- **Format:** one on one on a flat stage, bars and rounds (default) · a platform fighter where hits
-  build knockback and a fall off the stage loses a life · a weapon duel where a few clean hits win.
-- **Opponent:** the computer (default) · a friend on the same keyboard or a gamepad · a ladder of
-  computer rivals fought in turn.
-- **Fighters:** two who play differently, picked on a select screen (default) · the same fighter on
-  both sides.
-- **What the player sees:** side view in 2D, `static` (default) · 3D from the side, `fixed`,
-  with a sidestep.
-- **Feeling:** the player feels sharp mastery by blocking a heavy and punishing it, because the
-  opening was readable and the counter came out on the press.
+- **形式：** 平坦舞台上一对一，血条与回合（默认）· 平台格斗，命中会累积击退，掉下舞台失去一条命 · 武器对决，几次干净命中即可获胜。
+- **对手：** 电脑（默认）· 同一块键盘或手柄上的朋友 · 依次挑战的电脑对手阶梯。
+- **格斗者：** 两名玩法不同的格斗者，在选择画面中挑选（默认）· 双方使用同一名格斗者。
+- **玩家所见：** 2D 侧视图，`static`（默认）· 从侧面观看的 3D，`fixed`，带有侧移。
+- **感受：** 玩家通过格挡一次重攻击并加以惩罚来感受敏锐的精通，因为破绽清晰可读，而反击在按键时立刻放出。
 
-## Later, never in a one-shot
+## 后续，绝不在一次性构建中
 
-- Online versus with rollback → needs a server: not built yet
-- Ranked ladders and matchmaking
-  → needs a server: not built yet
-- A big roster of fighters → grow it
-- A super meter that fills as you fight → change it after play
-- A training mode with an input display → change it after play
-- Long combos, juggles and cancels → add it as a feature
-- An arcade ladder with a story for each fighter → grow it
+- 带回滚的在线对战 → 需要服务器：尚未构建
+- 排位阶梯与匹配
+  → 需要服务器：尚未构建
+- 庞大的格斗者阵容 → 逐步扩充
+- 随战斗充能的超必杀槽 → 试玩后修改
+- 带输入显示的训练模式 → 试玩后修改
+- 长连招、浮空连击与取消 → 作为功能添加
+- 每位格斗者都有故事的街机阶梯 → 逐步扩充
 
-## In a mashup
+## 在混搭中
 
-Fighting leads the duel: moves, blocking, inputs and rounds. Sports leads scoring and the field, and
-fighting leads command input, recovery and defence, kept the same for both sides. A beat 'em up
-leads the crowd and the stage, and fighting leads a boss duel. An RPG leads progression between
-fights. Rhythm leads timing, and inputs are never delayed to land on the beat.
+格斗主导对决：招式、格挡、输入与回合。体育主导计分与场地，格斗主导指令输入、恢复与防御，双方保持一致。清版动作主导人群与舞台，格斗主导首领对决。RPG 主导战斗之间的成长。节奏主导时机，输入绝不会为了踩上节拍而被延迟。

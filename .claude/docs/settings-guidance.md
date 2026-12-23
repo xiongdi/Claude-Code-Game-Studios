@@ -1,119 +1,93 @@
-# Settings Guidance — which value to recommend, and when
+# 设置指导 — 推荐哪个值，以及何时推荐
 
-The **advisory** layer for project settings. This doc answers two questions no
-other doc does:
+项目设置的**建议**层。本文档回答其他文档都不回答的两个问题：
 
-1. **Which value should a skill recommend** for a given project or user?
-2. **When should a skill proactively suggest changing** a setting already set?
+1. **对于给定的项目或用户，技能应该推荐哪个值**？
+2. **技能应该在何时主动建议更改**一个已经设置好的设置？
 
-## Boundary with its siblings
+## 与同类文档的边界
 
-| Doc | Answers | Nature |
+| 文档 | 回答的问题 | 性质 |
 |---|---|---|
-| `effects-map.md` | What each setting *does* | Descriptive |
-| `config-resolution.md` | How a setting *resolves* (precedence chain) | Mechanical |
-| **`settings-guidance.md`** (this file) | Which value to *recommend*, and *when* | Prescriptive |
+| `effects-map.md` | 每个设置*做什么* | 描述性 |
+| `config-resolution.md` | 设置*如何解析*（优先级链） | 机制性 |
+| **`settings-guidance.md`**（本文件） | 应该*推荐*哪个值，以及*何时*推荐 | 规范性 |
 
-Skills reference this doc **on demand**, only at a "recommend a setting" moment.
-It is **not** a CLAUDE.md import — advisory content must not ride in per-turn
-context.
+技能**按需**引用本文档，仅在"推荐设置"的时刻。它**不是** CLAUDE.md 的导入项——建议性内容不得随每轮上下文一起加载。
 
 ---
 
-## 1. The knob that matters most: `modes.rigor`
+## 1. 最重要的旋钮：`modes.rigor`
 
-Almost every "what settings should I use?" question reduces to one choice:
-`modes.rigor` (`minimal` | `standard` | `full`, default `minimal`). It fronts six
-sub-knobs — `modes.workflow`, `docs.density`, `qa.level`, `modes.story_granularity`,
-`modes.review_mode`, `team.size`. Recommend **rigor**, not the six; let the
-expansion do the rest. The full expansion table is in `effects-map.md § modes.rigor`.
+几乎每个"我该用什么设置？"的问题都可以归结为一个选择：`modes.rigor`（`minimal` | `standard` | `full`，默认 `minimal`）。它统领六个子旋钮——`modes.workflow`、`docs.density`、`qa.level`、`modes.story_granularity`、`modes.review_mode`、`team.size`。推荐 **rigor**，而不是那六个；让展开机制处理其余部分。完整的展开表见 `effects-map.md § modes.rigor`。
 
-`modes.automation` (`collaborative` | `guided` | `autonomous`) is a **separate
-axis** — how often skills stop to confirm — and is *not* fronted by rigor. Pick it
-by working style, not by game type (see § 5).
+`modes.automation`（`collaborative` | `guided` | `autonomous`）是一个**独立的轴**——技能多久停下来确认一次——并且*不*由 rigor 统领。按工作风格来选择它，而不是按游戏类型（见 § 5）。
 
 ---
 
-## 2. Archetype → rigor presets
+## 2. 原型 → rigor 预设
 
-Match the project to an archetype; recommend the paired rigor. These are starting
-points, not verdicts — the user can always override.
+将项目匹配到一个原型；推荐与之配对的 rigor。这些是起点，不是定论——用户始终可以覆盖。
 
-| Archetype | Rigor | Why | Common override |
+| 原型 | Rigor | 原因 | 常见覆盖 |
 |---|---|---|---|
-| Weekend jam / prototype / throwaway | `minimal` | Shipping beats recording; design lives in the maker's head | Bump one deep system: `workflow_overrides.system_overrides: {combat: full}` |
-| Small solo / hobby game (arcade, puzzle, short narrative) | `minimal` → `standard` if it grows | Start light; add rigor when scope proves real | — |
-| Focused commercial indie (platformer, roguelike, tactics, deckbuilder) | `standard` | One well-understood loop; enough design to build correctly | "Comprehensive but compact": `rigor: full` + `docs.density: terse` |
-| Systems-heavy / long-haul (open-world RPG, colony sim, immersive sim, 4X, survival) | `full` | Many interacting systems; a design mistake costs weeks | Solo dev: keep `full` on disk, set `review_mode: solo` locally |
-| Live-service / competitive multiplayer | `full` + domain emphasis | Full pipeline *plus* netcode/security/live-ops | Raise `qa.level` / `testing.strict.*` for the online-critical types |
+| 周末即兴创作 / 原型 / 一次性项目 | `minimal` | 交付胜过记录；设计存在于制作者的脑中 | 提升一个深度系统：`workflow_overrides.system_overrides: {combat: full}` |
+| 小型单人 / 业余游戏（街机、解谜、短篇叙事） | `minimal` → 若规模扩大则 `standard` | 从轻量开始；当规模被证明是真实的时再增加 rigor | — |
+| 专注的商业独立游戏（平台跳跃、roguelike、战棋、卡牌构筑） | `standard` | 一个被充分理解的循环；足够的设计以正确构建 | "全面但紧凑"：`rigor: full` + `docs.density: terse` |
+| 系统繁重 / 长线项目（开放世界 RPG、殖民地模拟、沉浸式模拟、4X、生存） | `full` | 许多相互作用的系统；一个设计错误会耗费数周 | 单人开发者：在磁盘上保持 `full`，本地设置 `review_mode: solo` |
+| 在线服务 / 竞技多人游戏 | `full` + 领域侧重 | 完整流程*加上*网络代码/安全/在线运营 | 为在线关键类型提高 `qa.level` / `testing.strict.*` |
 
-**The model:** the table picks a baseline; overrides handle the diagonal. Most real
-projects are one baseline plus one or two deliberate exceptions.
+**模型：** 表格选定一个基线；覆盖处理对角线情况。大多数真实项目是一个基线加上一两个刻意的例外。
 
 ---
 
-## 3. Seeding rigor from a described concept
+## 3. 根据描述的概念播种 rigor
 
-When the user has described their game (e.g. `/start` Phase 2 free text), map it to
-an archetype and **pre-select** the recommendation rather than asking cold. Signals:
+当用户描述了他们的游戏（例如 `/start` 阶段 2 的自由文本），将其映射到一个原型并**预选**推荐值，而不是冷冰冰地询问。信号：
 
-| Concept mentions… | Lean toward |
+| 概念提及… | 倾向于 |
 |---|---|
-| open-world, RPG, sim, sandbox, faction, crafting, economy, MMO, multiplayer, "systems" | `full` |
-| jam, weekend, prototype, "first game", small, "just trying", experiment | `minimal` |
-| "release", "commercial", "on Steam", a single clear core loop | `standard` |
-| *ambiguous / nothing above* | `minimal` (the documented default) |
+| 开放世界、RPG、模拟、沙盒、派系、制作、经济、MMO、多人、"系统" | `full` |
+| 即兴创作、周末、原型、"第一个游戏"、小型、"只是试试"、实验 | `minimal` |
+| "发布"、"商业"、"上 Steam"、一个清晰的核心循环 | `standard` |
+| *模糊 / 以上皆无* | `minimal`（文档化的默认值） |
 
-**Rules:** these are heuristics, never locks. Always confirm the pre-selection with
-the user in their own terms ("Sounds like a big systems game — I'd suggest `full`
-rigor; want that?"). If the user has **no concept yet** (exploring), do not seed
-`full` — default `minimal`, and revisit once a concept exists.
+**规则：** 这些是启发式规则，绝不是锁定。始终用用户自己的话确认预选（"听起来像是一个大型系统游戏——我会建议 `full` rigor；要这样吗？"）。如果用户**还没有概念**（在探索中），不要播种 `full`——默认 `minimal`，一旦有了概念再重新审视。
 
-"No concept yet" means **no signal**, not a particular onboarding path. A rough
-one-line hint is still a description: if it trips the signals above, seed from the
-signal. Only fall back to `minimal`-for-exploring when the user has given you
-nothing to map. (`/start` Phase 4 applies the same rule when it infers rigor for its
-Path A/B branch.)
+"还没有概念"意味着**没有信号**，而不是某个特定的入门路径。粗略的一行提示仍然是一种描述：如果它触发了上述信号，就根据信号播种。只有当用户没有给你任何可映射的内容时，才回退到探索用的 `minimal`。（`/start` 阶段 4 在为其路径 A/B 分支推断 rigor 时应用同样的规则。）
 
 ---
 
-## 4. When to recommend a *change* (adaptive triggers)
+## 4. 何时推荐*更改*（自适应触发器）
 
-Bidirectional and **threshold-based**. Fire only on a threshold *crossing*, never
-every session — that is what keeps this from becoming the nagging the `automation`
-modes exist to eliminate.
+双向且**基于阈值**。仅在阈值*跨越*时触发，绝不在每次会话都触发——这正是防止它变成 `automation` 模式旨在消除的唠叨的原因。
 
-| Trigger (crossing) | Direction | Detectable signal | Suggested action |
+| 触发器（跨越） | 方向 | 可检测信号 | 建议操作 |
 |---|---|---|---|
-| Project grew past its band | ↑ raise | System-GDD count crosses ~9, or the code root (`src/`, `Assets/` or `Source/`) crosses the Production threshold, while rigor is `minimal` | "You're at N systems on `rigor: minimal` — most projects this size run `standard`. Revisit? → `/project-settings`" |
-| Stage advanced into Production | ↑ raise | `/gate-check` PASS into Production while rigor is `minimal` | Same, offered once at the gate |
-| User sounds overwhelmed by process | ↓ lower | Phrases like "too many steps", "so much documentation", "overwhelmed" — *and* rigor is not already `minimal` | "If the required-doc list feels heavy, a lower rigor trims it → `/project-settings modes.rigor=standard`" |
-| Chosen rigor mismatches described scope | flag once | Onboarding pick contradicts the Phase-2 description | State it in one sentence, offer `/project-settings`, do not re-ask |
+| 项目增长超出其区间 | ↑ 提高 | 系统 GDD 数量跨越约 9，或代码根目录（`src/`、`Assets/` 或 `Source/`）跨越 Production 阈值，而 rigor 为 `minimal` | "你在 `rigor: minimal` 上有 N 个系统——大多数这个规模的项目运行 `standard`。重新考虑？→ `/project-settings`" |
+| 阶段推进到 Production | ↑ 提高 | `/gate-check` 通过进入 Production，而 rigor 为 `minimal` | 同上，在关卡处提供一次 |
+| 用户听起来被流程压垮 | ↓ 降低 | 诸如"步骤太多"、"文档太多"、"不堪重负"之类的短语——*并且* rigor 尚未是 `minimal` | "如果必需文档列表感觉沉重，较低的 rigor 会精简它 → `/project-settings modes.rigor=standard`" |
+| 所选 rigor 与描述的范围不匹配 | 标记一次 | 入门选择与阶段 2 的描述相矛盾 | 用一句话说明，提供 `/project-settings`，不要再次询问 |
 
-**Frequency guard:** the crossing *is* the gate. Because the hosts (`/gate-check` on
-PASS, `/next-step` on request) are themselves infrequent, no persistent "already nudged"
-state is needed — but never emit the same suggestion twice in one session.
+**频率防护：** 跨越*就是*关卡。由于宿主（`/gate-check` 在通过时、`/next-step` 在请求时）本身就不频繁，不需要持久的"已提醒过"状态——但绝不在一次会话中发出相同的建议两次。
 
 ---
 
-## 5. Which skills reference this doc, and when
+## 5. 哪些技能引用本文档，以及何时引用
 
-| Skill | Moment | Sections used |
+| 技能 | 时刻 | 使用的章节 |
 |---|---|---|
-| `/start` | Phase 4 — inferring rigor for the card | § 2 (presets), § 3 (seed from concept) |
-| `/next-step` | escalation footer when the user sounds overwhelmed, or the project has outgrown its tier | § 4 (lower and raise triggers) |
-| `/gate-check` | on PASS into a new stage | § 4 (raise trigger) |
-| `/project-settings` | view output — further reading | § 2 (choosing a value) |
+| `/start` | 阶段 4——为卡片推断 rigor | § 2（预设）、§ 3（从概念播种） |
+| `/next-step` | 当用户听起来被压垮，或项目已超出其层级时的升级页脚 | § 4（降低和提高触发器） |
+| `/gate-check` | 通过进入新阶段时 | § 4（提高触发器） |
+| `/project-settings` | 查看输出——延伸阅读 | § 2（选择一个值） |
 
-These skills each carry a **one-line pointer** to this doc.
+这些技能各自携带一个指向本文档的**一行指针**。
 
 ---
 
-## 6. How to phrase a recommendation
+## 6. 如何表述推荐
 
-- **Recommend, don't dictate.** State the suggestion and the reason in one line;
-  the user decides. (`collaborative`/`guided` require this; even `autonomous`
-  treats a rigor change as a `schema_changes` decision and asks.)
-- **Always route to `/project-settings`** — never edit `project.yaml` as a side effect of a
-  recommendation.
-- **One line, then stop.** A nudge is a nudge, not a lecture.
+- **推荐，不要命令。** 用一行说明建议和原因；由用户决定。（`collaborative`/`guided` 要求如此；即使是 `autonomous` 也将 rigor 更改视为 `schema_changes` 决策并询问。）
+- **始终路由到 `/project-settings`**——绝不要作为推荐的副作用编辑 `project.yaml`。
+- **一行，然后停止。** 提醒就是提醒，不是说教。

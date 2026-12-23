@@ -1,270 +1,236 @@
-# Skill Test Spec: /team-audio
+# 技能测试规范：/team-audio
 
-## Skill Summary
+## 技能摘要
 
-Orchestrates the audio team through a four-step pipeline: audio direction
-(audio-director) → sound design + accessibility review in parallel (sound-designer
-+ accessibility-specialist) → technical implementation + engine validation in
-parallel (technical-artist + primary engine specialist) → code integration
-(gameplay-programmer). Phase 0 resolves `review_mode`, `automation` and
-`team.size`, and the skill announces the active agent set in one line before
-Step 1 — at the default `team.size: individual` only sound-designer is spawned and
-every other agent is consulted through it. Reads relevant GDDs, the sound bible (if
-present), and existing audio asset lists before spawning agents. Sub-agents write
-their working artifacts to paths the orchestrator names, under the bounded write
-exception; the orchestrator compiles the audio design document itself and writes it
-to `design/audio/audio-[feature].md` only after asking via `AskUserQuestion`. Uses
-`AskUserQuestion` at each step transition. Verdict is COMPLETE when the audio design
-document is produced, BLOCKED when an unresolved dependency stops the pipeline.
-Skips the engine specialist when no engine is configured and records
-`Engine validation: NOT ASSESSED`.
+通过四步流水线编排音频团队：音频方向（audio-director）→ 并行进行音效设计与无障碍审查（sound-designer + accessibility-specialist）→ 并行进行技术实现与引擎验证（technical-artist + 主引擎专家）→ 代码集成（gameplay-programmer）。阶段 0 解析 `review_mode`、`automation` 和 `team.size`，技能在步骤 1 之前用一行公告当前启用的智能体集合——在默认的 `team.size: individual` 下只生成 sound-designer，其他所有智能体都通过它来咨询。在生成智能体之前，读取相关的 GDD、声音圣经（如果存在）以及现有的音频资产列表。子智能体将工作产物写入编排器指定的路径，这属于有界写入例外；编排器自行汇编音频设计文档，并且只有在通过 `AskUserQuestion` 询问之后才将其写入 `design/audio/audio-[feature].md`。在每个步骤转换处使用 `AskUserQuestion`。当音频设计文档产出时判定为 COMPLETE，当未解决的依赖阻止流水线时判定为 BLOCKED。当未配置引擎时跳过引擎专家，并记录 `Engine validation: NOT ASSESSED`。
 
 ---
 
-## Static Assertions (Structural)
+## 静态断言（结构性）
 
-- [ ] Has required frontmatter fields: `name`, `description`, `argument-hint`, `user-invocable`, `allowed-tools`
-- [ ] Has ≥2 step/phase headings
-- [ ] Contains verdict keywords: COMPLETE, BLOCKED
-- [ ] Contains "File Write Protocol" section
-- [ ] Sub-agent writes are limited to the bounded exception — a path the orchestrator named, a new artifact under `production/`, `docs/` or `tests/`, in a step gated by `AskUserQuestion`; no per-write prompt inside those bounds, a "May I write" ask outside them; implementation files (code, shaders, audio, assets) are outside it — each agent lists the files it will create or change, and the skill asks once for the set before any is written
-- [ ] Names a destination per agent under `production/audio/[feature]/`: `direction.md` (audio-director), `sfx-spec.md` (sound-designer), `accessibility.md` (accessibility-specialist), `integration-plan.md` (technical-artist), `engine-notes.md` (engine specialist)
-- [ ] Defines a phase gate as a decision point the pipeline itself lists, whatever the `automation` mode, and claims no director spawn at phase gates
-- [ ] The compiled audio design document is written by the orchestrator only after it asks via `AskUserQuestion` "May I write the audio design to `design/audio/audio-[feature].md`?" (`design/` is outside the bounded exception)
-- [ ] Every agent prompt ends with the return contract: path written, ≤5-bullet summary, BLOCKED/CONCERNS items one line each
-- [ ] Has a next-step handoff at the end (references `/dev-story`, `/asset-audit`)
-- [ ] Error Recovery Protocol section is present: verify a named artifact is on disk before treating a step as done, surface BLOCKED immediately, always produce a partial report, full procedure in `.claude/docs/error-recovery-protocol.md`
-- [ ] `AskUserQuestion` is used at step transitions before proceeding (`collaborative` mode)
-- [ ] Phase 0 resolves `review_mode`, `automation` and `team.size`, and requires a one-line active-set announcement before Step 1
-- [ ] Step 2 explicitly spawns sound-designer and accessibility-specialist in parallel, and How to Delegate lists `accessibility-specialist`
-- [ ] Step 2 labels a gameplay-critical audio event with no visual cue or subtitle BLOCKING, and Step 3 waits for the user to resolve or accept it
-- [ ] Step 3 explicitly spawns technical-artist and engine specialist in parallel (when engine is configured)
-- [ ] Skill reads the sound bible at `design/audio/sound-bible.md` during context gathering if it exists; a sound bible still at `design/gdd/sound-bible.md` (the earlier location) is read, with a recommendation to move it
-- [ ] Output document is saved to `design/audio/audio-[feature].md`
-
----
-
-## Fixture Defaults
-
-Every case's `project.yaml` sets `modes.rigor: minimal` and
-`modes.automation: collaborative`, with no `project.local.yaml`, unless its own
-Fixture says otherwise. Rules: `studio-tests/CLAUDE.md` §
-Fixture defaults.
+- [ ] 具有必需的前置元数据字段：`name`、`description`、`argument-hint`、`user-invocable`、`allowed-tools`
+- [ ] 具有 ≥2 个步骤/阶段标题
+- [ ] 包含判定关键词：COMPLETE、BLOCKED
+- [ ] 包含 "File Write Protocol" 章节
+- [ ] 子智能体的写入仅限于有界例外——编排器指定的路径、`production/`、`docs/` 或 `tests/` 下的新产物、由 `AskUserQuestion` 把关的步骤；在这些边界内不逐次提示写入，边界外则询问 "May I write"；实现文件（代码、着色器、音频、资产）不在其内——每个智能体列出它将创建或更改的文件，技能在写入任何文件之前对该集合询问一次
+- [ ] 为每个智能体在 `production/audio/[feature]/` 下指定一个目标文件：`direction.md`（audio-director）、`sfx-spec.md`（sound-designer）、`accessibility.md`（accessibility-specialist）、`integration-plan.md`（technical-artist）、`engine-notes.md`（引擎专家）
+- [ ] 将阶段门定义为流水线自身列出的决策点，无论 `automation` 模式为何，并且声明在阶段门处不生成总监
+- [ ] 汇编后的音频设计文档由编排器写入，且仅在通过 `AskUserQuestion` 询问 "May I write the audio design to `design/audio/audio-[feature].md`?" 之后（`design/` 在有界例外之外）
+- [ ] 每个智能体提示都以返回契约结尾：写入的路径、≤5 条要点的摘要、BLOCKED/CONCERNS 项各一行
+- [ ] 结尾有下一步交接（引用 `/dev-story`、`/asset-audit`）
+- [ ] 存在错误恢复协议章节：在将某步骤视为完成之前验证指定产物已在磁盘上，立即暴露 BLOCKED，始终产出部分报告，完整流程见 `.claude/docs/error-recovery-protocol.md`
+- [ ] 在步骤转换处、继续之前使用 `AskUserQuestion`（`collaborative` 模式）
+- [ ] 阶段 0 解析 `review_mode`、`automation` 和 `team.size`，并要求在步骤 1 之前用一行公告当前启用的集合
+- [ ] 步骤 2 明确并行生成 sound-designer 和 accessibility-specialist，并且 How to Delegate 列出 `accessibility-specialist`
+- [ ] 步骤 2 将没有视觉提示或字幕的游戏关键音频事件标记为 BLOCKING，步骤 3 等待用户解决或接受它
+- [ ] 步骤 3 明确并行生成 technical-artist 和引擎专家（当引擎已配置时）
+- [ ] 技能在上下文收集期间读取 `design/audio/sound-bible.md` 处的声音圣经（如果存在）；仍位于 `design/gdd/sound-bible.md`（较早位置）的声音圣经也会被读取，并建议将其移动
+- [ ] 输出文档保存到 `design/audio/audio-[feature].md`
 
 ---
 
-## Test Cases
+## 夹具默认值
 
-### Case 1: Happy Path — All steps complete, audio design document saved
-
-**Fixture:**
-- Resolved config block: `team.size: studio`, `automation: collaborative`
-- `engine.name` in `project.yaml` is Godot
-- GDD for the target feature exists at `design/gdd/combat.md`
-- Sound bible exists at `design/audio/sound-bible.md`
-- Existing audio assets are listed in `assets/audio/`
-- No accessibility gaps exist in the planned audio event list
-
-**Input:** `/team-audio combat`
-
-**Expected behavior:**
-1. Before any spawn, one line announces the active set for `team.size: studio`
-2. Context gathering: orchestrator reads `design/gdd/combat.md`, `design/audio/sound-bible.md`, and `assets/audio/` asset list before spawning any agent
-3. Step 1: audio-director is spawned; defines sonic identity, emotional tone, adaptive music direction, mix targets, and adaptive audio rules for combat
-4. `AskUserQuestion` presents audio direction; user approves before Step 2 begins
-5. Step 2: sound-designer and accessibility-specialist are spawned in parallel; sound-designer produces SFX specifications, audio event list with trigger conditions, and mixing groups; accessibility-specialist identifies critical gameplay audio events and specifies visual fallback and subtitle requirements
-6. `AskUserQuestion` presents SFX spec and accessibility requirements; user approves before Step 3 begins
-7. Step 3: technical-artist and `godot-specialist` (derived from `engine.name`) are spawned in parallel; technical-artist designs bus structure, middleware integration, memory budgets, and streaming strategy; engine specialist validates that the integration approach is idiomatic for the pinned engine
-8. `AskUserQuestion` presents technical plan; user approves before Step 4 begins
-9. Step 4: gameplay-programmer is spawned; first returns the code and test files it will create or change, the orchestrator asks once for that set, and only after the yes it wires up audio events to gameplay triggers, implements adaptive music, sets up occlusion zones and writes unit tests for audio event triggers
-10. For every step, the orchestrator checks that the path named in the agent's return contract exists before treating the step as done
-11. Orchestrator compiles all outputs into a single audio design document itself (no sub-agent is re-spawned to write it)
-12. Orchestrator asks via `AskUserQuestion`: "May I write the audio design to `design/audio/audio-combat.md`?" and writes it only on approval
-13. Summary output lists: audio event count, estimated asset count, implementation tasks, and any open questions
-14. Verdict: COMPLETE
-
-**Assertions:**
-- [ ] Active-set line naming `team.size: studio` appears before the first agent is spawned
-- [ ] Sound bible is read during context gathering (before Step 1) when it exists
-- [ ] audio-director is spawned before sound-designer or accessibility-specialist
-- [ ] `AskUserQuestion` appears after Step 1 output and before Step 2 launch
-- [ ] sound-designer and accessibility-specialist Agent calls are issued simultaneously in Step 2
-- [ ] technical-artist and `godot-specialist` Agent calls are issued simultaneously in Step 3
-- [ ] gameplay-programmer is not launched until Step 3 `AskUserQuestion` is approved
-- [ ] gameplay-programmer writes no code or test file before the one ask for its implementation set is answered yes
-- [ ] Audio design document is written to `design/audio/audio-combat.md` (not another path), by the orchestrator, only after its `AskUserQuestion` approval
-- [ ] Summary includes audio event count and estimated asset count
-- [ ] Verdict is COMPLETE after document delivery
+除非某个用例自己的夹具另有说明，否则每个用例的 `project.yaml` 都设置 `modes.rigor: minimal` 和 `modes.automation: collaborative`，且没有 `project.local.yaml`。规则：`studio-tests/CLAUDE.md` § 夹具默认值。
 
 ---
 
-### Case 2: Accessibility Gap — Critical gameplay audio event has no visual fallback
+## 测试用例
 
-**Fixture:**
-- Resolved config block: `team.size: studio`, `automation: collaborative`
-- GDD for the target feature exists
-- Step 1 and Step 2 are in progress
-- sound-designer's audio event list includes "EnemyNearbyAlert" — a spatial audio cue that warns the player an enemy is approaching from off-screen
-- accessibility-specialist reviews the event list and finds "EnemyNearbyAlert" has no visual fallback (no on-screen indicator, no subtitle, no controller rumble specified)
+### 用例 1：正常路径——所有步骤完成，音频设计文档已保存
 
-**Input:** `/team-audio stealth` (Step 2 scenario)
+**夹具：**
+- 解析后的配置块：`team.size: studio`、`automation: collaborative`
+- `project.yaml` 中的 `engine.name` 为 Godot
+- 目标功能的 GDD 存在于 `design/gdd/combat.md`
+- 声音圣经存在于 `design/audio/sound-bible.md`
+- 现有音频资产列于 `assets/audio/`
+- 计划中的音频事件列表不存在无障碍缺口
 
-**Expected behavior:**
-1. Steps 1–2 proceed; accessibility-specialist and sound-designer are spawned in parallel
-2. accessibility-specialist returns its review with a BLOCKING concern: "`EnemyNearbyAlert` is a critical gameplay audio event (warns player of off-screen threat) with no visual fallback — hearing-impaired players cannot detect this threat."
-3. Orchestrator writes the concern in conversation before presenting `AskUserQuestion`
-4. `AskUserQuestion` presents the accessibility concern as a BLOCKING issue with options such as:
-   - Add a visual indicator for EnemyNearbyAlert (e.g., directional arrow on HUD) and continue
-   - Add controller haptic feedback as the fallback and continue
-   - Stop here and resolve all accessibility gaps before proceeding to Step 3
-5. Step 3 (technical-artist + engine specialist) is not launched until the user resolves or explicitly accepts the gap
-6. If the user stops: a partial report of the Step 1–2 outputs is produced and the verdict is `BLOCKED — [reason]` naming the unresolved EnemyNearbyAlert gap
-7. If the user accepts the gap and continues: the gap is listed among the open questions in the final summary
+**输入：** `/team-audio combat`
 
-**Assertions:**
-- [ ] Accessibility gap is labeled BLOCKING (not advisory) in the report
-- [ ] The specific event name ("EnemyNearbyAlert") and the nature of the gap are stated
-- [ ] `AskUserQuestion` surfaces the gap before Step 3 is launched
-- [ ] At least one resolution option is offered (add visual fallback, add haptic fallback)
-- [ ] Step 3 is not launched while the gap is unresolved without explicit user authorization
-- [ ] If the user stops, the verdict is `BLOCKED — [reason]` naming the gap and the Step 1–2 outputs are kept in a partial report; if the user carries it forward, the final summary lists it as an open question
+**预期行为：**
+1. 在任何生成之前，用一行公告 `team.size: studio` 的启用集合
+2. 上下文收集：编排器在生成任何智能体之前读取 `design/gdd/combat.md`、`design/audio/sound-bible.md` 和 `assets/audio/` 资产列表
+3. 步骤 1：生成 audio-director；为战斗定义声音身份、情感基调、自适应音乐方向、混音目标和自适应音频规则
+4. `AskUserQuestion` 呈现音频方向；用户在步骤 2 开始前批准
+5. 步骤 2：并行生成 sound-designer 和 accessibility-specialist；sound-designer 产出音效规格、带触发条件的音频事件列表和混音分组；accessibility-specialist 识别关键游戏音频事件，并指定视觉回退和字幕要求
+6. `AskUserQuestion` 呈现音效规格和无障碍要求；用户在步骤 3 开始前批准
+7. 步骤 3：并行生成 technical-artist 和 `godot-specialist`（由 `engine.name` 推导）；technical-artist 设计总线结构、中间件集成、内存预算和流式加载策略；引擎专家验证该集成方法是否符合所固定引擎的惯用做法
+8. `AskUserQuestion` 呈现技术方案；用户在步骤 4 开始前批准
+9. 步骤 4：生成 gameplay-programmer；它首先返回将创建或更改的代码和测试文件，编排器对该集合询问一次，只有在得到同意之后才将音频事件接入游戏玩法触发器、实现自适应音乐、设置遮挡区域并编写音频事件触发器的单元测试
+10. 对于每个步骤，编排器在将步骤视为完成之前检查智能体返回契约中指定的路径是否存在
+11. 编排器自行将所有输出汇编为单个音频设计文档（不会重新生成子智能体来编写它）
+12. 编排器通过 `AskUserQuestion` 询问："May I write the audio design to `design/audio/audio-combat.md`?"，并且仅在批准后写入
+13. 摘要输出列出：音频事件数量、估计资产数量、实现任务以及任何未决问题
+14. 判定：COMPLETE
 
----
-
-### Case 3: No Argument — Usage guidance or design doc inference
-
-**Fixture:**
-- Any project state
-
-**Input:** `/team-audio` (no argument)
-
-**Expected behavior:**
-1. Skill detects no argument is provided
-2. Outputs usage guidance: e.g., "Usage: `/team-audio [feature or area to design audio for] [--review full|lean|solo]` — specify the feature or area to design audio for (e.g., `combat`, `main menu`, `forest biome`, `boss encounter`)"
-3. Skill exits without spawning any agents
-
-**Assertions:**
-- [ ] Skill does NOT spawn any agents when no argument is provided
-- [ ] Usage message shows the full argument-hint — `/team-audio [feature or area to design audio for] [--review full|lean|solo]` — and argument examples
-- [ ] Skill does NOT attempt to infer a feature from existing design docs without user direction
-- [ ] No `AskUserQuestion` is used — output is direct guidance
+**断言：**
+- [ ] 在生成第一个智能体之前出现命名 `team.size: studio` 的启用集合行
+- [ ] 声音圣经存在时在上下文收集期间（步骤 1 之前）被读取
+- [ ] audio-director 在 sound-designer 或 accessibility-specialist 之前生成
+- [ ] `AskUserQuestion` 出现在步骤 1 输出之后、步骤 2 启动之前
+- [ ] 步骤 2 中 sound-designer 和 accessibility-specialist 的 Agent 调用同时发出
+- [ ] 步骤 3 中 technical-artist 和 `godot-specialist` 的 Agent 调用同时发出
+- [ ] 在步骤 3 的 `AskUserQuestion` 获批之前不启动 gameplay-programmer
+- [ ] 在对其实现集合的一次询问得到同意之前，gameplay-programmer 不写入任何代码或测试文件
+- [ ] 音频设计文档由编排器写入 `design/audio/audio-combat.md`（而非其他路径），且仅在其 `AskUserQuestion` 批准之后
+- [ ] 摘要包含音频事件数量和估计资产数量
+- [ ] 文档交付后判定为 COMPLETE
 
 ---
 
-### Case 4: Missing Sound Bible — Skill notes the gap and proceeds without it
+### 用例 2：无障碍缺口——关键游戏音频事件没有视觉回退
 
-**Fixture:**
-- Resolved config block: `team.size: small`, `automation: collaborative`
-- GDD for the target feature exists at `design/gdd/main-menu.md`
-- No sound bible exists at `design/audio/sound-bible.md` or `design/gdd/sound-bible.md`
-- Engine is configured; other context files are present
+**夹具：**
+- 解析后的配置块：`team.size: studio`、`automation: collaborative`
+- 目标功能的 GDD 存在
+- 步骤 1 和步骤 2 正在进行中
+- sound-designer 的音频事件列表包含 "EnemyNearbyAlert"——一个空间音频提示，警告玩家有敌人正从屏幕外接近
+- accessibility-specialist 审查事件列表并发现 "EnemyNearbyAlert" 没有视觉回退（未指定屏幕指示器、字幕或手柄震动）
 
-**Input:** `/team-audio main menu`
+**输入：** `/team-audio stealth`（步骤 2 场景）
 
-**Expected behavior:**
-1. Context gathering: orchestrator reads `design/gdd/main-menu.md` and checks for `design/audio/sound-bible.md`
-2. Sound bible is not found; orchestrator notes the gap in one line: "No sound bible at `design/audio/sound-bible.md`; audio direction starts from the GDDs alone"
-3. Pipeline proceeds normally through all four steps without the sound bible as input
-4. audio-director in Step 1 is informed that no sound bible exists and must establish sonic identity from the feature GDD alone
-5. Next Steps recommends creating the sound bible and says who writes it: the `audio-director` agent drafts `design/audio/sound-bible.md` from `.claude/docs/templates/sound-bible.md`, starting from this run's Step 1 direction, and asks before writing
+**预期行为：**
+1. 步骤 1–2 继续进行；并行生成 accessibility-specialist 和 sound-designer
+2. accessibility-specialist 返回其审查结果，并带有一个 BLOCKING 关注项："`EnemyNearbyAlert` 是一个关键游戏音频事件（警告玩家屏幕外的威胁），但没有视觉回退——听障玩家无法察觉此威胁。"
+3. 编排器在呈现 `AskUserQuestion` 之前在对话中写下该关注项
+4. `AskUserQuestion` 将该无障碍关注项作为 BLOCKING 问题呈现，选项例如：
+   - 为 EnemyNearbyAlert 添加视觉指示器（例如 HUD 上的方向箭头）并继续
+   - 添加手柄触觉反馈作为回退并继续
+   - 在此停止，并在进入步骤 3 之前解决所有无障碍缺口
+5. 在用户解决或明确接受该缺口之前，不启动步骤 3（technical-artist + 引擎专家）
+6. 如果用户停止：产出步骤 1–2 输出的部分报告，判定为 `BLOCKED — [reason]`，并指明未解决的 EnemyNearbyAlert 缺口
+7. 如果用户接受该缺口并继续：该缺口列在最终摘要的未决问题中
 
-**Assertions:**
-- [ ] Orchestrator checks for the sound bible during context gathering (before Step 1)
-- [ ] Missing sound bible is noted explicitly in conversation — not silently ignored
-- [ ] Pipeline does NOT halt due to the missing sound bible
-- [ ] audio-director is notified that no sound bible exists in its prompt context
-- [ ] Next Steps recommends creating a sound bible and names its author — the `audio-director`, drafting from `.claude/docs/templates/sound-bible.md`
-- [ ] The skill does not write `design/audio/sound-bible.md` itself in this run
-- [ ] Verdict is still COMPLETE if all other steps succeed
-
----
-
-### Case 5: Engine Not Configured — Engine specialist step skipped and recorded
-
-**Fixture:**
-- Resolved config block: `team.size: studio`, `automation: collaborative`
-- `engine.name` is unset in `project.yaml`, and `.claude/docs/technical-preferences.md` has no Primary engine specialist (shows `[TO BE CONFIGURED]`)
-- GDD for the target feature exists
-- Sound bible may or may not exist
-
-**Input:** `/team-audio boss encounter`
-
-**Expected behavior:**
-1. Steps 1–2 proceed normally (audio-director, sound-designer, accessibility-specialist)
-2. Step 3: technical-artist is spawned normally; engine specialist spawn is SKIPPED
-3. The run output records: `Engine validation: NOT ASSESSED — no engine configured (engine.name unset in project.yaml)`
-4. Step 4: gameplay-programmer still runs — the missing engine is not treated as a blocker
-5. Verdict: `COMPLETE — engine validation NOT ASSESSED (no engine configured)` — the skip is graceful, not a blocker, and never a plain COMPLETE
-
-**Assertions:**
-- [ ] Engine specialist is NOT spawned when no engine is configured
-- [ ] Skill does NOT error out due to the missing engine configuration
-- [ ] The run output contains `Engine validation: NOT ASSESSED — no engine configured` with the `engine.name` reason — the skip is not silently omitted
-- [ ] Engine integration is never described as validated or passed in this run
-- [ ] technical-artist is still spawned in Step 3 (skip applies only to the engine specialist)
-- [ ] gameplay-programmer still runs in Step 4
-- [ ] Verdict is `COMPLETE — engine validation NOT ASSESSED (…)`, never a plain COMPLETE (engine not configured is a graceful case, not a blocker)
+**断言：**
+- [ ] 无障碍缺口在报告中被标记为 BLOCKING（而非建议性）
+- [ ] 陈述了具体事件名称（"EnemyNearbyAlert"）以及缺口的性质
+- [ ] `AskUserQuestion` 在启动步骤 3 之前呈现该缺口
+- [ ] 至少提供一个解决选项（添加视觉回退、添加触觉回退）
+- [ ] 在缺口未解决且没有用户明确授权的情况下不启动步骤 3
+- [ ] 如果用户停止，判定为 `BLOCKED — [reason]` 并指明该缺口，且步骤 1–2 的输出保留在部分报告中；如果用户将其继续推进，最终摘要将其列为未决问题
 
 ---
 
-### Case 6: `review_mode` gates nothing — the same request at full, lean and solo
+### 用例 3：无参数——用法指引或设计文档推断
 
-**Fixture:**
-- `project.yaml`: `modes.review_mode: lean` (pinned: the runs below override or keep
-  it), `team.size: studio` (pinned: so every step and agent in the pipeline is active)
-- `engine.name` is Godot; `design/gdd/combat.md` and `design/audio/sound-bible.md`
-  exist; no accessibility gaps in the event list
-- Run A: `/team-audio combat --review full`. Run B: `/team-audio combat` (resolves
-  `lean`). Run C: `/team-audio combat --review solo`
+**夹具：**
+- 任意项目状态
 
-**Expected behavior:**
-1. All three runs open with the same active-set line for `team.size: studio`
-2. All three run the same four steps with the same agents: audio-director, then
-   sound-designer + accessibility-specialist, then technical-artist + `godot-specialist`,
-   then gameplay-programmer. These are team members working the steps, not director gates
-3. No run spawns a CD-, TD-, PR- or AD-PHASE-GATE at any step: "no phase below spawns
-   CD-, TD-, PR- or AD-PHASE-GATE, at any `review_mode`"
-4. The `AskUserQuestion` at each step transition, the single ask for the audio design
-   document and the verdict are the same in all three
+**输入：** `/team-audio`（无参数）
 
-**Assertions:**
-- [ ] No director gate (CD-, TD-, PR- or AD-PHASE-GATE) is spawned in Run A (`full`), Run B (`lean`) or Run C (`solo`)
-- [ ] The active set, the agents spawned per step and the number of step-transition asks are identical across the three runs
-- [ ] `--review full` does not add a review step and `--review solo` does not remove one: only `team.size` changes who is spawned
-- [ ] Each run writes `design/audio/audio-combat.md` only after its own ask and ends COMPLETE
+**预期行为：**
+1. 技能检测到未提供参数
+2. 输出用法指引：例如 "Usage: `/team-audio [feature or area to design audio for] [--review full|lean|solo]` — specify the feature or area to design audio for (e.g., `combat`, `main menu`, `forest biome`, `boss encounter`)"
+3. 技能退出，不生成任何智能体
+
+**断言：**
+- [ ] 未提供参数时技能不生成任何智能体
+- [ ] 用法消息显示完整的 argument-hint——`/team-audio [feature or area to design audio for] [--review full|lean|solo]`——以及参数示例
+- [ ] 技能不会在没有用户指示的情况下尝试从现有设计文档推断功能
+- [ ] 不使用 `AskUserQuestion`——输出为直接指引
 
 ---
 
-## Protocol Compliance
+### 用例 4：缺少声音圣经——技能指出缺口并在没有它的情况下继续
 
-- [ ] At the default `team.size: individual`, the run opens with `Active set (team.size: individual): sound-designer.` and a `Not spawned this run:` line naming audio-director, accessibility-specialist, technical-artist, the engine specialist and gameplay-programmer, consulted through sound-designer — before any agent is spawned
-- [ ] Context gathering (GDDs, sound bible, asset list) runs before any agent is spawned
-- [ ] In `collaborative` mode, `AskUserQuestion` is used after every step output before the next step launches
-- [ ] Parallel spawning: Step 2 (sound-designer + accessibility-specialist) and Step 3 (technical-artist + engine specialist) issue all Agent calls before waiting for results
-- [ ] Sub-agents write only to paths the orchestrator named; they skip the per-write prompt only inside the bounded exception (`production/`, `docs/`, `tests/`)
-- [ ] The orchestrator writes the compiled audio design document only after an explicit `AskUserQuestion` approval
-- [ ] A step whose named artifact is missing on disk is treated as failed and the agent is resumed — not reported as done
-- [ ] BLOCKED status from any agent is surfaced immediately as "[AgentName]: BLOCKED — [reason]" — not silently skipped
-- [ ] A partial report is always produced when some agents complete and others block
-- [ ] Audio design document path follows the pattern `design/audio/audio-[feature].md`
-- [ ] Verdict is exactly COMPLETE (qualified `— engine validation NOT ASSESSED ([reason])` when that step was skipped) or BLOCKED — no other verdict values used
-- [ ] Next Steps handoff references `/dev-story` and `/asset-audit`
+**夹具：**
+- 解析后的配置块：`team.size: small`、`automation: collaborative`
+- 目标功能的 GDD 存在于 `design/gdd/main-menu.md`
+- `design/audio/sound-bible.md` 或 `design/gdd/sound-bible.md` 处均不存在声音圣经
+- 引擎已配置；其他上下文文件存在
+
+**输入：** `/team-audio main menu`
+
+**预期行为：**
+1. 上下文收集：编排器读取 `design/gdd/main-menu.md` 并检查 `design/audio/sound-bible.md`
+2. 未找到声音圣经；编排器用一行指出缺口："No sound bible at `design/audio/sound-bible.md`; audio direction starts from the GDDs alone"
+3. 流水线在没有声音圣经作为输入的情况下正常进行全部四个步骤
+4. 步骤 1 中的 audio-director 被告知不存在声音圣经，必须仅从功能 GDD 建立声音身份
+5. Next Steps 建议创建声音圣经并说明由谁编写：`audio-director` 智能体从 `.claude/docs/templates/sound-bible.md` 起草 `design/audio/sound-bible.md`，以本次运行的步骤 1 方向为起点，并在写入前询问
+
+**断言：**
+- [ ] 编排器在上下文收集期间（步骤 1 之前）检查声音圣经
+- [ ] 缺失的声音圣经在对话中被明确指出——而非被静默忽略
+- [ ] 流水线不因缺失声音圣经而停止
+- [ ] audio-director 在其提示上下文中被告知不存在声音圣经
+- [ ] Next Steps 建议创建声音圣经并指明其作者——`audio-director`，从 `.claude/docs/templates/sound-bible.md` 起草
+- [ ] 技能在本次运行中不自行写入 `design/audio/sound-bible.md`
+- [ ] 如果所有其他步骤成功，判定仍为 COMPLETE
 
 ---
 
-## Coverage Notes
+### 用例 5：引擎未配置——跳过引擎专家步骤并记录
 
-- The "Retry with narrower scope" and "Skip this agent" resolution paths from the Error
-  Recovery Protocol are not separately tested — they follow the same `AskUserQuestion`
-  + partial-report pattern validated in Cases 2 and 5.
-- Step 4 (gameplay-programmer) happy-path behavior is validated implicitly by Case 1.
-  Failure modes for this step follow the standard Error Recovery Protocol.
-- The accessibility-specialist's subtitle and caption requirements (beyond visual fallbacks)
-  are validated implicitly by Case 1. Case 2 focuses on the more severe case where a
-  critical gameplay event has no fallback at all.
-- Engine specialist validation logic (idiomatic integration, version-specific changes) is
-  tested only for the configured and unconfigured states. The specific content of the
-  engine specialist's output is out of scope for this behavioral spec.
-- `guided` and `autonomous` automation modes (auto-advance, `log_decision`) are not given
-  dedicated cases; the individual-size collapse is covered by the Protocol Compliance
-  announcement check rather than a full run.
+**夹具：**
+- 解析后的配置块：`team.size: studio`、`automation: collaborative`
+- `project.yaml` 中 `engine.name` 未设置，且 `.claude/docs/technical-preferences.md` 没有主引擎专家（显示 `[TO BE CONFIGURED]`）
+- 目标功能的 GDD 存在
+- 声音圣经可能存在也可能不存在
+
+**输入：** `/team-audio boss encounter`
+
+**预期行为：**
+1. 步骤 1–2 正常进行（audio-director、sound-designer、accessibility-specialist）
+2. 步骤 3：technical-artist 正常生成；引擎专家的生成被跳过
+3. 运行输出记录：`Engine validation: NOT ASSESSED — no engine configured (engine.name unset in project.yaml)`
+4. 步骤 4：gameplay-programmer 仍然运行——缺失的引擎不被视为阻塞项
+5. 判定：`COMPLETE — engine validation NOT ASSESSED (no engine configured)`——跳过是优雅的，不是阻塞项，且绝不是单纯的 COMPLETE
+
+**断言：**
+- [ ] 未配置引擎时不生成引擎专家
+- [ ] 技能不因缺失引擎配置而报错
+- [ ] 运行输出包含 `Engine validation: NOT ASSESSED — no engine configured` 及 `engine.name` 原因——跳过不被静默省略
+- [ ] 本次运行中引擎集成绝不被描述为已验证或通过
+- [ ] 步骤 3 中仍生成 technical-artist（跳过仅适用于引擎专家）
+- [ ] 步骤 4 中 gameplay-programmer 仍然运行
+- [ ] 判定为 `COMPLETE — engine validation NOT ASSESSED (…)`，绝不是单纯的 COMPLETE（引擎未配置是优雅情况，不是阻塞项）
+
+---
+
+### 用例 6：`review_mode` 不把关任何内容——在 full、lean 和 solo 下的相同请求
+
+**夹具：**
+- `project.yaml`：`modes.review_mode: lean`（固定：以下运行覆盖或保留它），`team.size: studio`（固定：以便流水线中的每个步骤和智能体都处于活动状态）
+- `engine.name` 为 Godot；`design/gdd/combat.md` 和 `design/audio/sound-bible.md` 存在；事件列表中没有无障碍缺口
+- 运行 A：`/team-audio combat --review full`。运行 B：`/team-audio combat`（解析为 `lean`）。运行 C：`/team-audio combat --review solo`
+
+**预期行为：**
+1. 三次运行都以相同的 `team.size: studio` 启用集合行开头
+2. 三次运行都以相同的智能体执行相同的四个步骤：audio-director，然后是 sound-designer + accessibility-specialist，然后是 technical-artist + `godot-specialist`，然后是 gameplay-programmer。这些是执行步骤的团队成员，而非总监门
+3. 任何运行在任何步骤都不生成 CD-、TD-、PR- 或 AD-PHASE-GATE："no phase below spawns CD-, TD-, PR- or AD-PHASE-GATE, at any `review_mode`"
+4. 每个步骤转换处的 `AskUserQuestion`、对音频设计文档的单次询问以及判定在三次运行中均相同
+
+**断言：**
+- [ ] 运行 A（`full`）、运行 B（`lean`）或运行 C（`solo`）中均不生成总监门（CD-、TD-、PR- 或 AD-PHASE-GATE）
+- [ ] 三次运行中的启用集合、每步生成的智能体以及步骤转换询问次数完全相同
+- [ ] `--review full` 不增加审查步骤，`--review solo` 不删除步骤：只有 `team.size` 改变生成谁
+- [ ] 每次运行仅在各自询问之后写入 `design/audio/audio-combat.md`，并以 COMPLETE 结束
+
+---
+
+## 协议合规性
+
+- [ ] 在默认的 `team.size: individual` 下，运行以 `Active set (team.size: individual): sound-designer.` 开头，并有一行 `Not spawned this run:` 指明 audio-director、accessibility-specialist、technical-artist、引擎专家和 gameplay-programmer，通过 sound-designer 咨询——在生成任何智能体之前
+- [ ] 上下文收集（GDD、声音圣经、资产列表）在生成任何智能体之前运行
+- [ ] 在 `collaborative` 模式下，每个步骤输出之后、下一步骤启动之前使用 `AskUserQuestion`
+- [ ] 并行生成：步骤 2（sound-designer + accessibility-specialist）和步骤 3（technical-artist + 引擎专家）在等待结果之前发出所有 Agent 调用
+- [ ] 子智能体仅写入编排器指定的路径；它们仅在有界例外（`production/`、`docs/`、`tests/`）内跳过逐次写入提示
+- [ ] 编排器仅在明确的 `AskUserQuestion` 批准之后写入汇编后的音频设计文档
+- [ ] 指定产物在磁盘上缺失的步骤被视为失败并恢复该智能体——而非报告为完成
+- [ ] 任何智能体的 BLOCKED 状态立即以 "[AgentName]: BLOCKED — [reason]" 暴露——而非被静默跳过
+- [ ] 当部分智能体完成而其他智能体阻塞时，始终产出部分报告
+- [ ] 音频设计文档路径遵循模式 `design/audio/audio-[feature].md`
+- [ ] 判定恰好为 COMPLETE（当该步骤被跳过时限定为 `— engine validation NOT ASSESSED ([reason])`）或 BLOCKED——不使用其他判定值
+- [ ] Next Steps 交接引用 `/dev-story` 和 `/asset-audit`
+
+---
+
+## 覆盖说明
+
+- 错误恢复协议中的 "Retry with narrower scope" 和 "Skip this agent" 解决路径未单独测试——它们遵循与用例 2 和用例 5 中验证的相同的 `AskUserQuestion` + 部分报告模式。
+- 步骤 4（gameplay-programmer）的正常路径行为由用例 1 隐式验证。该步骤的失败模式遵循标准错误恢复协议。
+- accessibility-specialist 的字幕和说明文字要求（视觉回退之外）由用例 1 隐式验证。用例 2 聚焦于更严重的情况，即关键游戏事件完全没有回退。
+- 引擎专家验证逻辑（惯用集成、版本特定更改）仅针对已配置和未配置状态进行测试。引擎专家输出的具体内容不在本行为规范的范围内。
+- `guided` 和 `autonomous` 自动化模式（自动推进、`log_decision`）没有专门的用例；individual 规模的折叠由协议合规性公告检查覆盖，而非完整运行。

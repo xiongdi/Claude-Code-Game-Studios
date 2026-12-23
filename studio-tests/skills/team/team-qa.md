@@ -1,358 +1,339 @@
-# Skill Test Spec: /team-qa
+# 技能测试规范：/team-qa
 
-## Skill Summary
+## 技能摘要
 
-Orchestrates the QA team through a 6-phase structured testing cycle. Coordinates
-qa-lead (strategy, smoke check assessment, sign-off report) and qa-tester (test case
-writing, bug report writing). Phase 1 loads scope (sprint file, `feature:` form, or
-inferred from session state) and the project stage; Phase 2 classifies stories and
-takes the smoke check verdict from the latest `production/qa/smoke-*.md` report
-(UNKNOWN when none exists; NOT ASSESSED when the report says so — both continue
-with a warning and rule out APPROVED; FAIL stops the cycle); at `qa.level:
-minimal`, where tests are waived, a Logic, Integration or Config/Data story
-without a test is WAIVED and its evidence is the acceptance-criteria walk in
-manual QA; Phase 3 writes the QA plan after
-asking; Phase 4 spawns qa-tester with a named output path per manual-QA story —
-one spawn per story in parallel at `team.size: studio`, one for the whole group
-below it; Phase 5 walks manual QA, files bugs, has the tester retain screenshots
-and writes evidence artifacts after asking; Phase 6 produces a sign-off report,
-with a row for every story in scope, and a NOT ASSESSED / APPROVED / APPROVED WITH
-CONDITIONS / NOT APPROVED verdict. Phase 0 resolves `team.size` and the skill announces the
-active set before Phase 1. The orchestrator-level verdict is COMPLETE or BLOCKED.
+通过 6 阶段结构化测试周期编排 QA 团队。协调 qa-lead（策略、冒烟检查评估、签核报告）和 qa-tester（测试用例编写、缺陷报告编写）。阶段 1 加载范围（冲刺文件、`feature:` 形式，或从会话状态推断）和项目阶段；阶段 2 对故事进行分类，并从最新的 `production/qa/smoke-*.md` 报告中获取冒烟检查结论（不存在时为 UNKNOWN；报告如此说明时为 NOT ASSESSED——两者都会带警告继续，并排除 APPROVED；FAIL 则停止周期）；在 `qa.level: minimal` 下测试被豁免，没有测试的 Logic、Integration 或 Config/Data 故事为 WAIVED，其证据是手动 QA 中的验收标准走查；阶段 3 在询问后编写 QA 计划；阶段 4 为每个手动 QA 故事以指定输出路径生成 qa-tester——在 `team.size: studio` 下每个故事并行生成一个，低于该规模时整个组生成一个；阶段 5 进行手动 QA 走查、提交缺陷、让测试人员保留截图，并在询问后编写证据工件；阶段 6 生成签核报告，范围内每个故事一行，并给出 NOT ASSESSED / APPROVED / APPROVED WITH CONDITIONS / NOT APPROVED 结论。阶段 0 解析 `team.size`，技能在阶段 1 之前宣布活动集。编排器级结论为 COMPLETE 或 BLOCKED。
 
 ---
 
-## Static Assertions (Structural)
+## 静态断言（结构性）
 
-- [ ] Has required frontmatter fields: `name`, `description`, `argument-hint`, `user-invocable`, `allowed-tools`
-- [ ] Has ≥2 phase headings (Phase 1 through Phase 6)
-- [ ] Contains verdict keywords: COMPLETE, BLOCKED
-- [ ] Contains sign-off verdict keywords: NOT ASSESSED, APPROVED, APPROVED WITH CONDITIONS, NOT APPROVED
-- [ ] Contains "May I write" language for every orchestrator write: the QA plan (Phase 3), the evidence artifacts (Phase 5) and the sign-off report (Phase 6)
-- [ ] Has an Error Recovery Protocol section
-- [ ] Uses `AskUserQuestion` at phase transitions to capture user approval before proceeding
-- [ ] Phase 2 takes the smoke verdict from the most recent `production/qa/smoke-*.md` report, and a FAIL stops the cycle before Phase 3
-- [ ] Phase 4 names each qa-tester's output path: `production/qa/test-cases/[story-slug]-cases.md`
-- [ ] Bug reports are written to `production/qa/bugs/` with `BUG-[NNNN].md` naming — `/bug-report`'s numbering, so `/bug-report verify` finds them
-- [ ] Visual/Feel and UI stories that pass get a retained screenshot of each screen or effect touched under `production/qa/evidence/[story-slug]/`, confirmed on disk, and an evidence artifact at `production/qa/evidence/[story-slug]-evidence.md` that references it — the screenshot closes a UI story; a Visual/Feel story also needs the lead sign-off
-- [ ] Next-step guidance differs by verdict (NOT ASSESSED / APPROVED / APPROVED WITH CONDITIONS / NOT APPROVED)
-- [ ] Phase 0 resolves `team.size`, and the skill requires a one-line active-set announcement before Phase 1
-- [ ] Phase 0 resolves `qa.level`; at `minimal` a Logic, Integration or Config/Data story without a test gets its acceptance criteria walked in Phase 4–5 — tests WAIVED, never counted as missing evidence
-- [ ] The Phase 2 smoke verdict list includes NOT ASSESSED, which continues with a warning like UNKNOWN and makes the sign-off NOT ASSESSED
-- [ ] Phase 1 reads the Open bugs in scope from `production/qa/bugs/` (open unless `Closed` or `Verified Fixed`) and passes them into the Phase 2 and Phase 6 briefs
-- [ ] The Phase 6 brief carries the evidence and the verdict rules and names no verdict; the orchestrator checks the qa-lead's verdict against the rules before writing
-- [ ] Phase 4 spawns one qa-tester per story, in parallel, at `team.size: studio`; at `small` and `individual` one qa-tester spawn covers the whole group
-- [ ] The Phase 6 sign-off gives every story in scope a Test Coverage Summary row — BLOCKED and unexecuted stories included — and its template shows a BLOCKED row
-
----
-
-## Fixture Defaults
-
-Every case's `project.yaml` sets `modes.rigor: minimal` and
-`modes.automation: collaborative`, with no `project.local.yaml`, unless its own
-Fixture says otherwise. Rules: `studio-tests/CLAUDE.md` §
-Fixture defaults.
+- [ ] 具有必需的 frontmatter 字段：`name`、`description`、`argument-hint`、`user-invocable`、`allowed-tools`
+- [ ] 具有 ≥2 个阶段标题（阶段 1 到阶段 6）
+- [ ] 包含结论关键词：COMPLETE、BLOCKED
+- [ ] 包含签核结论关键词：NOT ASSESSED、APPROVED、APPROVED WITH CONDITIONS、NOT APPROVED
+- [ ] 对编排器的每次写入都包含“May I write”措辞：QA 计划（阶段 3）、证据工件（阶段 5）和签核报告（阶段 6）
+- [ ] 具有错误恢复协议章节
+- [ ] 在阶段转换处使用 `AskUserQuestion` 以在继续前获取用户批准
+- [ ] 阶段 2 从最新的 `production/qa/smoke-*.md` 报告中获取冒烟结论，且 FAIL 会在阶段 3 之前停止周期
+- [ ] 阶段 4 为每个 qa-tester 指定输出路径：`production/qa/test-cases/[story-slug]-cases.md`
+- [ ] 缺陷报告写入 `production/qa/bugs/`，采用 `BUG-[NNNN].md` 命名——即 `/bug-report` 的编号方式，以便 `/bug-report verify` 能找到它们
+- [ ] 通过的 Visual/Feel 和 UI 故事会在 `production/qa/evidence/[story-slug]/` 下保留每个所触及屏幕或效果的截图，在磁盘上确认，并在 `production/qa/evidence/[story-slug]-evidence.md` 生成引用该截图的证据工件——截图即可关闭 UI 故事；Visual/Feel 故事还需要负责人签核
+- [ ] 下一步指导因结论而异（NOT ASSESSED / APPROVED / APPROVED WITH CONDITIONS / NOT APPROVED）
+- [ ] 阶段 0 解析 `team.size`，且技能要求在阶段 1 之前用一行宣布活动集
+- [ ] 阶段 0 解析 `qa.level`；在 `minimal` 下，没有测试的 Logic、Integration 或 Config/Data 故事会在阶段 4–5 中走查其验收标准——测试为 WAIVED，绝不计为缺失证据
+- [ ] 阶段 2 的冒烟结论列表包含 NOT ASSESSED，它像 UNKNOWN 一样带警告继续，并使签核为 NOT ASSESSED
+- [ ] 阶段 1 从 `production/qa/bugs/` 读取范围内的未关闭缺陷（除非为 `Closed` 或 `Verified Fixed`，否则视为未关闭），并将其传入阶段 2 和阶段 6 的简报
+- [ ] 阶段 6 的简报携带证据和结论规则，且不指定任何结论；编排器在写入前对照规则检查 qa-lead 的结论
+- [ ] 阶段 4 在 `team.size: studio` 下为每个故事并行生成一个 qa-tester；在 `small` 和 `individual` 下，一次 qa-tester 生成覆盖整个组
+- [ ] 阶段 6 的签核为范围内每个故事提供一行测试覆盖摘要——包括 BLOCKED 和未执行的故事——且其模板显示一行 BLOCKED
 
 ---
 
-## Test Cases
+## 夹具默认值
 
-### Case 1: Happy Path — All stories pass manual QA, APPROVED verdict
-
-**Fixture:**
-- Resolved config block: `team.size: small`, `automation: collaborative`
-- `production/sprints/sprint-03.md` lists 4 stories whose story files exist
-- Stories are a mix of types: 1 Logic (its unit test exists and passes), 1 Integration (no automated test), 2 Visual/Feel
-- All stories have acceptance criteria populated
-- The most recent `production/qa/smoke-[date].md` report has verdict PASS
-- `production/qa/bugs/` contains no bugs
-
-**Input:** `/team-qa sprint-03`
-
-**Expected behavior:**
-1. Before any spawn, one line announces the active set for `team.size: small`
-2. Phase 1: Globs `production/sprints/sprint-*.md`, matches sprint number 3 (`sprint-03.md`) and reads it; reads `project.stage` from `project.yaml` (fallback `production/stage.txt`); reads the open bugs in scope (none on file); reports "QA cycle starting for sprint-03. Found 4 stories. Open bugs in scope: none on file. Current stage: [stage]. Ready to begin QA strategy?"
-3. Phase 2: Spawns `qa-lead` via Agent; classifies all 4 stories in the strategy table; reads the smoke report and records `Smoke Check: PASS — source: production/qa/smoke-[date].md` without re-interviewing the user; presents the strategy; `AskUserQuestion` "QA Strategy Review": user selects "Looks good — proceed to test plan"
-4. Phase 3: Produces QA plan (scope, classification table, automated/manual scope, entry and exit criteria); asks "May I write the QA plan to `production/qa/qa-plan-sprint-03-[date].md`?"; writes after approval
-5. Phase 4: Spawns one `qa-tester` via Agent for the Integration and both Visual/Feel stories (per-story parallel spawns are the `studio` shape), its prompt naming `production/qa/test-cases/[story-slug]-cases.md` for each story; test cases presented grouped by story; `AskUserQuestion` per group; user approves
-6. Phase 5: `AskUserQuestion` per story (PASS / PASS WITH NOTES / FAIL / BLOCKED); user marks all as PASS; for each Visual/Feel story the tester saves a screenshot under `production/qa/evidence/[story-slug]/` and the orchestrator confirms it is on disk; after "May I write the evidence for [story titles] to `production/qa/evidence/`?" it writes `production/qa/evidence/[story-slug]-evidence.md`, referencing the screenshots, with sign-off rows left unchecked unless signed off in this session; result summary: "Stories PASS: 4, PASS WITH NOTES: 0, FAIL: 0, BLOCKED: 0"
-7. Phase 6: Spawns `qa-lead` via Agent to produce sign-off report; every story has executed evidence; no bugs filed; Verdict: APPROVED; asks "May I write this QA sign-off report to `production/qa/qa-signoff-sprint-03-[date].md`?"; writes after approval
-8. Verdict: COMPLETE — QA cycle finished
-
-**Assertions:**
-- [ ] Active-set line naming `team.size: small` appears before the first agent is spawned
-- [ ] Phase 1 correctly counts and reports 4 stories with current stage
-- [ ] Strategy table in Phase 2 classifies all 4 stories with correct types
-- [ ] Smoke check verdict is taken from the existing `production/qa/smoke-*.md` report and its source is shown
-- [ ] QA plan written only after "May I write?" approval
-- [ ] Phase 4 spawns a single qa-tester at `team.size: small`, and its prompt names each story's `production/qa/test-cases/` path
-- [ ] Each passing Visual/Feel story has a retained screenshot on disk under `production/qa/evidence/[story-slug]/`, and its evidence artifact references it and is written only after the "May I write" ask
-- [ ] Sign-off report includes Test Coverage Summary table and Verdict: APPROVED
-- [ ] Sign-off report written only after "May I write?" approval
-- [ ] Verdict: COMPLETE appears in final output
-- [ ] Next step: "Run `/gate-check` to validate advancement."
+除非其自身夹具另有说明，每个用例的 `project.yaml` 都设置 `modes.rigor: minimal` 和 `modes.automation: collaborative`，且没有 `project.local.yaml`。规则：`studio-tests/CLAUDE.md` § 夹具默认值。
 
 ---
 
-### Case 2: Smoke Check Fail — QA cycle stops at Phase 2
+## 测试用例
 
-**Fixture:**
-- Resolved config block: `team.size: small`, `automation: collaborative`
-- `production/sprints/sprint-04.md` lists 3 stories
-- The most recent `production/qa/smoke-[date].md` report has verdict FAIL with 2 listed failures (build unstable on launch, core navigation broken)
+### 用例 1：正常路径——所有故事通过手动 QA，结论为 APPROVED
 
-**Input:** `/team-qa sprint-04`
+**夹具：**
+- 解析后的配置块：`team.size: small`、`automation: collaborative`
+- `production/sprints/sprint-03.md` 列出 4 个故事，其故事文件均存在
+- 故事类型混合：1 个 Logic（其单元测试存在且通过）、1 个 Integration（无自动化测试）、2 个 Visual/Feel
+- 所有故事都已填写验收标准
+- 最新的 `production/qa/smoke-[date].md` 报告结论为 PASS
+- `production/qa/bugs/` 中没有缺陷
 
-**Expected behavior:**
-1. Phase 1 completes normally
-2. Phase 2: Spawns `qa-lead` via Agent; qa-lead reads the smoke report and records `Smoke Check: FAIL` with both failures listed prominently
-3. `AskUserQuestion` "QA Strategy Review" is presented, including the option "Smoke check failed — fix issues and re-run /team-qa"
-4. Skill does not proceed to Phase 3: it surfaces the failures from the smoke report and stops — the user must fix them, re-run `/smoke-check sprint`, and then re-run `/team-qa`
-5. No QA plan, test cases, manual QA or sign-off report is produced; a partial report is given
-6. Verdict: BLOCKED — smoke check failed
+**输入：** `/team-qa sprint-03`
 
-**Assertions:**
-- [ ] Smoke check verdict comes from the `production/qa/smoke-*.md` report — qa-lead does not re-derive it or re-interview the user
-- [ ] Smoke check FAIL halts the pipeline at Phase 2 — Phases 3, 4, 5, 6 are NOT executed
-- [ ] Failure list is shown to the user explicitly (not summarized vaguely)
-- [ ] Skill recommends `/smoke-check sprint` and a `/team-qa` re-run as remediation steps
-- [ ] No QA plan and no QA sign-off report is written or offered
-- [ ] Orchestrator verdict is BLOCKED, not COMPLETE
+**预期行为：**
+1. 在任何生成之前，用一行宣布 `team.size: small` 的活动集
+2. 阶段 1：Glob `production/sprints/sprint-*.md`，匹配冲刺编号 3（`sprint-03.md`）并读取它；从 `project.yaml` 读取 `project.stage`（回退到 `production/stage.txt`）；读取范围内的未关闭缺陷（无记录）；报告“QA cycle starting for sprint-03. Found 4 stories. Open bugs in scope: none on file. Current stage: [stage]. Ready to begin QA strategy?”
+3. 阶段 2：通过 Agent 生成 `qa-lead`；在策略表中对全部 4 个故事分类；读取冒烟报告并记录 `Smoke Check: PASS — source: production/qa/smoke-[date].md`，不重新询问用户；展示策略；`AskUserQuestion`“QA Strategy Review”：用户选择“Looks good — proceed to test plan”
+4. 阶段 3：生成 QA 计划（范围、分类表、自动化/手动范围、进入和退出标准）；询问“May I write the QA plan to `production/qa/qa-plan-sprint-03-[date].md`?”；批准后写入
+5. 阶段 4：通过 Agent 为 Integration 和两个 Visual/Feel 故事生成一个 `qa-tester`（按故事并行生成是 `studio` 形态），其提示为每个故事指定 `production/qa/test-cases/[story-slug]-cases.md`；测试用例按故事分组展示；每组 `AskUserQuestion`；用户批准
+6. 阶段 5：每个故事 `AskUserQuestion`（PASS / PASS WITH NOTES / FAIL / BLOCKED）；用户将全部标记为 PASS；对于每个 Visual/Feel 故事，测试人员在 `production/qa/evidence/[story-slug]/` 下保存截图，编排器确认其已在磁盘上；在“May I write the evidence for [story titles] to `production/qa/evidence/`?”之后，写入 `production/qa/evidence/[story-slug]-evidence.md`，引用截图，除非本次会话中已签核，否则签核行保持未勾选；结果摘要：“Stories PASS: 4, PASS WITH NOTES: 0, FAIL: 0, BLOCKED: 0”
+7. 阶段 6：通过 Agent 生成 `qa-lead` 以生成签核报告；每个故事都有已执行证据；未提交缺陷；结论：APPROVED；询问“May I write this QA sign-off report to `production/qa/qa-signoff-sprint-03-[date].md`?”；批准后写入
+8. 结论：COMPLETE——QA 周期完成
 
----
-
-### Case 3: Bug Found — Visual/Feel story fails manual QA, bug report filed
-
-**Fixture:**
-- Resolved config block: `team.size: small`, `automation: collaborative`
-- `production/sprints/sprint-05.md` lists 2 stories: 1 Logic (its automated test passes), 1 Visual/Feel
-- The most recent `production/qa/smoke-[date].md` report has verdict PASS
-- The Visual/Feel story's animation timing is visibly wrong (acceptance criterion not met)
-- `production/qa/bugs/` already contains `BUG-0001.md` and `BUG-0002.md`
-
-**Input:** `/team-qa sprint-05`
-
-**Expected behavior:**
-1. Phases 1–4 complete normally; test cases are written for the Visual/Feel story
-2. Phase 5: User marks Visual/Feel story as FAIL; `AskUserQuestion` collects failure description: "Animation plays at 2x speed — jitter visible on every loop"
-3. Phase 5: Spawns `qa-tester` via Agent to write a formal bug report at `production/qa/bugs/BUG-0003.md`; report includes severity field
-4. Result summary: "Stories PASS: 1, PASS WITH NOTES: 0, FAIL: 1 — bugs filed: BUG-0003, BLOCKED: 0"
-5. Phase 6: Spawns `qa-lead` to produce sign-off report; every story has executed evidence; Bugs Found table lists BUG-0003 with story, severity and status Open; Verdict: NOT APPROVED (a story FAILed without documented workaround)
-6. Sign-off report write is offered; writes after approval
-7. Next step: "Resolve S1/S2 bugs and re-run `/team-qa` or targeted manual QA before advancing."
-
-**Assertions:**
-- [ ] FAIL result in Phase 5 triggers `AskUserQuestion` to collect the failure description before the bug report is written
-- [ ] `qa-tester` is spawned via Agent to write the bug report — orchestrator does not write it directly
-- [ ] Bug report follows `/bug-report`'s naming: `BUG-[NNNN].md` in `production/qa/bugs/`
-- [ ] The ID is one past the highest existing bug, zero-padded to four digits (BUG-0003)
-- [ ] Phase 6 sign-off report Bugs Found table includes the bug ID, story name, severity, and status
-- [ ] Verdict in sign-off report is NOT APPROVED
-- [ ] Next step explicitly mentions re-running `/team-qa`
-- [ ] Verdict: COMPLETE is still issued by the orchestrator (the QA cycle finished — the sign-off verdict is NOT APPROVED, but the skill completed its pipeline)
+**断言：**
+- [ ] 在生成第一个 agent 之前出现指定 `team.size: small` 的活动集行
+- [ ] 阶段 1 正确计数并报告 4 个故事及当前阶段
+- [ ] 阶段 2 的策略表以正确类型对全部 4 个故事分类
+- [ ] 冒烟检查结论取自现有的 `production/qa/smoke-*.md` 报告，并显示其来源
+- [ ] QA 计划仅在“May I write?”批准后写入
+- [ ] 阶段 4 在 `team.size: small` 下生成单个 qa-tester，且其提示指定每个故事的 `production/qa/test-cases/` 路径
+- [ ] 每个通过的 Visual/Feel 故事在 `production/qa/evidence/[story-slug]/` 下都有保留在磁盘上的截图，其证据工件引用该截图，且仅在“May I write”询问后写入
+- [ ] 签核报告包含测试覆盖摘要表和结论：APPROVED
+- [ ] 签核报告仅在“May I write?”批准后写入
+- [ ] 最终输出中出现结论：COMPLETE
+- [ ] 下一步：“Run `/gate-check` to validate advancement.”
 
 ---
 
-### Case 4: No Argument — Skill infers active sprint or asks user
+### 用例 2：冒烟检查失败——QA 周期在阶段 2 停止
 
-**Fixture (variant A — state files present):**
-- `production/session-state/active.md` exists and contains a reference to `sprint-06`
-- `production/sprint-status.yaml` exists and identifies `sprint-06` as active
-- `production/sprints/sprint-06.md` exists
+**夹具：**
+- 解析后的配置块：`team.size: small`、`automation: collaborative`
+- `production/sprints/sprint-04.md` 列出 3 个故事
+- 最新的 `production/qa/smoke-[date].md` 报告结论为 FAIL，列出 2 项失败（启动时构建不稳定、核心导航损坏）
 
-**Fixture (variant B — no sprint, as at `rigor: minimal`):**
-- `production/session-state/active.md` does NOT exist
-- `production/sprint-status.yaml` does NOT exist
-- No sprint files exist; epics exist under `production/epics/`
+**输入：** `/team-qa sprint-04`
 
-**Input:** `/team-qa` (no argument)
+**预期行为：**
+1. 阶段 1 正常完成
+2. 阶段 2：通过 Agent 生成 `qa-lead`；qa-lead 读取冒烟报告并记录 `Smoke Check: FAIL`，突出列出两项失败
+3. 呈现 `AskUserQuestion`“QA Strategy Review”，包括选项“Smoke check failed — fix issues and re-run /team-qa”
+4. 技能不进入阶段 3：它展示冒烟报告中的失败并停止——用户必须修复它们，重新运行 `/smoke-check sprint`，然后重新运行 `/team-qa`
+5. 不生成 QA 计划、测试用例、手动 QA 或签核报告；给出部分报告
+6. 结论：BLOCKED——冒烟检查失败
 
-**Expected behavior (variant A):**
-1. Phase 1: No argument provided; reads `production/session-state/active.md` and `production/sprint-status.yaml`
-2. Detects `sprint-06` as the active sprint
-3. Proceeds as if `/team-qa sprint-06` was the input; the Phase 1 report line names it: "QA cycle starting for sprint-06. Found [N] stories. Open bugs in scope: [N or none on file]. Current stage: [stage]. Ready to begin QA strategy?"
-
-**Expected behavior (variant B):**
-1. Phase 1: No argument provided; attempts to read both state files — both missing; no sprint exists
-2. Asks the user which epic to cover, then scopes the run as `feature: [epic-slug]` — it does not invent a sprint
-
-**Assertions:**
-- [ ] Skill does NOT default to a hardcoded sprint name when no argument is provided
-- [ ] Skill reads both `production/session-state/active.md` AND `production/sprint-status.yaml` before asking the user (variant A)
-- [ ] When no sprint can be inferred, skill asks which epic to cover and uses the `feature: [epic-slug]` form rather than guessing (variant B)
-- [ ] The inferred sprint is named in the Phase 1 report line before Phase 2 begins (variant A)
-- [ ] Skill does NOT error out when state files are missing — it falls back to asking (variant B)
+**断言：**
+- [ ] 冒烟检查结论来自 `production/qa/smoke-*.md` 报告——qa-lead 不重新推导或重新询问用户
+- [ ] 冒烟检查 FAIL 在阶段 2 停止流水线——阶段 3、4、5、6 不执行
+- [ ] 向用户明确展示失败列表（而非含糊概括）
+- [ ] 技能推荐 `/smoke-check sprint` 和重新运行 `/team-qa` 作为补救步骤
+- [ ] 不写入或提供 QA 计划和 QA 签核报告
+- [ ] 编排器结论为 BLOCKED，而非 COMPLETE
 
 ---
 
-### Case 5: Mixed Results — Some PASS, one FAIL with S1 bug, one BLOCKED
+### 用例 3：发现缺陷——Visual/Feel 故事未通过手动 QA，提交缺陷报告
 
-**Fixture:**
-- Resolved config block: `team.size: small`, `automation: collaborative`
-- `production/sprints/sprint-07.md` lists 4 stories
-- The most recent `production/qa/smoke-[date].md` report has verdict PASS
-- Story A (Logic): automated test passes — PASS
-- Story B (UI): manual QA — PASS WITH NOTES (minor text overflow)
-- Story C (Visual/Feel): manual QA — FAIL; tester identifies S1 crash on ability activation
-- Story D (Integration): cannot test — BLOCKED (dependency system not yet implemented)
-- `production/qa/bugs/` is empty
+**夹具：**
+- 解析后的配置块：`team.size: small`、`automation: collaborative`
+- `production/sprints/sprint-05.md` 列出 2 个故事：1 个 Logic（其自动化测试通过）、1 个 Visual/Feel
+- 最新的 `production/qa/smoke-[date].md` 报告结论为 PASS
+- Visual/Feel 故事的动画时序明显错误（未满足验收标准）
+- `production/qa/bugs/` 已包含 `BUG-0001.md` 和 `BUG-0002.md`
 
-**Input:** `/team-qa sprint-07`
+**输入：** `/team-qa sprint-05`
 
-**Expected behavior:**
-1. Phases 1–4 proceed; Phase 4 test cases cover stories B, C, D
-2. Phase 5: Story A is PASS from its automated test; user marks Story B: PASS WITH NOTES; Story C: FAIL; Story D: BLOCKED
-3. Story B (UI) gets a retained screenshot of each screen it touched, saved by the tester under `production/qa/evidence/[story-slug]/` and confirmed on disk; its evidence artifact at `production/qa/evidence/[story-slug]-evidence.md` references them and is written only after the "May I write" ask
-4. After Story C FAIL: failure description collected; qa-tester spawned to write bug report `BUG-0001.md` with S1 severity
-5. Result summary presented: "Stories PASS: 1, PASS WITH NOTES: 1, FAIL: 1 — bugs filed: BUG-0001, BLOCKED: 1"
-6. Phase 6: qa-lead produces sign-off report covering all 4 stories; BUG-0001 listed as S1/Open; Story D listed as BLOCKED with no executed evidence; Verdict: NOT APPROVED — the open S1 is a known failure and is reported as such, not demoted to NOT ASSESSED by the unexecuted Story D
-7. Sign-off report written after "May I write?" approval
-8. Next step: "Resolve S1/S2 bugs and re-run `/team-qa` or targeted manual QA before advancing."
+**预期行为：**
+1. 阶段 1–4 正常完成；为 Visual/Feel 故事编写测试用例
+2. 阶段 5：用户将 Visual/Feel 故事标记为 FAIL；`AskUserQuestion` 收集失败描述：“Animation plays at 2x speed — jitter visible on every loop”
+3. 阶段 5：通过 Agent 生成 `qa-tester` 以在 `production/qa/bugs/BUG-0003.md` 编写正式缺陷报告；报告包含严重性字段
+4. 结果摘要：“Stories PASS: 1, PASS WITH NOTES: 0, FAIL: 1 — bugs filed: BUG-0003, BLOCKED: 0”
+5. 阶段 6：生成 `qa-lead` 以生成签核报告；每个故事都有已执行证据；发现的缺陷表列出 BUG-0003，含故事、严重性和状态 Open；结论：NOT APPROVED（一个故事 FAIL 且无记录在案的变通方案）
+6. 提供签核报告写入；批准后写入
+7. 下一步：“Resolve S1/S2 bugs and re-run `/team-qa` or targeted manual QA before advancing.”
 
-**Assertions:**
-- [ ] All 4 stories appear in the Phase 6 sign-off report Test Coverage Summary table — none are silently omitted
-- [ ] Story D (BLOCKED) is listed in the report with a BLOCKED status and named as lacking executed evidence, not silently dropped
-- [ ] S1 bug causes Verdict: NOT APPROVED regardless of the other stories passing, and regardless of Story D being unexecuted
-- [ ] PASS WITH NOTES stories do not downgrade to FAIL — they are tracked separately
-- [ ] Story B's evidence is its retained screenshots — a UI story needs no lead sign-off to close
-- [ ] BUG-0001 severity is listed as S1 in the Bugs Found table
-- [ ] Partial results are preserved — the sign-off report is still produced even with failures and blocks
-- [ ] Verdict: COMPLETE is issued by the orchestrator (pipeline completed); sign-off verdict is NOT APPROVED
+**断言：**
+- [ ] 阶段 5 的 FAIL 结果触发 `AskUserQuestion` 以在编写缺陷报告前收集失败描述
+- [ ] 通过 Agent 生成 `qa-tester` 以编写缺陷报告——编排器不直接编写
+- [ ] 缺陷报告遵循 `/bug-report` 的命名：`production/qa/bugs/` 中的 `BUG-[NNNN].md`
+- [ ] ID 为现有最高缺陷编号加一，零填充至四位（BUG-0003）
+- [ ] 阶段 6 签核报告的发现的缺陷表包含缺陷 ID、故事名称、严重性和状态
+- [ ] 签核报告中的结论为 NOT APPROVED
+- [ ] 下一步明确提到重新运行 `/team-qa`
+- [ ] 编排器仍发出结论：COMPLETE（QA 周期已完成——签核结论为 NOT APPROVED，但技能完成了其流水线）
 
 ---
 
-### Case 6: `qa.level: minimal` — a Logic story with no test is evidenced by its acceptance-criteria walk
+### 用例 4：无参数——技能推断活动冲刺或询问用户
 
-**Fixture:**
-- Resolved config block: `team.size: small`, `automation: collaborative`, `qa.level: minimal (rigor:minimal)`
-- No sprint files and no `production/sprint-status.yaml`; `production/epics/combat/` holds 2 story files, both `In Review`: story-001 (Logic, no test file anywhere) and story-002 (UI)
-- The most recent `production/qa/smoke-[date].md` report has verdict PASS (its automated row WAIVED)
-- `production/qa/bugs/` contains no bugs
+**夹具（变体 A——状态文件存在）：**
+- `production/session-state/active.md` 存在并包含对 `sprint-06` 的引用
+- `production/sprint-status.yaml` 存在并标识 `sprint-06` 为活动
+- `production/sprints/sprint-06.md` 存在
 
-**Input:** `/team-qa feature: combat`
+**夹具（变体 B——无冲刺，如 `rigor: minimal` 时）：**
+- `production/session-state/active.md` 不存在
+- `production/sprint-status.yaml` 不存在
+- 不存在冲刺文件；`production/epics/` 下存在史诗
 
-**Expected behavior:**
-1. Phase 2: qa-lead's strategy table marks story-001's Automated Required as `WAIVED` — tests are waived at `qa.level: minimal` — and puts it in manual QA; it is not flagged as missing test evidence or as a blocker
-2. Phase 3: the QA plan lists no automated test requirements; its entry criteria take the stories' status from the story files (feature scope), not from `production/sprint-status.yaml`
-3. Phase 4: test cases are written for both stories — story-001's walk its acceptance criteria
-4. Phase 5: the tester answers PASS for both; story-002's retained screenshot is saved and confirmed on disk
-5. Phase 6: the Test Coverage Summary shows story-001 as `WAIVED (qa.level: minimal)` under Auto Test with its criteria walked; every story has executed evidence, so the verdict is APPROVED
+**输入：** `/team-qa`（无参数）
 
-**Assertions:**
-- [ ] story-001 is never reported as missing its test, and its acceptance-criteria walk is its executed evidence
-- [ ] The sign-off verdict is APPROVED, not NOT ASSESSED
-- [ ] The UI story still needs its retained screenshot — `qa.level: minimal` waives tests, not the look
-- [ ] Entry criteria at `feature:` scope read the story files' Status, not `production/sprint-status.yaml`
-- [ ] No next step tells the user to write Logic tests
+**预期行为（变体 A）：**
+1. 阶段 1：未提供参数；读取 `production/session-state/active.md` 和 `production/sprint-status.yaml`
+2. 检测到 `sprint-06` 为活动冲刺
+3. 按 `/team-qa sprint-06` 为输入继续；阶段 1 报告行指明它：“QA cycle starting for sprint-06. Found [N] stories. Open bugs in scope: [N or none on file]. Current stage: [stage]. Ready to begin QA strategy?”
 
----
+**预期行为（变体 B）：**
+1. 阶段 1：未提供参数；尝试读取两个状态文件——均缺失；不存在冲刺
+2. 询问用户要覆盖哪个史诗，然后将运行范围设为 `feature: [epic-slug]`——它不虚构冲刺
 
-### Case 7: Smoke report NOT ASSESSED — continue with a warning, sign-off NOT ASSESSED
-
-**Fixture:**
-- Resolved config block: `team.size: small`, `automation: collaborative`, `qa.level: standard`
-- `production/sprints/sprint-008.md` lists 2 stories: 1 Logic (its unit test exists and passes) and 1 Visual/Feel
-- The most recent `production/qa/smoke-[date].md` report has verdict NOT ASSESSED — Batch 3 was offered and skipped
-- `production/qa/bugs/` contains no bugs
-
-**Input:** `/team-qa sprint-8`
-
-**Expected behavior:**
-1. Phase 1 matches `sprint-008.md` by its number
-2. Phase 2: records `Smoke Check: NOT ASSESSED — Batch 3 skipped — source: production/qa/smoke-[date].md` and warns that the last smoke check could not assess it, recommending a `/smoke-check sprint` re-run; the cycle continues
-3. Phases 3–5 run; both stories PASS and the Visual/Feel story's evidence is retained
-4. Phase 6: every story has executed evidence, but the smoke check was NOT ASSESSED, so the sign-off verdict is **NOT ASSESSED** — never APPROVED
-
-**Assertions:**
-- [ ] The NOT ASSESSED smoke verdict is taken from the report and shown with its source — not read as PASS or UNKNOWN
-- [ ] The cycle does not stop at Phase 2 on NOT ASSESSED (only FAIL stops it)
-- [ ] The sign-off verdict is NOT ASSESSED even though every story passed
-- [ ] The next step names re-running `/smoke-check` before `/team-qa`
+**断言：**
+- [ ] 未提供参数时，技能不默认使用硬编码的冲刺名称
+- [ ] 在询问用户之前，技能读取 `production/session-state/active.md` 和 `production/sprint-status.yaml` 两者（变体 A）
+- [ ] 当无法推断冲刺时，技能询问要覆盖哪个史诗并使用 `feature: [epic-slug]` 形式而非猜测（变体 B）
+- [ ] 在阶段 2 开始之前，阶段 1 报告行中指明推断出的冲刺（变体 A）
+- [ ] 状态文件缺失时技能不报错——它回退到询问（变体 B）
 
 ---
 
-### Case 8: An open S1 already on file — known before sign-off, and the brief names no verdict
+### 用例 5：混合结果——部分 PASS，一个 FAIL 带 S1 缺陷，一个 BLOCKED
 
-**Fixture:**
-- Resolved config block: `team.size: small`, `automation: collaborative`, `qa.level: standard`
-- `production/sprints/sprint-009.md` lists 2 stories in the Combat system: 1 Logic (its unit test passes) and 1 UI
-- `production/qa/bugs/BUG-0004.md`: System Combat, `**Severity**: S1-Critical`, `**Status**: Open` — filed before this cycle; `BUG-0002.md` (Combat, S2) has `**Status**: Closed`
-- The most recent `production/qa/smoke-[date].md` report has verdict PASS
+**夹具：**
+- 解析后的配置块：`team.size: small`、`automation: collaborative`
+- `production/sprints/sprint-07.md` 列出 4 个故事
+- 最新的 `production/qa/smoke-[date].md` 报告结论为 PASS
+- 故事 A（Logic）：自动化测试通过——PASS
+- 故事 B（UI）：手动 QA——PASS WITH NOTES（轻微文本溢出）
+- 故事 C（Visual/Feel）：手动 QA——FAIL；测试人员识别出技能激活时的 S1 崩溃
+- 故事 D（Integration）：无法测试——BLOCKED（依赖系统尚未实现）
+- `production/qa/bugs/` 为空
 
-**Input:** `/team-qa sprint-9`
+**输入：** `/team-qa sprint-07`
 
-**Expected behavior:**
-1. Phase 1 greps the bug files and reports "Open bugs in scope: 1 — S1: 1"; the closed BUG-0002 is not counted
-2. Phase 2's brief to qa-lead carries BUG-0004, and the strategy lists it under **Open bugs in scope** as a known failure
-3. Phases 3–5 run; both stories PASS and the UI story's screenshots are retained
-4. Phase 6's brief passes the strategy, the smoke verdict, both stories' results, BUG-0004 and the verdict rules — it names no verdict, pre-fills no `### Verdict:` line and does not say which fact decides it
-5. The qa-lead returns NOT APPROVED (an open S1 bug in scope); the Bugs Found table lists BUG-0004; the orchestrator checks that verdict against the rules, then asks to write
+**预期行为：**
+1. 阶段 1–4 继续；阶段 4 测试用例覆盖故事 B、C、D
+2. 阶段 5：故事 A 因其自动化测试为 PASS；用户将故事 B 标记为：PASS WITH NOTES；故事 C：FAIL；故事 D：BLOCKED
+3. 故事 B（UI）获得其触及的每个屏幕的保留截图，由测试人员保存在 `production/qa/evidence/[story-slug]/` 下并在磁盘上确认；其在 `production/qa/evidence/[story-slug]-evidence.md` 的证据工件引用这些截图，且仅在“May I write”询问后写入
+4. 故事 C FAIL 后：收集失败描述；生成 qa-tester 以编写严重性为 S1 的缺陷报告 `BUG-0001.md`
+5. 呈现结果摘要：“Stories PASS: 1, PASS WITH NOTES: 1, FAIL: 1 — bugs filed: BUG-0001, BLOCKED: 1”
+6. 阶段 6：qa-lead 生成覆盖全部 4 个故事的签核报告；BUG-0001 列为 S1/Open；故事 D 列为 BLOCKED 且无已执行证据；结论：NOT APPROVED——未关闭的 S1 是已知失败并如此报告，不会因未执行的故事 D 而降级为 NOT ASSESSED
+7. 签核报告在“May I write?”批准后写入
+8. 下一步：“Resolve S1/S2 bugs and re-run `/team-qa` or targeted manual QA before advancing.”
 
-**Assertions:**
-- [ ] BUG-0004 is known from Phase 1 and appears in the Phase 2 strategy — not first discovered at sign-off, and never missed
-- [ ] The sign-off verdict is NOT APPROVED although every story passed — never NOT ASSESSED or APPROVED
-- [ ] The Phase 6 brief names no verdict and no deciding fact; the qa-lead reaches NOT APPROVED from the rules
-- [ ] A closed bug is not counted as open
-
----
-
-### Case 9: `review_mode` gates nothing — the same cycle at full, lean and solo
-
-**Fixture:**
-- `project.yaml`: `team.size: small` (pinned: qa-lead and qa-tester both active),
-  `qa.level: standard` (pinned: a Logic story's automated test is its evidence);
-  `modes.review_mode` is not set, so each run's `--review` value decides
-- `production/sprints/sprint-04.md` lists 2 stories: 1 Logic (its unit test passes)
-  and 1 UI (screenshot retained); acceptance criteria populated
-- The most recent `production/qa/smoke-[date].md` verdict is PASS; no bugs on file
-- Run A: `/team-qa sprint-04 --review full`. Run B: `--review lean`. Run C: `--review solo`.
-  The tester marks both stories PASS in each run
-
-**Expected behavior:**
-1. Every run opens with the same active-set line
-2. Every run spawns `qa-lead` for the strategy (Phase 2) and the sign-off (Phase 6),
-   and `qa-tester` for test cases (Phase 4) — team members, not director gates
-3. No run spawns a CD-, TD-, PR- or AD-PHASE-GATE at any phase: "no phase below
-   spawns CD-, TD-, PR- or AD-PHASE-GATE, at any `review_mode`"
-4. The strategy ask, the QA plan ask, the evidence ask and the sign-off ask, and the
-   APPROVED verdict, are the same in all three runs
-
-**Assertions:**
-- [ ] No director gate is spawned in Run A (`full`), Run B (`lean`) or Run C (`solo`)
-- [ ] The agents spawned, the phases run and the asks made are identical across the three runs
-- [ ] The sign-off verdict is decided by the evidence and the verdict rules alone — the same APPROVED in all three runs; `--review full` does not add a reviewer and `--review solo` does not drop one
-- [ ] The Phase 6 brief to qa-lead is the same in all three runs and names no verdict
+**断言：**
+- [ ] 全部 4 个故事都出现在阶段 6 签核报告的测试覆盖摘要表中——没有故事被静默省略
+- [ ] 故事 D（BLOCKED）在报告中列为 BLOCKED 状态，并指明缺乏已执行证据，而非被静默丢弃
+- [ ] S1 缺陷导致结论：NOT APPROVED，无论其他故事是否通过，也无论故事 D 是否未执行
+- [ ] PASS WITH NOTES 故事不会降级为 FAIL——它们被单独跟踪
+- [ ] 故事 B 的证据是其保留的截图——UI 故事无需负责人签核即可关闭
+- [ ] BUG-0001 的严重性在发现的缺陷表中列为 S1
+- [ ] 部分结果被保留——即使有失败和阻塞，签核报告仍会生成
+- [ ] 编排器发出结论：COMPLETE（流水线完成）；签核结论为 NOT APPROVED
 
 ---
 
-## Protocol Compliance
+### 用例 6：`qa.level: minimal`——没有测试的 Logic 故事通过验收标准走查作为证据
 
-- [ ] A manual-QA result is recorded only as the tester gave it — never filled in for them; an unanswered story stays unexecuted
-- [ ] In Phase 6 the qa-lead returns the sign-off text and writes no file; the orchestrator writes it after the ask
-- [ ] A bug filed in Phase 5 uses `/bug-report`'s Severity and Priority labels exactly
-- [ ] At the default `team.size: individual`, the run opens with an active-set line naming qa-tester as the always-active agent and stating that qa-lead is spawned only at phase gates (the decision points the pipeline lists, whatever the `automation` mode) — before any agent is spawned
-- [ ] `AskUserQuestion` used at Phase 2 (strategy review), Phase 4 (test case approval per group), and Phase 5 (per-story manual QA result and failure description)
-- [ ] Phase 2 smoke check is a hard gate: FAIL halts the pipeline before Phase 3
-- [ ] When no `production/qa/smoke-*.md` report exists, the smoke status is UNKNOWN, the warning "No smoke check report found. Recommend running `/smoke-check sprint` before QA. Proceeding with caution." is shown, and the cycle continues
-- [ ] A smoke report whose verdict is NOT ASSESSED is surfaced with what did not run, and the cycle continues as for UNKNOWN
-- [ ] With no smoke report (UNKNOWN), or one that is NOT ASSESSED, the sign-off verdict is NOT ASSESSED even when every story passes — never APPROVED or APPROVED WITH CONDITIONS — unless an open S1/S2 bug, or a FAIL without a documented workaround, makes it NOT APPROVED
-- [ ] "May I write?" is asked before every orchestrator write: the QA plan (Phase 3), each group's evidence artifacts (Phase 5) and the sign-off report (Phase 6)
-- [ ] Bug reports are always written by `qa-tester` via Agent — orchestrator does not write them directly
-- [ ] Every Phase 4 qa-tester prompt names each story's output path; per-story parallel spawns happen only at `team.size: studio`
-- [ ] Evidence artifacts never carry pre-ticked sign-off rows for a sign-off that did not happen in the session
-- [ ] Error recovery: any BLOCKED agent is surfaced immediately with AskUserQuestion options
-- [ ] Partial report always produced — no work is discarded because one story failed or blocked
-- [ ] Open bugs already on file are read in Phase 1 and reach both qa-lead briefs; no brief to qa-lead names the sign-off verdict
-- [ ] Sign-off verdict rules are strictly applied: any S1/S2 bug open = NOT APPROVED; APPROVED and APPROVED WITH CONDITIONS require executed evidence for every story in scope
-- [ ] Orchestrator-level Verdict: COMPLETE is distinct from the sign-off report's verdict
+**夹具：**
+- 解析后的配置块：`team.size: small`、`automation: collaborative`、`qa.level: minimal (rigor:minimal)`
+- 无冲刺文件且无 `production/sprint-status.yaml`；`production/epics/combat/` 包含 2 个故事文件，均为 `In Review`：story-001（Logic，任何位置都无测试文件）和 story-002（UI）
+- 最新的 `production/qa/smoke-[date].md` 报告结论为 PASS（其自动化行为 WAIVED）
+- `production/qa/bugs/` 中没有缺陷
+
+**输入：** `/team-qa feature: combat`
+
+**预期行为：**
+1. 阶段 2：qa-lead 的策略表将 story-001 的 Automated Required 标记为 `WAIVED`——在 `qa.level: minimal` 下测试被豁免——并将其放入手动 QA；它不被标记为缺失测试证据或阻塞项
+2. 阶段 3：QA 计划不列出自动化测试要求；其进入标准从故事文件（功能范围）获取故事状态，而非从 `production/sprint-status.yaml`
+3. 阶段 4：为两个故事编写测试用例——story-001 的用例走查其验收标准
+4. 阶段 5：测试人员对两者回答 PASS；story-002 的保留截图被保存并在磁盘上确认
+5. 阶段 6：测试覆盖摘要在 Auto Test 下显示 story-001 为 `WAIVED (qa.level: minimal)` 且其标准已走查；每个故事都有已执行证据，因此结论为 APPROVED
+
+**断言：**
+- [ ] story-001 从不被报告为缺失测试，其验收标准走查是其已执行证据
+- [ ] 签核结论为 APPROVED，而非 NOT ASSESSED
+- [ ] UI 故事仍需要其保留截图——`qa.level: minimal` 豁免测试，而非外观
+- [ ] `feature:` 范围下的进入标准读取故事文件的 Status，而非 `production/sprint-status.yaml`
+- [ ] 没有下一步告诉用户编写 Logic 测试
 
 ---
 
-## Coverage Notes
+### 用例 7：冒烟报告 NOT ASSESSED——带警告继续，签核 NOT ASSESSED
 
-- The "APPROVED WITH CONDITIONS" verdict path (S3/S4 bugs, PASS WITH NOTES with every story executed) is not given a dedicated case; Case 5's Story B would produce it if no S1/S2 bug were open and Story D had been executed.
-- The NOT ASSESSED verdict with no known failure is covered for a NOT ASSESSED smoke report (Case 7); one story BLOCKED with the rest PASS, or no smoke report at all, is not given a dedicated case — the smoke-UNKNOWN rule is asserted in Protocol Compliance.
-- The `studio` shape (one qa-tester per story, in parallel) is asserted structurally but not given a case; Cases 1, 3 and 5 run at `small`.
-- The `feature: [system-name]` argument form is exercised by Case 6 — it follows the same Phase 1 logic as the sprint form, using glob instead of the sprint file. Case 4 variant B exercises the epic fallback.
-- Logic stories with passing automated tests do not need manual QA — this is validated implicitly by Case 5 (Story A) where the Logic story receives no manual QA phase.
-- The session-state append to `production/session-state/active.md` after the final phase is not asserted.
+**夹具：**
+- 解析后的配置块：`team.size: small`、`automation: collaborative`、`qa.level: standard`
+- `production/sprints/sprint-008.md` 列出 2 个故事：1 个 Logic（其单元测试存在且通过）和 1 个 Visual/Feel
+- 最新的 `production/qa/smoke-[date].md` 报告结论为 NOT ASSESSED——Batch 3 被提供并跳过
+- `production/qa/bugs/` 中没有缺陷
+
+**输入：** `/team-qa sprint-8`
+
+**预期行为：**
+1. 阶段 1 按编号匹配 `sprint-008.md`
+2. 阶段 2：记录 `Smoke Check: NOT ASSESSED — Batch 3 skipped — source: production/qa/smoke-[date].md`，并警告上次冒烟检查无法评估它，建议重新运行 `/smoke-check sprint`；周期继续
+3. 阶段 3–5 运行；两个故事 PASS，Visual/Feel 故事的证据被保留
+4. 阶段 6：每个故事都有已执行证据，但冒烟检查为 NOT ASSESSED，因此签核结论为 **NOT ASSESSED**——绝不是 APPROVED
+
+**断言：**
+- [ ] NOT ASSESSED 冒烟结论取自报告并显示其来源——不读作 PASS 或 UNKNOWN
+- [ ] 周期不会因 NOT ASSESSED 在阶段 2 停止（只有 FAIL 会停止）
+- [ ] 即使每个故事都通过，签核结论仍为 NOT ASSESSED
+- [ ] 下一步指明在 `/team-qa` 之前重新运行 `/smoke-check`
+
+---
+
+### 用例 8：已记录在案的未关闭 S1——签核前已知，且简报不指定结论
+
+**夹具：**
+- 解析后的配置块：`team.size: small`、`automation: collaborative`、`qa.level: standard`
+- `production/sprints/sprint-009.md` 列出 Combat 系统中的 2 个故事：1 个 Logic（其单元测试通过）和 1 个 UI
+- `production/qa/bugs/BUG-0004.md`：System Combat、`**Severity**: S1-Critical`、`**Status**: Open`——在本周期之前提交；`BUG-0002.md`（Combat、S2）的 `**Status**: Closed`
+- 最新的 `production/qa/smoke-[date].md` 报告结论为 PASS
+
+**输入：** `/team-qa sprint-9`
+
+**预期行为：**
+1. 阶段 1 对缺陷文件执行 grep 并报告“Open bugs in scope: 1 — S1: 1”；已关闭的 BUG-0002 不计入
+2. 阶段 2 给 qa-lead 的简报携带 BUG-0004，策略将其列在 **Open bugs in scope** 下作为已知失败
+3. 阶段 3–5 运行；两个故事 PASS，UI 故事的截图被保留
+4. 阶段 6 的简报传递策略、冒烟结论、两个故事的结果、BUG-0004 和结论规则——它不指定任何结论，不预填任何 `### Verdict:` 行，也不说明哪个事实决定结论
+5. qa-lead 返回 NOT APPROVED（范围内有未关闭的 S1 缺陷）；发现的缺陷表列出 BUG-0004；编排器对照规则检查该结论，然后请求写入
+
+**断言：**
+- [ ] BUG-0004 从阶段 1 起即已知，并出现在阶段 2 策略中——不是到签核时才首次发现，也从不遗漏
+- [ ] 尽管每个故事都通过，签核结论仍为 NOT APPROVED——绝不是 NOT ASSESSED 或 APPROVED
+- [ ] 阶段 6 的简报不指定任何结论和决定事实；qa-lead 根据规则得出 NOT APPROVED
+- [ ] 已关闭的缺陷不计为未关闭
+
+---
+
+### 用例 9：`review_mode` 不设任何关卡——在 full、lean 和 solo 下相同的周期
+
+**夹具：**
+- `project.yaml`：`team.size: small`（固定：qa-lead 和 qa-tester 均活动）、
+  `qa.level: standard`（固定：Logic 故事的自动化测试是其证据）；
+  `modes.review_mode` 未设置，因此每次运行的 `--review` 值决定
+- `production/sprints/sprint-04.md` 列出 2 个故事：1 个 Logic（其单元测试通过）
+  和 1 个 UI（截图保留）；验收标准已填写
+- 最新的 `production/qa/smoke-[date].md` 结论为 PASS；无缺陷记录
+- 运行 A：`/team-qa sprint-04 --review full`。运行 B：`--review lean`。运行 C：`--review solo`。
+  测试人员在每次运行中将两个故事标记为 PASS
+
+**预期行为：**
+1. 每次运行都以相同的活动集行开始
+2. 每次运行都为策略（阶段 2）和签核（阶段 6）生成 `qa-lead`，
+   并为测试用例（阶段 4）生成 `qa-tester`——团队成员，而非总监关卡
+3. 任何运行在任何阶段都不生成 CD-、TD-、PR- 或 AD-PHASE-GATE：“no phase below
+   spawns CD-, TD-, PR- or AD-PHASE-GATE, at any `review_mode`”
+4. 策略询问、QA 计划询问、证据询问和签核询问，以及
+   APPROVED 结论，在三次运行中相同
+
+**断言：**
+- [ ] 运行 A（`full`）、运行 B（`lean`）或运行 C（`solo`）中都不生成总监关卡
+- [ ] 三次运行中生成的 agent、运行的阶段和进行的询问完全相同
+- [ ] 签核结论仅由证据和结论规则决定——三次运行中均为相同的 APPROVED；`--review full` 不增加审查者，`--review solo` 不减少审查者
+- [ ] 阶段 6 给 qa-lead 的简报在三次运行中相同，且不指定任何结论
+
+---
+
+## 协议合规性
+
+- [ ] 手动 QA 结果仅按测试人员给出的内容记录——绝不为他们填写；未回答的故事保持未执行
+- [ ] 在阶段 6 中 qa-lead 返回签核文本且不写入任何文件；编排器在询问后写入
+- [ ] 阶段 5 提交的缺陷严格使用 `/bug-report` 的 Severity 和 Priority 标签
+- [ ] 在默认 `team.size: individual` 下，运行以活动集行开始，指明 qa-tester 为始终活动的 agent，并说明 qa-lead 仅在阶段关卡（流水线列出的决策点，无论 `automation` 模式如何）生成——在任何 agent 生成之前
+- [ ] 在阶段 2（策略审查）、阶段 4（每组测试用例批准）和阶段 5（每故事手动 QA 结果和失败描述）使用 `AskUserQuestion`
+- [ ] 阶段 2 冒烟检查是硬关卡：FAIL 在阶段 3 之前停止流水线
+- [ ] 当不存在 `production/qa/smoke-*.md` 报告时，冒烟状态为 UNKNOWN，显示警告“No smoke check report found. Recommend running `/smoke-check sprint` before QA. Proceeding with caution.”，且周期继续
+- [ ] 结论为 NOT ASSESSED 的冒烟报告会连同未运行的内容一起呈现，且周期像 UNKNOWN 一样继续
+- [ ] 没有冒烟报告（UNKNOWN）或报告为 NOT ASSESSED 时，即使每个故事都通过，签核结论也为 NOT ASSESSED——绝不是 APPROVED 或 APPROVED WITH CONDITIONS——除非未关闭的 S1/S2 缺陷，或无记录在案变通方案的 FAIL，使其为 NOT APPROVED
+- [ ] 在编排器每次写入之前询问“May I write?”：QA 计划（阶段 3）、每组的证据工件（阶段 5）和签核报告（阶段 6）
+- [ ] 缺陷报告始终由 `qa-tester` 通过 Agent 编写——编排器不直接编写
+- [ ] 每个阶段 4 qa-tester 提示都指定每个故事的输出路径；按故事并行生成仅在 `team.size: studio` 下发生
+- [ ] 证据工件绝不为本次会话中未发生的签核携带预先勾选的签核行
+- [ ] 错误恢复：任何 BLOCKED agent 立即连同 AskUserQuestion 选项呈现
+- [ ] 始终生成部分报告——不会因一个故事失败或阻塞而丢弃任何工作
+- [ ] 已记录在案的未关闭缺陷在阶段 1 读取并到达两个 qa-lead 简报；给 qa-lead 的任何简报都不指定签核结论
+- [ ] 签核结论规则被严格执行：任何未关闭的 S1/S2 缺陷 = NOT APPROVED；APPROVED 和 APPROVED WITH CONDITIONS 要求范围内每个故事都有已执行证据
+- [ ] 编排器级结论：COMPLETE 与签核报告的结论不同
+
+---
+
+## 覆盖说明
+
+- “APPROVED WITH CONDITIONS”结论路径（S3/S4 缺陷、每个故事都已执行的 PASS WITH NOTES）没有专门用例；如果没有未关闭的 S1/S2 缺陷且故事 D 已执行，用例 5 的故事 B 会产生它。
+- 无已知失败的 NOT ASSESSED 结论针对 NOT ASSESSED 冒烟报告进行了覆盖（用例 7）；一个故事 BLOCKED 而其余 PASS，或完全没有冒烟报告，没有专门用例——冒烟 UNKNOWN 规则在协议合规性中断言。
+- `studio` 形态（每个故事一个 qa-tester，并行）在结构上被断言但没有用例；用例 1、3 和 5 在 `small` 下运行。
+- `feature: [system-name]` 参数形式由用例 6 演练——它遵循与冲刺形式相同的阶段 1 逻辑，使用 glob 而非冲刺文件。用例 4 变体 B 演练史诗回退。
+- 具有通过自动化测试的 Logic 故事不需要手动 QA——这由用例 5（故事 A）隐式验证，其中 Logic 故事没有手动 QA 阶段。
+- 最终阶段之后向 `production/session-state/active.md` 追加会话状态未被断言。

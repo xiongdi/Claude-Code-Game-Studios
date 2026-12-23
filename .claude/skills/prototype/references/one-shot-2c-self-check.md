@@ -1,95 +1,57 @@
-# /prototype — One-shot 2c: The small check
+# /prototype — 一次性 2c：小型检查
 
-> Part of `/prototype`. The build file names when to read this file.
+> 属于 `/prototype` 的一部分。构建文件会指明何时阅读本文件。
 
-**In this file:** 1 Write the brief words · 2 Run it · 3 Read the rows, fix once · 4 The brief
-checklist · 5 Record the results
+**本文件内容：** 1 写下简要词语 · 2 运行它 · 3 阅读各行，修复一次 · 4 简要检查清单 · 5 记录结果
 
-Before the report, a few cheap fixed checks: the game opens with no errors, a screenshot of play
-was looked at against the brief, a few scripted keys show it responds, the person's words are
-built, and nothing is drawn with emoji. About 5 minutes of checking in all. It is a smoke test,
-not a judgement of fun or difficulty: the person's play after the handover is that check. Write
-no robot player, and never tune the challenge by a script; difficulty comes from the genre's
-starting values and the person's notes after play.
+在写报告之前，先做几项成本很低的固定检查：游戏打开时没有错误，查看过一张游玩截图并与简要说明对照，用几个脚本按键确认游戏有响应，人物的词语已构建，并且没有任何东西是用 emoji 绘制的。总共大约 5 分钟的检查。这是一次冒烟测试，而不是对趣味性或难度的评判：交接之后人物的游玩才是那项检查。不要写机器人玩家，也绝不要用脚本调整挑战难度；难度来自该类型的起始值以及人物游玩后的笔记。
 
-| # | Row | Passes when |
+| # | 行 | 通过条件 |
 |---|---|---|
-| 1 | boots | the run shows no `crash`, `error`, `nonfinite` or `uncaught` above 0, and no blank screen |
-| 2 | shot | a screenshot of play is on disk in `evidence/`, and you looked at it |
-| 3 | brief words | every look, view and reference word in In your words is in `evidence/brief-words.tsv`, and `evidence/nearest-game.txt` names the nearest game and how this one differs |
-| 4 | emoji and outlines | no emoji in the game's code, and `evidence/figures.png` shows every enemy kind and unit with its own outline |
+| 1 | boots | 运行结果显示 `crash`、`error`、`nonfinite` 或 `uncaught` 均不高于 0，且没有空白屏幕 |
+| 2 | shot | 一张游玩截图已保存在 `evidence/` 中，并且你查看过它 |
+| 3 | brief words | In your words 中的每个 look、view 和 reference 词语都出现在 `evidence/brief-words.tsv` 中，并且 `evidence/nearest-game.txt` 写明了最接近的游戏以及本游戏与之的不同之处 |
+| 4 | emoji and outlines | 游戏代码中没有 emoji，并且 `evidence/figures.png` 显示每种敌人类型和单位都有各自的轮廓 |
 
-## 1. Write the brief words
+## 1. 写下简要词语
 
-`evidence/brief-words.tsv`: one line for each look, view and reference word in In your words
-("2.5D", "isometric", "flat vector", "like Manor Lords"): `<word>` TAB `<how the game shows it>`
-TAB `<the shot that shows it>`, or `<word>` TAB `miss: <why>`.
+`evidence/brief-words.tsv`：In your words 中的每个 look、view 和 reference 词语（"2.5D"、"isometric"、"flat vector"、"like Manor Lords"）各占一行：`<word>` TAB `<游戏如何呈现它>` TAB `<展示它的截图>`，或 `<word>` TAB `miss: <原因>`。
 
-## 2. Run it
+## 2. 运行它
 
 ```bash
 bash .claude/scripts/one-shot-check.sh prototypes/<name> --keys "<inputs>"
 ```
 
-`--keys` is a short run in `one-shot-run.sh --log`'s format: what leaves the title (`Enter`,
-`click:text=Start`), then a few seconds of the game's own keys (`ArrowRight:1.5 Space wait:1`).
-It plays once from a fresh start, screenshots where it stops (`evidence/play.png`), measures the
-text on that screen, and plays the keys again against no input to see the game responds. It
-writes `evidence/self-check.tsv`. Then shoot the figures:
+`--keys` 是一段短运行，采用 `one-shot-run.sh --log` 的格式：离开标题画面的操作（`Enter`、`click:text=Start`），然后是几秒钟游戏自身的按键（`ArrowRight:1.5 Space wait:1`）。它从全新开始游玩一次，在停止处截图（`evidence/play.png`），测量该屏幕上的文本，然后再次在无输入的情况下播放这些按键，以查看游戏是否有响应。它会写出 `evidence/self-check.tsv`。然后拍摄图形：
 
 ```bash
 bash .claude/scripts/page-shot.sh prototypes/<name>/index.html prototypes/<name>/evidence/figures.png --query scene=figures
 ```
 
-`not_assessed` rows say what could not run and why: no browser, a browser that stopped, a served
-3D game, or the starter's check hooks removed. Fix what is yours (put the hooks back); a row that
-still cannot run is *not assessed* by name in the report, never passed. Never change the game so
-a check can run, and never debug the check's scripts. A `capped` shot was taken again in real
-time: use that picture.
+`not_assessed` 行说明哪些内容无法运行以及原因：没有浏览器、浏览器停止运行、需要服务器提供的 3D 游戏，或起始模板的检查钩子被移除。修复属于你的部分（把钩子放回去）；仍然无法运行的行在报告中按名称记为*未评估*，绝不记为通过。绝不要为了让检查能运行而修改游戏，也绝不要调试检查脚本。`capped` 截图是在实时中重新拍摄的：使用那张图片。
 
-## 3. Read the rows, fix once
+## 3. 阅读各行，修复一次
 
-- **Look at `play.png`** and at `figures.png` against the brief's Look and references: the view
-  and camera as named, every figure drawn, no two enemy kinds or units with one outline.
-- **`crash`, `error`, `nonfinite`, `uncaught` above 0, `console` errors, a blank `screen`:** fix.
-- **`responds same`:** the keys changed nothing in play. Check the keys first (the game's own
-  controls, after what leaves the title); a game that ignores its own controls is a fix.
-- **`text`** outside the window, under 14 px at 1080p or under 3:1 contrast, and **`overlap`**
-  (two texts sharing a quarter of the smaller's box): move, size or space them.
-- **`stuck`, `noexit`, `norecover`:** the screen froze while input went in, an end screen kept
-  the player, or a staged failure never recovered: fix.
-- **A `briefword ... unlisted` row:** build the word, or list it with `miss: <why>`.
-- **An `art emoji` row:** draw it instead.
-- **No `evidence/nearest-game.txt` line, or one naming no game:** write the build rules' line,
-  a real game and what this one changes. The check reads the note only; it never judges a copy.
+- **查看 `play.png`** 和 `figures.png`，对照简要说明中的 Look 和参考：视图和相机如所述，每个图形都已绘制，没有两种敌人类型或单位共用同一个轮廓。
+- **`crash`、`error`、`nonfinite`、`uncaught` 高于 0，`console` 错误，空白 `screen`：** 修复。
+- **`responds same`：** 按键在游玩中没有改变任何东西。先检查按键（游戏自身的控制，在离开标题画面之后）；忽略自身控制的游戏需要修复。
+- **`text`** 超出窗口、在 1080p 下小于 14 px 或对比度低于 3:1，以及 **`overlap`**（两段文本共享较小文本框的四分之一）：移动、调整大小或调整间距。
+- **`stuck`、`noexit`、`norecover`：** 输入时屏幕冻结、结束画面困住玩家，或预设的失败从未恢复：修复。
+- **`briefword ... unlisted` 行：** 构建该词语，或用 `miss: <原因>` 列出它。
+- **`art emoji` 行：** 改为绘制它。
+- **没有 `evidence/nearest-game.txt` 行，或该行没有指明任何游戏：** 写下构建规则中的那一行，一个真实的游戏以及本游戏改变了什么。检查只读取该笔记；它从不评判抄袭。
 
-One fix round, with section 4's fixes in it, then the check once more. What still fails goes in
-the report as "Still broken: <row>: <what>". The check refuses a third run in a round: a fix
-after that is checked with the one run it needs (`one-shot-run.sh`, `page-shot.sh`), never the
-whole check again.
+一轮修复，包含第 4 节的修复，然后再检查一次。仍然失败的内容在报告中记为 "Still broken: <row>: <what>"。检查拒绝在一轮中进行第三次运行：此后的修复用其所需的那一次运行来检查（`one-shot-run.sh`、`page-shot.sh`），绝不再运行整个检查。
 
-## 4. The brief checklist
+## 4. 简要检查清单
 
-Every Features item, First minute sentence, Challenge sentence and Look and references line of
-the brief is an item, and so is each `in the slice` and `thin stand-in` line of Your systems (a
-stand-in passes when it is there and works at its simplest; a `later` one is not an item; a
-`conflict` row is a Features item promising a system past its mark: fix the brief):
-`one-shot-check.sh prototypes/<name> --checklist` lists them with their ids (F1, M1, C1, L1,
-S1...). Write `evidence/checklist.tsv`, a line each: `<id>` TAB `pass`, `missing`, `broken` or
-`not_assessed` TAB `<evidence>` TAB `<what you saw, or why it could not be checked>`. The
-evidence is a shot already on disk that shows it, or the place in the game's code that builds it
-(`index.html:214`). Take no new run per item. `pass` is "it is there and does what the line
-says", never "it feels right". An item still not there after the fix round stays `missing` or
-`broken` and goes on the card. An item no shot or line of code can show (a sound, a feel line)
-is `not_assessed` with its why, never a pass.
+简要说明中的每个 Features 项、First minute 句子、Challenge 句子和 Look and references 行都是一个条目，Your systems 中的每个 `in the slice` 和 `thin stand-in` 行也是（stand-in 在它存在并以最简单的方式工作时通过；`later` 的条目不是条目；`conflict` 行是承诺了超出其标记的系统的 Features 项：修复简要说明）：`one-shot-check.sh prototypes/<name> --checklist` 会列出它们及其 id（F1、M1、C1、L1、S1...）。写出 `evidence/checklist.tsv`，每行一个：`<id>` TAB `pass`、`missing`、`broken` 或 `not_assessed` TAB `<证据>` TAB `<你看到了什么，或为什么无法检查>`。证据是磁盘上已有的展示它的截图，或游戏代码中构建它的位置（`index.html:214`）。不要为每个条目进行新的运行。`pass` 表示"它存在并做了该行所说的事"，绝不是"感觉对了"。修复轮之后仍然不存在的条目保持 `missing` 或 `broken` 并写入卡片。任何截图或代码行都无法展示的条目（声音、感觉行）为 `not_assessed` 并附上原因，绝不记为通过。
 
-## 5. Record the results
+## 5. 记录结果
 
 ```bash
 bash .claude/scripts/one-shot-check.sh prototypes/<name> --record boots=pass shot=pass outlines=pass
 ```
 
-Each of the three is `pass`, `fail`, or `not_run:not-assessed:<why>`. The script reads brief
-words, emoji and the checklist itself, records the step time as a measure, and refuses a pass
-its rows do not show, an unlisted checklist item or a pass with no evidence, saying why: fix
-that and run it again.
+这三项各自为 `pass`、`fail` 或 `not_run:not-assessed:<why>`。脚本会读取简要词语、emoji 和检查清单本身，将步骤时间记录为一项度量，并拒绝其各行未显示的通过、未列出的检查清单条目或没有证据的通过，同时说明原因：修复该问题并再次运行它。

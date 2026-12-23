@@ -1,68 +1,44 @@
-# Chipset: tower-defense
+# 芯片组：塔防
 
-**Camera:** `strategy`, an angled pan and zoom; `static` when the whole map fits the window.
+**镜头：** `strategy`，带角度的平移与缩放；当整张地图能放进窗口时使用 `static`。
 
-## Card defaults
+## 卡片默认项
 
-- **waves-and-lives**: Enemies come in waves along a path you can see, the wave count and your lives
-  are on screen, and each enemy that gets through costs a life. Why: the player sees where to
-  defend, how far they are, and what a leak costs. Break it when: enemies come from every side, a
-  base defended in the open.
-- **enemy-mix**: Enemies differ in ways towers must answer: fast ones, armoured ones, flyers that
-  skip the path, a few that shield the others. Why: one tower type is never enough. Break it when:
-  the challenge is only numbers, a calm game about one kind of tower.
-- **sell-back**: A placed tower can be upgraded, or sold back for most of what it cost. Why: a
-  misplaced tower is a cheap mistake, and a good spot can grow. Break it when: towers are permanent
-  on purpose, a game where each placement is final.
+- **waves-and-lives**：敌人沿着一条你能看见的路径成波次来袭，波次数量和你的生命值显示在屏幕上，每个漏过去的敌人都会扣掉一条命。原因：玩家能看到该在哪里防守、敌人还有多远，以及一次漏怪要付出什么代价。何时打破：敌人从四面八方涌来，在开阔地带防守一座基地。
+- **enemy-mix**：敌人以防御塔必须应对的方式各不相同：快速的、带护甲的、会跳过路径的飞行敌人，以及少数会给其他敌人加护盾的。原因：单一种类的塔永远不够用。何时打破：挑战只在于数量，一款关于单一类型塔的平静游戏。
+- **sell-back**：已放置的塔可以升级，也可以按大部分造价卖回。原因：放错位置的塔只是一个代价很小的失误，而一个好位置可以继续成长。何时打破：塔是有意设计为永久的，一款每次放置都是最终决定的游戏。
 
-## Feel
+## 手感
 
-- **placement-preview**: A tower under the pointer shows its range circle and price, snaps into
-  place with a thud, and starts firing at once. Why: every placement answers straight away, so
-  building is quick and a mistake is plain. Break it when: nothing is placed, the defence is a hero
-  you steer.
-- **coins-fly**: Each kill pops coins that fly to the money counter, and it ticks up as they land.
-  Why: the player sees the defence paying for itself. Break it when: money comes only between waves,
-  a planning game with a fixed budget.
-- **arrivals-heard**: A wave and each strong enemy announce themselves with their own sound and a
-  marker at the entrance before they come into range. Why: the player has a moment to prepare for
-  the threat, not only react to it. Break it when: surprise is the point, a game of hidden waves.
-- **wave-breath**: The end of a wave lands with a short fanfare and a pause to build, with a button
-  to call the next wave early. Why: pressure and relief come in turn, and a strong defence need not
-  wait. Break it when: the waves never stop, an endless flood.
+- **placement-preview**：指针下的塔会显示其射程圈和价格，伴随一声闷响吸附到位，并立刻开始开火。原因：每次放置都会立即得到反馈，因此建造很快，失误也一目了然。何时打破：没有放置操作，防御是一个由你操控的英雄。
+- **coins-fly**：每次击杀都会弹出金币飞向金钱计数器，金币落地时计数器随之跳动。原因：玩家能看到防御正在为自己回本。何时打破：金钱只在波次之间到来，一款预算固定的规划游戏。
+- **arrivals-heard**：一波敌人和每个强敌都会在进入射程之前，用自己的声音和入口处的标记宣告自己的到来。原因：玩家有一刻时间来为威胁做准备，而不只是被动反应。何时打破：出其不意才是重点，一款隐藏波次的游戏。
+- **wave-breath**：一波结束时伴随一段简短的号角和一段建造的停顿，并有一个按钮可以提前召唤下一波。原因：压力与喘息交替而来，而强大的防御不必等待。何时打破：波次永不停歇，无尽的洪流。
 
-## Feel variants
+## 手感变体
 
-- **planner**: Calm planner: a breath between waves, a few strong enemies, each placement weighed.
-- **swarm**: Swarm: crowds that fill the path, fast waves, towers popping dozens at once.
-- **hands-on**: Hands-on: a hero or a power you aim yourself, between the towers.
+- **planner**：平静的规划者：波次之间有喘息，少数强敌，每次放置都经过权衡。
+- **swarm**：蜂群：挤满路径的人群，快速的波次，塔一次就能打爆几十个敌人。
+- **hands-on**：亲力亲为：在塔之间，有一个由你亲自瞄准的英雄或技能。
 
-## Choices that shape the pitch
+## 塑造卖点的选择
 
-- **Where towers go:** open ground beside a set path (default) · a few fixed spots on the path ·
-  open ground where the towers make the path, a maze.
-- **The defence:** towers only (default) · towers and one hero you move · defenders in lanes,
-  one row each, against a walking horde.
-- **Stakes:** lives lost to leaks, game over when they run out (default) · a score for how few
-  got through · endless waves until you fall.
-- **What the player sees:** an angled map you pan, `strategy` (default) · the whole map in one
-  view, `static`.
-- **Feeling:** the player feels ongoing planning by watching a wave break on a defence they built,
-  then spotting the gap the next wave will find.
+- **塔放在哪里：** 固定路径旁的开阔地面（默认）· 路径上的少数固定点位 · 开阔地面，由塔来构成路径，即迷宫。
+- **防御方式：** 只有塔（默认）· 塔加上一个由你移动的英雄 · 防守者分列各条通道，每人一行，对抗行进的敌群。
+- **赌注：** 漏怪会损失生命，生命耗尽即游戏结束（默认）· 按漏过去的敌人数量计分 · 无尽波次直到你倒下。
+- **玩家看到什么：** 一张可平移的带角度地图，`strategy`（默认）· 整张地图尽收一屏，`static`。
+- **感受：** 玩家通过观看一波敌人撞上自己建造的防御而溃散，然后发现下一波将会找到的缺口，从而感受到持续的规划。
 
-## Later, never in a one-shot
+## 后续再做，绝不在一次成型中做
 
-- Upgrade trees with several branches per tower → add it as a feature
-- A map editor → not tested yet: ask for it after play and the AI will try it untested
-- A campaign of maps → grow it
-- A hero who levels up across maps → grow it
-- Endless mode with a shared leaderboard → needs a server: not built yet
-- Co-op defence on one screen → change it after play
-- Enemies that find a new way around your towers as you build → not tested yet: ask for it after play and the AI will try it untested
+- 每座塔有多个分支的升级树 → 作为一项功能添加
+- 地图编辑器 → 尚未测试：在试玩后提出，AI 会尝试但未经测试
+- 由多张地图组成的战役 → 逐步扩展
+- 跨地图升级的英雄 → 逐步扩展
+- 带共享排行榜的无尽模式 → 需要服务器：尚未构建
+- 单屏合作防御 → 在试玩后更改
+- 随着你建造，敌人会找到绕过你的塔的新路线 → 尚未测试：在试玩后提出，AI 会尝试但未经测试
 
-## In a mashup
+## 在混搭中
 
-Tower defense leads the path, the waves and placement. The economy leads money from kills and
-prices. An action half leads a hero you steer, and the towers stay where you put them. A roguelite
-leads the run, offering one of a few towers after each wave. A card half leads the towers as cards
-in a hand.
+塔防主导路径、波次和放置。经济主导击杀所得金钱和价格。动作部分主导一个由你操控的英雄，而塔则留在你放置的位置。Roguelite 主导整局流程，在每波之后提供几种塔中的一种。卡牌部分主导将塔作为手牌中的卡牌。

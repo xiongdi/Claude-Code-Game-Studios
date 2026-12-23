@@ -1,74 +1,46 @@
-# Chipset: party-game
+# Chipset：派对游戏
 
-**Camera:** `static`, one arena that fits the window; `follow2d` for a wider stage, zoomed to keep
-every player on screen.
-**Online:** Everyone plays on one screen, on one keyboard or on gamepads, and bots take any empty
-seat so one person can try it alone. Friends on other machines, lobbies and matchmaking
-need a server: not built yet.
-**Research:** needs primary research: our research has party entries on slapstick bodies, catch-up
-for whoever trails, a job split between players, and voice. It has no entry for microgames, for
-players joining on one screen, or for a board between rounds.
+**Camera：** `static`，一个适配窗口的竞技场；`follow2d` 用于更宽阔的舞台，通过缩放让每位玩家都留在屏幕上。
+**Online：** 所有人都在同一块屏幕上玩，共用一块键盘或使用游戏手柄，空座位由机器人补上，这样一个人也能独自试玩。其他机器上的好友、大厅和匹配需要服务器：尚未构建。
+**Research：** 需要一手研究：我们的研究中有关于派对游戏的条目，涉及滑稽的身体、对落后者给予追赶帮助、玩家之间的分工以及语音。但没有关于微型游戏、玩家在同一块屏幕上加入，或回合之间棋盘的研究条目。
 
-## Card defaults
+## 卡片默认值
 
-- **press-to-join**: On the title screen each player joins by pressing a key or a gamepad button,
-  and bots fill the empty seats. Why: the game starts in seconds with whoever is in the room, and
-  one person can still play. Break it when: the game is made for exactly two people on one keyboard,
-  with no seats to fill.
-- **short-rounds**: Each round opens with its goal in a word or two, big in the middle, and ends on
-  a scoreboard; the first to a few round wins takes the match. Why: a loss is over fast, and
-  everyone is back in at once. Break it when: it is one long free-for-all to play around in, with no
-  score.
-- **trailing-help**: Whoever is last gets a small boost or a better pickup in the next round. Why:
-  nobody falls so far behind that they stop trying. Break it when: the person wants a pure contest,
-  the best player always wins.
+- **press-to-join**：在标题画面上，每位玩家通过按下一个键或游戏手柄按钮加入，机器人填补空座位。原因：游戏在几秒内就能和房间里的任何人开始，而且一个人仍然可以玩。何时打破：游戏专为同一块键盘上的恰好两个人而做，没有需要填补的座位。
+- **short-rounds**：每个回合开始时用一两个词在屏幕中央大字显示目标，结束时显示记分板；先赢得几个回合的人赢得整场比赛。原因：失败很快就结束，所有人立刻重新加入。何时打破：这是一场可以随意玩很久、没有分数的长时间混战。
+- **trailing-help**：排在最后的人会在下一回合获得小幅加成或更好的拾取物。原因：没有人会落后太多以至于放弃尝试。何时打破：玩家想要纯粹的竞技，最强者总是获胜。
 
-## Feel
+## 手感
 
-- **slapstick-bodies**: Bodies are a little floppy: shoves, bumps and falls knock players about, and
-  getting back up is quick. Why: a mistake is funny to watch, and nobody sits out for long. Break it
-  when: the game is a quiz or a reaction test with no bodies on screen.
-- **own-colour**: Every player has a bright colour and a marker over their head, kept through a
-  pile-up and on the scoreboard. Why: in the chaos everyone finds themselves at a glance. Break it
-  when: all the players steer one shared thing together.
-- **winner-moment**: The round's winner gets a beat: a short freeze, a cheer in their colour, and
-  their points ticking up. Why: the whole room sees who won and laughs or groans together. Break it
-  when: rounds flow straight into each other with no pause, a non-stop brawl.
+- **slapstick-bodies**：身体有点软塌塌的：推搡、碰撞和摔倒会把玩家撞来撞去，而重新站起来很快。原因：失误看起来很好笑，而且没有人会被晾在一边太久。何时打破：游戏是问答或反应测试，屏幕上没有身体。
+- **own-colour**：每位玩家都有一种鲜亮的颜色和头顶上的标记，在混战中和记分板上都保持不变。原因：在混乱中每个人一眼就能找到自己。何时打破：所有玩家共同操控同一个共享的东西。
+- **winner-moment**：回合的获胜者会得到一个瞬间：短暂的定格、以其颜色呈现的欢呼，以及分数不断上涨。原因：整个房间都能看到谁赢了，并一起大笑或哀叹。何时打破：回合之间直接衔接、没有停顿，是一场不停歇的混战。
 
-## Feel variants
+## 手感变体
 
-- **slapstick**: Floppy and physical: wobbly bodies, shoves and falls that get a laugh.
-- **quickfire**: Quick-fire: tiny games of a few seconds each, one after another, getting faster.
-- **cutthroat**: Sly and cutthroat: points can be stolen from the leader, and a late round is worth
-  more.
+- **slapstick**：软塌塌且充满物理感：摇晃的身体、推搡和摔倒，引人发笑。
+- **quickfire**：快节奏：每个只有几秒钟的微型游戏，一个接一个，越来越快。
+- **cutthroat**：狡猾而残酷：分数可以从领先者那里偷走，而且后期回合价值更高。
 
-## Choices that shape the pitch
+## 塑造提案的选择
 
-- **Format:** one arena, a new short round each time (default) · a string of tiny microgames,
-  faster and faster · a board you move around, with a minigame after each turn.
-- **Sides:** each for themselves (default) · two teams · everyone against one player.
-- **Who plays:** friends on one keyboard or gamepads, bots in the empty seats (default) · one person
-  against bots only.
-- **What the player sees:** one arena, `static` (default) · a wider stage that zooms to fit
-  everyone, `follow2d` · a 3D arena seen from one angle, `fixed`.
-- **Feeling:** the player feels shared laughter by knocking a friend off the edge a moment before
-  falling off too, because bodies react the same way every time and the next round is seconds away.
+- **Format：** 一个竞技场，每次进行一个新的短回合（默认）· 一连串微型游戏，越来越快 · 一个可以移动的棋盘，每回合之后进行一个小游戏。
+- **Sides：** 各自为战（默认）· 两支队伍 · 所有人对抗一名玩家。
+- **Who plays：** 好友共用一块键盘或游戏手柄，机器人填补空座位（默认）· 一个人只对抗机器人。
+- **What the player sees：** 一个竞技场，`static`（默认）· 一个更宽阔、会缩放以容纳所有人的舞台，`follow2d` · 从一个角度观看的 3D 竞技场，`fixed`。
+- **Feeling：** 玩家感受到共同的欢笑，因为他们在自己掉下去之前的一瞬间把朋友撞下了边缘，因为身体每次的反应都一样，而且下一回合就在几秒之后。
 
-## Later, never in a one-shot
+## 以后再做，绝不在一次性版本中
 
-- Friends on other machines, lobbies and matchmaking → needs a server: not built yet
-- Voice chat through the game, voices that change when a player is in trouble
-  → needs a server: not built yet
-- Full ragdoll bodies driven by motors → not tested yet: ask for it after play and the AI will try it untested
-- Bots that learn each minigame and play like people → not tested yet: ask for it after play and the AI will try it untested
-- A board with dozens of minigames → grow it
-- Hats and costumes to unlock → change it after play
-- An arena editor to build and play in together → not tested yet: ask for it after play and the AI will try it untested
+- 其他机器上的好友、大厅和匹配 → 需要服务器：尚未构建
+- 通过游戏进行语音聊天，玩家陷入困境时声音会发生变化
+  → 需要服务器：尚未构建
+- 由马达驱动的完整布娃娃身体 → 尚未测试：试玩后提出要求，AI 会尝试未经测试的实现
+- 能学习每个小游戏并像人一样玩的机器人 → 尚未测试：试玩后提出要求，AI 会尝试未经测试的实现
+- 包含几十个小游戏的棋盘 → 逐步扩展
+- 可解锁的帽子和服装 → 试玩后修改
+- 用于一起搭建和游玩的竞技场编辑器 → 尚未测试：试玩后提出要求，AI 会尝试未经测试的实现
 
-## In a mashup
+## 在混搭中
 
-The party game leads joining, the rounds, the scoreboard and the bots. A platformer leads movement
-inside each round. Racing leads handling, and the party game leads the help for whoever trails and
-the score across races. Sports leads the field and its scoring. Fighting leads the moves when the
-party brawls. A co-op half leads the shared goal when everyone plays against the game, and the party
-game keeps the rounds short and the mistakes funny.
+派对游戏主导加入、回合、记分板和机器人。平台游戏主导每个回合内的移动。竞速主导操控，而派对游戏主导对落后者的帮助以及跨比赛的计分。体育主导场地及其计分。格斗主导派对混战时的招式。合作部分主导所有人对抗游戏时的共同目标，而派对游戏则保持回合简短、失误有趣。

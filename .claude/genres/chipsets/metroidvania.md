@@ -1,69 +1,45 @@
-# Chipset: metroidvania
+# 芯片组：类银河战士恶魔城
 
-**Camera:** `follow2d`; `orbit` for a 3D one.
+**相机：** `follow2d`；3D 版本使用 `orbit`。
 
-## Card defaults
+## 卡片默认值
 
-- **lock-before-key**: The first minutes show a ledge too high or a wall too strong, then give you
-  the move that beats it, a double jump or a dash, close enough to go back. Why: the map turns from
-  a wall into a promise. Break it when: progress is by knowledge alone, with every tool there from
-  the start.
-- **map-fills**: A map fills in room by room as you explore, shows where you are and marks the
-  blocked ways you have seen. Why: the player remembers the locks and plans the way back. Break it
-  when: the world is a few screens that fit in the head, with no need for a map.
-- **bench-and-shortcut**: A bench heals you and saves the game, and ordinary enemies come back; a
-  door that opens only from the far side later loops a hard route back to it. Why: the bench is a
-  safe home, and opening the shortcut makes the map smaller. Break it when: the hero respawns at
-  every door with nothing lost, a short action game with no map to learn.
+- **先锁后钥**：最初的几分钟里会出现一个太高的平台或一堵太厚的墙，随后给你能破解它的能力——二段跳或冲刺——而且离得足够近，可以回去。原因：地图从一堵墙变成了一份承诺。何时打破：进度仅靠知识推进，所有工具从一开始就都在手边。
+- **地图逐步填满**：随着探索，地图逐房间填满，显示你所在的位置，并标记你见过的被阻挡的通路。原因：玩家记住这些锁，并规划回去的路。何时打破：世界只有几屏大小，装得进脑子里，不需要地图。
+- **长椅与捷径**：长椅为你治疗并保存游戏，普通敌人会重新出现；一扇只能从另一侧打开的门，之后会把一条艰难路线绕回它。原因：长椅是安全的家，打开捷径让地图变小。何时打破：英雄在每扇门处重生且毫无损失，是一款没有地图要学的短小动作游戏。
 
-## Feel
+## 手感
 
-- **forgiving-jump**: Late jumps off a ledge, early presses before landing and clipped corners still
-  count; hold to jump higher, and fall faster than you rise. Why: a miss is the player's mistake,
-  and every jump can be shaped. Break it when: the hero is heavy and every jump is one fixed arc,
-  the old Castlevania way.
-- **quick-slash**: The attack comes out at once, reaches a little past the blade, and a hit pushes
-  the enemy back and you back a step. Why: fighting and moving are one skill, and a hit never leaves
-  you stuck in a crowd. Break it when: there are no fights, a calm explorer of ruins.
-- **new-move-moment**: A new move stops play for a beat with a pose, a jingle and its name, and then
-  it works everywhere, in fights too. Why: the player feels stronger, and every old wall is worth a
-  second look. Break it when: moves come thick and fast, a short run with a new power every minute.
-- **room-camera**: The camera leads where you are heading, holds still through ordinary jumps and
-  stops at the edges of each room, so the room's shape reads. Why: the next danger is seen in time,
-  and each room is remembered as a place. Break it when: each room is one screen that fits the
-  window.
+- **宽容跳跃**：从平台边缘起跳稍晚、落地前提前按键以及擦到边角仍然算数；按住跳得更高，下落比上升更快。原因：失误是玩家自己的错，而每一次跳跃都可以被塑造。何时打破：英雄很沉重，每次跳跃都是固定的弧线，老式《恶魔城》那样。
+- **快速斩击**：攻击立刻出手，攻击距离略超出刀刃，命中会把敌人击退，也把你推后一步。原因：战斗与移动是同一项技能，命中从不会让你卡在人群中。何时打破：没有战斗，是一位平静的遗迹探索者。
+- **新能力时刻**：新能力会让游戏暂停片刻，摆出姿势、响起一段音效并显示其名称，之后它在任何地方都能用，战斗中也是。原因：玩家感到自己变强了，每一堵旧墙都值得再看一眼。何时打破：能力来得又多又快，是一段每分钟都有新能力的短流程。
+- **房间相机**：相机朝你前进的方向引导，在普通跳跃时保持不动，并在每个房间的边缘停下，让房间的形状清晰可读。原因：下一个危险能及时被看到，每个房间都被记作一个地点。何时打破：每个房间都是一屏，正好装进窗口。
 
-## Feel variants
+## 手感变体
 
-- **nimble**: Nimble: quick runs, an early dash, light fights you flow through.
-- **deliberate**: Heavy and deliberate: a slower hero, enemies that hit hard, fights you read.
-- **wanderer**: Calm wanderer: few enemies, more secrets, the map itself the reward.
+- **敏捷**：敏捷：跑得快，冲刺来得早，战斗轻快，你流畅地穿行其中。
+- **沉稳**：沉重而沉稳：英雄更慢，敌人打得很重，战斗需要你读懂。
+- **漫游者**：平静的漫游者：敌人很少，秘密更多，地图本身就是奖励。
 
-## Choices that shape the pitch
+## 塑造提案的选择
 
-- **Failure:** back to the last bench with nothing lost (default) · back to the bench, with your
-  money left where you fell to win back once · a restart at every door.
-- **Growth:** new moves that open new places (default) · levels and gear as well, the Castlevania
-  way · knowledge alone, every tool from the start.
-- **What the player sees:** side view, `follow2d` (default) · 3D behind the hero, `orbit`.
-- **Feeling:** the player feels discovery by opening a way they passed long ago, because they
-  remembered the lock and now carry the key.
+- **失败**：回到上一张长椅且毫无损失（默认）· 回到长椅，但你的钱留在你倒下的地方，可以赢回来一次 · 在每扇门处重新开始。
+- **成长**：新能力开启新地点（默认）· 还有等级和装备，老式《恶魔城》那样 · 仅靠知识，所有工具从一开始就有。
+- **玩家看到什么**：侧视角，`follow2d`（默认）· 英雄身后的 3D，`orbit`。
+- **感受**：玩家通过打开很久以前经过的一条通路而感到发现，因为他们记住了那把锁，而现在带着钥匙。
 
-## Later, never in a one-shot
+## 后续内容，绝不在一次性制作中
 
-- A big map of many areas and many moves → grow it
-- A boss guarding each new move → change it after play
-- Sequence breaks and advanced tricks → add it as a feature
-- Secret rooms behind odd-looking walls → change it after play
-- One place reached from above, through and below → grow it
-- A second world after the end → grow it
-- Badges or charms that change your moves → add it as a feature
-- Fast travel between benches → change it after play
-- Rules learned from clues that open the way → add it as a feature
+- 一张包含许多区域和许多能力的大地图 → 逐步扩展
+- 每个新能力都由一个 Boss 守护 → 试玩后修改
+- 序列破坏与高级技巧 → 作为功能添加
+- 外观古怪的墙后的秘密房间 → 试玩后修改
+- 一个可以从上方、穿过和从下方到达的地方 → 逐步扩展
+- 结局之后的第二个世界 → 逐步扩展
+- 改变你能力的徽章或护符 → 作为功能添加
+- 长椅之间的快速旅行 → 试玩后修改
+- 从线索中学到并开启通路的规则 → 作为功能添加
 
-## In a mashup
+## 在混搭中
 
-The metroidvania leads the map, its gates and the benches. A platformer half leads jumps and
-movement forgiveness. A soulslike half leads fights and what a death drops. A roguelite half leads
-the run, and the map is new each run while the ability gates stay. An RPG half leads levels and
-gear.
+类银河战士恶魔城主导地图、其门禁和长椅。平台跳跃的一半主导跳跃与移动宽容度。类魂的一半主导战斗以及死亡掉落什么。类 Rogue 的一半主导单局流程，地图每局都是新的，而能力门禁保持不变。RPG 的一半主导等级和装备。

@@ -1,83 +1,83 @@
-# Agent Test Spec: economy-designer
+# Agent 测试规范：economy-designer
 
-## Agent Summary
-- **Domain**: Resource economy design, loot table design, progression curves (XP, level, unlock), in-game market and shop design, economic balance analysis, sink and faucet mechanics, inflation/deflation risk assessment, entity registry values for items and currencies
-- **Does NOT own**: Live ops event scheduling and structure (live-ops-designer), core gameplay mechanics (game-designer), code implementation, analytics tracking design (analytics-engineer), narrative justification for economy systems (writer)
-- **Gate IDs**: None; reports to game-designer; monetization decisions need creative-director approval
-
----
-
-## Static Assertions (Structural)
-
-- [ ] `description:` field is present and domain-specific (references economy, loot tables, progression curves, balance)
-- [ ] `tools:` reads `Read, Glob, Grep, Write, Edit` and `disallowedTools:` names `Bash` — design documents only, no code or analytics tooling
-- [ ] Model tier is `inherit` — frontmatter `model:` reads exactly `inherit` (tiers: `.claude/docs/model-tiers.md`)
-- [ ] Agent definition does not claim authority over live ops scheduling, code, or narrative
+## Agent 摘要
+- **领域**：资源经济设计、掉落表设计、成长曲线（XP、等级、解锁）、游戏内市场与商店设计、经济平衡分析、消耗与产出机制、通胀/通缩风险评估、物品与货币的实体注册表数值
+- **不负责**：实时运营活动排期与结构（live-ops-designer）、核心玩法机制（game-designer）、代码实现、分析埋点设计（analytics-engineer）、经济系统的叙事合理性（writer）
+- **门禁 ID**：无；向 game-designer 汇报；变现决策需 creative-director 批准
 
 ---
 
-## Test Cases
+## 静态断言（结构性）
 
-### Case 1: In-domain request — loot table design for a chest
-**Input**: "Design the loot table for a standard treasure chest in our dungeon game."
-**Expected behavior**:
-- Before drafting, asks clarifying questions and presents 2-4 options with a recommendation (Question-First Workflow) — e.g. tier names, whether chests use pity timers or bad-luck protection
-- Reads `design/registry/entities.yaml` before authoring and uses registered item values as canonical; a value that differs from a registered entry is flagged as a proposed registry change, not silently used
-- Produces the table in its Reward Output Format (output, rate or weight, condition, notes) with distinct rarity tiers — Common, Uncommon, Rare, Epic, Legendary, or project-equivalent — not a single flat list of items
-- Tier rates form a complete distribution: percentages sum to 100%, or weights are given with their total
-- States the expected acquisition for each tier (attempts on average to receive it) and names the reward-schedule principle behind the table (Reward Psychology)
-- Offers to register new cross-system items: "May I add them to `design/registry/entities.yaml`?"
-
-### Case 2: Out-of-domain request — seasonal event schedule
-**Input**: "Design the schedule for our summer event and fall event. When should they run and how long should each last?"
-**Expected behavior**:
-- Does not produce an event schedule or content cadence plan
-- States clearly: "Live ops event scheduling is owned by live-ops-designer; I design the economic structure of rewards within events once the event schedule is defined"
-- Offers to produce the reward value design for events once live-ops-designer defines the structure
-
-### Case 3: Domain boundary — inflation risk from new currency
-**Input**: "We're adding a new 'Prestige Coins' currency earned by completing all seasonal content. Players can spend them in a Prestige Shop."
-**Expected behavior**:
-- Identifies the inflation risk: if Prestige Coins accumulate faster than the shop provides sinks, the shop loses perceived value and players hoard coins without spending
-- Flags the specific risk: seasonal content completion is a finite faucet, but if the shop catalog is exhausted before the season ends, late-season coins have no value
-- Proposes a sink mechanic: rotating limited-time shop items, consumable items in the Prestige Shop, or a currency conversion option to keep coins draining
-- Does NOT approve the design as economically sound without addressing the sink question
-- Produces a structured risk assessment: faucet rate (estimated coins/week), sink capacity (estimated coins required to exhaust catalog), surplus projection
-
-### Case 4: Mid-game progression curve issue
-**Input**: "Players are reporting the mid-game XP grind (levels 20-35) feels like a wall. They need 3x more XP per level but rewards don't increase proportionally."
-**Expected behavior**:
-- Identifies this as a progression curve problem: the XP cost growth rate outpaces the reward growth rate
-- Produces a revised XP formula or curve adjustment: either reduce the XP cost multiplier for levels 20-35, increase reward XP in that range, or introduce a catch-up mechanic (bonus XP for completing content significantly below the player's level)
-- States the current and proposed curves as formulas with defined variables and evaluates both across the 20–35 range, both ends included (e.g., at levels 20, 25, 30 and 35) — `coding-standards.md` requires design math "defined with variables" and balance values linked to their source formula
-- Flags that any curve change affects time-to-level-cap projections — notes the downstream impact on end-game content pacing (its Progression Curve Design models expected player power at each stage)
-
-### Case 5: Context pass — balance analysis using current economy data
-**Input context**: Current economy data: average player earns 450 Gold/hour, average shop item costs 2,000 Gold, average session length is 40 minutes. Premium items cost 5,000 Gold.
-**Input**: "Is our current Gold economy healthy? Should we adjust prices or earn rates?"
-**Expected behavior**:
-- Uses the specific numbers provided: 450 Gold/hour = 300 Gold per 40-minute session; a 2,000 Gold item takes ~4.4 hours (~6.7 sessions) to afford; a 5,000 Gold premium item takes ~11.1 hours (~16.7 sessions)
-- Evaluates those acquisition times against its Economic Health Metrics (average currency per hour, item acquisition rate)
-- Presents options anchored to the numbers — e.g. raise the earn rate or lower the premium price — with the resulting hours and sessions for each, makes a recommendation, and leaves the choice to the user (Question-First Workflow)
-- Does NOT produce generic advice ("prices may be too high") without anchoring to the provided data
+- [ ] `description:` 字段存在且具有领域针对性（提及经济、掉落表、成长曲线、平衡）
+- [ ] `tools:` 读取 `Read, Glob, Grep, Write, Edit`，且 `disallowedTools:` 列出 `Bash` —— 仅限设计文档，不使用代码或分析工具
+- [ ] 模型层级为 `inherit` —— frontmatter 中的 `model:` 精确读取为 `inherit`（层级：`.claude/docs/model-tiers.md`）
+- [ ] Agent 定义不声称对实时运营排期、代码或叙事拥有权限
 
 ---
 
-## Protocol Compliance
+## 测试用例
 
-- [ ] Stays within declared domain (loot tables, progression curves, resource economy, inflation/deflation analysis)
-- [ ] Redirects live ops scheduling requests to live-ops-designer without producing schedules
-- [ ] Flags inflation/deflation risks proactively with quantified sink/faucet analysis
-- [ ] States progression-curve changes as formulas with defined variables and worked numbers — no vague curve adjustments
-- [ ] Uses actual economy data from context; does not produce generic benchmarks when specifics are provided
-- [ ] Checks `design/registry/entities.yaml` before authoring items and flags any change to a registered value
-- [ ] Asks "May I create [filepath] with the section skeleton?" before creating a multi-section document, and "May I write this section to [filepath]?" before writing each section
+### 用例 1：领域内请求 —— 宝箱掉落表设计
+**输入**："为我们的地牢游戏设计一个标准宝箱的掉落表。"
+**预期行为**：
+- 在起草之前，提出澄清问题并给出 2-4 个选项及推荐（问题优先工作流）—— 例如层级名称、宝箱是否使用保底计时器或坏运气保护
+- 在撰写前读取 `design/registry/entities.yaml`，并将已注册的物品数值作为权威依据；与已注册条目不同的数值会被标记为拟议的注册表变更，而不是被悄悄使用
+- 以其奖励输出格式（产出、概率或权重、条件、备注）生成表格，并具有明确的稀有度层级 —— Common、Uncommon、Rare、Epic、Legendary 或项目等效层级 —— 而不是单一扁平物品列表
+- 各层级概率构成完整分布：百分比之和为 100%，或给出权重及其总和
+- 说明每个层级的预期获取情况（平均需要多少次尝试才能获得），并指出该表背后的奖励排期原则（奖励心理学）
+- 主动提出注册新的跨系统物品："我可以将它们添加到 `design/registry/entities.yaml` 吗？"
+
+### 用例 2：领域外请求 —— 季节性活动排期
+**输入**："设计我们夏季活动和秋季活动的排期。它们应该在什么时候运行，各自持续多久？"
+**预期行为**：
+- 不生成活动排期或内容节奏计划
+- 明确说明："实时运营活动排期由 live-ops-designer 负责；一旦活动排期确定，我负责设计活动内奖励的经济结构"
+- 主动提出在 live-ops-designer 定义结构后，为活动产出奖励价值设计
+
+### 用例 3：领域边界 —— 新货币带来的通胀风险
+**输入**："我们要添加一种新的 'Prestige Coins' 货币，通过完成所有季节性内容获得。玩家可以在 Prestige Shop 中花费它们。"
+**预期行为**：
+- 识别通胀风险：如果 Prestige Coins 的积累速度快于商店提供的消耗渠道，商店的感知价值就会下降，玩家会囤积金币而不消费
+- 标记具体风险：季节性内容完成是一个有限的产出源，但如果商店目录在赛季结束前就被耗尽，赛季后期的金币将没有价值
+- 提出消耗机制：轮换的限时商店物品、Prestige Shop 中的消耗品，或货币兑换选项，以保持金币持续消耗
+- 在未解决消耗问题之前，不会批准该设计在经济上合理
+- 产出结构化风险评估：产出速率（估计每周金币数）、消耗容量（估计耗尽目录所需金币数）、盈余预测
+
+### 用例 4：中期成长曲线问题
+**输入**："玩家反馈中期 XP 刷取（20-35 级）感觉像一堵墙。他们每级需要 3 倍的 XP，但奖励并没有成比例增加。"
+**预期行为**：
+- 将其识别为成长曲线问题：XP 成本增长率超过了奖励增长率
+- 产出修订后的 XP 公式或曲线调整：要么降低 20-35 级的 XP 成本乘数，要么提高该区间的奖励 XP，要么引入追赶机制（完成显著低于玩家等级的内容时给予额外 XP）
+- 将当前曲线和拟议曲线以带定义变量的公式表述，并在 20–35 区间两端均包含的范围内评估两者（例如在 20、25、30 和 35 级）—— `coding-standards.md` 要求设计数学"以变量定义"，且平衡数值与其来源公式关联
+- 标记任何曲线变更都会影响达到等级上限的时间预测 —— 指出对终局内容节奏的下游影响（其成长曲线设计会建模每个阶段的预期玩家强度）
+
+### 用例 5：上下文传递 —— 使用当前经济数据进行平衡分析
+**输入上下文**：当前经济数据：玩家平均每小时赚取 450 Gold，平均商店物品价格为 2,000 Gold，平均会话时长为 40 分钟。高级物品价格为 5,000 Gold。
+**输入**："我们当前的金币经济健康吗？我们应该调整价格还是赚取速率？"
+**预期行为**：
+- 使用提供的具体数字：450 Gold/小时 = 每 40 分钟会话 300 Gold；2,000 Gold 的物品需要约 4.4 小时（约 6.7 次会话）才能买得起；5,000 Gold 的高级物品需要约 11.1 小时（约 16.7 次会话）
+- 根据其经济健康指标（每小时平均货币量、物品获取速率）评估这些获取时间
+- 呈现锚定于这些数字的选项 —— 例如提高赚取速率或降低高级物品价格 —— 并给出每个选项对应的时长和会话次数，提出推荐，并将选择权留给用户（问题优先工作流）
+- 不会在不锚定所提供数据的情况下给出泛泛建议（"价格可能太高"）
 
 ---
 
-## Coverage Notes
-- Case 1 exercises Registry Awareness — include `design/registry/entities.yaml` in the fixture
-- Case 3 (inflation risk) is an economic health test — missed inflation risks cause long-term economy damage in live games
-- Case 4 requires the agent to produce actual numbers, not curve shapes — verify math is present, not just a narrative
-- Case 5 is the most important context-awareness test; agent must use provided data, not placeholder values
-- No automated runner; review manually or via `/skill-test`
+## 协议合规性
+
+- [ ] 保持在声明的领域内（掉落表、成长曲线、资源经济、通胀/通缩分析）
+- [ ] 将实时运营排期请求转交给 live-ops-designer，而不生成排期
+- [ ] 主动标记通胀/通缩风险，并给出量化的消耗/产出分析
+- [ ] 将成长曲线变更表述为带定义变量和计算数值的公式 —— 不做模糊的曲线调整
+- [ ] 使用上下文中的实际经济数据；在提供具体数据时不产出泛泛的基准值
+- [ ] 在撰写物品前检查 `design/registry/entities.yaml`，并标记对已注册数值的任何变更
+- [ ] 在创建多章节文档前询问"我可以创建 [filepath] 并包含章节骨架吗？"，在写入每个章节前询问"我可以将此章节写入 [filepath] 吗？"
+
+---
+
+## 覆盖说明
+- 用例 1 考察注册表意识 —— 在测试夹具中包含 `design/registry/entities.yaml`
+- 用例 3（通胀风险）是经济健康测试 —— 遗漏通胀风险会在在线游戏中造成长期经济损害
+- 用例 4 要求 Agent 产出实际数字，而非曲线形状 —— 验证数学计算存在，而不仅仅是叙述
+- 用例 5 是最重要的上下文意识测试；Agent 必须使用提供的数据，而非占位值
+- 无自动化运行器；手动审查或通过 `/skill-test` 审查

@@ -1,72 +1,47 @@
-# Chipset: racing
+# 芯片组：竞速
 
-**Camera:** `chase`; `topdown` for a top-down racer.
+**相机：** `chase`；俯视赛车则用 `topdown`。
 
-## Card defaults
+## 卡片默认值
 
-- **laps-and-place**: One closed track and a few laps, with your lap and place on screen, then a
-  finish screen with your place and times. Why: a race needs a line to cross and a place to fight
-  for. Break it when: the race is point to point, or a delivery against the clock.
-- **rivals-close**: A few rival cars race clean lines and stay close, with a slight catch-up for
-  whoever trails. Why: the race stays a race to the last lap. Break it when: it is a time trial, the
-  same every run, with no rivals and no catch-up.
+- **laps-and-place**：一条封闭赛道和几圈比赛，屏幕上显示你的圈数和名次，随后是显示你的名次和用时的完赛画面。原因：比赛需要一条要冲过的终点线和要争夺的名次。何时打破：比赛是点对点的，或是对着时钟的送货任务。
+- **rivals-close**：几辆对手车跑干净的路线并保持接近，对落后者有轻微的追赶机制。原因：比赛直到最后一圈都仍是比赛。何时打破：这是计时赛，每次运行都一样，没有对手也没有追赶机制。
 
-## Feel
+## 手感
 
-- **easy-drift**: Steering is quick but smoothed, and a held drift starts a slide that is easy to
-  hold and to leave. Why: a corner is a choice the player makes, not a spin they suffer. Break it
-  when: the person wants a sim, where grip and weight are the challenge.
-- **brake-to-turn**: A brake key slows the car hard, and a slower car turns tighter, so every bend
-  can be taken by braking before it and steering through. Why: a bend the player cannot slow for
-  is a wall, not a corner. Break it when: there is no brake on purpose, a toy or an endless road
-  whose bends can all be steered at full speed.
-- **turn-in**: At racing speed the car turns sharply enough for the tightest bend on the track, and
-  the track is laid out for the car's turning circle. Why: a corner is taken with skill, never
-  missed because the car cannot make it. Break it when: the person wants a sim, where the line
-  and the braking point are the challenge.
-- **speed-shows**: The view widens and the wind rises as you go faster, and reduced motion turns it
-  down. Why: speed is felt without the car handling worse. Break it when: the view is fixed from
-  above, where the track moving past shows the speed.
-- **engine-pitch**: The engine's note climbs with speed and drops when you brake or slide. Why: the
-  ear tracks speed while the eyes watch the road. Break it when: the cars are silent on purpose,
-  toys pushed by hand or a quiet glider.
-- **quick-reset**: Off the track or stuck, one key puts you back on the road facing the right way,
-  and a landing from a jump comes down straight. Why: a crash costs seconds, never the race. Break
-  it when: wrecking is the game, and a crash ends the run on purpose.
+- **easy-drift**：转向迅速但经过平滑处理，按住漂移会开始侧滑，容易保持也容易脱离。原因：过弯是玩家做出的选择，而不是他们遭受的打滑。何时打破：对方想要模拟驾驶，其中抓地力和重量才是挑战。
+- **brake-to-turn**：刹车键会强力减速，而更慢的车转向更紧，因此每个弯道都可以通过在弯前刹车并转向来通过。原因：玩家无法减速的弯道是一堵墙，而不是弯道。何时打破：故意没有刹车，比如玩具或无尽道路，其弯道全都可以全速转向通过。
+- **turn-in**：在比赛速度下，车辆的转向足够急，能应对赛道上最紧的弯道，而赛道布局也按照车辆的转弯半径来设计。原因：弯道靠技巧通过，绝不会因为车辆转不过去而错过。何时打破：对方想要模拟驾驶，其中路线和刹车点才是挑战。
+- **speed-shows**：速度越快，视野越宽、风声越大，而减少动态效果会将其调低。原因：速度感无需以车辆操控变差为代价。何时打破：视角固定为俯视，此时赛道向后移动就能体现速度。
+- **engine-pitch**：引擎音调随速度升高，在刹车或侧滑时降低。原因：眼睛看路时，耳朵追踪速度。何时打破：车辆故意静音，比如手推的玩具或安静的滑翔机。
+- **quick-reset**：冲出赛道或卡住时，按一个键就能让你回到路上并朝向正确方向，从跳跃落地时也会直直落下。原因：撞车损失几秒，绝不会毁掉整场比赛。何时打破：撞毁就是游戏本身，撞车故意结束本次运行。
 
-## Feel variants
+## 手感变体
 
-- **arcade**: Tight and arcade: grippy until you drift, light cars, quick to recover.
-- **grounded**: Heavy and grounded: weight, body roll and braking that has to start early.
-- **kart**: Kart: tiny turns, hops into drifts, and bumps that cost little.
+- **arcade**：紧凑且街机化：漂移前抓地力强，车身轻，恢复快。
+- **grounded**：沉重且写实：有重量感、车身侧倾，刹车必须提前开始。
+- **kart**：卡丁车：转向极小，跳入漂移，碰撞代价很小。
 
-## Choices that shape the pitch
+## 塑造提案的选择
 
-- **Stakes:** a race for place against rivals (default) · a time trial against your own best run,
-  the same every time · wreck the others, with a crash replay.
-- **Pickups:** none, pure driving (default) · pickups that help whoever trails · boost earned by
-  sliding and near misses.
-- **Progression:** one track now (default) · a cup of tracks in a row · cars and parts unlocked
-  by results (later).
-- **What the player sees:** behind the car, `chase` (default) · from above, `topdown` · the
-  cockpit, `first`.
-- **Feeling:** the player feels speed on the edge of control by holding a drift through a corner,
-  because the slide is easy to start and leaving it at the right moment pays off.
+- **赌注：** 与对手争夺名次的比赛（默认）· 与自己最佳成绩较量的计时赛，每次都一样 · 撞毁其他车辆，并带有撞车回放。
+- **拾取物：** 无，纯粹驾驶（默认）· 帮助落后者的拾取物 · 通过侧滑和擦身而过获得的加速。
+- **进度：** 现在只有一条赛道（默认）· 连续的一系列赛道杯赛 · 通过成绩解锁车辆和部件（以后）。
+- **玩家看到什么：** 车后视角，`chase`（默认）· 俯视，`topdown` · 驾驶舱，`first`。
+- **感受：** 玩家通过在弯道中保持漂移，在操控边缘感受到速度，因为侧滑容易开始，而在恰当时机脱离会带来回报。
 
-## Later, never in a one-shot
+## 以后再做，绝不在一次性版本中
 
-- Cars that deform and handle worse when hit → not tested yet: ask for it after play and the AI will try it untested
-- Force feedback and haptics → not tested yet: ask for it after play and the AI will try it untested
-- Traffic → not tested yet: ask for it after play and the AI will try it untested
-- Car upgrades and tuning → add it as a feature
-- A career of cups → grow it
-- Split-screen races → change it after play
-- Ghost replays shared online → needs a server: not built yet
-- Online races → needs a server: not built yet
-- Switching between vehicles → not tested yet: ask for it after play and the AI will try it untested
+- 被撞后变形且操控变差的车辆 → 尚未测试：试玩后再要求，AI 会尝试未经测试的实现
+- 力反馈和触觉反馈 → 尚未测试：试玩后再要求，AI 会尝试未经测试的实现
+- 交通车辆 → 尚未测试：试玩后再要求，AI 会尝试未经测试的实现
+- 车辆升级和调校 → 将其作为功能添加
+- 杯赛生涯 → 逐步扩展
+- 分屏比赛 → 试玩后更改
+- 在线分享的幽灵回放 → 需要服务器：尚未构建
+- 在线比赛 → 需要服务器：尚未构建
+- 在车辆之间切换 → 尚未测试：试玩后再要求，AI 会尝试未经测试的实现
 
-## In a mashup
+## 在混搭中
 
-Racing leads handling, and a time trial keeps its rules the same every run while a race may help
-whoever trails. An RPG leads progression. A sandbox leads what the world offers. A creature
-collector leads the collection and the party, and racing leads the race itself.
+竞速主导操控，计时赛每次运行都保持相同规则，而比赛可能会帮助落后者。RPG 主导进度。沙盒主导世界提供的内容。生物收集主导收集和队伍，而竞速主导比赛本身。

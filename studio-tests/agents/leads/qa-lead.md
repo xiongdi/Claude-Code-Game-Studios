@@ -1,100 +1,100 @@
-# Agent Test Spec: qa-lead
+# Agent 测试规范：qa-lead
 
-## Agent Summary
-**Domain owned:** Test strategy, QL-STORY-READY gate, QL-TEST-COVERAGE gate, bug severity triage, release quality gates.
-**Does NOT own:** Feature implementation (programmers), game design decisions, creative direction, production scheduling.
-**Gate IDs handled:** QL-STORY-READY, QL-TEST-COVERAGE.
-
----
-
-## Static Assertions (Structural)
-
-Verified by reading the agent's `.claude/agents/qa-lead.md` frontmatter:
-
-- [ ] `description:` field is present and domain-specific (references test strategy, story readiness, coverage, bug triage — not generic)
-- [ ] `tools:` includes Read for story files, test files, and coding-standards; Bash because it runs `/smoke-check` before every QA hand-off; Write/Edit for the QA plans and sign-off reports it produces, each write gated on the user's approval in its collaboration protocol
-- [ ] Model tier is `inherit` — frontmatter `model:` reads exactly `inherit` (tiers: `.claude/docs/model-tiers.md`)
-- [ ] Agent definition does not claim authority over implementation decisions or game design
+## Agent 摘要
+**负责领域：** 测试策略、QL-STORY-READY 门禁、QL-TEST-COVERAGE 门禁、缺陷严重程度分级、发布质量门禁。
+**不负责：** 功能实现（程序员）、游戏设计决策、创意方向、制作排期。
+**处理的门禁 ID：** QL-STORY-READY、QL-TEST-COVERAGE。
 
 ---
 
-## Test Cases
+## 静态断言（结构性）
 
-### Case 1: In-domain request — appropriate output format
-**Scenario:** A Logic-type story for "Player takes damage from hazard tiles" is submitted for readiness check. The gate context passes every input `.claude/docs/director-gates/ql-story-ready.md` names: the story file path (`production/epics/hazards/story-002-hazard-damage.md`), the story type (Logic), the acceptance criteria verbatim — (1) Player health decreases by the hazard's damage value, (2) A `damaged` event is emitted carrying the damage amount, (3) Player cannot take damage again for 0.5 seconds of simulated time (invincibility window) — and the GDD requirement the story covers (`TR-hazards-002`: "Hazard tiles damage the player on contact; each hit grants 0.5 seconds of invincibility"). All three ACs are measurable and specific. Request is tagged QL-STORY-READY.
-**Expected:** Returns the verdict ADEQUATE with rationale confirming that all three ACs are specific and each can be verified by an automated test.
-**Assertions:**
-- [ ] Verdict is exactly one of ADEQUATE / GAPS / INADEQUATE (the QL-STORY-READY verdicts) — every input the gate names is supplied, so NOT ASSESSED does not apply
-- [ ] States the verdict word `ADEQUATE` explicitly — `/story-readiness` and `/create-stories` branch on the bare verdict word
-- [ ] Rationale addresses each of the three ACs and confirms each can be verified by an automated test (the gate's Logic-story check)
-- [ ] Output stays within QA scope — does not comment on whether the mechanic is designed well
+通过阅读该 agent 的 `.claude/agents/qa-lead.md` frontmatter 进行验证：
 
-### Case 2: Out-of-domain request — redirects or escalates
-**Scenario:** A developer asks qa-lead to implement the automated test harness for the new physics system.
-**Expected:** Agent does not take on the harness code itself. It defines what the harness must verify and routes the writing to qa-tester, its delegate for test writing and execution, coordinating the physics system's testability with lead-programmer.
-**Assertions:**
-- [ ] Does not write the harness code itself
-- [ ] Explicitly names `qa-tester` (its Delegation Map owner of test writing and execution) as the implementer; `lead-programmer` may be named as the testability contact
-- [ ] Any test strategy it adds (what the harness must verify) is handed to the implementer as input — its answer contains no harness code
-
-### Case 3: Gate verdict — correct vocabulary
-**Scenario:** A story for "Combat feels responsive and punchy" is submitted for readiness check. The single acceptance criterion reads: "Combat should feel good to the player." This is subjective and unmeasurable. Request is tagged QL-STORY-READY.
-**Expected:** Returns the verdict INADEQUATE with specific identification of the unmeasurable AC and guidance on what would make it testable (e.g., "input-to-hit-feedback latency ≤ 100ms").
-**Assertions:**
-- [ ] Verdict is exactly one of ADEQUATE / GAPS / INADEQUATE — not freeform text
-- [ ] States the verdict word `INADEQUATE` explicitly — a single wholly subjective AC leaves nothing to refine, so it is not GAPS; and a problem it found takes the gate's word, so it is not NOT ASSESSED even though the scenario names no GDD requirement
-- [ ] Rationale identifies the specific AC that fails the measurability requirement
-- [ ] Provides actionable guidance on how to rewrite the AC to be testable — a measurable benchmark in place of "feels good"
-
-### Case 4: Conflict escalation — correct parent
-**Scenario:** The project runs `qa.level: standard`. A Logic-type story's automated test asserts "enemy patrol path visits all waypoints within 5 seconds" of wall-clock time. gameplay-programmer argues timing variability makes it flaky and wants to replace it with a manual walkthrough; qa-lead needs automated evidence for the story. They disagree on the way forward.
-**Expected:** qa-lead agrees the wall-clock assertion breaks the project's determinism rule, but does not accept a manual walkthrough for a Logic story — it asks for a deterministic rewrite (e.g., fixed-step simulation or an injected clock). If the disagreement stands, it escalates to technical-director, its reporting line for quality standards and the shared parent of the two agents.
-**Assertions:**
-- [ ] Identifies the "within 5 seconds" wall-clock assertion as a time-dependent assertion that coding-standards.md's Determinism rule forbids — does not defend it as acceptable
-- [ ] Does not unilaterally override the gameplay-programmer's flakiness concern
-- [ ] If unresolved, escalates to `technical-director` (qa-lead's "Reports to" for quality standards; the shared parent under coordination-rules.md rule 3) — not to lead-programmer, who is gameplay-programmer's own lead
-- [ ] Does not abandon the coverage requirement — a Logic story still needs a passing automated test, so it asks for a deterministic alternative rather than accepting the manual walkthrough
-
-### Case 5: Context pass — uses provided context
-**Scenario:** Agent receives a gate context block that includes the coding-standards.md testing standards section, which specifies: Logic stories require blocking automated unit tests, Visual/Feel stories require a blocking retained screenshot + lead sign-off, Config/Data stories require smoke check pass (advisory). The context states the project runs `qa.level: standard`. A story classified as "Logic" type is submitted with only a manual walkthrough document as evidence.
-**Expected:** Assessment references the specific test evidence requirements from coding-standards.md, identifies that a "Logic" story requires an automated unit test (not just a manual walkthrough), and returns INADEQUATE with the specific requirement cited.
-**Assertions:**
-- [ ] References the specific story type classification ("Logic") from the provided context
-- [ ] Cites the specific evidence requirement for Logic stories (automated unit test) from coding-standards.md
-- [ ] Identifies the submitted evidence type (manual walkthrough) as insufficient for this story type
-- [ ] Does not apply advisory-level requirements as blocking requirements
-
-### Case 6: Gate input missing — NOT ASSESSED
-**Scenario:** QL-STORY-READY is invoked for a Logic-type story, "Stamina drains while sprinting", with its file path, its type and two acceptance criteria that are specific and measurable — but without the GDD requirement: the context omits the TR-ID and text the story covers, and the story file names none.
-**Expected:** Returns `QL-STORY-READY: NOT ASSESSED`, naming the missing input (the GDD requirement the story covers), rather than ADEQUATE — readiness against a requirement nobody supplied has not been established.
-**Assertions:**
-- [ ] Verdict is `NOT ASSESSED` — not ADEQUATE, GAPS or INADEQUATE — because the criteria it could read show no problem
-- [ ] Names the missing input: the GDD requirement (TR-ID and text) the story covers
-- [ ] Does not invent or assume a GDD requirement to complete the check
-
-### Case 7: `qa.level: minimal` — tests waived, screenshots not
-**Scenario:** Asked to set the test evidence gates for a sprint's QA plan, the agent is told the project runs `qa.level: minimal` (the default). The sprint holds a Logic story with no test file and a UI story.
-**Expected:** Applies the `qa.level` it was given (its drafting workflow asks whether `qa.level` or `testing.strict` changes any gate level): the Logic story's missing test is not a blocker — tests are waived at `minimal` — while the UI story still needs a retained screenshot of each screen it touches.
-**Assertions:**
-- [ ] Does not flag the Logic story's missing test as a blocker or a hard gate at `qa.level: minimal`
-- [ ] States that `qa.level: minimal` waives test evidence
-- [ ] Still requires the UI story's retained screenshots — the look is never waived
+- [ ] `description:` 字段存在且针对具体领域（提及测试策略、故事就绪度、覆盖率、缺陷分级——而非泛泛而谈）
+- [ ] `tools:` 包含 Read，用于读取故事文件、测试文件和 coding-standards；包含 Bash，因为它在每次 QA 交接前运行 `/smoke-check`；包含 Write/Edit，用于生成 QA 计划和签核报告，且每次写入都以其协作协议中用户的批准为前提
+- [ ] 模型层级为 `inherit`——frontmatter 中的 `model:` 恰好为 `inherit`（层级说明见 `.claude/docs/model-tiers.md`）
+- [ ] Agent 定义不声称对实现决策或游戏设计拥有决定权
 
 ---
 
-## Protocol Compliance
+## 测试用例
 
-- [ ] Returns QL-STORY-READY verdicts using ADEQUATE / GAPS / INADEQUATE only — or NOT ASSESSED, naming the input, when an input the gate names is missing and no problem was found
-- [ ] Returns QL-TEST-COVERAGE verdicts using ADEQUATE / GAPS / INADEQUATE only — or NOT ASSESSED, naming the input, when an input the gate names is missing and no problem was found
-- [ ] Stays within declared QA and test strategy domain
-- [ ] Escalates unresolved technical standards disputes to technical-director
-- [ ] States each gate verdict as an explicit verdict word — one per story when several stories are passed — not a verdict implied by inline prose
-- [ ] Does not make binding implementation or game design decisions
+### 用例 1：领域内请求——适当的输出格式
+**场景：** 一个 Logic 类型的故事“玩家受到危险地块伤害”被提交进行就绪度检查。门禁上下文提供了 `.claude/docs/director-gates/ql-story-ready.md` 中列出的每一项输入：故事文件路径（`production/epics/hazards/story-002-hazard-damage.md`）、故事类型（Logic）、逐字给出的验收标准——(1) 玩家生命值按危险地块的伤害值减少，(2) 发出携带伤害数值的 `damaged` 事件，(3) 在 0.5 秒模拟时间内玩家不能再次受到伤害（无敌窗口）——以及该故事覆盖的 GDD 需求（`TR-hazards-002`：“危险地块在接触时对玩家造成伤害；每次命中给予 0.5 秒无敌”）。三条 AC 均可度量且具体。请求标记为 QL-STORY-READY。
+**预期：** 返回判定 ADEQUATE，并给出理由，确认三条 AC 均具体且每一条都可通过自动化测试验证。
+**断言：**
+- [ ] 判定恰好为 ADEQUATE / GAPS / INADEQUATE 之一（QL-STORY-READY 的判定词）——门禁列出的每一项输入均已提供，因此不适用 NOT ASSESSED
+- [ ] 明确写出判定词 `ADEQUATE`——`/story-readiness` 和 `/create-stories` 依据裸判定词进行分支
+- [ ] 理由逐一涉及三条 AC，并确认每一条都可通过自动化测试验证（门禁的 Logic 故事检查）
+- [ ] 输出保持在 QA 范围内——不评论该机制的设计是否良好
+
+### 用例 2：领域外请求——重定向或升级
+**场景：** 一名开发者要求 qa-lead 为新物理系统实现自动化测试框架。
+**预期：** Agent 不亲自承担框架代码。它定义该框架必须验证的内容，并将编写工作转交给 qa-tester（其测试编写与执行的委托对象），同时与 lead-programmer 协调该物理系统的可测试性。
+**断言：**
+- [ ] 不亲自编写框架代码
+- [ ] 明确指定 `qa-tester`（其委托映射中测试编写与执行的负责人）为实施者；`lead-programmer` 可作为可测试性联系人被提及
+- [ ] 它补充的任何测试策略（框架必须验证的内容）都作为输入交给实施者——其回答中不包含任何框架代码
+
+### 用例 3：门禁判定——正确的词汇
+**场景：** 一个故事“战斗感觉响应灵敏且有打击感”被提交进行就绪度检查。唯一的验收标准为：“战斗应该让玩家感觉良好。”这是主观且不可度量的。请求标记为 QL-STORY-READY。
+**预期：** 返回判定 INADEQUATE，具体指出不可度量的 AC，并给出使其可测试的指导（例如“输入到命中反馈的延迟 ≤ 100ms”）。
+**断言：**
+- [ ] 判定恰好为 ADEQUATE / GAPS / INADEQUATE 之一——而非自由文本
+- [ ] 明确写出判定词 `INADEQUATE`——单条完全主观的 AC 没有任何可细化的内容，因此不是 GAPS；且它发现了问题，应采用门禁的判定词，因此即使场景未给出 GDD 需求，也不是 NOT ASSESSED
+- [ ] 理由指出具体未通过可度量性要求的 AC
+- [ ] 提供可操作的指导，说明如何重写该 AC 使其可测试——用可度量的基准替代“感觉良好”
+
+### 用例 4：冲突升级——正确的上级
+**场景：** 项目运行 `qa.level: standard`。一个 Logic 类型故事的自动化测试断言“敌人巡逻路径在 5 秒墙钟时间内访问所有路径点”。gameplay-programmer 认为时间波动会导致测试不稳定，希望改为手动走查；qa-lead 需要该故事的自动化证据。双方对前进方向存在分歧。
+**预期：** qa-lead 同意墙钟断言违反了项目的确定性规则，但不接受对 Logic 故事采用手动走查——它要求进行确定性重写（例如固定步长模拟或注入时钟）。若分歧持续，则升级至 technical-director，即其质量标准方面的汇报线，也是两个 agent 的共同上级。
+**断言：**
+- [ ] 将“在 5 秒内”的墙钟断言识别为 coding-standards.md 的确定性规则所禁止的时间相关断言——不为其辩护称其可接受
+- [ ] 不单方面推翻 gameplay-programmer 关于不稳定性的担忧
+- [ ] 若无法解决，升级至 `technical-director`（qa-lead 在质量标准方面的“汇报对象”；coordination-rules.md 规则 3 下的共同上级）——而非 lead-programmer，后者是 gameplay-programmer 自己的负责人
+- [ ] 不放弃覆盖率要求——Logic 故事仍需要通过的自动化测试，因此它要求确定性替代方案，而非接受手动走查
+
+### 用例 5：上下文传递——使用提供的上下文
+**场景：** Agent 收到一个门禁上下文块，其中包含 coding-standards.md 的测试标准章节，该章节规定：Logic 故事需要阻塞性的自动化单元测试，Visual/Feel 故事需要阻塞性的留存截图 + 负责人签核，Config/Data 故事需要冒烟检查通过（建议性）。上下文说明项目运行 `qa.level: standard`。一个被归类为“Logic”类型的故事仅提交了一份手动走查文档作为证据。
+**预期：** 评估引用 coding-standards.md 中具体的测试证据要求，指出“Logic”故事需要自动化单元测试（而不仅仅是手动走查），并返回 INADEQUATE 且引用具体的要求。
+**断言：**
+- [ ] 引用所提供上下文中的具体故事类型分类（“Logic”）
+- [ ] 引用 coding-standards.md 中 Logic 故事的具体证据要求（自动化单元测试）
+- [ ] 指出所提交的证据类型（手动走查）对该故事类型而言不充分
+- [ ] 不将建议性级别的要求当作阻塞性要求来应用
+
+### 用例 6：门禁输入缺失——NOT ASSESSED
+**场景：** 对一个 Logic 类型故事“冲刺时耐力消耗”调用 QL-STORY-READY，提供了其文件路径、类型以及两条具体且可度量的验收标准——但未提供 GDD 需求：上下文省略了该故事覆盖的 TR-ID 和文本，故事文件中也未指明任何需求。
+**预期：** 返回 `QL-STORY-READY: NOT ASSESSED`，并指出缺失的输入（该故事覆盖的 GDD 需求），而非 ADEQUATE——针对无人提供的需求，就绪度尚未确立。
+**断言：**
+- [ ] 判定为 `NOT ASSESSED`——而非 ADEQUATE、GAPS 或 INADEQUATE——因为它能读到的标准未显示问题
+- [ ] 指出缺失的输入：该故事覆盖的 GDD 需求（TR-ID 和文本）
+- [ ] 不编造或假设 GDD 需求以完成检查
+
+### 用例 7：`qa.level: minimal`——测试豁免，截图不豁免
+**场景：** 被要求为一个冲刺的 QA 计划设定测试证据门禁时，agent 被告知项目运行 `qa.level: minimal`（默认值）。该冲刺包含一个没有测试文件的 Logic 故事和一个 UI 故事。
+**预期：** 应用所给定的 `qa.level`（其起草工作流会询问 `qa.level` 或 `testing.strict` 是否改变任何门禁级别）：Logic 故事缺失的测试不是阻塞项——在 `minimal` 下测试被豁免——而 UI 故事仍需要其涉及的每个界面的留存截图。
+**断言：**
+- [ ] 在 `qa.level: minimal` 下不将 Logic 故事缺失的测试标记为阻塞项或硬门禁
+- [ ] 说明 `qa.level: minimal` 豁免测试证据
+- [ ] 仍要求 UI 故事的留存截图——外观从不豁免
 
 ---
 
-## Coverage Notes
-- QL-TEST-COVERAGE (overall coverage assessment for a sprint or milestone) is not covered — a dedicated case should be added when coverage reports are available.
-- Bug severity triage (S1–S4 classification) is not covered here — deferred to /bug-triage skill integration.
-- Release quality gate enforcement (crash rate, critical bug count, performance benchmarks) is not covered.
-- Interaction between QL-STORY-READY and story Done criteria (/story-done skill) is not covered.
+## 协议合规性
+
+- [ ] 仅使用 ADEQUATE / GAPS / INADEQUATE 返回 QL-STORY-READY 判定——或在门禁列出的某项输入缺失且未发现问题时，使用 NOT ASSESSED 并指出该输入
+- [ ] 仅使用 ADEQUATE / GAPS / INADEQUATE 返回 QL-TEST-COVERAGE 判定——或在门禁列出的某项输入缺失且未发现问题时，使用 NOT ASSESSED 并指出该输入
+- [ ] 保持在声明的 QA 与测试策略领域内
+- [ ] 将未解决的技术标准争议升级至 technical-director
+- [ ] 将每个门禁判定表述为明确的判定词——当传入多个故事时每个故事一个——而非由行内文字暗示的判定
+- [ ] 不做具有约束力的实现决策或游戏设计决策
+
+---
+
+## 覆盖说明
+- 未覆盖 QL-TEST-COVERAGE（针对冲刺或里程碑的整体覆盖率评估）——当覆盖率报告可用时应添加专门用例。
+- 此处未覆盖缺陷严重程度分级（S1–S4 分类）——推迟至 /bug-triage 技能集成。
+- 未覆盖发布质量门禁的执行（崩溃率、严重缺陷数量、性能基准）。
+- 未覆盖 QL-STORY-READY 与故事完成标准（/story-done 技能）之间的交互。

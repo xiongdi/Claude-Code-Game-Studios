@@ -1,56 +1,43 @@
-# three.js — What Changed
+# three.js — 变更内容
 
-Last verified: 2026-10-29 | Pinned: `three` 0.186.1 (r186), `@types/three` 0.186.0
+最后验证：2026-10-29 | 固定版本：`three` 0.186.1 (r186)、`@types/three` 0.186.0
 
-The model's training ends around r176. These are the changes from r177 to
-r186 that a game on `WebGLRenderer` meets. Older code still mostly runs;
-these are the lines that warn, break or look different.
+该模型的训练数据截止到 r176 左右。以下是 r177 到 r186 之间，使用 `WebGLRenderer` 的游戏会遇到的变更。旧代码大多仍可运行；以下这些是会产生警告、导致中断或外观发生变化的代码行。
 
-**Grades:** **[S]** sourced — read in the named primary source on the date
-above; **[J]** judgment.
+**等级：** **[S]** 有来源——在上述日期于所注明的第一手来源中读到；**[J]** 判断。
 
-## Setup
+## 环境配置
 
-- `three` ships no type declarations; add `@types/three` at the matching
-  version for TypeScript. **[S]** (npm)
-- Package entry points: `three`, `three/addons/*` (add-ons, e.g.
-  `three/addons/controls/OrbitControls.js`), `three/webgpu`, `three/tsl`.
-  **[S]** (npm `exports`)
-- The one-shot uses the same release, bundled into one plain script with a
-  global `THREE` (`VERSION.md`).
+- `three` 不附带类型声明；使用 TypeScript 时，请添加匹配版本的 `@types/three`。**[S]** (npm)
+- 包入口点：`three`、`three/addons/*`（附加组件，例如 `three/addons/controls/OrbitControls.js`）、`three/webgpu`、`three/tsl`。**[S]** (npm `exports`)
+- 一次性版本使用同一发布版本，打包为一个带全局 `THREE` 的普通脚本（`VERSION.md`）。
 
-## Renamed, removed or deprecated (game-relevant)
+## 重命名、移除或弃用（与游戏相关）
 
-| Release | Change | |
+| 版本 | 变更 | |
 |---------|--------|---|
-| r177 | `ColorManagement.fromWorkingColorSpace()` → `workingToColorSpace()`; `toWorkingColorSpace()` → `colorSpaceToWorking()` | **[S]** |
-| r178 | `MultiplyBlending` and `SubtractiveBlending` need `material.premultipliedAlpha = true` | **[S]** |
-| r179 | `Timer` is in core (`THREE.Timer`); no add-on import | **[S]** |
+| r177 | `ColorManagement.fromWorkingColorSpace()` → `workingToColorSpace()`；`toWorkingColorSpace()` → `colorSpaceToWorking()` | **[S]** |
+| r178 | `MultiplyBlending` 和 `SubtractiveBlending` 需要 `material.premultipliedAlpha = true` | **[S]** |
+| r179 | `Timer` 已移入核心（`THREE.Timer`）；无需从附加组件导入 | **[S]** |
 | r179 | `WebGLRenderer({ reverseDepthBuffer })` → `reversedDepthBuffer` | **[S]** |
-| r180 | `RGBELoader` → `HDRLoader`; `RGBMLoader` removed | **[S]** |
-| r181 | PBR materials look slightly different (indirect specular, energy conservation: rough materials a bit brighter) | **[S]** |
-| r182 | `PCFSoftShadowMap` deprecated on `WebGLRenderer`: `PCFShadowMap` is now soft too | **[S]** |
-| r183 | `Clock` deprecated: use `Timer` | **[S]** |
-| r183 | `Sky`/`SkyMesh` legacy gamma removed (looks different, no parameter restores it) | **[S]** |
-| r184 | `FileLoader.load()` and `ImageBitmapLoader.load()` return nothing: use the `onLoad` callback | **[S]** |
-| r184 | `FBXLoader` turns +Z-up models to +Y-up itself: remove manual rotations | **[S]** |
-| r184 | Background and environment rotation now follow object rotation | **[S]** |
-| r185 | With `matrixAutoUpdate = false` and a hand-set `matrix`, also set `matrixWorldNeedsUpdate = true` | **[S]** |
-| r185 | `SVGLoader.createShapes()` deprecated (call `toShapes()` on each shape path); `DRACOLoader.setDecoderConfig()`, `LWOLoader`, `VTKLoader` (r184) deprecated | **[S]** |
-| r186 | `Object3D.dispose()` exists: a custom class with its own `dispose()` calls `super.dispose()` | **[S]** |
+| r180 | `RGBELoader` → `HDRLoader`；`RGBMLoader` 已移除 | **[S]** |
+| r181 | PBR 材质外观略有不同（间接镜面反射、能量守恒：粗糙材质稍亮） | **[S]** |
+| r182 | `PCFSoftShadowMap` 在 `WebGLRenderer` 上已弃用：`PCFShadowMap` 现在也是柔和的 | **[S]** |
+| r183 | `Clock` 已弃用：请使用 `Timer` | **[S]** |
+| r183 | `Sky`/`SkyMesh` 的旧版 gamma 已移除（外观不同，没有参数可恢复） | **[S]** |
+| r184 | `FileLoader.load()` 和 `ImageBitmapLoader.load()` 不再返回任何内容：请使用 `onLoad` 回调 | **[S]** |
+| r184 | `FBXLoader` 会自行将 +Z 朝上的模型转换为 +Y 朝上：请移除手动旋转 | **[S]** |
+| r184 | 背景和环境旋转现在跟随对象旋转 | **[S]** |
+| r185 | 当 `matrixAutoUpdate = false` 且手动设置 `matrix` 时，还需设置 `matrixWorldNeedsUpdate = true` | **[S]** |
+| r185 | `SVGLoader.createShapes()` 已弃用（对每个形状路径调用 `toShapes()`）；`DRACOLoader.setDecoderConfig()`、`LWOLoader`、`VTKLoader`（r184）已弃用 | **[S]** |
+| r186 | `Object3D.dispose()` 已存在：带有自身 `dispose()` 的自定义类需调用 `super.dispose()` | **[S]** |
 | r186 | `Source` → `TextureSource` | **[S]** |
-| r186 | `Sky`'s `up` uniform removed (always +Y up) | **[S]** |
+| r186 | `Sky` 的 `up` uniform 已移除（始终为 +Y 朝上） | **[S]** |
 
-## What r186 actually does
+## r186 的实际行为
 
-- `renderer.shadowMap.type = PCFSoftShadowMap` on `WebGLRenderer` logs a
-  warning ("has been removed") and uses `PCFShadowMap`. Write `PCFShadowMap`
-  or `VSMShadowMap`. **[S]** (2)
-- `new THREE.Clock()` logs a deprecation warning. `Timer` is driven by hand:
-  call `timer.update(timestamp)` once a frame (milliseconds, e.g. the
-  animation-loop time), then `getDelta()` / `getElapsed()`, which return
-  **seconds**. `timer.connect(document)` makes it skip the time the tab was
-  hidden. **[S]** (3)
+- 在 `WebGLRenderer` 上设置 `renderer.shadowMap.type = PCFSoftShadowMap` 会记录一条警告（"has been removed"），并使用 `PCFShadowMap`。请写 `PCFShadowMap` 或 `VSMShadowMap`。**[S]** (2)
+- `new THREE.Clock()` 会记录一条弃用警告。`Timer` 需手动驱动：每帧调用一次 `timer.update(timestamp)`（毫秒，例如动画循环的时间），然后调用 `getDelta()` / `getElapsed()`，它们返回**秒**。`timer.connect(document)` 使其跳过标签页隐藏期间的时间。**[S]** (3)
 
 ```ts
 const timer = new THREE.Timer();
@@ -64,23 +51,18 @@ renderer.setAnimationLoop((t) => {
 
 ## WebGPURenderer
 
-Only for a game that chose it (`import * as THREE from 'three/webgpu'`); keep
-`WebGLRenderer` as the default, since WebGPU is not on every browser
-(`current-best-practices.md`). **[J]** Changes that bite there: **[S]** (1)
+仅适用于选择它的游戏（`import * as THREE from 'three/webgpu'`）；请将 `WebGLRenderer` 保留为默认选项，因为 WebGPU 并非在所有浏览器上都可用（`current-best-practices.md`）。**[J]** 在那里会造成影响的变更：**[S]** (1)
 
-- r181: the `*Async()` methods (`renderAsync`, `computeAsync`, …) are
-  deprecated; the renderer initialises inside `setAnimationLoop()`, or call
-  `await renderer.init()` first.
-- r182: `colorBufferType` → `outputBufferType`.
-- r183: `PostProcessing` → `RenderPipeline`; `WebGLCubeRenderTarget` → `CubeRenderTarget`.
-- r185: premultiplied alpha changed; use an opaque background or clear colour
-  unless the canvas must blend with the page.
-- r186: `PCFSoftShadowMap` removed; `LightProbeGrid` → `LightProbeGridWebGL`.
+- r181：`*Async()` 方法（`renderAsync`、`computeAsync` 等）已弃用；渲染器在 `setAnimationLoop()` 内部初始化，或先调用 `await renderer.init()`。
+- r182：`colorBufferType` → `outputBufferType`。
+- r183：`PostProcessing` → `RenderPipeline`；`WebGLCubeRenderTarget` → `CubeRenderTarget`。
+- r185：预乘 alpha 已变更；除非画布必须与页面混合，否则请使用不透明背景或清除颜色。
+- r186：`PCFSoftShadowMap` 已移除；`LightProbeGrid` → `LightProbeGridWebGL`。
 
-## Sources
+## 来源
 
-1. https://github.com/mrdoob/three.js/wiki/Migration-Guide (sections 176 → 177 to 185 → 186)
+1. https://github.com/mrdoob/three.js/wiki/Migration-Guide（176 → 177 至 185 → 186 各节）
 2. https://github.com/mrdoob/three.js/blob/r186/src/renderers/webgl/WebGLShadowMap.js
-3. https://github.com/mrdoob/three.js/blob/r186/src/core/Timer.js ; `src/core/Clock.js`
+3. https://github.com/mrdoob/three.js/blob/r186/src/core/Timer.js ；`src/core/Clock.js`
 
-npm: `registry.npmjs.org/three`, `registry.npmjs.org/@types/three`.
+npm：`registry.npmjs.org/three`、`registry.npmjs.org/@types/three`。

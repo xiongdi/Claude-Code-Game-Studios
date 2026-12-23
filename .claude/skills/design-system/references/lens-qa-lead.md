@@ -1,30 +1,20 @@
-# Lens: QA (Section H)
+# Lens: QA（Section H）
 
-Read at Section H when its specialist step runs. It is what the `qa-lead`
-agent checked there.
+在其专业步骤运行时于 Section H 阅读。这是 `qa-lead` 代理在那里检查的内容。
 
-## Checks
+## 检查项
 
-- **Coverage.** At least one criterion per core rule in C and one per formula
-  in D; an edge case from E that could ship broken gets its own. List any rule
-  or formula with no criterion.
-- **Independently testable.** Each criterion is GIVEN / WHEN / THEN with a
-  measurable THEN (a number, a state, a visible event). "Feels balanced",
-  "works as designed", "is fun" and "is responsive" are not testable: rewrite
-  them with a threshold or move them to a playtest question.
-- **A tester can run it** without reading the GDD: the setup is in the GIVEN.
-- **Boundaries.** Formula criteria test a boundary value (0, the cap) as well
-  as a typical one.
-- **Cross-system.** At least one criterion checks an interaction with a
-  dependency, not only this system alone.
-- **Story type.** Say which criteria need an automated test (logic, formulas)
-  and which need a screenshot or playtest (visual, feel).
+- **覆盖率。** C 中的每条核心规则至少有一条标准，D 中的每个公式至少有一条标准；E 中可能带着缺陷上线的边界情况要单独有一条标准。列出任何没有对应标准的规则或公式。
+- **可独立测试。** 每条标准都是 GIVEN / WHEN / THEN 形式，且 THEN 可度量（一个数字、一种状态、一个可见事件）。“感觉平衡”、“按设计工作”、“有趣”和“响应灵敏”都不可测试：用阈值重写它们，或将其移到试玩问题中。
+- **测试人员无需阅读 GDD 即可运行它**：前置设置在 GIVEN 中。
+- **边界值。** 公式标准既要测试一个典型值，也要测试一个边界值（0、上限）。
+- **跨系统。** 至少有一条标准检查与某个依赖项的交互，而不仅仅是本系统自身。
+- **故事类型。** 说明哪些标准需要自动化测试（逻辑、公式），哪些需要截图或试玩（视觉、手感）。
 
-## Output
+## 输出
 
-The criteria, then a short list of gaps and untestable lines found, put to the
-person. Do not drop a criterion the person wrote; propose the rewrite.
+先给出标准，然后向相关人员提交一份简短清单，列出发现的缺口和不可测试的条目。不要删掉相关人员写下的标准；提出重写建议。
 
-## Limits
+## 限制
 
-No design changes to make a rule easier to test; flag it instead.
+不要为了让规则更容易测试而更改设计；改为标记出来。

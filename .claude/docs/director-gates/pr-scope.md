@@ -1,25 +1,19 @@
-> Gate definition. The spawning skill passes this file's path to the director agent; the AGENT reads it — the parent session should not.
+> 门控定义。生成技能会将此文件的路径传递给 director agent；由 AGENT 读取它——父会话不应读取。
 
-# PR-SCOPE — Scope and Timeline Validation
+# PR-SCOPE — 范围与时间线验证
 
-Agent: `producer` | Model tier: Opus | Domain: Scope, timeline, dependencies, production risk
+Agent：`producer` | 模型层级：Opus | 领域：范围、时间线、依赖关系、生产风险
 
-**Trigger**: After scope tiers are defined (brainstorm Phase 6, map-systems Phase
-4, or any workflow that produces an MVP definition and timeline estimate)
+**触发条件**：在定义范围层级之后（brainstorm 阶段 6、map-systems 阶段 4，或任何产出 MVP 定义与时间线估算的工作流）
 
-**Context to pass**:
-- Full vision scope description
-- MVP definition
-- Timeline estimate
-- Team size (solo / small team / etc.)
-- Scope tiers (what ships if time runs out)
+**需传递的上下文**：
+- 完整的愿景范围描述
+- MVP 定义
+- 时间线估算
+- 团队规模（单人 / 小团队 / 等）
+- 范围层级（如果时间不够，哪些内容会交付）
 
-**Prompt**:
-> "Review this scope estimate. Is the MVP achievable in the stated timeline for
-> the stated team size? Are the scope tiers correctly ordered by risk — does each
-> tier deliver a shippable product if work stops there? What is the most likely
-> cut point under time pressure, and is it a graceful fallback or a broken product?
-> Return REALISTIC (scope matches capacity), OPTIMISTIC [specific adjustments
-> recommended], or UNREALISTIC [blockers — timeline or MVP must be revised]."
+**提示词**：
+> “审查这份范围估算。对于所述团队规模，MVP 能否在所述时间线内实现？范围层级是否按风险正确排序——如果工作在此处停止，每个层级是否都能交付一个可发布的产品？在时间压力下，最可能的削减点在哪里，它是优雅的降级方案还是一个残缺的产品？返回 REALISTIC（范围与产能匹配）、OPTIMISTIC [建议具体调整]，或 UNREALISTIC [存在阻碍——时间线或 MVP 必须修订]。”
 
-**Verdicts**: REALISTIC / OPTIMISTIC / UNREALISTIC
+**判定结果**：REALISTIC / OPTIMISTIC / UNREALISTIC

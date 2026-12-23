@@ -1,264 +1,254 @@
-> Authoring guidance for game-design-document.md. Load only the part covering the section currently being authored — not the whole file at once.
+> 用于 game-design-document.md 的编写指导。仅加载涵盖当前正在编写的章节的那部分内容——不要一次性加载整个文件。
 
-# Game Design Document Template — Authoring Guidance
+# 游戏设计文档模板 — 编写指导
 
-The template is the skeleton every GDD starts from: each section holds
-`[To be designed]` until it is written, so a section still holding it reads as
-not written yet. This guide says what goes in each section once it is written,
-with the tables and columns to use. It is organised by the template's section
-headings; when authoring a section, read only that section's guidance below.
-
----
-
-## Header
-
-- **Status**: one of `In Design` (the skeleton's value), `Designed`,
-  `In Review`, `Needs Revision`, `Approved`, `Implemented`.
-- **Author**: the agent or person who wrote it.
-- **Last Updated**: the date of the last edit.
-- **Last Verified**: when this doc was last confirmed accurate against the
-  current design.
-- **Implements Pillar**: which game pillar this system supports.
+该模板是每个 GDD 的起点骨架：每个章节在写完之前都保留着
+`[To be designed]`，因此仍保留该标记的章节会被视为尚未编写。本指南说明
+每个章节写完后应包含什么内容，以及应使用哪些表格和列。它按模板的章节
+标题组织；编写某个章节时，只需阅读下方该章节对应的指导。
 
 ---
 
-## Summary
+## 头部信息
 
-2–3 sentences: what this system is, what it does for the player, and why it
-exists in this game. Written for tiered context loading — a skill scanning
-20 GDDs uses this section to decide whether to read further. No jargon.
-
-Keep the **Quick reference** line under it, filled in: the system's layer, its
-priority and its key dependencies.
-
----
-
-## Overview
-
-One paragraph that explains this mechanic to someone who knows nothing about
-the project. What is it, what does the player do, and why does it exist?
+- **Status**：取值为 `In Design`（骨架的默认值）、`Designed`、
+  `In Review`、`Needs Revision`、`Approved`、`Implemented` 之一。
+- **Author**：编写该文档的智能体或人员。
+- **Last Updated**：最后一次编辑的日期。
+- **Last Verified**：该文档最后一次被确认与当前设计一致的时间。
+- **Implements Pillar**：该系统支撑的是哪个游戏支柱。
 
 ---
 
-## Player Fantasy
+## 摘要
 
-What should the player FEEL when engaging with this mechanic? What is the
-emotional or power fantasy being served? This section guides all detail
-decisions below.
+2–3 句话：这个系统是什么、它为玩家做什么，以及它为什么存在于这款游戏中。
+面向分层上下文加载而写——一个扫描 20 份 GDD 的技能会使用本节来决定是否
+继续深入阅读。不要使用行话。
+
+保留其下方的 **Quick reference** 行并填写完整：该系统的层级、优先级以及
+关键依赖项。
 
 ---
 
-## Detailed Design
+## 概述
 
-### Core Rules
+用一段话向对项目一无所知的人解释这个机制。它是什么、玩家做什么，以及
+它为什么存在？
 
-Precise, unambiguous rules. A programmer should be able to implement this
-section without asking questions. Use numbered rules for sequential processes
-and bullet points for properties.
+---
 
-### States and Transitions
+## 玩家幻想
 
-If this system has states (e.g., weapon states, status effects, phases),
-document every state and every valid transition between states.
+玩家在接触这个机制时应该感受到什么？它服务于怎样的情感幻想或力量幻想？
+本节指导下方所有细节决策。
 
-| State | Entry Condition | Exit Condition | Behavior |
+---
+
+## 详细设计
+
+### 核心规则
+
+精确、无歧义的规则。程序员应当能够在不提问的情况下实现本节。对于顺序
+流程使用编号规则，对于属性使用项目符号。
+
+### 状态与转换
+
+如果该系统具有状态（例如武器状态、状态效果、阶段），请记录每一个状态
+以及状态之间的每一种有效转换。
+
+| 状态 | 进入条件 | 退出条件 | 行为 |
 |-------|----------------|----------------|----------|
 
-### Interactions with Other Systems
+### 与其他系统的交互
 
-How does this system interact with combat? Inventory? Progression? UI?
-For each interaction, specify the interface: what data flows in, what flows
-out, and who is responsible for what.
+该系统如何与战斗交互？与物品栏？与成长系统？与 UI？对于每一种交互，
+请明确接口：哪些数据流入、哪些数据流出，以及由谁负责什么。
 
 ---
 
-## Formulas
+## 公式
 
-Every mathematical formula used by this system. For each formula:
+该系统使用的每一个数学公式。对于每个公式：
 
-### [Formula Name]
+### [公式名称]
 
 ```
 result = base_value * (1 + modifier_sum) * scaling_factor
 ```
 
-| Variable | Type | Range | Source | Description |
+| 变量 | 类型 | 范围 | 来源 | 描述 |
 |----------|------|-------|--------|-------------|
-| base_value | float | 1-100 | data file | The base amount before modifiers |
-| modifier_sum | float | -0.9 to 5.0 | calculated | Sum of all active modifiers |
-| scaling_factor | float | 0.5-2.0 | data file | Level-based scaling |
+| base_value | float | 1-100 | data file | 修正值之前的基础数值 |
+| modifier_sum | float | -0.9 to 5.0 | calculated | 所有生效修正值之和 |
+| scaling_factor | float | 0.5-2.0 | data file | 基于等级的缩放系数 |
 
-**Expected output range**: [min] to [max]
-**Edge case**: When modifier_sum < -0.9, clamp to -0.9 to prevent negative results.
+**预期输出范围**：[最小值] 到 [最大值]
+**边界情况**：当 modifier_sum < -0.9 时，将其钳制为 -0.9 以防止出现负值结果。
 
 ---
 
-## Edge Cases
+## 边界情况
 
-Explicitly document what happens in unusual situations. Each edge case
-should have a clear resolution.
+明确记录在异常情况下会发生什么。每个边界情况都应有清晰的解决方案。
 
-| Scenario | Expected Behavior | Rationale |
+| 场景 | 预期行为 | 理由 |
 |----------|------------------|-----------|
-| [What if X is zero?] | [This happens] | [Because of this reason] |
-| [What if both effects trigger?] | [Priority rule] | [Design reasoning] |
+| [如果 X 为零会怎样？] | [会发生这种情况] | [因为这一原因] |
+| [如果两个效果同时触发会怎样？] | [优先级规则] | [设计上的考量] |
 
 ---
 
-## Dependencies
+## 依赖关系
 
-List every system this mechanic depends on or that depends on this mechanic.
+列出该机制所依赖的每一个系统，以及依赖该机制的每一个系统。
 
-| System | Direction | Nature of Dependency |
+| 系统 | 方向 | 依赖性质 |
 |--------|-----------|---------------------|
-| [Combat] | This depends on Combat | Needs damage calculation results |
-| [Inventory] | Inventory depends on this | Provides item effect data |
+| [战斗] | 本系统依赖战斗 | 需要伤害计算结果 |
+| [物品栏] | 物品栏依赖本系统 | 提供物品效果数据 |
 
 ---
 
-## Tuning Knobs
+## 调参旋钮
 
-Every value that should be adjustable for balancing. Include the current
-value, the safe range, and what happens at the extremes.
+每一个为平衡性而应可调整的数值。包括当前值、安全范围，以及在极端值下
+会发生什么。
 
-| Parameter | Current Value | Safe Range | Effect of Increase | Effect of Decrease |
+| 参数 | 当前值 | 安全范围 | 增大时的效果 | 减小时的效果 |
 |-----------|--------------|------------|-------------------|-------------------|
 
 ---
 
-## Visual/Audio Requirements
+## 视觉/音频需求
 
-What visual and audio feedback does this mechanic need?
+该机制需要哪些视觉和音频反馈？
 
-| Event | Visual Feedback | Audio Feedback | Priority |
+| 事件 | 视觉反馈 | 音频反馈 | 优先级 |
 |-------|----------------|---------------|----------|
 
 ---
 
-## Game Feel
+## 游戏手感
 
-> **Why this section exists separately from Visual/Audio Requirements**: Visual/Audio
-> Requirements document WHAT feedback events occur (tables of events mapped to assets).
-> Game Feel documents HOW the mechanic feels to operate — the responsiveness, weight,
-> snap, and kinesthetic quality of the interaction. These are design targets for timing,
-> frame data, and physical sensation of control. Game feel must be specified at design
-> time because it drives animation budgets, input handling architecture, and hitbox
-> timing. Retrofitting feel targets after implementation is expensive and often requires
-> fundamental rework.
+> **为什么本节与视觉/音频需求分开存在**：视觉/音频需求记录的是发生了哪些反馈
+> 事件（将事件映射到资源的表格）。游戏手感记录的是操作该机制时的感受——交互的
+> 响应性、重量感、干脆度以及动觉品质。这些是时序、帧数据和操控物理感受的设计
+> 目标。游戏手感必须在设计阶段就明确，因为它决定了动画预算、输入处理架构和
+> 判定框时序。在实现之后再补加手感目标代价高昂，且往往需要根本性的返工。
 
-Write the section with these six parts.
+用以下六个部分来编写本节。
 
-### Feel Reference
+### 手感参考
 
-Name a specific game, mechanic, or moment that captures the target feel. Be precise —
-cite the exact mechanic, not just the game. Explain what quality you are borrowing.
-Optionally include an anti-reference (what this should NOT feel like).
+说出一个能体现目标手感的具体游戏、机制或瞬间。要精确——引用确切的机制，
+而不只是游戏。解释你借鉴的是哪种品质。可选地加入一个反面参考（它不应该
+感觉像什么）。
 
-> Example: "Should feel like Dark Souls weapon swings — weighty, committed, and
-> telegraphed, but satisfying on contact. NOT floaty like early Halo melee."
+> 示例：“应该感觉像《黑暗之魂》的武器挥砍——沉重、有承诺感、有预兆，但命中时
+> 令人满足。不要像早期《光环》的近战那样飘忽。”
 
-### Input Responsiveness
+### 输入响应性
 
-Maximum acceptable latency from player input to visible/audible response, per action.
+每个动作从玩家输入到可见/可听响应之间可接受的最大延迟。
 
-| Action | Max Input-to-Response Latency (ms) | Frame Budget (at 60fps) | Notes |
+| 动作 | 最大输入到响应延迟（毫秒） | 帧预算（60fps 下） | 备注 |
 |--------|-----------------------------------|------------------------|-------|
-| [Primary action] | [e.g., 50ms] | [e.g., 3 frames] | |
-| [Secondary action] | | | |
+| [主要动作] | [例如 50ms] | [例如 3 帧] | |
+| [次要动作] | | | |
 
-### Animation Feel Targets
+### 动画手感目标
 
-Frame data targets for each animation in this mechanic. Startup = windup before the
-action has any effect. Active = frames when the action is "happening" (hitbox live,
-ability firing, etc.). Recovery = committed/vulnerable frames after the action resolves.
+该机制中每个动画的帧数据目标。起手 = 动作产生任何效果之前的蓄力阶段。
+生效 = 动作“正在发生”的帧（判定框激活、能力释放等）。收招 = 动作结算之后
+的承诺/易受攻击帧。
 
-| Animation | Startup Frames | Active Frames | Recovery Frames | Feel Goal | Notes |
+| 动画 | 起手帧 | 生效帧 | 收招帧 | 手感目标 | 备注 |
 |-----------|---------------|--------------|----------------|-----------|-------|
-| [e.g., Light attack] | | | | [e.g., Snappy, low commitment] | |
-| [e.g., Heavy attack] | | | | [e.g., Weighty, high commitment] | |
+| [例如轻攻击] | | | | [例如干脆、低承诺] | |
+| [例如重攻击] | | | | [例如沉重、高承诺] | |
 
-### Impact Moments
+### 冲击瞬间
 
-Defines the punctuation of the mechanic — the moments of peak feedback intensity that
-make actions feel consequential. Every high-stakes event should have at least one entry.
+定义该机制的标点——那些使动作显得有分量的反馈强度峰值时刻。每一个高风险
+事件都应至少有一条记录。
 
-| Impact Type | Duration (ms) | Effect Description | Configurable? |
+| 冲击类型 | 持续时间（毫秒） | 效果描述 | 可配置？ |
 |-------------|--------------|-------------------|---------------|
-| Hit-stop (freeze frames) | [e.g., 80ms] | [Freeze both objects on contact] | Yes |
-| Screen shake | [e.g., 150ms] | [Directional, decaying] | Yes |
-| Camera impact | | | |
-| Controller rumble | | | |
-| Time-scale slowdown | | | |
+| 顿帧（冻结帧） | [例如 80ms] | [接触时冻结两个对象] | 是 |
+| 屏幕震动 | [例如 150ms] | [有方向性、衰减] | 是 |
+| 镜头冲击 | | | |
+| 手柄震动 | | | |
+| 时间缩放减速 | | | |
 
-### Weight and Responsiveness Profile
+### 重量与响应性特征
 
-A short prose description of the overall feel target. Answer the following:
+用简短文字描述整体手感目标。回答以下问题：
 
-- **Weight**: Does this feel heavy and deliberate, or light and reactive?
-- **Player control**: How much does the player feel in control at every moment?
-  (High control = can course-correct mid-action; Low control = committed, momentum-based)
-- **Snap quality**: Does this feel crisp and binary, or smooth and analog?
-- **Acceleration model**: Does movement/action start instantly (arcade feel) or
-  ramp up from zero (simulation feel)? Same question for deceleration.
-- **Failure texture**: When the player makes an error, does the mechanic feel fair
-  or punishing? What is the read on WHY they failed?
+- **重量**：这感觉是沉重而刻意的，还是轻快而反应灵敏的？
+- **玩家控制**：玩家在每一刻感觉有多少控制权？
+  （高控制 = 可在动作中途修正方向；低控制 = 有承诺感、基于惯性）
+- **干脆度**：这感觉是清脆而二元的，还是平滑而模拟的？
+- **加速模型**：移动/动作是立即开始（街机手感），还是从零逐渐加速
+  （模拟手感）？减速同理。
+- **失败质感**：当玩家犯错时，该机制感觉是公平的还是惩罚性的？玩家能否
+  看出自己为什么失败？
 
-### Feel Acceptance Criteria
+### 手感验收标准
 
-Specific, testable criteria a playtester can verify without measurement instruments.
-These are subjective targets stated precisely enough to get consistent verdicts.
+具体的、可测试的标准，测试者无需测量工具即可验证。这些是主观目标，
+但表述得足够精确，以获得一致的判定结果。
 
-- [ ] [e.g., "Combat feels impactful — playtesters comment on weight unprompted"]
-- [ ] [e.g., "No reviewer uses the words 'floaty', 'slippery', or 'unresponsive'"]
-- [ ] [e.g., "Input latency is imperceptible at target 60fps framerate"]
-- [ ] [e.g., "Hit-stop reads as satisfying, not as lag or stutter"]
+- [ ] [例如“战斗感觉有冲击力——测试者会主动提到重量感”]
+- [ ] [例如“没有评审者使用‘飘忽’、‘打滑’或‘无响应’这些词”]
+- [ ] [例如“在目标 60fps 帧率下输入延迟不可察觉”]
+- [ ] [例如“顿帧读起来令人满足，而不是像卡顿或掉帧”]
 
 ---
 
-## UI Requirements
+## UI 需求
 
-What information needs to be displayed to the player and when?
+需要向玩家显示哪些信息，以及在何时显示？
 
-| Information | Display Location | Update Frequency | Condition |
+| 信息 | 显示位置 | 更新频率 | 条件 |
 |-------------|-----------------|-----------------|-----------|
 
 ---
 
-## Cross-References
+## 交叉引用
 
-Declare every explicit dependency on another GDD's specific mechanic, value, or
-rule. `/review-all-gdds` Phase 2c reads this table — it replaces implicit prose
-references with verifiable declarations. If you reference another system's
-behaviour anywhere in the document, it must appear here.
+声明对另一份 GDD 中具体机制、数值或规则的每一项显式依赖。
+`/review-all-gdds` 的 Phase 2c 会读取此表——它用可验证的声明取代隐式的
+文字引用。如果你在文档的任何位置引用了另一个系统的行为，它必须出现在这里。
 
-| This Document References | Target GDD | Specific Element Referenced | Nature |
+| 本文档引用 | 目标 GDD | 引用的具体元素 | 性质 |
 |--------------------------|-----------|----------------------------|--------|
-| [e.g., "combo multiplier feeds score"] | `design/gdd/score.md` | `combo_multiplier` output value | Data dependency |
-| [e.g., "death triggers respawn"] | `design/gdd/respawn.md` | Death state transition | State trigger |
-| [e.g., "stamina gates dodge"] | `design/gdd/stamina.md` | Stamina depletion rule | Rule dependency |
+| [例如“连击倍率计入得分”] | `design/gdd/score.md` | `combo_multiplier` 输出值 | 数据依赖 |
+| [例如“死亡触发重生”] | `design/gdd/respawn.md` | 死亡状态转换 | 状态触发 |
+| [例如“耐力限制闪避”] | `design/gdd/stamina.md` | 耐力耗尽规则 | 规则依赖 |
 
-> **Note on "Nature"**: use one of — `Data dependency` (we consume their output),
-> `State trigger` (their state change triggers our behaviour), `Rule dependency`
-> (our rule assumes their rule is also true), `Ownership handoff` (we hand off
-> ownership of a value to them).
-
----
-
-## Acceptance Criteria
-
-Testable criteria that confirm this mechanic is working as designed.
-
-- [ ] [Criterion 1: specific, measurable, testable]
-- [ ] [Criterion 2]
-- [ ] [Criterion 3]
-- [ ] Performance: System update completes within [X]ms
-- [ ] No hardcoded values in implementation
+> **关于“性质”的说明**：使用以下之一——`Data dependency`（我们消费他们的输出）、
+> `State trigger`（他们的状态变化触发我们的行为）、`Rule dependency`
+> （我们的规则假定他们的规则同样成立）、`Ownership handoff`（我们将某个值的
+> 所有权移交给他们）。
 
 ---
 
-## Open Questions
+## 验收标准
 
-Anything not yet decided. Each question should have an owner and deadline.
+可测试的标准，用以确认该机制按设计正常工作。
 
-| Question | Owner | Deadline | Resolution |
+- [ ] [标准 1：具体、可衡量、可测试]
+- [ ] [标准 2]
+- [ ] [标准 3]
+- [ ] 性能：系统更新在 [X]ms 内完成
+- [ ] 实现中不存在硬编码数值
+
+---
+
+## 待解决问题
+
+任何尚未决定的事项。每个问题都应有负责人和截止日期。
+
+| 问题 | 负责人 | 截止日期 | 解决方案 |
 |----------|-------|----------|-----------|

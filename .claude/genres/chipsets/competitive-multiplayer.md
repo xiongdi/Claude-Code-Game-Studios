@@ -1,72 +1,47 @@
-# Chipset: competitive-multiplayer
+# 芯片组：competitive-multiplayer
 
-**Camera:** `static`, one arena that fits the window with every player on it; `chase` for a car
-ball game; `first` for an arena shooter against bots.
-**Online:** Two players face off on one screen, on one keyboard or on gamepads, or one player
-takes on bots that stand in for people. Matches between machines, netcode and rollback,
-matchmaking, ranks and anti-cheat need a server: not built yet.
+**镜头：** `static`，一个能容纳所有玩家并适配窗口的竞技场；`chase` 用于汽车球类游戏；`first` 用于对抗机器人的竞技场射击游戏。
+**在线：** 两名玩家在同一屏幕上、同一键盘或游戏手柄上对决，或者一名玩家对抗代替真人的机器人。机器之间的对战、网络代码与回滚、匹配、段位和反作弊需要服务器：尚未构建。
 
-## Card defaults
+## 卡片默认值
 
-- **bot-rivals**: Bots take the other seats at a level picked on the title screen: they react after
-  a human delay, miss sometimes, and never see through walls. Why: one person gets a real match, and
-  the bots feel like people. Break it when: the game is made only for two friends at one keyboard.
-- **first-to-score**: A match is first to a few points, or the most when the clock runs out, with
-  the score always on screen; it ends on the winner and a rematch is one key away. Why: every point
-  is a moment, and losing leads straight to another try. Break it when: one long match with no
-  score, a hunt that ends when one side is caught.
-- **fair-arena**: A mirrored arena with loops and cover, everyone starting equal, and a respawn far
-  from whoever got the kill. Why: a win comes from playing better, never from where you started.
-  Break it when: it is uneven on purpose, one hunter against many.
+- **bot-rivals**：机器人在标题画面上选定的难度下占据其他座位：它们会在人类反应延迟之后才做出反应，有时会打偏，而且绝不会看穿墙壁。原因：一个人也能获得一场真正的对局，而且机器人感觉像真人。何时打破：游戏只为同一键盘前的两个朋友而做。
+- **first-to-score**：一场比赛先得几分者胜，或在时间耗尽时得分最多者胜，比分始终显示在屏幕上；比赛以胜者结束，一键即可重赛。原因：每一分都是一个时刻，输掉后直接进入下一次尝试。何时打破：一场没有比分的长局，或一方被抓到即结束的追猎。
+- **fair-arena**：一个带有回环和掩体的镜像竞技场，所有人起点相同，重生点远离击杀者。原因：胜利来自更好的操作，绝不来自起点位置。何时打破：故意设计得不公平，一个猎人对抗多个目标。
 
-## Feel
+## 手感
 
-- **who-hit-who**: Every hit says who landed it: the hitter's colour flashes, a kill has its own
-  sound, and a line in the corner names both players. Why: a death is a lesson, never a mystery.
-  Break it when: players hide from each other, and not knowing who is near is the game.
-- **dodge-and-punish**: One quick dodge or dash beats an attack when timed right and leaves the
-  attacker open for a moment. Why: the better player wins exchanges, not only the faster trigger.
-  Break it when: a car or ball game, where movement itself is the skill.
-- **match-point**: When someone is one point from winning, the screen says so and the music rises,
-  and the winning point lands with a flourish. Why: the end of a close match is its best moment, and
-  everyone feels it coming. Break it when: the match ends on a clock, where the final seconds count
-  down instead.
+- **who-hit-who**：每次命中都会说明是谁打中的：攻击者的颜色会闪烁，击杀有专属音效，角落的一行文字会写出双方玩家的名字。原因：死亡是一堂课，绝不是谜团。何时打破：玩家互相躲藏，不知道谁在附近正是游戏本身。
+- **dodge-and-punish**：时机恰当时，一次快速闪避或冲刺可以躲过攻击，并让攻击者短暂露出破绽。原因：更优秀的玩家赢得交锋，而不仅仅是扣扳机更快的人。何时打破：汽车或球类游戏，其中移动本身就是技巧。
+- **match-point**：当有人只差一分就获胜时，屏幕会提示，音乐也会升高，制胜分以华丽的方式落地。原因：一场胶着比赛的结尾是其最精彩的时刻，所有人都能感受到它的到来。何时打破：比赛以计时结束，最后几秒是倒计时。
 
-## Feel variants
+## 手感变体
 
-- **arena**: Fast and frantic: quick movement, short respawns, a scramble for pickups.
-- **duel**: Tense and tactical: one life a round, every hit counts, careful footing.
-- **sport**: A ball and two goals: everyone chases one ball, and physics carries the play.
+- **arena**：快速而狂热：移动迅速、重生时间短、争抢拾取物。
+- **duel**：紧张而讲究战术：每回合一条命，每次命中都至关重要，走位需谨慎。
+- **sport**：一个球和两个球门：所有人追逐同一个球，物理效果主导比赛。
 
-## Choices that shape the pitch
+## 塑造提案的选择
 
-- **Opponents:** bots at a picked level (default) · a friend on the same keyboard or a gamepad · two
-  against two, friends and bots mixed.
-- **Format:** first to a few points (default) · one life a round, best of a few rounds · a ball and
-  two goals.
-- **Arena:** one mirrored arena with loops (default) · a few small arenas in turn · a new arena each
-  round.
-- **What the player sees:** one arena, `static` (default) · from above, `topdown` · behind a car,
-  `chase` · first person against bots, `first`.
-- **Feeling:** the player feels sharp mastery by out-dodging a rival and taking the last point,
-  because every hit was readable and both sides played by the same rules.
+- **对手：** 选定难度的机器人（默认）· 同一键盘或游戏手柄上的朋友 · 二对二，朋友与机器人混合。
+- **赛制：** 先得几分者胜（默认）· 每回合一条命，几回合定胜负 · 一个球和两个球门。
+- **竞技场：** 一个带回环的镜像竞技场（默认）· 几个小竞技场轮流使用 · 每回合一个新竞技场。
+- **玩家看到的画面：** 一个竞技场，`static`（默认）· 俯视，`topdown` · 汽车后方，`chase` · 对抗机器人的第一人称，`first`。
+- **感受：** 玩家通过躲过对手的攻击并拿下最后一分，感受到敏锐的精通感，因为每次命中都可读，且双方遵循相同的规则。
 
-## Later, never in a one-shot
+## 以后再做，绝不在一次性构建中
 
-- Matches between machines, with rollback or lag compensation
-  → needs a server: not built yet
-- Matchmaking, ranks and seasons
-  → needs a server: not built yet
-- Anti-cheat → needs a server: not built yet
-- Bots that learn and adapt like people → not tested yet: ask for it after play and the AI will try it untested
-- Aim help for gamepads → change it after play
-- Characters with their own strengths, kept fair → grow it
-- Replays and a kill cam → add it as a feature
-- Something to play while waiting for the next match → change it after play
+- 机器之间的对战，带滚回或延迟补偿
+  → 需要服务器：尚未构建
+- 匹配、段位和赛季
+  → 需要服务器：尚未构建
+- 反作弊 → 需要服务器：尚未构建
+- 像人一样学习和适应的机器人 → 尚未测试：试玩后提出要求，AI 会尝试未经测试的实现
+- 游戏手柄的瞄准辅助 → 试玩后修改
+- 各有优势且保持公平的角色 → 逐步扩展
+- 回放和击杀镜头 → 作为功能添加
+- 等待下一场比赛时可玩的内容 → 试玩后修改
 
-## In a mashup
+## 混搭时
 
-Competitive play leads the match: the score, the fair start, the respawns and the bots. Fighting
-leads the moves and blocking in a duel. A shooter leads aiming and weapons. Racing leads handling,
-and competitive play leads the match format. Sports leads the field and its rules. A party game
-leads the rounds and the laughs when the pitch is for a room of friends.
+竞技玩法主导比赛：比分、公平开局、重生和机器人。格斗主导对决中的招式和格挡。射击主导瞄准和武器。竞速主导操控，竞技玩法主导比赛赛制。体育主导场地及其规则。当提案面向一屋子朋友时，派对游戏主导回合和欢笑。

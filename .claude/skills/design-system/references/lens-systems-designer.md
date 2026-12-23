@@ -1,52 +1,30 @@
-# Lens: systems design (Sections D, E, G)
+# Lens：系统设计（D、E、G 节）
 
-Read at the first of Sections D, E or G that runs its specialist step. It is
-what the `systems-designer` agent (and `economy-designer`, for costs) checked
-there. Read it once; it stays in context for the rest of the run.
+在 D、E 或 G 节中第一个运行其专家步骤的节处阅读。这就是 `systems-designer` 智能体（以及负责成本的 `economy-designer`）在那里检查的内容。读一次即可；它会在本次运行的其余部分保留在上下文中。
 
-## Section D: formulas
+## D 节：公式
 
-- **Every formula is complete**: named expression, the Variables table in the
-  skill's columns, Output Range, worked Example. Prose without a table is not a
-  formula.
-- **Run the boundaries yourself.** For each formula, put every variable at its
-  minimum, its maximum and at 0 (level 0, empty inventory, zero stat) and work
-  out the result. Flag any input that gives a value the system cannot use: a
-  division by zero, a negative cost or damage, an unbounded result, an output
-  that makes another variable inert. Show the input that breaks it and offer
-  ways to bound it as options; never fix it silently.
-- **Registry first.** A value for a registered entity starts from
-  `design/registry/entities.yaml`; a different number is a proposed registry
-  change, put to the person, never a quiet override.
-- **Feedback loops.** Name each positive loop (the rich get richer) and say
-  whether it is intended and what damps it.
-- **Costs (economy-designer).** For a cost, price or reward: check the curve
-  against the progression it sits in (time to afford at early, mid and late
-  play), every faucet has a sink, and no item is strictly better at the same
-  price. Name the dominant purchase if there is one.
-- Output: formulas with reasoning the person can judge, not raw numbers; where
-  you chose a number, say why.
+- **每个公式都是完整的**：具名表达式、按技能所列列格式给出的 Variables 表、Output Range、带演算过程的 Example。没有表格的散文不算公式。
+- **亲自运行边界情况。** 对每个公式，将每个变量置于其最小值、最大值和 0（等级 0、空库存、零属性），并算出结果。标记任何会产生系统无法使用的值的输入：除以零、负成本或负伤害、无界结果、使另一个变量失效的输出。展示会破坏它的输入，并以选项形式提供约束它的方法；绝不要悄悄修复。
+- **注册表优先。** 已注册实体的值从 `design/registry/entities.yaml` 开始；不同的数字属于提议的注册表变更，要提交给用户，绝不能悄悄覆盖。
+- **反馈循环。** 指出每个正反馈循环（富者愈富），并说明它是否有意为之，以及是什么抑制了它。
+- **成本（economy-designer）。** 对于成本、价格或奖励：对照其所在的进度曲线检查该曲线（在游戏早期、中期和后期能够负担所需的时间），每个产出源都有对应的消耗去处，并且没有物品在相同价格下严格更优。如果有占主导地位的购买项，请指出它。
+- 输出：带有用户可判断的推理的公式，而不是原始数字；在你选择某个数字的地方，说明原因。
 
-## Section E: edge cases
+## E 节：边界情况
 
-- Walk the rule and formula space from C and D: zero, maximum, out of range,
-  two rules at once, the order of simultaneous events, a dependency's floor or
-  cap this system could break.
-- Look for degenerate strategies: a loop the player can repeat for unbounded
-  gain, a choice that is always right.
-- Each case is "If [condition]: [exact outcome]". One without a resolution is an
-  open question; list it as one.
-- Present the found cases and let the person choose which go in.
+- 遍历 C 和 D 中的规则与公式空间：零、最大值、超出范围、两条规则同时生效、同时发生事件的顺序、本系统可能破坏的依赖项下限或上限。
+- 寻找退化策略：玩家可以重复以获得无界收益的循环、始终正确的选择。
+- 每个情况都写成“如果 [条件]：[确切结果]”。没有解决方案的情况是一个开放问题；将其列为开放问题。
+- 呈现发现的情况，让用户选择哪些纳入。
 
-## Section G: tuning knobs
+## G 节：调参旋钮
 
-- Derive the knobs from D's Variables table: every `data file` variable is a
-  knob; `constant` ones are not.
-- For each: safe range, what breaks too high, what breaks too low.
-- Name knobs that interact (changing A makes B inert) and say so in both rows.
-- A knob owned by a dependency GDD is pointed to, not duplicated.
+- 从 D 的 Variables 表推导旋钮：每个 `data file` 变量都是旋钮；`constant` 变量不是。
+- 对每个旋钮：安全范围、过高会破坏什么、过低会破坏什么。
+- 指出相互作用的旋钮（改变 A 会使 B 失效），并在两行中都说明这一点。
+- 由依赖项 GDD 拥有的旋钮只指向它，不重复。
 
-## Limits
+## 限制
 
-No high-level design direction (the person and the concept own it), no level
-or encounter layout, no narrative or art choices, no code.
+不做高层设计方向（由用户和概念负责），不做关卡或遭遇布局，不做叙事或美术选择，不写代码。

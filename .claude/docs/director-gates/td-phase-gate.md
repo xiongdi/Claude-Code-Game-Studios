@@ -1,32 +1,21 @@
-> Gate definition. The spawning skill passes this file's path to the director agent; the AGENT reads it — the parent session should not.
+> 门禁定义。生成技能会将此文件的路径传递给总监 agent；由 AGENT 读取它——父会话不应读取。
 
-# TD-PHASE-GATE — Technical Readiness at Phase Transition
+# TD-PHASE-GATE — 阶段转换时的技术就绪度
 
-Agent: `technical-director` | Model tier: Opus | Domain: Architecture, engine risk, performance
+Agent：`technical-director` | 模型层级：Opus | 领域：架构、引擎风险、性能
 
-**Trigger**: At `/gate-check` when `modes.workflow` is `standard` or `full` — the panel narrows by workflow; spawn in parallel with the rest of it (PR-PHASE-GATE, plus CD-PHASE-GATE and AD-PHASE-GATE at `full`)
+**触发条件**：在 `/gate-check` 中，当 `modes.workflow` 为 `standard` 或 `full` 时——评审面板会按工作流收窄；与其余面板并行生成（PR-PHASE-GATE，以及在 `full` 时还有 CD-PHASE-GATE 和 AD-PHASE-GATE）
 
-**Context to pass**:
-- Target phase name and the resolved `workflow` tier
-- The target gate's required and recommended artifacts at the resolved tier (from `/gate-check`'s loaded gate file)
-- Architecture document path (if exists)
-- Engine reference path
-- ADR list
+**需传递的上下文**：
+- 目标阶段名称以及解析出的 `workflow` 层级
+- 目标门禁在解析层级下的必需和推荐产物（来自 `/gate-check` 加载的门禁文件）
+- 架构文档路径（如果存在）
+- 引擎参考路径
+- ADR 列表
 
-**Prompt**:
-> "Review the current project state for [target phase] gate readiness from a
-> technical direction perspective, judged against what this gate requires at this
-> tier (the required-artifacts list you were given), not what a later phase will
-> need. Is the technical groundwork this phase requires in place and sound —
-> entering Systems Design, is the concept feasible on the chosen engine; entering
-> Technical Setup, do the systems index and GDDs give enough to architect from;
-> entering Pre-Production, is the architecture sound and are the Foundation-layer
-> decisions complete enough to begin implementation; entering Production or
-> later, is the architecture holding up in the build? Are the high-risk engine
-> domains addressed to the depth this phase requires? Are performance budgets
-> realistic and documented where this phase requires them?
-> A required artifact passed as "none" is a finding; one passed as "not expected
-> before [phase]" or "not required at `workflow: [tier]`" is not a finding.
-> Return READY, CONCERNS [list], or NOT READY [blockers]."
+**提示词**：
+> "从技术方向的角度，对照此门禁在当前层级所要求的内容（即你收到的必需产物列表），而非后续阶段所需的内容，审查当前项目状态是否已为 [目标阶段] 门禁做好准备。此阶段所需的技术基础是否已就位且可靠——进入系统设计阶段时，该概念在所选引擎上是否可行；进入技术搭建阶段时，系统索引和 GDD 是否提供了足够的架构设计依据；进入预制作阶段时，架构是否可靠，基础层决策是否足够完整以开始实现；进入制作阶段或更晚阶段时，架构在构建中是否依然稳固？高风险引擎领域是否已按此阶段所需的深度得到处理？性能预算是否切合实际，并在本阶段要求之处形成文档？
+> 必需产物若以“无”传入，则视为一项发现；若以“在 [阶段] 之前不预期”或“在 `workflow: [层级]` 下不要求”传入，则不算发现。
+> 返回 READY、CONCERNS [列表] 或 NOT READY [阻塞项]。"
 
-**Verdicts**: READY / CONCERNS / NOT READY
+**判定结果**：READY / CONCERNS / NOT READY

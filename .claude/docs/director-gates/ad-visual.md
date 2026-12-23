@@ -1,23 +1,18 @@
-> Gate definition. The spawning skill passes this file's path to the director agent; the AGENT reads it — the parent session should not.
+> 门控定义。生成技能将此文件的路径传递给总监代理；由 AGENT 读取它——父会话不应读取。
 
-# AD-VISUAL — Art Director Visual Consistency Review
+# AD-VISUAL — 美术总监视觉一致性审查
 
-Agent: `art-director` | Model tier: session (inherit)
+代理：`art-director` | 模型层级：会话（继承）
 
-**Trigger**: After art direction decisions are made, when new asset types are
-introduced, or when a tech art decision affects visual style
+**触发条件**：在做出美术方向决策之后、引入新的资产类型时，或当技术美术决策影响视觉风格时
 
-**Context to pass**:
-- Art bible path (if exists at `design/art/art-bible.md`)
-- The specific asset type, style decision, or visual direction being reviewed
-- Reference images or style descriptions
-- Platform and performance constraints
+**需传递的上下文**：
+- 美术圣经路径（如果存在于 `design/art/art-bible.md`）
+- 正在审查的具体资产类型、风格决策或视觉方向
+- 参考图像或风格描述
+- 平台与性能约束
 
-**Prompt**:
-> "Review this visual direction decision for consistency with the established art
-> style and production constraints. Does it match the art bible? Is it achievable
-> within the platform's performance budget? Are there asset pipeline implications
-> that create technical risk? Return APPROVE, CONCERNS [specific adjustments], or
-> REJECT [style violation or production risk that must be resolved first]."
+**提示词**：
+> “审查此视觉方向决策与既定美术风格及制作约束的一致性。它是否符合美术圣经？在平台的性能预算内是否可实现？是否存在会造成技术风险的资产管线影响？返回 APPROVE、CONCERNS [具体调整] 或 REJECT [必须先解决的风格违规或制作风险]。”
 
-**Verdicts**: APPROVE / CONCERNS / REJECT
+**裁决**：APPROVE / CONCERNS / REJECT

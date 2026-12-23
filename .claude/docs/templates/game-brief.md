@@ -1,97 +1,99 @@
-# Game Brief: [Working Title]
+# 游戏简报：[暂定标题]
 
 <!--
-THE ONE-PAGE BRIEF. At the `minimal` workflow tier this is the ENTIRE design doc —
-it replaces the full concept doc, systems decomposition, and per-system GDDs. It is
-also the one-shot's prompt: /prototype builds from it, whatever the rigor.
-Keep it to one screen ("In your words" does not count). If a field needs a second
-paragraph, you're writing a GDD, not a brief. Six fields are REQUIRED: Pitch, Core
-loop, Goal & fail state, Features, Out of scope, Build order. The one-shot also
-fills Look and references, First minute and Challenge: the brief is what it builds
-from, and those three are what a good brief has that a vague one lacks. The other
-lines are cheap: fill them when known, and the one-shot guesses, and marks, any it needs.
-Engine is set separately
-(project.yaml / /setup-engine) and the goal is `project.goal` — don't restate either.
+单页简报。在 `minimal` 工作流层级下，这就是完整的设计文档——
+它取代了完整的概念文档、系统分解和逐系统 GDD。它同时也是
+一次性构建的提示词：/prototype 依据它来构建，无论严谨程度如何。
+把它控制在一屏之内（"用你的话"不计入）。如果某个字段需要第二段，
+那你写的是 GDD，不是简报。六个字段是必需的：Pitch、Core
+loop、Goal & fail state、Features、Out of scope、Build order。一次性构建还会
+填写 Look and references、First minute 和 Challenge：简报是它构建的依据，
+而这三项正是好简报有、含糊简报缺的内容。其他行成本很低：已知就填，
+一次性构建会猜测并标记它需要的任何项。
+引擎单独设置
+（project.yaml / /setup-engine），目标是 `project.goal`——两者都不要重述。
 
-Headings and marks stay in English whatever language the person writes in, so
-/cut and the door can read any brief. A field the person did not give is marked:
-*(guessed)* or *(inferred (strong))* for what was worked out, *(provisional)* for an
-answer to "you pick". Unmarked means they said it.
+无论使用者用哪种语言书写，标题和标记都保持英文，这样
+/cut 和门禁都能读取任何简报。使用者未提供的字段会被标记：
+*(guessed)* 或 *(inferred (strong))* 表示推断得出的内容，*(provisional)* 表示
+对"你来定"的回答。未标记表示是使用者自己说的。
 
-Briefs from before 1.3.0 still read: MVP is Features (unmarked), One-sentence pitch
-is Pitch, Player goal & fail state is Goal & fail state, Art & audio direction, Label
-and Art direction are Look and references, Reference game is Games you love / don't.
+1.3.0 之前的简报仍可读取：MVP 即 Features（未标记），One-sentence pitch
+即 Pitch，Player goal & fail state 即 Goal & fail state，Art & audio direction、
+Label 和 Art direction 即 Look and references，Reference game 即 Games you love / don't。
 
-Field set grounded in industry practice — Tim Ryan (*Anatomy of a Design Document*),
-Stone Librande (GDC *One-Page Designs*: the one-page constraint forces the real
-thinking and cuts ceremony), and lean/agile GDD practice.
+字段集基于行业实践——Tim Ryan（*Anatomy of a Design Document*）、
+Stone Librande（GDC *One-Page Designs*：单页约束迫使你真正思考并削减仪式感），
+以及精益/敏捷 GDD 实践。
 -->
 
-## In your words
-<!-- The person's own description, word for word: what they typed, their answers to the quick questions, or a longer doc in full. Never rewritten, never summarised; every later change is checked against it. Empty when they said only "you pick". After play, what they say is added on lines that start `After play:`. -->
+## 用你的话
+<!-- 使用者自己的描述，逐字照录：他们输入的内容、对快速问题的回答，或完整的长文档。绝不改写，绝不概括；之后的每次变更都要对照它检查。当他们只说"你来定"时为空。试玩之后，他们说的话会加在以 `After play:` 开头的行上。 -->
 
-**Pitch:** [The game in one excited sentence. If it takes two, cut until it's one — "the longer your pitch, the more diluted your vision."]
+**Pitch：** [用一句兴奋的话描述游戏。如果需要两句，就删到只剩一句——"你的推介越长，你的愿景就越稀释。"]
 
-**Genre:** [e.g. "maze chase", "roguelike deckbuilder"]
+**Genre：** [例如"迷宫追逐"、"roguelike 卡牌构筑"]
 
-**Controls:** [How you play, on which keys or inputs. e.g. "arrow keys to steer, space to dash."]
+**Controls：** [如何游玩，用哪些按键或输入。例如"方向键转向，空格冲刺。"]
 
-**Question:** [What the prototype must answer. e.g. "is dodging through a crowd fun for ten minutes?"]
+**Question：** [原型必须回答的问题。例如"在人群中闪避十分钟好玩吗？"]
 
-**Hooks:** [The signature hook or hooks: the thing that makes it this game and not its genre.]
+**Hooks：** [标志性的钩子：让它成为这款游戏而非其类型中普通一员的东西。]
 
-**Intent:** [Usually empty. Only these entries, each with its source — you said, from <reference>, or provisional: no goal to reach · soft or no failure · payoff builds · staged failure · needs N players · outside the window]
+**Intent：** [通常为空。只填这些条目，每条注明来源——你说、来自 <reference>，或 provisional：没有要达成的目标 · 软失败或无失败 · 回报累积 · 分阶段失败 · 需要 N 名玩家 · 超出窗口]
 
-## Look and references
-<!-- How it looks, in words, so the build draws it as named: the view (2D, 2.5D, 3D) and the camera, the shapes, the palette with its roles, and one signature detail (`.claude/genres/art-direction.md`). Then the reference games, each with what it gives. Every figure drawn: no emoji, no plain circles. -->
-- Look: [e.g. "warm painterly low-poly medieval; small readable villagers; night turns blue-dark with pools of torchlight; every figure drawn, never emoji or plain circles."]
-- References: [e.g. "Manor Lords (the town and the hauling), The Settlers II (goods visible on the roads)."]
-- View: [2D, 2.5D or 3D] · Camera: [e.g. "angled top-down, about 50 degrees, with pan, zoom and rotate."]
+## 外观与参考
+<!-- 用文字描述外观，让构建按名称绘制：视角（2D、2.5D、3D）与镜头、形状、带角色的调色板，以及一个标志性细节（`.claude/genres/art-direction.md`）。然后是参考游戏，每个都注明它提供了什么。每个人物都要绘制：不用 emoji，不用纯圆圈。 -->
+- 外观：[例如"温暖的手绘低多边形中世纪风格；小巧易辨认的村民；夜晚转为深蓝色，点缀着火炬光斑；每个人物都绘制出来，绝不用 emoji 或纯圆圈。"]
 
-## First minute
-<!-- What the player sees and does in the first 60 seconds, step by step, ending on the first moment the hook pays off. Taught by doing, never by a wall of text. A short paragraph. -->
+- 参考：[例如"Manor Lords（城镇与搬运），The Settlers II（道路上可见的货物）。"]
 
-## Challenge
-<!-- When the first real trouble arrives (a minute range or a wave), what it is, what a loss costs, and what changes later. The game is never trivially easy. A short paragraph. -->
+- 视角：[2D、2.5D 或 3D] · 镜头：[例如"斜俯视，约 50 度，可平移、缩放和旋转。"]
 
-## Core loop
-<!-- The cycle the player repeats. What they do → what they get → why they do it again. 2–4 bullets. -->
+## 第一分钟
+<!-- 玩家在前 60 秒内看到和做什么，逐步描述，以钩子首次兑现的那一刻结束。通过动手来教，绝不用大段文字。一小段。 -->
+
+## 挑战
+<!-- 第一个真正的麻烦何时到来（一个分钟范围或一波），它是什么，失败要付出什么代价，以及之后会有什么变化。游戏永远不会轻易到无聊。一小段。 -->
+
+## 核心循环
+<!-- 玩家重复的循环。他们做什么 → 得到什么 → 为什么再来一次。2–4 条要点。 -->
 -
 
-## Goal & fail state
-<!-- What the player is trying to achieve (the win, the score, or the point) and how a run ends or fails. Even a cozy or sandbox game has a "a session feels complete when…". This is the one field your stories' ACCEPTANCE CRITERIA trace back to — it turns "the game works" into something testable. One or two lines. -->
+## 目标与失败状态
+<!-- 玩家试图达成什么（胜利、分数或目标点），以及一局如何结束或失败。即使是休闲或沙盒游戏也有"一局在……时感觉完整"。这是你的故事中 ACCEPTANCE CRITERIA 追溯到的唯一字段——它把"游戏能跑"变成可测试的东西。一到两行。 -->
 -
 
-## Features
-<!-- The ruthlessly short list without which this ISN'T the game yet. `[x]` built, `[ ]` not yet: the one-shot marks what it built, and /create-stories writes a story for each `[ ]` item. Longer than ~7 and it's not an MVP. A system on Your systems shows here at its mark: a `thin stand-in` one ending `(thin stand-in)`, a `later` one not at all. -->
+## 功能
+<!-- 没有它这款游戏就还不算成立的、极其精简的列表。`[x]` 已构建，`[ ]` 尚未：一次性构建会标记它构建了什么，/create-stories 会为每个 `[ ]` 项写一个故事。超过约 7 项就不是 MVP 了。Your systems 中的系统会按其标记出现在这里：`thin stand-in` 的以 `(thin stand-in)` 结尾，`later` 的完全不出现。 -->
 - [ ]
 
-## Your systems
-<!-- Every system the person named (combat, a shop, crafting, day and night...), one a line in their words, each with one of three marks: `in the slice` (built for real in the first build), `thin stand-in` (there and wired to the rest, at its simplest) or `later` (not built yet; Out of scope has it with its step). Left out when they named no system. The line format is fixed, so the step that plans stories can read it in order: `- <system> · in the slice` | `- <system> · thin stand-in` | `- <system> · later`, then *(guessed)* when Claude Code Game Studios chose the mark. -->
+## 你的系统
+<!-- 使用者提到的每个系统（战斗、商店、制作、昼夜……），每行一个，用他们的话，每个带三种标记之一：`in the slice`（在首次构建中真正实现）、`thin stand-in`（存在并以最简单形式接入其余部分）或 `later`（尚未构建；Out of scope 中有它及其步骤）。当他们没有提到任何系统时省略。行格式固定，以便规划故事的步骤能按顺序读取：`- <system> · in the slice` | `- <system> · thin stand-in` | `- <system> · later`，当 Claude Code Game Studios 选择了标记时再加 *(guessed)*。 -->
 -
 
-## Keep
-<!-- What the person loves in the game as built, in their words; never changed without asking. Empty until they have played it. Each line ends with the config.js values behind it, when there are any: `- the dash feels snappy *(you said)* · pins: dash_speed 14, dash_time 0.12`; the self-check flags a pinned value that moved. -->
+## 保留
+<!-- 使用者喜欢已构建游戏中哪些东西，用他们的话；未经询问绝不更改。在他们试玩之前为空。每行末尾附上其背后的 config.js 值（如有）：`- the dash feels snappy *(you said)* · pins: dash_speed 14, dash_time 0.12`；自检会标记被改动的固定值。 -->
 -
 
-## Avoid
-<!-- What they don't want: every removal in their words ("no combat", "no waiting") and anything they rejected. Every guess, reference and default respects it. -->
+## 避免
+<!-- 他们不想要的东西：用他们的话说出的每项移除（"不要战斗"、"不要等待"）以及他们拒绝的任何东西。每个猜测、参考和默认值都尊重它。 -->
 -
 
-## Out of scope
-<!-- What you're deliberately NOT doing. The list that saves the project. Be specific: "no multiplayer", "no save system", "one level only". A Features item cut with /cut moves here as `- [-] <item> · cut: <reason> (<date>)`. -->
+## 范围之外
+<!-- 你刻意不做的东西。这份列表能拯救项目。要具体："不要多人"、"不要存档系统"、"只有一个关卡"。用 /cut 砍掉的 Features 项会以 `- [-] <item> · cut: <reason> (<date>)` 移到这里。 -->
 -
 
-## Build order
-<!-- The sequence to build the Features. Risky / core-fun thing FIRST — prove it's fun before you polish. Step 1, with the goal and the way to lose, is the one-shot's slice. -->
+## 构建顺序
+<!-- 构建 Features 的顺序。有风险/核心乐趣的东西最先——在打磨之前先证明它好玩。第 1 步，连同目标和失败方式，就是一次性构建的切片。 -->
 1.
 
 ---
-<!-- One line each: cheap but optional. The one-shot guesses any it needs. -->
-**Kill condition:** [When to drop the prototype, not how the player loses. e.g. "if steering still feels floaty after two tuning rounds."]
+<!-- 每行一项：成本低但可选。一次性构建会猜测它需要的任何项。 -->
+**Kill condition：** [何时放弃原型，而不是玩家如何失败。例如"如果两轮调参后转向仍然感觉飘忽。"]
 
-**Who it's for / what they feel:** [One line: the player and the feeling. e.g. "solo puzzle fans who want a cozy 20-minute sitting."]
+**Who it's for / what they feel：** [一行：玩家和感受。例如"想要舒适 20 分钟一局的单人解谜爱好者。"]
 
-**Games you love / don't:** [Any number, each with a word on why. e.g. "Love Vampire Survivors (the auto-attack loop); don't love Brotato (too busy)." A clone is said in the person's words: "a clone of Pac-Man".]
+**Games you love / don't：** [任意数量，每个附一句原因。例如"喜欢 Vampire Survivors（自动攻击循环）；不喜欢 Brotato（太忙乱）。"克隆作品用使用者的话说："Pac-Man 的克隆"。]
 
-<!-- /cut adds a Dates line here when the goal is sell, early_access or publisher: `**Dates:** target <date> (<release, Early Access launch, or pitch or demo>) · freeze <date>`, ISO dates. Recorded, never enforced yet. -->
+<!-- 当目标是 sell、early_access 或 publisher 时，/cut 会在这里加一行 Dates：`**Dates:** target <date> (<release, Early Access launch, or pitch or demo>) · freeze <date>`，ISO 日期。仅记录，尚未强制执行。 -->

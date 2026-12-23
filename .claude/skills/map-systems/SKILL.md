@@ -9,447 +9,451 @@ model: sonnet
 
 !`bash "${CLAUDE_SKILL_DIR}/../../hooks/yaml-helper.sh" resolve_config --keys review_mode,automation,workflow,docs.density,project.stage`
 
-Resolved above — use as-is; `--review` overrides `review_mode`. No block →
-defaults in `.claude/docs/config-resolution.md`.
+以上已解析——按原样使用；`--review` 会覆盖 `review_mode`。若无输出块 →
+使用 `.claude/docs/config-resolution.md` 中的默认值。
 
-# Map Systems
-
-
-When this skill is invoked:
-
-## Parse Arguments
-
-Two modes:
-
-- **No argument**: `/map-systems` — Run the full decomposition workflow (Phases 1-5)
-  to create or update the systems index.
-- **`next`**: `/map-systems next` — Pick the highest-priority undesigned system
-  from the index and hand off to `/design-system` (Phase 6).
+# 系统映射
 
 
-See `.claude/docs/director-gates.md` for the full check pattern. Individual gate definitions live in `.claude/docs/director-gates/[gate-id].md` — the spawned agent reads its own gate file; do not read it in the parent session.
+当此技能被调用时：
+
+## 解析参数
+
+两种模式：
+
+- **无参数**：`/map-systems` — 运行完整的分解工作流（阶段 1-5）
+  以创建或更新系统索引。
+- **`next`**：`/map-systems next` — 从索引中挑选优先级最高的未设计系统，
+  并移交给 `/design-system`（阶段 6）。
 
 
-Every `AskUserQuestion` call follows `.claude/docs/automation-modes.md`
-(collaborative asks always · guided major-only · autonomous logs and proceeds;
-`automation_always_ask` categories always prompt). In collaborative mode the
-system list, dependency, priority and write approvals are separate questions:
-each waits for its answer before the next step runs.
+完整的检查模式见 `.claude/docs/director-gates.md`。各个门禁的定义位于 `.claude/docs/director-gates/[gate-id].md` —— 被生成的 agent 会读取自己的门禁文件；不要在父会话中读取它。
 
-**`docs.density`** — it controls per-section *depth*, where `workflow`
-controls which sections exist. `modes.rigor` sets both together; set
-`docs.density` explicitly to vary depth alone: `terse` (the default, via `rigor: minimal`) = one-line system descriptions;
-`balanced` = a brief paragraph per system + dependency notes (`rigor: standard`);
-`thorough` = full system-by-system rationale + relationship analysis. Apply it to
-every section you author.
 
-> **Where the per-system prose goes.** `templates/systems-index.md`'s Systems
-> Enumeration is a fixed-column table with no description column, so at
-> `balanced` and `thorough` the prose belongs in `## Overview` — one short
-> paragraph per system at `balanced`, plus relationship analysis at `thorough` —
-> and in the `## Dependency Map` layer notes. **Do not add a column to the
-> enumeration table** — it is a fixed contract in
-> `.claude/docs/templates/systems-index.md`, and its consumers
-> (`/design-system` §6 and §7, `/create-epics`) are written against the columns it
-> defines. Widening it is a schema change, not a formatting choice.
+每次 `AskUserQuestion` 调用都遵循 `.claude/docs/automation-modes.md`
+（协作模式始终询问 · 引导模式仅询问重大事项 · 自主模式记录并继续；
+`automation_always_ask` 类别始终提示）。在协作模式下，系统列表、依赖关系、
+优先级和写入批准是彼此独立的问题：每个问题都会等待其答案后，下一步才会运行。
+
+**`docs.density`** —— 它控制每个小节的*深度*，而 `workflow`
+控制哪些小节存在。`modes.rigor` 会同时设置两者；若要单独调整深度，请显式设置
+`docs.density`：`terse`（默认，通过 `rigor: minimal`）= 每个系统一行描述；
+`balanced` = 每个系统一段简短说明 + 依赖关系注释（`rigor: standard`）；
+`thorough` = 完整的逐系统理由说明 + 关系分析。将其应用于
+你撰写的每个小节。
+
+> **逐系统说明文字应放在哪里。** `templates/systems-index.md` 的 Systems
+> Enumeration 是一个固定列的表格，没有描述列，因此在
+> `balanced` 和 `thorough` 下，说明文字应放在 `## Overview` 中——在 `balanced` 下每个系统一段简短说明，
+> 在 `thorough` 下再加上关系分析——
+> 以及 `## Dependency Map` 的层级注释中。**不要向枚举表格添加列**
+> ——它是 `.claude/docs/templates/systems-index.md` 中的固定契约，其使用方
+> （`/design-system` §6 和 §7、`/create-epics`）都是按照它所定义的列编写的。
+> 加宽该表格属于模式变更，而不是格式选择。
 >
-> **How the consumers actually read it.** Nothing parses this table
-> positionally. The two scripts that mention `systems-index.md`
-> (`gdd-structure-check.sh:51`, `review-scope.sh:40`) match it **by filename** in a
-> `case` statement and parse no columns at all; the two skills key on the
-> **`Category` column by name** (`design-system:229`, `:780`). So `Category` is
-> the column that must never be renamed or dropped, and the table stays a fixed
-> contract because every consumer is written against the set of columns the
-> template defines.
-> At `terse`, the table plus a one-paragraph `## Overview` is the whole output.
+> **使用方实际如何读取它。** 没有任何程序按位置解析此表格。
+> 提到 `systems-index.md` 的两个脚本
+> （`gdd-structure-check.sh:51`、`review-scope.sh:40`）在 `case` 语句中**按文件名**匹配它，
+> 完全不解析任何列；两个技能则**按名称**以 **`Category` 列**为键
+> （`design-system:229`、`:780`）。因此 `Category` 是绝不能重命名或删除的列，
+> 而该表格之所以是固定契约，是因为每个使用方都是按照模板所定义的列集合编写的。
+> 在 `terse` 下，该表格加上一段 `## Overview` 就是全部输出。
 
-**`workflow`** (see `.claude/docs/workflow-modes.md`):
-- `full` / `standard` — required before `/design-system` (systems must be mapped
-  before per-system GDDs are authored).
-- `minimal` — not required (the game brief replaces the systems index). Can
-  still be run voluntarily.
+**`workflow`**（见 `.claude/docs/workflow-modes.md`）：
+- `full` / `standard` — 在 `/design-system` 之前必需（必须先映射系统，
+  才能编写逐系统 GDD）。
+- `minimal` — 非必需（游戏简报取代系统索引）。仍可自愿运行。
 
 ---
 
-## Phase 1: Read Concept (Required Context)
+## 阶段 1：读取概念（必需上下文）
 
-Read the game concept and any existing design work. This provides the raw material
-for systems decomposition. Read each doc by section: find the headings you need with
-the Grep tool (pattern `^#`, content mode) and Read those ranges with offset and
-limit.
+读取游戏概念及任何现有设计工作。这为系统分解提供原始素材。
+按小节读取每个文档：使用 Grep 工具（模式 `^#`，内容模式）找到所需标题，
+然后用 offset 和 limit 读取这些范围。
 
-**Required:**
-- Read `design/gdd/game-concept.md` (at `minimal`, read `design/game-brief.md`
-  instead) — **fail with a clear message if neither is found**:
-  > "No game concept found. Run `/brainstorm` first to create one, then come back
-  > to decompose it into systems."
+**必需：**
+- 读取 `design/gdd/game-concept.md`（在 `minimal` 下，改为读取 `design/game-brief.md`）
+  —— **若两者都找不到，则以清晰消息失败**：
+  > "未找到游戏概念。请先运行 `/brainstorm` 创建一个，然后再回来
+  > 将其分解为系统。"
 
-**Optional (read if they exist):**
-- Read `design/gdd/game-pillars.md` — pillars constrain priority and scope
-- Read `design/gdd/systems-index.md` — if exists, **resume** from where it left off
-  (update, don't recreate from scratch)
-- Glob `design/gdd/*.md` — check which system GDDs already exist
+**可选（若存在则读取）：**
+- 读取 `design/gdd/game-pillars.md` —— 支柱约束优先级和范围
+- 读取 `design/gdd/systems-index.md` —— 若存在，则从上次中断处**继续**
+  （更新，而不是从头重建）
+- Glob `design/gdd/*.md` —— 检查哪些系统 GDD 已存在
 
-**If the systems index already exists:**
-- Read it and present current status to the user
-- Use `AskUserQuestion` to ask:
-  "The systems index already exists with [N] systems ([M] designed, [K] not started).
-  What would you like to do?"
-  - Options: "Update the index with new systems", "Design the next undesigned system",
-    "Review and revise priorities"
-
----
-
-## Phase 2: Systems Enumeration (Collaborative)
-
-Extract and identify all systems the game needs. This is the creative core of the
-skill — it requires human judgment because concept docs rarely enumerate every
-system explicitly.
-
-### Step 2a: Extract Explicit Systems
-
-Scan the game concept for directly mentioned systems and mechanics:
-- Core Mechanics section (most explicit)
-- Core Loop section (implies what systems drive each loop tier)
-- Technical Considerations section (networking, procedural generation, etc.)
-- MVP Definition section (required features = required systems)
-
-### Step 2b: Identify Implicit Systems
-
-For each explicit system, identify the **hidden systems** it implies. Games always
-need more systems than the concept doc mentions. Use this inference pattern:
-
-- "Inventory" implies: item database, equipment slots, weight/capacity rules,
-  inventory UI, item serialization for save/load
-- "Combat" implies: damage calculation, health system, hit detection, status effects,
-  enemy AI, combat UI (health bars, damage numbers), death/respawn
-- "Open world" implies: streaming/chunking, LOD system, fast travel, map/minimap,
-  point of interest tracking, world state persistence
-- "Multiplayer" implies: networking layer, lobby/matchmaking, state synchronization,
-  anti-cheat, network UI (ping, player list)
-- "Crafting" implies: recipe database, ingredient gathering, crafting UI,
-  success/failure mechanics, recipe discovery/learning
-- "Dialogue" implies: dialogue tree system, dialogue UI, choice tracking, NPC
-  state management, localization hooks
-- "Progression" implies: XP system, level-up mechanics, skill tree, unlock
-  tracking, progression UI, progression save data
-
-Explain in conversation text why each implicit system is needed (with examples).
-
-### Step 2c: User Review
-
-Present the enumeration organized by category. For each system, show:
-- Name
-- Category
-- Brief description (1 sentence)
-- Whether it was explicit (from concept) or implicit (inferred)
-
-Then use `AskUserQuestion` to capture feedback:
-- "Are there systems missing from this list?"
-- "Should any of these be combined or split?"
-- "Are there systems listed that this game does NOT need?"
-
-**At `collaborative`** — iterate until the user approves the enumeration.
-**At `guided`** — ask once, apply the answer, and proceed; do not loop.
-**At `autonomous`** — do not ask. Record the enumeration and its inferred systems
-via `log_decision` and proceed.
+**若系统索引已存在：**
+- 读取它并向用户展示当前状态
+- 使用 `AskUserQuestion` 询问：
+  "系统索引已存在，包含 [N] 个系统（[M] 个已设计，[K] 个未开始）。
+  你想做什么？"
+  - 选项："用新系统更新索引"、"设计下一个未设计的系统"、
+    "审查并修订优先级"
 
 ---
 
-## Phase 3: Dependency Mapping (Collaborative)
+## 阶段 2：系统枚举（协作）
 
-For each system, determine what it depends on. A system "depends on" another if
-it cannot function without that other system existing first.
+提取并识别游戏所需的所有系统。这是本技能的核心创意部分——
+它需要人类判断，因为概念文档很少明确枚举每个系统。
 
-### Step 3a: Map Dependencies
+### 步骤 2a：提取显式系统
 
-For each system, list its dependencies. Use these dependency heuristics:
-- **Input/output dependencies**: System A produces data System B needs
-- **Structural dependencies**: System A provides the framework System B plugs into
-- **UI dependencies**: Every gameplay system has a corresponding UI system that
-  depends on it (but UI is designed after the gameplay system)
+扫描游戏概念中直接提到的系统和机制：
+- 核心机制小节（最明确）
+- 核心循环小节（暗示哪些系统驱动每个循环层级）
+- 技术考量小节（网络、程序化生成等）
+- MVP 定义小节（必需功能 = 必需系统）
 
-### Step 3b: Sort by Dependency Order
+### 步骤 2b：识别隐式系统
 
-Arrange systems into layers:
-1. **Foundation**: Systems with zero dependencies (designed and built first)
-2. **Core**: Systems depending only on Foundation systems
-3. **Feature**: Systems depending on Core systems
-4. **Presentation**: UI and feedback systems that wrap gameplay systems
-5. **Polish**: Meta-systems, tutorials, analytics, accessibility
+对每个显式系统，识别它所暗示的**隐藏系统**。游戏总是
+需要比概念文档提到的更多系统。使用此推断模式：
 
-### Step 3c: Detect Circular Dependencies
+- "物品栏"暗示：物品数据库、装备槽位、重量/容量规则、
+  物品栏 UI、用于存档/读档的物品序列化
+- "战斗"暗示：伤害计算、生命值系统、命中检测、状态效果、
+  敌人 AI、战斗 UI（血条、伤害数字）、死亡/重生
+- "开放世界"暗示：流式加载/分块、LOD 系统、快速旅行、地图/小地图、
+  兴趣点追踪、世界状态持久化
+- "多人游戏"暗示：网络层、大厅/匹配、状态同步、
+  反作弊、网络 UI（延迟、玩家列表）
+- "制作"暗示：配方数据库、材料采集、制作 UI、
+  成功/失败机制、配方发现/学习
+- "对话"暗示：对话树系统、对话 UI、选择追踪、NPC
+  状态管理、本地化钩子
+- "成长"暗示：XP 系统、升级机制、技能树、解锁
+  追踪、成长 UI、成长存档数据
 
-Check for cycles in the dependency graph. If found:
-- Highlight them to the user
-- Propose resolutions (interface abstraction, simultaneous design, breaking the
-  cycle by defining a contract between the two systems)
+在对话文本中解释每个隐式系统为何需要（并举例）。
 
-### Step 3d: Present to User
+### 步骤 2c：用户审查
 
-Show the dependency map as a layered list. Highlight:
-- Any circular dependencies
-- Any "bottleneck" systems (many others depend on them — these are high-risk)
-- Any systems with no dependents (leaf nodes — lower risk, can be designed late)
+按类别组织展示枚举结果。对每个系统，显示：
+- 名称
+- 类别
+- 简短描述（1 句话）
+- 它是显式的（来自概念）还是隐式的（推断的）
 
-Use `AskUserQuestion` to ask: "Does this dependency ordering look right? Any
-dependencies I'm missing or that should be removed?"
+然后使用 `AskUserQuestion` 收集反馈：
+- "这个列表是否缺少系统？"
+- "其中是否有系统应该合并或拆分？"
+- "是否有列出的系统是本游戏不需要的？"
 
-**Review mode check** — apply before spawning TD-SYSTEM-BOUNDARY:
-- `solo` → skip. Note: "TD-SYSTEM-BOUNDARY skipped — Solo mode." Proceed to priority assignment.
-- `lean` → skip (not a PHASE-GATE). Note: "TD-SYSTEM-BOUNDARY skipped — Lean mode." Proceed to priority assignment.
-- `full` → spawn as normal.
-
-**After dependency mapping is approved, spawn `technical-director` via `Agent` using gate TD-SYSTEM-BOUNDARY (`.claude/docs/director-gates/td-system-boundary.md`) before proceeding to priority assignment.**
-
-Pass: the dependency graph (each system → what it depends on), layer assignments, bottleneck systems, and any circular dependencies with their proposed resolutions.
-
-Present the assessment. If REJECT, revise the system boundaries with the user, show the revised dependency map, and only then move to priority assignment. If CONCERNS, note them inline in the systems index and continue. If NOT ASSESSED [missing input], it is not an APPROVE: name what was missing, then supply it and re-run the gate, or continue with `TD-SYSTEM-BOUNDARY: NOT ASSESSED — [input]` noted in the index draft.
-
----
-
-## Phase 4: Priority Assignment (Collaborative)
-
-Assign each system to a priority tier based on what milestone it's needed for.
-
-### Step 4a: Auto-Assign Based on Concept
-
-Use these heuristics for initial assignment:
-- **MVP**: Systems mentioned in the concept's "Required for MVP" section, plus their
-  Foundation-layer dependencies
-- **Vertical Slice**: Systems needed for a complete experience in one area
-- **Alpha**: All remaining gameplay systems
-- **Full Vision**: Polish, meta, and nice-to-have systems
-
-### Step 4b: User Review
-
-Present the priority assignments in a table. For each tier, explain why systems
-were placed there.
-
-Use `AskUserQuestion` to ask: "Do these priority assignments match your vision?
-Which systems should be higher or lower priority?"
-
-Explain reasoning in conversation: "I placed [system] in MVP because the core loop
-requires it — without [system], the 30-second loop can't function."
-
-**How to phrase the reasoning** — this governs what you *say*, not a column you
-write. Neither table has a `Why` column: Systems Enumeration is
-`# / Name / Category / Priority / Status / Design Doc / Depends On`, and
-Recommended Design Order is `Order / System / Priority / Layer / Agent(s) /
-Est. Effort`. The rationale lives in the conversation above and, for anything
-the user should still see after the session, in the index's `## Overview`
-paragraph. Do not invent a column for it.
-
-Mix technical necessity with player-experience reasoning. A purely technical
-justification — "the damage system needs damage math" — is insufficient on its
-own when the system directly shapes what the player feels. Good reasoning names
-both, and cites the pillar it serves:
-- "Required for the core loop — without it the player's main choice has no
-  consequence (Pillar [N]: [pillar name])"
-- "This is where [system]'s identity is established — the stat definitions here
-  are what make it feel different from [the sibling system]"
-- "Foundation for every later economy decision — the player must understand
-  costs before any of the choices built on top of it mean anything"
-
-> **Fill the brackets from *this* project.** The bracketed slots are not
-> decoration. Reasoning copied from another game's worked example carries that
-> game's vocabulary instead of this one's.
-
-**Review mode check** — apply before spawning PR-SCOPE:
-- `solo` → skip. Note: "PR-SCOPE skipped — Solo mode." Proceed to Step 4c.
-- `lean` → skip (not a PHASE-GATE). Note: "PR-SCOPE skipped — Lean mode." Proceed to Step 4c.
-- `full` → spawn as normal.
-
-**After priorities are approved, spawn `producer` via `Agent` using gate PR-SCOPE (`.claude/docs/director-gates/pr-scope.md`) before writing the index.**
-
-Pass the gate's fields from the index: the full vision scope (every system in the index), the MVP definition (the MVP tier's systems), the scope tiers (system count per milestone tier, with estimated implementation volume — system count × average complexity), the stated project timeline as the timeline estimate, and team size.
-
-Present the assessment. PR-SCOPE answers REALISTIC / OPTIMISTIC / UNREALISTIC.
-If UNREALISTIC, offer to revise priority tier assignments before writing the
-index. If OPTIMISTIC, show the producer's suggested adjustments and ask whether to
-apply them to the tiers before writing; if the user declines, note them and
-continue. If NOT ASSESSED [missing input] — often the team size or timeline — it
-is not a REALISTIC: name what was missing, then supply it and re-run the gate, or
-continue with `PR-SCOPE: NOT ASSESSED — [input]` noted in the index draft.
-
-### Step 4c: Determine Design Order
-
-Combine dependency sort + priority tier to produce the final design order:
-1. MVP Foundation systems first
-2. MVP Core systems second
-3. MVP Feature systems third
-4. Vertical Slice Foundation/Core systems
-5. ...and so on
-
-This is the order the team should write GDDs in.
+**在 `collaborative` 下** —— 迭代直到用户批准枚举结果。
+**在 `guided` 下** —— 询问一次，应用答案并继续；不要循环。
+**在 `autonomous` 下** —— 不要询问。通过 `log_decision` 记录枚举结果及其推断出的系统，
+然后继续。
 
 ---
 
-## Phase 5: Create Systems Index (Write)
+## 阶段 3：依赖映射（协作）
 
-### Step 5a: Draft the Document
+对每个系统，确定它依赖什么。如果系统 A 在没有系统 B 先存在的情况下
+无法运作，则系统 A "依赖"系统 B。
 
-Using the template at `.claude/docs/templates/systems-index.md`, populate the
-systems index with all data from Phases 2-4:
-- Fill the enumeration table
-- Fill the dependency map
-- Fill the recommended design order
-- Fill the high-risk systems
-- Fill progress tracker (all systems "Not Started" initially, unless GDDs already exist)
+### 步骤 3a：映射依赖关系
 
-### Step 5b: Approval
+对每个系统，列出其依赖项。使用这些依赖启发式：
+- **输入/输出依赖**：系统 A 产生系统 B 需要的数据
+- **结构依赖**：系统 A 提供系统 B 接入的框架
+- **UI 依赖**：每个玩法系统都有一个对应的 UI 系统
+  依赖于它（但 UI 在玩法系统之后设计）
 
-Present a summary of the document:
-- Total systems count by category
-- MVP system count
-- First 3 systems in the design order
-- Any high-risk items
+### 步骤 3b：按依赖顺序排序
 
-**At `automation: collaborative`** — ask: "May I write the systems index to
-`design/gdd/systems-index.md`?" Wait for approval. Write the file only after
-"yes."
+将系统排列成层级：
+1. **基础层**：零依赖的系统（最先设计和构建）
+2. **核心层**：仅依赖基础层系统的系统
+3. **功能层**：依赖核心层系统的系统
+4. **表现层**：包裹玩法系统的 UI 和反馈系统
+5. **打磨层**：元系统、教程、分析、无障碍
 
-**At `automation: guided`** — a **new** index gets the same "May I write …?"
-question, because `.claude/docs/automation-modes.md` has `guided` ask "May I
-write?" for new files. When the index already exists, present the summary above,
-name the destination (`design/gdd/systems-index.md`), and write the update without
-waiting for an explicit "yes". Say what you wrote afterwards.
+### 步骤 3c：检测循环依赖
 
-**Review mode check** — apply before spawning CD-SYSTEMS:
-- `solo` → skip. Note: "CD-SYSTEMS skipped — Solo mode." Proceed to Step 5c.
-- `lean` → skip (not a PHASE-GATE). Note: "CD-SYSTEMS skipped — Lean mode." Proceed to Step 5c.
-- `full` → spawn as normal.
+检查依赖图中是否存在环。若发现：
+- 向用户高亮显示
+- 提出解决方案（接口抽象、同时设计、通过在两个系统之间
+  定义契约来打破循环）
 
-**After the systems index is written, spawn `creative-director` via `Agent` using gate CD-SYSTEMS (`.claude/docs/director-gates/cd-systems.md`).**
+### 步骤 3d：向用户展示
 
-Pass: systems index path; game pillars and core fantasy — from `design/gdd/game-concept.md`, or at `minimal` the pitch and "what they feel" line of `design/game-brief.md`, which has no pillars; the priority tier assignments for every tier (MVP / Vertical Slice / Alpha / Full Vision); and the high-risk and bottleneck systems from the dependency map.
+以分层列表展示依赖图。高亮显示：
+- 任何循环依赖
+- 任何"瓶颈"系统（许多其他系统依赖它们——这些是高风险）
+- 任何没有依赖方的系统（叶节点——风险较低，可以较晚设计）
 
-Present the assessment. If REJECT, revise the system set with the user before GDD authoring begins. If CONCERNS, show them and use `AskUserQuestion`: `Revise the system set` / `Accept — record them in the index` / `Discuss further`. On *Revise*, rework the affected systems with the user and ask again before re-writing the index. On *Accept* — the option names the edit, so choosing it is the ask — record them in the systems index as a `> **Creative Director Note**`
-placed **directly beneath the `## Priority Tiers` table**, naming the tier each
-concern applies to — e.g. `> **Creative Director Note** (MVP): …`.
-`templates/systems-index.md` has a Priority Tiers *definition table*, not a
-section per tier, so there is no "top of the tier section" to write to — do not
-direct the writer to one. If NOT ASSESSED [missing input], it is not an APPROVE
-(`.claude/docs/director-gates.md`): name what was missing, then supply it and
-re-run the gate, or ask before recording `> **Creative Director Note**:
-CD-SYSTEMS NOT ASSESSED — [input]` in the same place.
+使用 `AskUserQuestion` 询问："这个依赖排序看起来正确吗？是否有
+我遗漏的依赖，或应该移除的依赖？"
 
-### Step 5c: Update Session State
+**审查模式检查** —— 在生成 TD-SYSTEM-BOUNDARY 之前应用：
+- `solo` → 跳过。注明："TD-SYSTEM-BOUNDARY 已跳过 —— Solo 模式。" 继续优先级分配。
+- `lean` → 跳过（不是 PHASE-GATE）。注明："TD-SYSTEM-BOUNDARY 已跳过 —— Lean 模式。" 继续优先级分配。
+- `full` → 照常生成。
 
-After writing, create `production/session-state/active.md` if it does not exist, then update it with:
-- Task: Systems decomposition
-- Status: Systems index created
-- File: design/gdd/systems-index.md
-- Next: Design individual system GDDs
+**依赖映射获批后，在继续优先级分配之前，通过 `Agent` 使用门禁 TD-SYSTEM-BOUNDARY（`.claude/docs/director-gates/td-system-boundary.md`）生成 `technical-director`。**
 
-**Verdict: COMPLETE** — systems index written to `design/gdd/systems-index.md`.
-If the user declined: **Verdict: BLOCKED** — user did not approve the write.
+传入：依赖图（每个系统 → 它依赖什么）、层级分配、瓶颈系统，以及任何循环依赖及其拟议解决方案。
+
+展示评估结果。若为 REJECT，与用户修订系统边界，展示修订后的依赖图，
+然后才进入优先级分配。若为 CONCERNS，在系统索引中内联注明并继续。
+若为 NOT ASSESSED [缺少输入]，它不算 APPROVE：指出缺少什么，然后补充并重新运行门禁，
+或在索引草稿中注明 `TD-SYSTEM-BOUNDARY: NOT ASSESSED — [input]` 后继续。
 
 ---
 
-## Phase 6: Design Individual Systems (Handoff to /design-system)
+## 阶段 4：优先级分配（协作）
 
-This phase is entered when:
-- The user says "yes" to designing systems after creating the index
-- The user invokes `/map-systems [system-name]`
-- The user invokes `/map-systems next`
+根据每个系统所需的里程碑，将其分配到优先级层级。
 
-### Step 6a: Select the System
+### 步骤 4a：基于概念自动分配
 
-- If a system name was provided, find it in the systems index
-- If `next` was used, pick the highest-priority undesigned system (by design order)
-- If the user just finished the index, ask:
-  "Would you like to start designing individual systems now? The first system in
-  the design order is [name]. Or would you prefer to stop here and come back later?"
+使用这些启发式进行初始分配：
+- **MVP**：概念中"MVP 必需"小节提到的系统，加上它们的
+  基础层依赖
+- **垂直切片**：在一个区域内提供完整体验所需的系统
+- **Alpha**：所有剩余的玩法系统
+- **完整愿景**：打磨、元系统和锦上添花的系统
 
-Use `AskUserQuestion` for: "Start designing [system-name] now, pick a different
-system, or stop here?"
+### 步骤 4b：用户审查
 
-### Step 6b: Hand Off to /design-system
+以表格展示优先级分配。对每个层级，解释系统
+为何被放在那里。
 
-Once a system is selected, invoke the `/design-system [system-name]` skill.
+使用 `AskUserQuestion` 询问："这些优先级分配符合你的愿景吗？
+哪些系统应该提高或降低优先级？"
 
-The `/design-system` skill handles the full GDD authoring process:
-- Gathers context from game concept, systems index, and dependency GDDs
-- Creates a file skeleton immediately
-- Walks through all 8 required sections one at a time (collaborative, incremental)
-- Cross-references existing docs to prevent contradictions
-- Routes to specialist agents for domain expertise
-- Writes each section to file as soon as it's approved
-- Runs `/design-review` when complete
-- Updates the systems index
+在对话中解释理由："我把 [系统] 放在 MVP，因为核心循环
+需要它——没有 [系统]，30 秒循环无法运作。"
 
-**Do not duplicate the /design-system workflow here.** This skill owns the systems
-*index*; `/design-system` owns individual system *GDDs*.
+**如何表述理由** —— 这约束的是你*说*什么，而不是你写的列。
+两个表格都没有 `Why` 列：Systems Enumeration 是
+`# / Name / Category / Priority / Status / Design Doc / Depends On`，而
+Recommended Design Order 是 `Order / System / Priority / Layer / Agent(s) /
+Est. Effort`。理由存在于上方的对话中，以及（对于用户在会话结束后仍应看到的内容）
+索引的 `## Overview` 段落中。不要为此发明一列。
 
-### Step 6c: Loop or Stop
+将技术必要性与玩家体验理由混合。纯粹的技术论证——"伤害系统需要伤害数学"——
+当该系统直接塑造玩家感受时，单独使用是不够的。好的理由会同时点明两者，
+并引用它所服务的支柱：
+- "核心循环所需——没有它，玩家的主要选择就没有
+  后果（支柱 [N]：[支柱名称]）"
+- "这是 [系统] 的身份得以确立之处——这里的属性定义
+  正是让它感觉不同于 [兄弟系统] 的原因"
+- "之后每个经济决策的基础——玩家必须先理解
+  成本，建立在其上的任何选择才有意义"
 
-After `/design-system` completes, use `AskUserQuestion`:
-- "Continue to the next system ([next system name])?"
-- "Pick a different system?"
-- "Stop here for this session?"
+> **用*本项目*的内容填写方括号。** 方括号中的槽位不是
+> 装饰。从另一个游戏的示例中复制的理由会带有那个
+> 游戏的词汇，而不是本游戏的。
 
-If continuing, return to Step 6a.
+**审查模式检查** —— 在生成 PR-SCOPE 之前应用：
+- `solo` → 跳过。注明："PR-SCOPE 已跳过 —— Solo 模式。" 继续步骤 4c。
+- `lean` → 跳过（不是 PHASE-GATE）。注明："PR-SCOPE 已跳过 —— Lean 模式。" 继续步骤 4c。
+- `full` → 照常生成。
 
----
+**优先级获批后，在写入索引之前，通过 `Agent` 使用门禁 PR-SCOPE（`.claude/docs/director-gates/pr-scope.md`）生成 `producer`。**
 
-## Phase 7: Suggest Next Steps
+从索引传入该门禁的字段：完整愿景范围（索引中的每个系统）、MVP 定义（MVP 层级的系统）、
+范围层级（每个里程碑层级的系统数量，附估计实现量——系统数量 × 平均复杂度）、
+所述项目时间线作为时间线估计，以及团队规模。
 
-After the systems index is created (or after designing some systems), present next actions using `AskUserQuestion`:
+展示评估结果。PR-SCOPE 回答 REALISTIC / OPTIMISTIC / UNREALISTIC。
+若为 UNREALISTIC，在写入索引前提出修订优先级层级分配。
+若为 OPTIMISTIC，展示 producer 建议的调整，并询问是否在写入前将其应用到层级；
+若用户拒绝，注明并继续。若为 NOT ASSESSED [缺少输入]——通常是团队规模或时间线——
+它不算 REALISTIC：指出缺少什么，然后补充并重新运行门禁，
+或在索引草稿中注明 `PR-SCOPE: NOT ASSESSED — [input]` 后继续。
 
-- "Systems index is written. What would you like to do next?"
-  - [A] Start designing GDDs — run `/design-system [first-system-in-order]`
-  - [B] Run `/gate-check systems-design` — the Concept → Systems Design gate; offer this only while `project.stage` is still Concept
-  - [C] Run `/gate-check technical-setup` — the Systems Design → Technical Setup gate, once the MVP systems have GDDs
-  - [D] Stop here for this session
+### 步骤 4c：确定设计顺序
 
-**The gate-check option ([C]) is worth knowing about**: `/gate-check technical-setup` checks that the Systems Design phase's required artifacts exist and runs the phase-gate directors before you commit to architecture. CD-SYSTEMS and TD-SYSTEM-BOUNDARY are this skill's own gates — they run here, in `full` review mode, not in `/gate-check`.
+结合依赖排序 + 优先级层级，得出最终设计顺序：
+1. MVP 基础层系统优先
+2. MVP 核心层系统其次
+3. MVP 功能层系统第三
+4. 垂直切片的基础层/核心层系统
+5. ……依此类推
 
-After any individual GDD is completed:
-- "Run `/design-review design/gdd/[system].md` in a fresh session to validate quality"
-- "Run `/gate-check technical-setup` when all MVP GDDs are complete"
-
----
-
-## Collaborative Protocol
-
-**Applies in `collaborative` mode (the default).** For `guided` and
-`autonomous` modes, see `.claude/docs/automation-modes.md` — the rules below
-describe what collaborative mode requires, not universal behavior.
-
-This skill follows the collaborative design principle at every phase:
-
-1. **Question -> Options -> Decision -> Draft -> Approval** at every step
-2. **AskUserQuestion** at every decision point (Explain -> Capture pattern):
-   - Phase 2: "Missing systems? Combine or split?"
-   - Phase 3: "Dependency ordering correct?"
-   - Phase 4: "Priority assignments match your vision?"
-   - Phase 5: "May I write the systems index?"
-   - Phase 6: "Start designing, pick different, or stop?" then hand off to `/design-system`
-3. **"May I write to [filepath]?"** before every file write
-4. **Incremental writing**: Update the systems index after each system is designed
-5. **Handoff**: Individual GDD authoring is owned by `/design-system`, which handles
-   incremental section writing, cross-referencing, design review, and index updates
-6. **Session state updates**: Write to `production/session-state/active.md` after
-   each milestone (index created, system designed, priorities changed)
-
-**Never** auto-generate the full systems list and write it without review.
-**Never** start designing a system without user confirmation.
-**Always** show the enumeration, dependencies, and priorities for user validation.
-
-## Context Window Awareness
-
-If context reaches or exceeds 70% at any point, append this notice:
-
-> **Context is approaching the limit (≥70%).** The systems index is saved to
-> `design/gdd/systems-index.md`. Open a fresh Claude Code session to continue
-> designing individual GDDs — run `/map-systems next` to pick up where you left off.
+这是团队编写 GDD 的顺序。
 
 ---
 
-## Recommended Next Steps
+## 阶段 5：创建系统索引（写入）
 
-- Run `/design-system [first-system-in-order]` to author the first GDD (use design order from the index)
-- Run `/map-systems next` to always pick the highest-priority undesigned system automatically
-- Run `/design-review design/gdd/[system].md` in a fresh session after each GDD is authored
-- Run `/gate-check technical-setup` when all MVP GDDs are authored and reviewed
+### 步骤 5a：起草文档
+
+使用 `.claude/docs/templates/systems-index.md` 中的模板，用阶段 2-4 的所有数据
+填充系统索引：
+- 填写枚举表格
+- 填写依赖图
+- 填写推荐设计顺序
+- 填写高风险系统
+- 填写进度追踪器（所有系统初始为"未开始"，除非 GDD 已存在）
+
+### 步骤 5b：批准
+
+展示文档摘要：
+- 按类别统计的系统总数
+- MVP 系统数量
+- 设计顺序中的前 3 个系统
+- 任何高风险项
+
+**在 `automation: collaborative` 下** —— 询问："我可以将系统索引写入
+`design/gdd/systems-index.md` 吗？" 等待批准。仅在得到
+"是"之后才写入文件。
+
+**在 `automation: guided` 下** —— **新建**索引会得到同样的"我可以写入……吗？"
+问题，因为 `.claude/docs/automation-modes.md` 规定 `guided` 对新文件询问"我可以
+写入吗？"。当索引已存在时，展示上述摘要，
+说明目标位置（`design/gdd/systems-index.md`），并直接写入更新，无需
+等待明确的"是"。之后说明你写了什么。
+
+**审查模式检查** —— 在生成 CD-SYSTEMS 之前应用：
+- `solo` → 跳过。注明："CD-SYSTEMS 已跳过 —— Solo 模式。" 继续步骤 5c。
+- `lean` → 跳过（不是 PHASE-GATE）。注明："CD-SYSTEMS 已跳过 —— Lean 模式。" 继续步骤 5c。
+- `full` → 照常生成。
+
+**系统索引写入后，通过 `Agent` 使用门禁 CD-SYSTEMS（`.claude/docs/director-gates/cd-systems.md`）生成 `creative-director`。**
+
+传入：系统索引路径；游戏支柱和核心幻想——来自 `design/gdd/game-concept.md`，
+或在 `minimal` 下来自 `design/game-brief.md` 的推介语和"它们给人的感觉"一行（该文件没有支柱）；
+每个层级的优先级层级分配（MVP / 垂直切片 / Alpha / 完整愿景）；
+以及依赖图中的高风险和瓶颈系统。
+
+展示评估结果。若为 REJECT，在 GDD 编写开始前与用户修订系统集合。
+若为 CONCERNS，展示它们并使用 `AskUserQuestion`：`修订系统集合` / `接受——将其记录在索引中` / `进一步讨论`。
+选择*修订*时，与用户重做受影响的系统，并在重写索引前再次询问。
+选择*接受*时——该选项名称即表明编辑，因此选择它即是询问——将其记录在系统索引中，作为一条 `> **Creative Director Note**`
+放在 **`## Priority Tiers` 表格的正下方**，注明每个
+关注点适用的层级——例如 `> **Creative Director Note** (MVP): …`。
+`templates/systems-index.md` 有一个 Priority Tiers *定义表格*，而不是
+每个层级一个小节，因此没有"层级小节顶部"可写入——不要
+指示写入者去那里。若为 NOT ASSESSED [缺少输入]，它不算 APPROVE
+（`.claude/docs/director-gates.md`）：指出缺少什么，然后补充并
+重新运行门禁，或在同一位置记录 `> **Creative Director Note**:
+CD-SYSTEMS NOT ASSESSED — [input]` 之前先询问。
+
+### 步骤 5c：更新会话状态
+
+写入后，若 `production/session-state/active.md` 不存在则创建它，然后用以下内容更新：
+- 任务：系统分解
+- 状态：系统索引已创建
+- 文件：design/gdd/systems-index.md
+- 下一步：设计各个系统 GDD
+
+**结论：COMPLETE** —— 系统索引已写入 `design/gdd/systems-index.md`。
+若用户拒绝：**结论：BLOCKED** —— 用户未批准写入。
+
+---
+
+## 阶段 6：设计各个系统（移交给 /design-system）
+
+进入此阶段的条件：
+- 用户在创建索引后对设计系统回答"是"
+- 用户调用 `/map-systems [system-name]`
+- 用户调用 `/map-systems next`
+
+### 步骤 6a：选择系统
+
+- 若提供了系统名称，在系统索引中找到它
+- 若使用了 `next`，挑选优先级最高的未设计系统（按设计顺序）
+- 若用户刚完成索引，询问：
+  "你现在想开始设计各个系统吗？设计顺序中的第一个系统是 [名称]。
+  或者你更愿意在此停止，稍后再回来？"
+
+使用 `AskUserQuestion` 询问："现在开始设计 [system-name]、选择另一个
+系统，还是在此停止？"
+
+### 步骤 6b：移交给 /design-system
+
+选定系统后，调用 `/design-system [system-name]` 技能。
+
+`/design-system` 技能处理完整的 GDD 编写流程：
+- 从游戏概念、系统索引和依赖 GDD 收集上下文
+- 立即创建文件骨架
+- 逐一走完所有 8 个必需小节（协作式、增量式）
+- 交叉引用现有文档以防止矛盾
+- 路由到专家 agent 获取领域专业知识
+- 每个小节一经批准即写入文件
+- 完成后运行 `/design-review`
+- 更新系统索引
+
+**不要在此重复 /design-system 工作流。** 本技能负责系统
+*索引*；`/design-system` 负责各个系统的 *GDD*。
+
+### 步骤 6c：循环或停止
+
+`/design-system` 完成后，使用 `AskUserQuestion`：
+- "继续下一个系统（[下一个系统名称]）？"
+- "选择另一个系统？"
+- "本次会话在此停止？"
+
+若继续，返回步骤 6a。
+
+---
+
+## 阶段 7：建议下一步
+
+系统索引创建后（或设计了一些系统后），使用 `AskUserQuestion` 展示下一步操作：
+
+- "系统索引已写入。你接下来想做什么？"
+  - [A] 开始设计 GDD —— 运行 `/design-system [first-system-in-order]`
+  - [B] 运行 `/gate-check systems-design` —— 概念 → 系统设计门禁；仅当 `project.stage` 仍为 Concept 时提供此项
+  - [C] 运行 `/gate-check technical-setup` —— 系统设计 → 技术设置门禁，在 MVP 系统已有 GDD 后
+  - [D] 本次会话在此停止
+
+**门禁检查选项（[C]）值得了解**：`/gate-check technical-setup` 检查系统设计阶段
+所需的产物是否存在，并在你确定架构之前运行阶段门禁总监。
+CD-SYSTEMS 和 TD-SYSTEM-BOUNDARY 是本技能自己的门禁——它们在 `full` 审查模式下
+在此运行，而不是在 `/gate-check` 中。
+
+任何单个 GDD 完成后：
+- "在新的会话中运行 `/design-review design/gdd/[system].md` 以验证质量"
+- "当所有 MVP GDD 完成后运行 `/gate-check technical-setup`"
+
+---
+
+## 协作协议
+
+**适用于 `collaborative` 模式（默认）。** 对于 `guided` 和
+`autonomous` 模式，见 `.claude/docs/automation-modes.md`——以下规则
+描述的是协作模式的要求，而非普遍行为。
+
+本技能在每个阶段都遵循协作设计原则：
+
+1. 每一步都遵循 **提问 -> 选项 -> 决定 -> 草稿 -> 批准**
+2. 在每个决策点使用 **AskUserQuestion**（解释 -> 捕获模式）：
+   - 阶段 2："缺少系统？合并或拆分？"
+   - 阶段 3："依赖排序正确吗？"
+   - 阶段 4："优先级分配符合你的愿景吗？"
+   - 阶段 5："我可以写入系统索引吗？"
+   - 阶段 6："开始设计、选择其他，还是停止？" 然后移交给 `/design-system`
+3. 每次写入文件前询问 **"我可以写入 [filepath] 吗？"**
+4. **增量写入**：每设计完一个系统后更新系统索引
+5. **移交**：单个 GDD 的编写由 `/design-system` 负责，它处理
+   增量式小节写入、交叉引用、设计审查和索引更新
+6. **会话状态更新**：在每个里程碑后写入 `production/session-state/active.md`
+   （索引已创建、系统已设计、优先级已更改）
+
+**绝不**自动生成完整系统列表并在未经审查的情况下写入。
+**绝不**在未经用户确认的情况下开始设计系统。
+**始终**展示枚举、依赖关系和优先级以供用户验证。
+
+## 上下文窗口感知
+
+若上下文在任何时候达到或超过 70%，追加此提示：
+
+> **上下文接近上限（≥70%）。** 系统索引已保存到
+> `design/gdd/systems-index.md`。请打开新的 Claude Code 会话继续
+> 设计各个 GDD——运行 `/map-systems next` 从上次中断处继续。
+
+---
+
+## 建议的下一步
+
+- 运行 `/design-system [first-system-in-order]` 编写第一个 GDD（使用索引中的设计顺序）
+- 运行 `/map-systems next` 始终自动挑选优先级最高的未设计系统
+- 每个 GDD 编写完成后，在新的会话中运行 `/design-review design/gdd/[system].md`
+- 当所有 MVP GDD 编写并审查完成后，运行 `/gate-check technical-setup`

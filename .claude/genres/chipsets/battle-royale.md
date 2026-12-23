@@ -1,66 +1,45 @@
-# Chipset: battle-royale
+# 芯片组：大逃杀
 
-**Camera:** `chase`, behind the player; `topdown` for a battle royale seen from above; `first`
-for first person.
-**Online:** One player drops in with bots in every other seat, and the bots are named as bots;
-two players can share one screen as a pair. A real crowd on other machines, servers,
-matchmaking and anti-cheat need a server: not built yet.
-**Research:** needs primary research: our research on battle royale holds one entry, a later one on
-anti-cheat. It has no entry for the drop, the closing zone or scavenging weapons from the ground.
+**镜头：** `chase`，位于玩家身后；`topdown` 用于从上方俯视的大逃杀；`first` 用于第一人称。
+**在线：** 一名玩家与机器人一起空降，其余每个座位都是机器人，且机器人以机器人命名；两名玩家可以作为一对共享一块屏幕。其他机器上的真实人群、服务器、匹配和反作弊需要服务器：尚未构建。
+**研究：** 需要一手研究：我们关于大逃杀的研究只有一条记录，另一条较晚的关于反作弊。没有关于空降、收缩区域或从地面拾取武器的记录。
 
-## Card defaults
+## 卡片默认值
 
-- **players-left**: How many are left is always on screen, and a fall ends on your place: last one
-  standing wins. Why: every knockout moves the player up, so even a loss is a ranking. Break it
-  when: the match ends on a clock instead of the last one standing.
-- **bot-crowd**: Bots land, loot, fight each other and react after a human delay, and the last few
-  play harder. Why: one person gets a full match that thins out like a real one. Break it when: two
-  friends play only each other on one screen.
+- **players-left**：剩余人数始终显示在屏幕上，阵亡时以你的名次结束：最后存活者获胜。原因：每次淘汰都让玩家名次上升，因此即使失败也是一种排名。破坏条件：比赛以计时结束，而不是以最后存活者结束。
+- **bot-crowd**：机器人会降落、搜刮、互相战斗，并在人类反应延迟后作出反应，最后几名机器人打得更凶。原因：一个人也能获得一场像真实比赛一样逐渐减员的完整比赛。破坏条件：两个朋友在同一块屏幕上只互相战斗。
 
-## Feel
+## 手感
 
-- **loot-pops**: Loot glints in its rarity's colour, bursts out of a crate with a sound, and is
-  picked up by walking over it. Why: the scramble is quick and every find reads at a glance. Break
-  it when: there is no loot, and everyone fights with what they started with.
-- **heard-first**: Footsteps, shots and opened crates are heard from their direction and fade with
-  distance, so a rival is heard before seen. Why: listening is a skill, and an ambush is fair. Break
-  it when: the view is from above and shows everything near.
-- **final-circle**: As few players remain, the music builds and the zone tightens, so the last fight
-  is the loudest. Why: the match rises to its end instead of fading out. Break it when: a calm
-  survival match where quiet is the point to the end.
+- **loot-pops**：战利品以其稀有度颜色闪光，伴随音效从箱子中迸出，走过即可拾取。原因：争抢迅速，每次发现都能一眼看清。破坏条件：没有战利品，所有人都用初始装备战斗。
+- **heard-first**：脚步声、枪声和开箱声可以听出方向，并随距离衰减，因此对手先被听到再被看到。原因：倾听是一种技能，伏击是公平的。破坏条件：视角从上方俯视，能看到附近的一切。
+- **final-circle**：剩余玩家越少，音乐越激昂，区域越收紧，因此最后一战最响亮。原因：比赛走向高潮而非淡出。破坏条件：一场平静的生存比赛，安静一直持续到最后才是重点。
 
-## Feel variants
+## 手感变体
 
-- **tense**: Tense and careful: few shots, hiding and listening, one mistake ends the run.
-- **frantic**: Frantic and loud: lots of loot, fights everywhere, a quick next match.
+- **tense**：紧张而谨慎：枪声稀少，躲藏与倾听，一次失误就结束这一局。
+- **frantic**：狂乱而喧闹：大量战利品，到处是战斗，下一场比赛很快开始。
 
-## Choices that shape the pitch
+## 塑造提案的选择
 
-- **Battle:** shooting on one shared map (default) · melee and dodging, seen from above · each
-  player on their own puzzle board, where doing well sends trouble to a rival.
-- **Team:** solo (default) · a pair on one screen, reviving each other.
-- **Map:** one hand-made island (default) · a new map each match.
-- **What the player sees:** behind the player, `chase` (default) · from above, `topdown` · first
-  person, `first`.
-- **Feeling:** the player feels clutch survival by winning the last fight in the last circle,
-  because the zone forced it and every earlier choice of where to go and what to carry led there.
+- **战斗：** 在一张共享地图上射击（默认）· 从上方俯视的近战与闪避 · 每名玩家在自己的解谜板上，表现好会给对手制造麻烦。
+- **队伍：** 单人（默认）· 一对玩家共享一块屏幕，互相复活。
+- **地图：** 一座手工制作的岛屿（默认）· 每场比赛一张新地图。
+- **玩家看到的视角：** 玩家身后，`chase`（默认）· 从上方，`topdown` · 第一人称，`first`。
+- **感受：** 玩家通过在最后一个圈中赢下最后一战，感受到关键时刻的生存感，因为区域迫使如此，而此前关于去哪里、带什么的每一个选择都导向了那里。
 
-## Later, never in a one-shot
+## 以后再做，绝不在一次性构建中
 
-- A real crowd of players on other machines, servers and matchmaking
-  → needs a server: not built yet
-- Anti-cheat → needs a server: not built yet
-- Building walls and ramps mid-fight → add it as a feature
-- Squads with pings, revives and respawns → add it as a feature
-- Bots that loot, hide and flank like people → not tested yet: ask for it after play and the AI will try it untested
-- Seasons, a battle pass and a cosmetics shop → not tested yet: ask for it after play and the AI will try it untested
-- Watching the rest of the match after you fall → change it after play
-- Vehicles to cross the map → not tested yet: ask for it after play and the AI will try it untested
+- 其他机器上的真实玩家群体、服务器和匹配
+  → 需要服务器：尚未构建
+- 反作弊 → 需要服务器：尚未构建
+- 战斗中建造墙壁和斜坡 → 作为功能添加
+- 带标记、复活和重生的小队 → 作为功能添加
+- 像人一样搜刮、躲藏和包抄的机器人 → 尚未测试：试玩后提出，AI 会尝试未经测试的实现
+- 赛季、战斗通行证和外观商店 → 尚未测试：试玩后提出，AI 会尝试未经测试的实现
+- 阵亡后观看比赛的剩余部分 → 试玩后更改
+- 穿越地图的载具 → 尚未测试：试玩后提出，AI 会尝试未经测试的实现
 
-## In a mashup
+## 在混搭中
 
-Battle royale leads the drop, the zone, the count of who is left and the end of the match. A
-shooter leads aiming and weapons. Survival leads hunger and crafting when the person wants
-them. A puzzle or arcade game leads the board, and battle royale leads who is left and where the
-trouble goes. Extraction leads keeping what you found, when getting out matters more than
-being last.
+大逃杀主导空降、区域、剩余人数统计和比赛结束。射击游戏主导瞄准和武器。当玩家需要时，生存游戏主导饥饿和制作。解谜或街机游戏主导棋盘，大逃杀主导谁还活着以及麻烦去向何处。当逃出去比成为最后一人更重要时，撤离游戏主导保留你找到的东西。

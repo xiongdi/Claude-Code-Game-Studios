@@ -1,65 +1,43 @@
-# Chipset: word-game
+# 芯片组：word-game
 
-There is no tested way to build large authored content yet: a one-shot uses a small prepared letter set and an
-explicit list of accepted words.
+目前还没有经过测试的方法来构建大型的原创内容：一次性游戏使用一小套准备好的字母集和一份明确的接受词列表。
 
-**Camera:** `static`, the letters and the current word fit the window.
+**镜头：** `static`，字母和当前单词都能适应窗口。
 
-## Card defaults
+## 卡片默认值
 
-- **letters-to-words**: Give the player a prepared bank of letters and ask them to find words made
-  from it. Why: the same letters can reveal fresh possibilities. Break it when: the goal is to guess
-  a hidden word from feedback on earlier guesses. [spellingbee-1]
-- **known-word-rules**: Check submissions against the chosen word list, and accept each word only
-  once in the puzzle. Why: success comes from finding something new under consistent rules. Break it
-  when: the game deliberately allows repeated words on a changing board. [letterpress-1],
-  [letterpress-2]
+- **letters-to-words**：给玩家一套准备好的字母库，并要求他们从中找出单词。原因：同样的字母可以揭示新的可能性。何时打破：目标是根据对先前猜测的反馈来猜出一个隐藏的单词。[spellingbee-1]
+- **known-word-rules**：根据选定的词表检查提交内容，并且每个单词在谜题中只接受一次。原因：成功来自于在一致的规则下发现新东西。何时打破：游戏故意允许在变化的棋盘上重复使用单词。[letterpress-1]、[letterpress-2]
 
-## Feel
+## 手感
 
-- **rejection-explained**: When a word cannot be played, let the player see why. Why: a rejected
-  word teaches the rule instead of feeling arbitrary. Break it when: dictionary challenges are a
-  deliberate part of a contest between players. [letterpress-3]
-- **fresh-arrangement**: Let the player shuffle the letter bank to see it in a different order. Why:
-  a fresh arrangement can suggest another word. Break it when: letter positions are part of the
-  puzzle, such as connected paths or captured territory. [wordwheel-1]
-- **word-means-something**: Selecting a played word shows its definition. Why: an unfamiliar
-  accepted word becomes something the player can learn. Break it when: the puzzle uses an invented
-  language and discovering meanings is the goal. [letterpress-4]
+- **rejection-explained**：当某个单词无法使用时，让玩家看到原因。原因：被拒绝的单词能教会玩家规则，而不是让人觉得随意。何时打破：词典挑战是玩家之间竞赛中故意设置的一部分。[letterpress-3]
+- **fresh-arrangement**：让玩家打乱字母库，以不同的顺序查看它。原因：新的排列可以提示另一个单词。何时打破：字母位置是谜题的一部分，例如相连的路径或被占领的区域。[wordwheel-1]
+- **word-means-something**：选中一个已使用的单词会显示其释义。原因：一个不熟悉的被接受单词会成为玩家可以学习的东西。何时打破：谜题使用一种虚构语言，而发现含义就是目标。[letterpress-4]
 
-## Feel variants
+## 手感变体
 
-- **discovery**: Word discovery: turn the letter bank around and look for fresh combinations.
-  [spellingbee-1], [wordwheel-1]
-- **learning**: Curious learning: explain rejected words and offer meanings for accepted ones.
-  [letterpress-3], [letterpress-4]
+- **discovery**：单词发现：翻转字母库，寻找新的组合。[spellingbee-1]、[wordwheel-1]
+- **learning**：好奇学习：解释被拒绝的单词，并为被接受的单词提供释义。[letterpress-3]、[letterpress-4]
 
-## Choices that shape the pitch
+## 塑造提案的选择
 
-- **The puzzle:** find words in a letter bank (default) · guess a hidden word · trace connected
-  letters · place words across a shared board.
-- **Word rules:** a prepared accepted list (default) · a broader dictionary · a themed list
-  with its restrictions explained.
-- **Goal:** find as many different words as you can (default; [spellingbee-1]) · uncover the
-  hidden answer · score more than a local opponent.
-- **What the player sees:** letters and an entry area, `static` (default) · a board of tiles
-  whose positions constrain the words.
-- **Feeling:** the player feels a small spark of discovery by seeing a new word in letters
-  they have stared at for a while, often just after a shuffle ([spellingbee-1], [wordwheel-1]).
+- **谜题：** 在字母库中找单词（默认）· 猜一个隐藏的单词 · 描出相连的字母 · 在共享棋盘上放置单词。
+- **单词规则：** 一份准备好的接受词列表（默认）· 更广泛的词典 · 一份带有已解释限制的主题词表。
+- **目标：** 尽可能找出更多不同的单词（默认；[spellingbee-1]）· 揭示隐藏的答案 · 得分超过本地对手。
+- **玩家看到的内容：** 字母和输入区域，`static`（默认）· 一个由字母块组成的棋盘，其位置会约束单词。
+- **感受：** 玩家在盯着看了一段时间的字母中看到一个新单词时，会感到一丝发现的火花，通常是在一次打乱之后（[spellingbee-1]、[wordwheel-1]）。
 
-## Later, never in a one-shot
+## 后续，绝不在一次性游戏中
 
-- More prepared puzzles and themed word lists → grow it
-- A generator that checks playable words before offering letters → add it as a feature
-- A shared board with letter values and placement bonuses → add it as a feature
-- A local opponent that chooses words from the same dictionary → add it as a feature
-- A faster way to edit the current word → change it after play
-- Daily puzzles with shared scores → needs a server: not built yet
-- Remote opponents → needs a server: not built yet
+- 更多准备好的谜题和主题词表 → 扩展它
+- 一个在提供字母之前检查可玩单词的生成器 → 将其作为功能添加
+- 一个带有字母分值和放置奖励的共享棋盘 → 将其作为功能添加
+- 一个从同一词典中选择单词的本地对手 → 将其作为功能添加
+- 一种更快编辑当前单词的方法 → 在游玩后更改它
+- 带有共享分数的每日谜题 → 需要服务器：尚未构建
+- 远程对手 → 需要服务器：尚未构建
 
-## In a mashup
+## 在混搭中
 
-The word game leads which letters make a legal word. A puzzle half leads paths and placement
-on the board. An RPG half turns accepted words into actions while keeping word validation
-consistent. A party half leads turns and scoring. A story half supplies a theme for the word
-list; it must explain any restrictions that differ from ordinary word play.
+单词游戏主导哪些字母能组成合法单词。谜题部分主导棋盘上的路径和放置。RPG 部分将被接受的单词转化为行动，同时保持单词验证的一致性。派对部分主导回合和计分。故事部分为词表提供主题；它必须解释任何与普通单词游戏不同的限制。

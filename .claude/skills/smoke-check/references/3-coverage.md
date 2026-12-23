@@ -1,40 +1,32 @@
-# /smoke-check — Phase 3: Check Test Coverage
+# /smoke-check — 阶段 3：检查测试覆盖率
 
-> Part of `/smoke-check`. `SKILL.md` names when to read this file; the settings it
-> resolved and the rules under its later headings still apply here.
+> 属于 `/smoke-check` 的一部分。`SKILL.md` 指明了何时读取此文件；它所解析的设置以及其后续标题下的规则在此仍然适用。
 
-## Phase 3: Check Test Coverage
+## 阶段 3：检查测试覆盖率
 
-Draw the story list from, in priority order:
-1. The QA plan found in Phase 1 (its Test Summary table lists expected test
-   file paths per story)
-2. The current sprint plan from `production/sprints/` (most recently modified
-   file)
-3. If the `quick` argument was passed, skip this phase entirely and note:
-   "Coverage scan skipped — run `/smoke-check sprint` for full coverage
-   analysis."
+按以下优先级顺序获取故事列表：
+1. 阶段 1 中找到的 QA 计划（其 Test Summary 表格列出了每个故事预期的测试文件路径）
+2. `production/sprints/` 中的当前冲刺计划（最近修改的文件）
+3. 如果传入了 `quick` 参数，则完全跳过此阶段并注明：
+   "覆盖率扫描已跳过 — 运行 `/smoke-check sprint` 以进行完整的覆盖率分析。"
 
-For each story in scope:
+对于范围内的每个故事：
 
-1. Extract the system slug from the story's file path
-   (e.g., `production/epics/combat/story-001.md` → `combat`)
-2. Glob `tests/unit/[system]/` and `tests/integration/[system]/` for files
-   whose name contains the story slug or a closely related term
-3. Check the story file itself for a `Test file:` header field or a
-   "Test Evidence" section
+1. 从故事的文件路径中提取系统 slug
+   （例如，`production/epics/combat/story-001.md` → `combat`）
+2. 在 `tests/unit/[system]/` 和 `tests/integration/[system]/` 中 Glob 查找文件名包含故事 slug 或密切相关术语的文件
+3. 检查故事文件本身是否包含 `Test file:` 头部字段或 "Test Evidence" 部分
 
-Assign a coverage status to each story:
+为每个故事分配一个覆盖率状态：
 
-| Status | Meaning |
+| 状态 | 含义 |
 |--------|---------|
-| **COVERED** | A test file was found matching this story's system and scope |
-| **MANUAL** | Story type is Visual/Feel or UI; a test evidence document was found |
-| **MISSING** | Logic or Integration story with no matching test file |
-| **EXPECTED** | Config/Data story — no test file required; spot-check is sufficient |
-| **UNKNOWN** | Story file missing or unreadable |
+| **COVERED** | 找到了与该故事的系统及范围匹配的测试文件 |
+| **MANUAL** | 故事类型为 Visual/Feel 或 UI；找到了测试证据文档 |
+| **MISSING** | 逻辑或集成类故事，且没有匹配的测试文件 |
+| **EXPECTED** | 配置/数据类故事 — 不需要测试文件；抽查即可 |
+| **UNKNOWN** | 故事文件缺失或无法读取 |
 
-MISSING entries are advisory gaps. They do not cause a FAIL verdict but must
-appear prominently in the report and must be resolved before `/story-done` can
-fully close those stories.
+MISSING 条目属于提示性缺口。它们不会导致 FAIL 判定，但必须在报告中显著呈现，并且必须在 `/story-done` 能够完全关闭这些故事之前得到解决。
 
 ---

@@ -1,71 +1,47 @@
-# Chipset: rhythm
+# Chipset：节奏
 
-The song in a one-shot is a tune the game makes from its own sounds: no recorded or licensed
-music. These lines build on the timing rules of the audio clock.
+一次性作品中的歌曲是游戏用自身音效制作的曲调：没有录制或授权的音乐。这些规则建立在音频时钟的计时规则之上。
 
-**Camera:** `static`; `fixed` for a 3D note highway, `topdown` for moving on a grid to the beat.
+**Camera：** `static`；3D 音符轨道用 `fixed`，在网格上随节拍移动用 `topdown`。
 
-## Card defaults
+## 卡片默认值
 
-- **first-song-teaches**: The first song starts with single notes on the strong beats, then adds
-  off-beats and holds, and ends on a burst. Why: the player learns the song's language within one
-  song. Break it when: an expert chart for players who know the genre.
-- **tap-to-calibrate**: A short tap test before the first song sets this device's delay, and the
-  delay moves the judging, not only the sound. Why: TVs and wireless headphones add delay that would
-  make every hit feel late. Break it when: the windows are so wide that a small delay cannot be
-  felt.
-- **combo-counter**: A combo count and the score sit beside the notes, and a miss resets the combo.
-  Why: a streak becomes something to protect. Break it when: each short scene is graded pass or fail
-  as a whole, with no running count.
-- **song-results**: The song ends on a results screen with a grade, the accuracy and the best combo,
-  and one key plays it again. Why: the player sees how they did and goes straight back in. Break it
-  when: songs are stages of a story and the next one follows at once.
+- **first-song-teaches**：第一首歌从强拍上的单音符开始，然后加入弱拍和长按，最后以爆发结束。原因：玩家在一首歌内学会歌曲的语言。何时打破：面向熟悉该类型的玩家的专家谱面。
+- **tap-to-calibrate**：第一首歌之前的一次简短点击测试设定此设备的延迟，且延迟影响判定，而不仅仅是声音。原因：电视和无线耳机会增加延迟，使每次击打都感觉偏晚。何时打破：判定窗口宽到小延迟无法被察觉。
+- **combo-counter**：连击数和分数显示在音符旁边，失误会重置连击。原因：连击成为值得守护的东西。何时打破：每个短场景整体按通过或失败评分，没有持续计数。
+- **song-results**：歌曲以结果画面结束，显示评级、准确率和最佳连击，按一个键即可重玩。原因：玩家看到自己的表现并直接再来一次。何时打破：歌曲是故事的各个阶段，下一首紧接着开始。
 
-## Feel
+## 手感
 
-- **song-clock**: Notes move toward a hit line by the song's own clock, never the frame count, and
-  each press is judged at the moment it was made. Why: a note that looks on the beat is on the beat,
-  all song long. Break it when: the beat only paces the world and no press is judged in time.
-- **graded-hits**: Each press gets a grade by how close it was, perfect, good or miss, flashed at
-  the hit line the instant you press. Why: the player sees how close they came and aims to do
-  better. Break it when: a relaxed game for anyone, with wide windows and no grades.
-- **music-swells**: A streak adds layers to the song, drums then bass then melody, and a miss drops
-  one, each change on the bar line. Why: the soundtrack celebrates the player's run. Break it when:
-  the song must play the same for everyone, one fixed track.
+- **song-clock**：音符按歌曲自身的时钟移向判定线，绝不按帧数，每次按键都在按下的瞬间判定。原因：看起来踩在拍上的音符就是踩在拍上，整首歌都如此。何时打破：节拍只用来给世界定节奏，没有任何按键按时间判定。
+- **graded-hits**：每次按键根据接近程度获得评级——完美、良好或失误——在你按下的瞬间于判定线处闪现。原因：玩家看到自己有多接近，并力求做得更好。何时打破：面向所有人的轻松游戏，判定窗口宽且没有评级。
+- **music-swells**：连击为歌曲增加层次，先是鼓，然后贝斯，然后旋律，失误则去掉一层，每次变化都在小节线上。原因：配乐为玩家的连续表现喝彩。何时打破：歌曲必须对每个人都一样，一条固定音轨。
 
-## Feel variants
+## 手感变体
 
-- **strict**: Sharp and strict: tight windows, dense charts, a miss costs the whole combo.
-- **groove**: Loose and groovy: wide windows, notes on the strong beats, a miss only dims the music.
-- **beat-fight**: Fight on the beat: you move and strike on the beat, and enemies move to the music.
+- **strict**：锐利而严格：判定窗口紧、谱面密集，一次失误损失整个连击。
+- **groove**：宽松而律动：判定窗口宽、音符在强拍上，失误只会让音乐变暗。
+- **beat-fight**：随节拍战斗：你随节拍移动和攻击，敌人随音乐移动。
 
-## Choices that shape the pitch
+## 塑造提案的选择
 
-- **What you press:** notes down lanes on a few keys (default) · circles to click where they appear
-  · moves on a grid on the beat, fighting monsters.
-- **Failure:** a health bar that misses drain, ending the song early (default) · no failing,
-  only a grade at the end · one miss ends it, a challenge mode.
-- **The song:** one song made in the game (default) · a few short songs of rising difficulty · a
-  beat that speeds up until you miss, an endless mode.
-- **What the player sees:** lanes on a flat screen, `static` (default) · a 3D note highway,
-  `fixed` · a grid seen from above, `topdown`.
-- **Feeling:** the player feels in the groove by hitting a run of notes without thinking, because
-  each press is judged against the song they hear and the music swells with the streak.
+- **你按什么：** 在几个按键的轨道上按音符（默认）· 点击出现的圆圈 · 在网格上随节拍移动，与怪物战斗。
+- **失败：** 失误会消耗的生命条，耗尽则提前结束歌曲（默认）· 不会失败，只在结束时评级 · 一次失误即结束，挑战模式。
+- **歌曲：** 游戏内制作的一首歌（默认）· 几首难度递增的短歌 · 节拍不断加速直到你失误，无尽模式。
+- **玩家看到什么：** 平面屏幕上的轨道，`static`（默认）· 3D 音符轨道，`fixed` · 从上方俯视的网格，`topdown`。
+- **感受：** 玩家通过不假思索地连续击中音符而感到进入律动，因为每次按键都对照他们听到的歌曲判定，且音乐随连击增强。
 
-## Later, never in a one-shot
+## 以后再做，绝不在一次性作品中
 
-- A song editor and charting tool → not tested yet: ask for it after play and the AI will try it untested
-- The player's own music, with notes found from its beats → not tested yet: ask for it after play and the AI will try it untested
-- Licensed songs and a song list → grow it
-- Leaderboards per song → needs a server: not built yet
-- Haptics on each hit → not tested yet: ask for it after play and the AI will try it untested
-- Drums, guitars or motion controllers → not tested yet: ask for it after play and the AI will try it untested
-- Modifiers: faster notes, hidden notes → change it after play
-- Two players on one keyboard, a versus song → change it after play
+- 歌曲编辑器和谱面制作工具 → 尚未测试：游玩后再要求，AI 会尝试未经测试的功能
+- 玩家自己的音乐，从节拍中找出音符 → 尚未测试：游玩后再要求，AI 会尝试未经测试的功能
+- 授权歌曲和歌曲列表 → 逐步扩展
+- 每首歌的排行榜 → 需要服务器：尚未构建
+- 每次击打的触觉反馈 → 尚未测试：游玩后再要求，AI 会尝试未经测试的功能
+- 鼓、吉他或体感控制器 → 尚未测试：游玩后再要求，AI 会尝试未经测试的功能
+- 修饰符：更快的音符、隐藏音符 → 游玩后修改
+- 一个键盘上的两名玩家，对战歌曲 → 游玩后修改
 
-## In a mashup
+## 在混搭中
 
-Rhythm leads judgement timing and the music clock. Action leads responsive input and what a hit
-does, and input is never held back to land on a beat. A roguelike leads the run, a dungeon moved
-through on the beat. A story half leads the scenes between songs. A platformer half leads movement,
-and the beat shapes only the hazards.
+节奏主导判定时机和音乐时钟。动作主导响应式输入以及击打的效果，输入绝不会为了踩上节拍而被延迟。Roguelike 主导流程，地牢随节拍推进。故事部分主导歌曲之间的场景。平台跳跃部分主导移动，节拍只塑造危险物。

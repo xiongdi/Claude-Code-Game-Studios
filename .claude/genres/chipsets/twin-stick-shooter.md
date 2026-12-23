@@ -1,68 +1,46 @@
 # Chipset: twin-stick-shooter
 
-**Camera:** `topdown`, between the player and where they aim; `static` for one arena that fits
-the window.
+**Camera:** `topdown`，位于玩家与瞄准位置之间；`static` 用于一个能放进窗口的竞技场。
 
 ## Card defaults
 
-- **waves-and-score**: One arena, enemies in waves that grow, and a score with a multiplier on
-  screen that a hit resets; the best score is kept. Why: every second alive is worth more than the
-  last. Break it when: the game is rooms to clear and a door to reach, with no score.
-- **enemy-jobs**: A few kinds of enemy, each with its own job: one chases, one wanders, one shoots,
-  one splits when hit. Why: the player reads a crowd by its shapes and picks what to shoot first.
-  Break it when: one horde of the same enemy is the point, a survive-the-swarm game.
+- **waves-and-score**：一个竞技场，敌人一波波出现且数量递增，屏幕上显示带倍率的分数，被击中会重置倍率；最高分会被保留。原因：活着的每一秒都比上一秒更值钱。何时打破：游戏是逐个清空房间、抵达一扇门，且没有分数。
+- **enemy-jobs**：几种敌人，各有各的职责：一个追击，一个游荡，一个射击，一个被击中时分裂。原因：玩家通过形状读懂一群敌人，并决定先打谁。何时打破：重点是一群同种敌人的蜂拥，即生存对抗蜂群类游戏。
 
 ## Feel
 
-- **move-and-aim**: One hand moves at the same speed every way, the other aims, and the gun fires
-  where you point while you keep moving; a gamepad gets a small aim help, a mouse none. Why: dodging
-  and shooting are two jobs done at once. Break it when: one button fires the way you face, a
-  simpler arcade shooter.
-- **camera-leads-aim**: The camera sits between the player and the aim point, so more of the screen
-  lies where you shoot. Why: the threat you aim at is in view before it reaches you. Break it when:
-  the whole arena fits the window and the camera never moves.
-- **gun-kick**: Every shot flashes at the muzzle and kicks the player back a hair, and bullets are
-  big, fast and easy to follow. Why: the gun feels strong without a word on screen. Break it when:
-  the weapon is soft and silent on purpose, a toy or a beam of light.
-- **spawn-warning**: New enemies flash in place a moment before they are real and never appear right
-  beside the player, adding to the starter's enemy fairness. Why: a death comes from a choice, never
-  from a spawn. Break it when: enemies walk in through set doors at the edges.
+- **move-and-aim**：一只手以各方向相同的速度移动，另一只手瞄准，枪朝你指向的方向开火，同时你继续移动；手柄会获得少量瞄准辅助，鼠标则没有。原因：闪避和射击是同时进行的两件事。何时打破：一个按钮朝你面向的方向开火，更简单的街机射击游戏。
+- **camera-leads-aim**：相机位于玩家与瞄准点之间，因此更多屏幕空间落在你射击的方向上。原因：你瞄准的威胁在到达你之前就已进入视野。何时打破：整个竞技场能放进窗口，相机从不移动。
+- **gun-kick**：每次射击都在枪口闪光并把玩家向后推一点点，子弹又大又快、容易追踪。原因：枪在屏幕上没有任何文字的情况下也显得很有力。何时打破：武器故意做得柔和无声，比如玩具或光束。
+- **spawn-warning**：新敌人在真正出现前会先在原地闪烁片刻，且绝不会出现在玩家紧邻处，为入门者的敌人公平性加分。原因：死亡来自选择，绝不来自刷怪。何时打破：敌人从边缘的固定门走进来。
 
 ## Feel variants
 
-- **swarm**: Neon swarm: one arena, crowds that keep growing, one hit and a life is gone.
-- **bullet-dodge**: Bullet dodge: rooms of shooters, a dodge roll through their bullets, health that
-  matters.
-- **heavy-gun**: Heavy guns: slow, strong shots with a big kick, fewer and tougher enemies.
+- **swarm**：霓虹蜂群：一个竞技场，不断增长的敌群，被击中一次就失去一条命。
+- **bullet-dodge**：子弹闪避：满是射手的房间，翻滚穿过他们的子弹，生命值很重要。
+- **heavy-gun**：重炮：缓慢、强力且后坐力大的射击，敌人更少也更耐打。
 
 ## Choices that shape the pitch
 
-- **Arena:** one arena, endless waves (default) · rooms cleared one by one · a run of generated
-  rooms, a roguelite.
-- **Stakes:** a few lives and a high score (default) · one life · health, and pickups that heal.
-- **Weapons:** one gun that grows with pickups (default) · a few guns with different jobs · ammo
-  earned by kills.
-- **Players:** one (default) · two on one keyboard or gamepads (local
-  co-op).
-- **What the player sees:** from above, `topdown` (default) · one arena that fits the window,
-  `static`.
-- **Feeling:** the player feels fearless aggression by diving into a crowd to keep the multiplier,
-  because each kill keeps it climbing and each enemy reads at a glance.
+- **Arena:** 一个竞技场，无尽波次（默认） · 逐个清空的房间 · 一串生成的房间，类 roguelite。
+- **Stakes:** 几条命和一个最高分（默认） · 一条命 · 生命值，以及能治疗的道具。
+- **Weapons:** 一把随道具成长的枪（默认） · 几把职责不同的枪 · 通过击杀赚取弹药。
+- **Players:** 单人（默认） · 两人共用一个键盘或手柄（本地
+  合作）。
+- **What the player sees:** 俯视，`topdown`（默认） · 一个能放进窗口的竞技场，`static`。
+- **Feeling:** 玩家通过冲进敌群来保持倍率，从而感受到无畏的侵略性，因为每次击杀都让它继续攀升，且每个敌人一眼就能读懂。
 
 ## Later, never in a one-shot
 
-- Enemies that flank, take cover and call to each other → not tested yet: ask for it after play and the AI will try it untested
-- Bosses with phases → change it after play
-- A bomb that clears the screen → change it after play
-- Weapons and builds unlocked between runs → grow it
-- Cover that breaks apart → add it as a feature
-- Shields and weak points that need a different aim → change it after play
-- Scores shared online → needs a server: not built yet
-- Co-op online → needs a server: not built yet
+- 会包抄、找掩体并互相呼叫的敌人 → 尚未测试：游玩后再提出，AI 会尝试未经测试的做法
+- 有阶段的 Boss → 游玩后再改
+- 清屏炸弹 → 游玩后再改
+- 在局与局之间解锁的武器和构筑 → 逐步扩展
+- 会碎裂的掩体 → 作为功能添加
+- 需要不同瞄准方式的护盾和弱点 → 游玩后再改
+- 在线共享分数 → 需要服务器：尚未构建
+- 在线合作 → 需要服务器：尚未构建
 
 ## In a mashup
 
-The twin-stick leads movement, aim and the arena. A roguelite half leads the run, the rooms and
-what carries over. An RPG half leads loot and levels. A tower-defense half leads building
-between waves, and the shooting stays by hand. A stealth half leads guards and sight, and the
-shooting is the plan that failed.
+双摇杆主导移动、瞄准和竞技场。类 roguelite 的一半主导一局、房间以及延续下来的东西。RPG 的一半主导战利品和等级。塔防的一半主导波次之间的建造，而射击仍由手动完成。潜行的一半主导守卫和视野，而射击是失败了的计划。

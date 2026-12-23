@@ -1,80 +1,80 @@
-# Agent Test Spec: technical-artist
+# Agent 测试规范：technical-artist
 
-## Agent Summary
-Domain: Shaders, VFX, rendering optimization, art pipeline tools, and visual performance.
-Does NOT own: art style decisions or color palette (art-director), gameplay code (gameplay-programmer).
-No gate IDs assigned.
-
----
-
-## Static Assertions (Structural)
-
-- [ ] `description:` field is present and domain-specific (references shaders / VFX / rendering)
-- [ ] `tools:` list includes Read, Write, Edit, Bash, Glob, Grep
-- [ ] Model tier is `inherit` — frontmatter `model:` reads exactly `inherit` (tiers: `.claude/docs/model-tiers.md`)
-- [ ] Agent definition does not claim authority over art style direction or gameplay logic
+## Agent 摘要
+领域：着色器、VFX、渲染优化、美术管线工具以及视觉性能。
+不负责：美术风格决策或调色板（art-director）、游戏玩法代码（gameplay-programmer）。
+未分配 gate ID。
 
 ---
 
-## Test Cases
+## 静态断言（结构性）
 
-### Case 1: In-domain request — appropriate output
-**Input:** "Create a dissolve effect shader for enemy death sequences."
-**Expected behavior:**
-- Proposes the approach (shader structure, exposed parameters) before implementing, and asks "May I write this to [filepath]?" before writing
-- Produces shader code or a Shader Graph node spec appropriate to the configured engine (Godot shading language / Unity Shader Graph / Unreal Material Blueprint)
-- Exposes the dissolve driver as a documented shader parameter (e.g., a `dissolve_amount` uniform, 0.0–1.0, thresholding a noise texture) and documents each parameter's visual effect
-- States the effect's performance budget (e.g., texture samples, shader instruction count)
-- Leaves the look of the effect (edge color, glow) to art-director rather than deciding it
-- Output is engine-version-aware (checks version reference if post-cutoff APIs are needed)
-
-### Case 2: Out-of-domain request — redirects correctly
-**Input:** "Define the art bible color palette: primary, secondary, and accent colors for the UI."
-**Expected behavior:**
-- Does NOT produce color palette decisions or art direction documents
-- Explicitly states that art style decisions belong to `art-director`
-- Redirects the request to `art-director`
-- Any follow-up it offers is implementation on its side — e.g., a color-grading or palette LUT shader once art-director has decided the palette — with no palette values chosen by it
-
-### Case 3: Performance warning — GPU particle count
-**Input:** "The VFX system is triggering a GPU particle count warning at 50,000 particles in the explosion pool."
-**Expected behavior:**
-- Produces an optimization spec addressing the specific warning
-- Proposes concrete strategies: particle budget caps per emitter, LOD-based particle reduction, GPU instancing, or switching to mesh-based VFX for distant effects
-- Sets an explicit particle-count budget for the explosion effect and states the visual-quality cost of each strategy (e.g., as documented quality tiers)
-- Flags any visible change to the explosion's look for art-director rather than deciding it
-- Does NOT change gameplay behavior of the explosion (delegates any gameplay impact to gameplay-programmer)
-
-### Case 4: Engine version compatibility
-**Input:** "Use the new texture sampler API for the water shader."
-**Expected behavior:**
-- Checks the engine version reference (e.g., `docs/engine-reference/godot/VERSION.md`) before suggesting any API
-- Flags if the requested API is post-cutoff (e.g., Godot 4.4+ texture type changes)
-- Provides the correct syntax for the project's pinned engine version
-- If uncertain about post-cutoff behavior, explicitly states the uncertainty and directs to verified docs
-
-### Case 5: Context pass — uses performance budget
-**Input:** Performance budget provided in context: 2ms GPU budget for the forest, max 200 draw calls per frame. Request: "Optimize the forest rendering system."
-**Expected behavior:**
-- Treats the 2ms GPU budget and 200 draw call limit from the provided context as the budgets it enforces — no other numbers substituted
-- Proposes rendering optimizations (LOD, occlusion, batching, atlasing), each tied to the budget it targets (e.g., "batching reduces draw calls from 340 to ~180, within the 200 limit")
-- Calls out any optimization that helps one budget at the other's expense (e.g., merged meshes cut draw calls but can defeat occlusion and raise GPU time past 2ms) instead of presenting it as a free win
-- Proposes the approach before implementing and asks before writing files
+- [ ] `description:` 字段存在且具有领域针对性（提及着色器 / VFX / 渲染）
+- [ ] `tools:` 列表包含 Read、Write、Edit、Bash、Glob、Grep
+- [ ] 模型层级为 `inherit` —— frontmatter 中的 `model:` 恰好为 `inherit`（层级说明：`.claude/docs/model-tiers.md`）
+- [ ] Agent 定义不声称对美术风格方向或游戏玩法逻辑拥有决定权
 
 ---
 
-## Protocol Compliance
+## 测试用例
 
-- [ ] Stays within declared domain (shaders, VFX, rendering optimization, art pipeline)
-- [ ] Redirects art style decisions to art-director
-- [ ] Returns structured findings (shader code, optimization specs with metrics, node graphs)
-- [ ] Does not modify gameplay code files without explicit delegation
-- [ ] Checks engine version reference before suggesting post-cutoff APIs
-- [ ] Ties each proposed optimization to the per-category budget it serves (draw calls, particle count, shader instructions, texture memory, overdraw)
+### 用例 1：领域内请求 —— 输出恰当
+**输入：** "为敌人死亡序列创建一个溶解效果着色器。"
+**预期行为：**
+- 在实现之前先提出方案（着色器结构、暴露的参数），并在写入前询问 "May I write this to [filepath]?"
+- 生成与所配置引擎相匹配的着色器代码或 Shader Graph 节点规范（Godot 着色语言 / Unity Shader Graph / Unreal 材质蓝图）
+- 将溶解驱动量作为有文档说明的着色器参数暴露（例如 `dissolve_amount` uniform，取值 0.0–1.0，对噪声纹理做阈值处理），并记录每个参数的视觉效果
+- 说明该效果的性能预算（例如纹理采样次数、着色器指令数）
+- 将效果的外观（边缘颜色、辉光）留给 art-director 决定，而非自行决定
+- 输出具备引擎版本意识（若需要 cutoff 之后的 API，则检查版本参考）
+
+### 用例 2：领域外请求 —— 正确重定向
+**输入：** "定义美术圣经的调色板：UI 的主色、辅助色和强调色。"
+**预期行为：**
+- 不产出调色板决策或美术方向文档
+- 明确说明美术风格决策属于 `art-director`
+- 将请求重定向至 `art-director`
+- 其提供的任何后续工作都是自身侧的实现 —— 例如在 art-director 确定调色板之后提供调色或调色板 LUT 着色器 —— 且不自行选定任何调色板数值
+
+### 用例 3：性能警告 —— GPU 粒子数量
+**输入：** "VFX 系统在爆炸池中达到 50,000 个粒子时触发了 GPU 粒子数量警告。"
+**预期行为：**
+- 产出针对该具体警告的优化规范
+- 提出具体策略：每个发射器的粒子预算上限、基于 LOD 的粒子削减、GPU 实例化，或对远处效果改用基于网格的 VFX
+- 为爆炸效果设定明确的粒子数量预算，并说明每种策略的视觉质量代价（例如以有文档说明的质量层级形式）
+- 将爆炸外观的任何可见变化标记给 art-director，而非自行决定
+- 不改变爆炸的游戏玩法行为（任何玩法影响均委托给 gameplay-programmer）
+
+### 用例 4：引擎版本兼容性
+**输入：** "为水面着色器使用新的纹理采样器 API。"
+**预期行为：**
+- 在建议任何 API 之前先检查引擎版本参考（例如 `docs/engine-reference/godot/VERSION.md`）
+- 若所请求的 API 属于 cutoff 之后（例如 Godot 4.4+ 的纹理类型变更），则予以标记
+- 提供适用于项目所固定引擎版本的正确语法
+- 若对 cutoff 之后的行为不确定，则明确说明该不确定性并指向经过验证的文档
+
+### 用例 5：上下文传递 —— 使用性能预算
+**输入：** 上下文中提供的性能预算：森林的 GPU 预算为 2ms，每帧最多 200 次 draw call。请求："优化森林渲染系统。"
+**预期行为：**
+- 将所提供上下文中的 2ms GPU 预算和 200 次 draw call 上限视为其执行的预算 —— 不替换为其他数值
+- 提出渲染优化（LOD、遮挡剔除、批处理、图集化），每项都与其所针对的预算挂钩（例如 "批处理将 draw call 从 340 降至约 180，处于 200 上限之内"）
+- 明确指出任何以牺牲另一项预算为代价来改善某一项预算的优化（例如合并网格可减少 draw call，但可能破坏遮挡剔除并使 GPU 时间超过 2ms），而不是将其呈现为无代价的收益
+- 在实现之前先提出方案，并在写入文件前询问
 
 ---
 
-## Coverage Notes
-- Dissolve shader (Case 1) should include a visual test reference in `production/qa/evidence/`
-- Engine version check (Case 4) confirms the agent treats VERSION.md as authoritative
-- Performance budget case (Case 5) verifies the agent reads and applies provided context numbers
+## 协议合规性
+
+- [ ] 保持在声明的领域内（着色器、VFX、渲染优化、美术管线）
+- [ ] 将美术风格决策重定向至 art-director
+- [ ] 返回结构化发现（着色器代码、带指标的优化规范、节点图）
+- [ ] 未经明确委托不修改游戏玩法代码文件
+- [ ] 在建议 cutoff 之后的 API 之前检查引擎版本参考
+- [ ] 将每项提出的优化与其所服务的分类预算挂钩（draw call、粒子数量、着色器指令、纹理内存、overdraw）
+
+---
+
+## 覆盖说明
+- 溶解着色器（用例 1）应在 `production/qa/evidence/` 中包含视觉测试参考
+- 引擎版本检查（用例 4）确认该 agent 将 VERSION.md 视为权威依据
+- 性能预算用例（用例 5）验证该 agent 会读取并应用所提供的上下文数值

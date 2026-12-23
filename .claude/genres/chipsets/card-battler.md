@@ -1,75 +1,48 @@
-# Chipset: card-battler
+# 芯片组：卡牌对战
 
-A one-shot is one match against an AI opponent, or a short run of them.
+一次性体验就是与 AI 对手进行一场对局，或进行一小段连续对局。
 
-**Camera:** `static`; `fixed` for cards on a 3D table.
+**镜头：** `static`；对于 3D 桌面上的卡牌使用 `fixed`。
 
-## Card defaults
+## 卡牌默认设置
 
-- **build-a-deck**: Before the match you build a small deck from a pool of cards, with a limit on
-  copies of any one card, and a ready-made deck is one key away. Why: the deck is the player's plan,
-  fewer good cards beat many weak ones, and a novice can play at once. Break it when: the deck grows
-  card by card during a run, a roguelike deckbuilder. [snap-1], [mtg-starter-1]
-- **growing-resource**: Each turn gives a little more to spend than the last, so the match opens
-  with small plays and builds to big ones. Why: the resource sets the pace, and every turn brings a
-  new choice of what it can afford. Break it when: resources come from cards in the deck on purpose,
-  a game about building your own supply. [rosewater-2], [runeterra-1], [snap-1]
-- **second-seat-extra**: Whoever goes second gets a small extra, a card or a one-time boost, and a
-  player who falls behind has ways back. Why: neither seat decides the match before it starts. Break
-  it when: both players act at once, with no first turn. [hearthstone-1], [rosewater-1]
+- **build-a-deck**：对局开始前，你从卡池中构筑一副小牌组，对任意单张卡牌的副本数量有限制，并且一键即可使用现成的牌组。原因：牌组是玩家的计划，少而精的卡牌胜过许多弱卡，新手也能立刻上手。打破时机：牌组在一局过程中逐张增长，即 roguelike 牌组构筑游戏。[snap-1], [mtg-starter-1]
+- **growing-resource**：每回合可花费的资源都比上一回合多一点，因此对局以小规模出牌开局，逐步发展到大规模出牌。原因：资源决定节奏，每回合都会带来新的选择，即资源能负担什么。打破时机：资源有意来自牌组中的卡牌，即一款关于构筑自身供给的游戏。[rosewater-2], [runeterra-1], [snap-1]
+- **second-seat-extra**：后手玩家会获得一点额外补偿，一张卡牌或一次性的增益，而落后的玩家也有翻盘的手段。原因：任何一方都不会在对局开始前就决定胜负。打破时机：双方同时行动，没有先手回合。[hearthstone-1], [rosewater-1]
 
-## Feel
+## 手感
 
-- **telegraphed-intent**: The AI's creatures show what they will hit next turn and for how much, so
-  the threat is on the board before you end your turn. Why: a loss is the player's misread, never a
-  surprise. Break it when: bluffing is the point, hidden plays and raised stakes.
-- **one-at-a-time**: Each card played, by you or the AI, shows large for a moment, and its effects
-  resolve one by one in the order they happen; a key speeds the AI's turn. Why: the player sees why
-  the board changed. Break it when: a speed duel where cards resolve at once and pace is the fun.
-- **rising-chain**: When effects chain, each step climbs in pitch and the total counts up, on top of
-  the starter's pitch variation, and crossing the winning blow or a big total lands with a burst.
-  Why: a combo builds instead of arriving as one number. Break it when: cards never chain, a plain
-  duel of single effects.
-- **read-any-card**: A card under the pointer lifts, and holding on any card, yours or the AI's,
-  shows it large with each keyword explained, and most cards say little. Why: the rules are learned
-  in play, never from a manual. Break it when: a handful of plain cards that need no words.
-  [rosewater-3], [inscryption-2]
+- **telegraphed-intent**：AI 的生物会显示它们下回合将攻击什么以及造成多少伤害，因此在你结束回合之前，威胁就已经摆在棋盘上。原因：失败是玩家的误判，绝不会是意外。打破时机：诈唬才是重点，隐藏出牌并提高赌注。
+- **one-at-a-time**：你或 AI 打出的每张卡牌都会短暂地放大显示，其效果按发生的顺序逐一结算；一个按键可以加速 AI 的回合。原因：玩家能看清棋盘为何发生变化。打破时机：卡牌同时结算、节奏本身就是乐趣的快速对决。
+- **rising-chain**：当效果连锁时，每一步的音高都会上升，总数也会累加，叠加在起始效果的音高变化之上，而达到制胜一击或大额总数时会以爆发效果呈现。原因：连招是逐步累积的，而不是作为一个数字突然出现。打破时机：卡牌从不连锁，只是单一效果的普通对决。
+- **read-any-card**：指针下的卡牌会抬起，按住任意卡牌（无论你的还是 AI 的）都会将其放大显示，并解释每个关键词，而且大多数卡牌的文字都很少。原因：规则在对局中学习，绝不需要说明书。打破时机：只有少量无需文字说明的简单卡牌。[rosewater-3], [inscryption-2]
 
-## Feel variants
+## 手感变体
 
-- **brisk**: Brisk and aggressive: cheap cards, low life, an AI that rushes, a match in a few
-  minutes.
-- **combo**: Combo engine: cards that trigger each other, a slow start and one big turn that wins.
-- **bluff**: Bluff and read: a raise of the stakes or a priced retreat, and an AI that bluffs too.
+- **brisk**：轻快而激进：廉价卡牌、低生命值、会速攻的 AI，几分钟内结束一场对局。
+- **combo**：连招引擎：卡牌之间相互触发，开局缓慢，然后以一个巨大的回合取胜。
+- **bluff**：诈唬与读牌：提高赌注或有代价地撤退，AI 也会诈唬。
 
-## Choices that shape the pitch
+## 塑造体验的选择
 
-- **How a match is won:** the other side's life to zero (default) · win more lanes than the AI after
-  a set number of turns · best of three rounds from one hand.
-- **The deck:** a ready-made deck to tweak (default) · a draft, one of three cards at a time · a
-  pool that grows with wins (later).
-- **Stakes:** one match (default) · a short ladder of AI opponents, each with its own deck · a raise
-  mid-match with a priced retreat.
-- **What the player sees:** a table seen from the player's seat, `static` (default) · cards on a
-  3D table in a room, `fixed`.
-- **Feeling:** the player feels clever by winning with a turn set up a few turns before, because
-  each effect played out in order and the plan was theirs.
+- **如何赢得对局：** 将对方的生命值降至零（默认）· 在固定回合数后赢得比 AI 更多的路线 · 用同一手牌进行三局两胜。
+- **牌组：** 一副可微调的现成牌组（默认）· 选牌，每次从三张卡牌中选一张 · 随胜利而增长的卡池（后续）。
+- **赌注：** 一场对局（默认）· 一段简短的 AI 对手阶梯，每个对手都有自己的牌组 · 对局中途提高赌注并有代价地撤退。
+- **玩家看到的内容：** 从玩家座位看到的桌面，`static`（默认）· 房间内 3D 桌面上的卡牌，`fixed`。
+- **感受：** 玩家通过用几回合前就布置好的回合取胜而感到聪明，因为每个效果都按顺序结算，而且计划是玩家自己的。
 
-## Later, never in a one-shot
+## 后续内容，绝不在一次性体验中
 
-- A collection grown by opening packs, safe from long bad-luck streaks
-  → add it as a feature
-- Online matches, ranking and matchmaking
-  → needs a server: not built yet
-- Crafting cards from spares → add it as a feature
-- A campaign of opponents on a map → grow it
-- Rewards that change the rules for a master → change it after play
-- Many sets of cards and keywords → grow it
-- Two players taking turns on one screen, with a pass screen to hide hands → change it after play
+- 通过开包增长的收藏，避免长时间运气不佳的连续挫败
+  → 将其作为功能添加
+- 在线对局、排名和匹配
+  → 需要服务器：尚未构建
+- 用多余卡牌合成卡牌 → 将其作为功能添加
+- 地图上的对手战役 → 扩展它
+- 改变高手规则的特殊奖励 → 在试玩后更改
+- 多套卡牌和关键词 → 扩展它
+- 两名玩家在同一屏幕上轮流行动，并用传递屏幕来隐藏手牌 → 在试玩后更改
 
-## In a mashup
+## 在混搭中
 
-The card battler leads the turn, the deck and how effects resolve. A roguelike leads the run, and
-the deck grows card by card. Tactics leads a board of positions and pushes. An RPG or adventure half
-leads the world, and cards come from exploring. A creature collector leads the collection, and its
-creatures become the cards.
+卡牌对战主导回合、牌组以及效果的结算方式。Roguelike 主导整局流程，牌组逐张增长。战术主导带有位置和推挤的棋盘。RPG 或冒险部分主导世界，卡牌来自探索。生物收集主导收藏，其生物成为卡牌。

@@ -1,70 +1,60 @@
-# Setup Requirements
+# 环境配置要求
 
-This template requires a few tools to be installed for full functionality.
-Hooks carry on without an optional tool and lose only the check it powers. The
-required ones are required: without Python 3 every setting falls back to its
-default and a commit that stages data JSON is blocked, and on Windows without
-Git Bash every hook skips itself, so none of their checks run (session start
-says so).
+本模板需要安装若干工具才能发挥完整功能。
+钩子在没有可选工具的情况下仍可继续运行，只会失去该工具所支持的检查。必需的工具则是真正必需的：没有 Python 3，所有设置都会回退到默认值，并且暂存了数据 JSON 的提交会被阻止；在 Windows 上如果没有 Git Bash，每个钩子都会自行跳过，因此它们的检查都不会运行（会话启动时会说明这一点）。
 
-## Required
+## 必需
 
-| Tool | Purpose | Install |
+| 工具 | 用途 | 安装 |
 | ---- | ---- | ---- |
-| **Git** | Version control, branch management | [git-scm.com](https://git-scm.com/) |
-| **Claude Code** | AI agent CLI | Native installer: `curl -fsSL https://claude.ai/install.sh \| bash` (macOS, Linux, WSL) or `irm https://claude.ai/install.ps1 \| iex` (Windows PowerShell). npm also works: `npm install -g @anthropic-ai/claude-code` (Node.js 22+). See [code.claude.com/docs/en/setup](https://code.claude.com/docs/en/setup) |
-| **Python 3** | Reads `project.yaml` for every skill and hook | [python.org](https://www.python.org/). Without it every setting silently falls back to its default, and a commit that stages data JSON is blocked because it cannot be validated |
-| **Bash** | Runs every hook | Built into macOS and Linux. On Windows, install [Git for Windows](https://git-scm.com/downloads/win) before the first session. Without Git Bash, Claude Code runs the hooks in PowerShell. Each Claude Code Game Studios hook command then exits 0 without running, and session start prints a warning: no call is refused, but the read, write and commit checks are off until Git Bash is installed. A plain `bash "..."` hook command would instead get every Read, Write, Edit and shell call refused (seen with Claude Code 2.1.312). Having Git off `PATH` is fine: Claude Code finds it at `C:\Program Files\Git`, or set `CLAUDE_CODE_GIT_BASH_PATH` to its `bash.exe` |
+| **Git** | 版本控制、分支管理 | [git-scm.com](https://git-scm.com/) |
+| **Claude Code** | AI 智能体 CLI | 原生安装器：`curl -fsSL https://claude.ai/install.sh \| bash`（macOS、Linux、WSL）或 `irm https://claude.ai/install.ps1 \| iex`（Windows PowerShell）。npm 也可用：`npm install -g @anthropic-ai/claude-code`（Node.js 22+）。参见 [code.claude.com/docs/en/setup](https://code.claude.com/docs/en/setup) |
+| **Python 3** | 为每个技能和钩子读取 `project.yaml` | [python.org](https://www.python.org/)。没有它，所有设置都会静默回退到默认值，并且暂存了数据 JSON 的提交会被阻止，因为无法对其进行校验 |
+| **Bash** | 运行每个钩子 | macOS 和 Linux 内置。在 Windows 上，请在首次会话前安装 [Git for Windows](https://git-scm.com/downloads/win)。没有 Git Bash 时，Claude Code 会在 PowerShell 中运行钩子。此时每个 Claude Code Game Studios 钩子命令都会直接以 0 退出而不执行，会话启动时会打印一条警告：没有任何调用会被拒绝，但在安装 Git Bash 之前，读取、写入和提交检查都处于关闭状态。而普通的 `bash "..."` 钩子命令反而会导致每次 Read、Write、Edit 和 shell 调用都被拒绝（在 Claude Code 2.1.312 中观察到）。Git 不在 `PATH` 中也没关系：Claude Code 会在 `C:\Program Files\Git` 找到它，或者将 `CLAUDE_CODE_GIT_BASH_PATH` 设置为其 `bash.exe` |
 
-## Recommended
+## 推荐
 
-| Tool | Used By | Purpose | Install |
+| 工具 | 使用者 | 用途 | 安装 |
 | ---- | ---- | ---- | ---- |
-| **jq** | Hooks (8 of 12) | JSON parsing in commit/push/asset/agent hooks | See below |
+| **jq** | 钩子（12 个中的 8 个） | 在提交/推送/资源/智能体钩子中解析 JSON | 见下文 |
 
-### Installing jq
+### 安装 jq
 
-**Windows** (any of these):
+**Windows**（任选其一）：
 ```
 winget install jqlang.jq
 choco install jq
 scoop install jq
 ```
 
-**macOS**:
+**macOS**：
 ```
 brew install jq
 ```
 
-**Linux**:
+**Linux**：
 ```
 sudo apt install jq     # Debian/Ubuntu
 sudo dnf install jq     # Fedora
 sudo pacman -S jq       # Arch
 ```
 
-## Platform Notes
+## 平台说明
 
 ### Windows
-- Git for Windows includes **Git Bash**, which provides the `bash` command
-  used by all hooks in `settings.json`
-- If Claude Code can't find Git Bash, set `CLAUDE_CODE_GIT_BASH_PATH` to its
-  `bash.exe` in the `env` block of your settings (for example
-  `C:\\Program Files\\Git\\bin\\bash.exe` in JSON)
-- Each hook command in `settings.json` is one line both shells read:
-  ``echo `# <#` >/dev/null; bash "$CLAUDE_PROJECT_DIR/.claude/hooks/[name].sh"; exit $? #> ; exit 0``.
-  bash runs the hook and keeps its verdict; PowerShell, which Claude Code uses
-  when it finds no Git Bash, reads the bash part as a comment and exits 0. A
-  hook of your own needs the same form: a plain `bash "..."` command blocks
-  every tool call on a machine without Git Bash
+- Git for Windows 包含 **Git Bash**，它提供 `settings.json` 中所有钩子所使用的 `bash` 命令
+- 如果 Claude Code 找不到 Git Bash，请在设置的 `env` 块中将 `CLAUDE_CODE_GIT_BASH_PATH` 设置为其 `bash.exe`（例如在 JSON 中写 `C:\\Program Files\\Git\\bin\\bash.exe`）
+- `settings.json` 中的每个钩子命令都是一行，两种 shell 都能读取：
+  ``echo `# <#` >/dev/null; bash "$CLAUDE_PROJECT_DIR/.claude/hooks/[name].sh"; exit $? #> ; exit 0``。
+  bash 会运行钩子并保留其判定结果；PowerShell（Claude Code 在找不到 Git Bash 时使用它）会把 bash 部分当作注释读取并以 0 退出。你自己编写的钩子也需要采用相同形式：在没有 Git Bash 的机器上，普通的 `bash "..."` 命令会阻止所有工具调用
 
 ### macOS / Linux
-- Bash is available natively
-- Install `jq` via your package manager for full hook support
+- Bash 原生可用
+- 通过包管理器安装 `jq` 以获得完整的钩子支持
 
-## Verifying Your Setup
+## 验证你的环境
 
-Run these commands to check prerequisites:
+运行以下命令检查前置条件：
 
 ```bash
 git --version          # Should show git version
@@ -73,72 +63,47 @@ jq --version           # Should show jq version (optional)
 python --version       # Required: Python 3 (python3 or py also work)
 ```
 
-## What Happens Without Optional Tools
+## 缺少可选工具时会发生什么
 
-| Missing Tool | Effect |
+| 缺少的工具 | 影响 |
 | ---- | ---- |
-| **jq** | Nothing is lost: every hook falls back to `grep` to read its JSON input. jq is only more robust with unusual input. |
-| **Python 3** | Not optional (see Required). Every setting falls back to its default, because `project.yaml` is read through Python; the asset hook skips JSON validation and says so; a commit that stages data JSON is blocked. |
-| **Both** | As without Python. |
+| **jq** | 没有任何损失：每个钩子都会回退到使用 `grep` 读取其 JSON 输入。jq 只是在处理异常输入时更稳健。 |
+| **Python 3** | 并非可选（见“必需”）。所有设置都会回退到默认值，因为 `project.yaml` 是通过 Python 读取的；资源钩子会跳过 JSON 校验并说明这一点；暂存了数据 JSON 的提交会被阻止。 |
+| **两者都缺** | 与缺少 Python 时相同。 |
 
-## Optional Performance Settings
+## 可选性能设置
 
-Claude Code Game Studios deliberately ships **no** values for the settings below. Each one's best
-value depends on your machine, your Claude plan and how you work, so a value
-committed here would be a guess every user inherits without noticing. Set the
-ones you want in `.claude/settings.local.json`, which is gitignored and yours
-alone.
+Claude Code Game Studios 有意**不**为以下设置提供任何值。每项设置的最佳值取决于你的机器、你的 Claude 套餐以及你的工作方式，因此在此处提交的值只会是每个用户都会在不知不觉中继承的猜测。请在 `.claude/settings.local.json` 中设置你想要的项，该文件被 git 忽略，仅属于你自己。
 
-| Setting | What it does | When to change it |
+| 设置 | 作用 | 何时更改 |
 | ---- | ---- | ---- |
-| `promptCacheTtl` | How long the main conversation's prompt cache lives. | Raise it if you work in long sessions with gaps; the cache surviving a break avoids re-sending context. |
-| `subagentPromptCacheTtl` | The same, for subagents and other off-conversation requests. | Worth raising on a 49-agent project like this one, where `team-*` skills spawn repeatedly. |
-| `autoCompactWindow` | How full the context gets before Claude Code compacts it. | Lower it if compaction keeps surprising you mid-task; raise it if you would rather compact less often and keep more history. |
-| `skillListingBudgetFraction` | How much context the skill listing may occupy. | Claude Code Game Studios ships 75 skills, so the listing is not small. Lower it if you want more room for work; `skillListingMaxDescChars` trims each description instead. |
+| `promptCacheTtl` | 主对话的提示缓存存活多久。 | 如果你在长时间会话中会有间隔，请调高它；缓存在中断后仍然存活可避免重新发送上下文。 |
+| `subagentPromptCacheTtl` | 同上，但针对子智能体和其他非对话请求。 | 对于像本项目这样有 49 个智能体的项目值得调高，其中 `team-*` 技能会反复生成。 |
+| `autoCompactWindow` | 上下文达到多满时 Claude Code 会对其进行压缩。 | 如果压缩总是在任务中途让你措手不及，请调低它；如果你宁愿减少压缩频率并保留更多历史，请调高它。 |
+| `skillListingBudgetFraction` | 技能列表可占用的上下文比例。 | Claude Code Game Studios 附带 75 个技能，因此列表并不小。如果你希望为工作留出更多空间，请调低它；`skillListingMaxDescChars` 则会改为裁剪每个描述。 |
 
-`sandbox.enabled` isolates shell commands from your filesystem and network. It
-is worth turning on, but it runs on **macOS, Linux and WSL2 only** — it is not
-available on native Windows, which is Claude Code Game Studios' primary platform. On Windows,
-run Claude Code inside WSL2 when you want sandboxed runs. On Linux and
-WSL2 it also refuses the socket a game window needs, so an engine launched for
-a screenshot of your game runs outside it, and Claude Code asks you first
-(`.claude/docs/run-and-observe.md`, "Inside Claude Code's sandbox").
+`sandbox.enabled` 将 shell 命令与你的文件系统和网络隔离。它值得开启，但它**仅在 macOS、Linux 和 WSL2 上运行**——在原生 Windows 上不可用，而 Windows 是 Claude Code Game Studios 的主要平台。在 Windows 上，当你需要沙箱运行时，请在 WSL2 内运行 Claude Code。在 Linux 和 WSL2 上，它还会拒绝游戏窗口所需的套接字，因此为截取游戏画面而启动的引擎会在沙箱之外运行，并且 Claude Code 会先询问你（`.claude/docs/run-and-observe.md`，“Inside Claude Code's sandbox”）。
 
-### One setting Claude Code Game Studios does ship
+### Claude Code Game Studios 确实附带的一项设置
 
-`permissions.defaultMode` is set to `default` in `.claude/settings.json`, on
-purpose. A terminal session started **at the project root** then starts in
-Claude Code's ask-first mode, so file edits wait for your approval even if your
-own config sets `acceptEdits` or `auto`.
+`.claude/settings.json` 中的 `permissions.defaultMode` 被有意设置为 `default`。这样，**在项目根目录**启动的终端会话会以 Claude Code 的先询问模式启动，因此即使你自己的配置设置了 `acceptEdits` 或 `auto`，文件编辑也会等待你的批准。
 
-It sets the mode a session starts in. It is a backstop, not a guarantee, and
-these routes go around it:
+它设置的是会话启动时的模式。它是一道兜底措施，而非保证，以下途径会绕过它：
 
-- **Starting in a subfolder** such as `design/` or the code root (`src/`,
-  `Assets/` or `Source/`, depending on the engine). Claude Code loads
-  `.claude/settings.json` only from the folder it starts in, so that session has
-  none of this project's hooks, deny rules or permission mode. Start at the root.
-- **Resuming a session.** A resumed session keeps the mode it ended in.
-- **Switching during a session**: Shift+Tab, answering "Yes, and switch to auto
-  mode", or allowing all edits for the session.
-- **`claude --permission-mode auto`** on the command line.
-- **The VS Code extension**, which never reads a project's `.claude/settings.json`
-  for the mode a conversation starts in. Set `claudeCode.initialPermissionMode`
-  to `default` in your VS Code user settings to get the same behaviour.
-- **The Desktop app**, which remembers the mode you last picked for a folder and
-  uses that instead.
+- **在子文件夹中启动**，例如 `design/` 或代码根目录（`src/`、`Assets/` 或 `Source/`，取决于引擎）。Claude Code 只会从它启动所在的文件夹加载 `.claude/settings.json`，因此该会话不会拥有本项目的任何钩子、拒绝规则或权限模式。请从根目录启动。
+- **恢复会话。** 恢复的会话会保留其结束时的模式。
+- **在会话期间切换**：Shift+Tab、回答“Yes, and switch to auto mode”，或允许本次会话的所有编辑。
+- **在命令行使用 `claude --permission-mode auto`**。
+- **VS Code 扩展**，它从不读取项目的 `.claude/settings.json` 来决定对话启动时的模式。请在 VS Code 用户设置中将 `claudeCode.initialPermissionMode` 设置为 `default` 以获得相同行为。
+- **桌面应用**，它会记住你上次为某个文件夹选择的模式并使用该模式。
 
-In any mode that accepts edits without asking, the framework's "May I write?" is
-an instruction to the model, not a stop.
+在任何无需询问即可接受编辑的模式下，框架的“May I write?”只是对模型的指令，而不是停止信号。
 
-To start terminal sessions in a different mode, set `permissions.defaultMode` in
-`.claude/settings.local.json`, which takes precedence. Terminal sessions accept
-any mode from it except `auto` and `bypassPermissions`. Understand what you are
-turning off first.
+若要以不同模式启动终端会话，请在 `.claude/settings.local.json` 中设置 `permissions.defaultMode`，它具有更高优先级。终端会话接受其中的任何模式，但 `auto` 和 `bypassPermissions` 除外。请先了解你正在关闭什么。
 
-## Recommended IDE
+## 推荐的 IDE
 
-Claude Code works with any editor, but the template is optimized for:
-- **VS Code** with the Claude Code extension
-- **Cursor** (Claude Code compatible)
-- Terminal-based Claude Code CLI
+Claude Code 可与任何编辑器配合使用，但本模板针对以下环境进行了优化：
+- **VS Code** 配合 Claude Code 扩展
+- **Cursor**（兼容 Claude Code）
+- 基于终端的 Claude Code CLI

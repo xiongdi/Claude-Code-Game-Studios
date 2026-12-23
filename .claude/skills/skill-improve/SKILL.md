@@ -9,180 +9,173 @@ model: sonnet
 
 !`bash "${CLAUDE_SKILL_DIR}/../../hooks/yaml-helper.sh" resolve_config --keys automation`
 
-**Automation mode**: Resolve `modes.automation` (`project.local.yaml` →
-`project.yaml` → default `collaborative`). Every `AskUserQuestion` call and
-every file write follows `.claude/docs/automation-modes.md`
-(collaborative asks always · guided major-only · autonomous logs and proceeds;
-`automation_always_ask` categories always prompt).
+**自动化模式**：解析 `modes.automation`（`project.local.yaml` →
+`project.yaml` → 默认 `collaborative`）。每次 `AskUserQuestion` 调用和
+每次文件写入都遵循 `.claude/docs/automation-modes.md`
+（collaborative 始终询问 · guided 仅重大事项询问 · autonomous 记录并继续；
+`automation_always_ask` 类别始终提示）。
 
 # Skill Improve
 
-Runs an improvement loop on a single skill:
-test → fix → retest → keep or revert.
+对单个 skill 运行改进循环：
+测试 → 修复 → 重新测试 → 保留或回退。
 
-Its score comes from `/skill-test` static and category checks, which read the
-skill rather than run it: a better score means a better-written skill, not proof
-that it behaves better. To check behaviour, run the skill on a real request
-before and after the change.
+其分数来自 `/skill-test` 的静态检查和类别检查，这些检查读取 skill 而非运行它：
+分数更高意味着 skill 写得更好，而非证明其行为更好。要检查行为，请在改动前后
+用真实请求运行该 skill。
 
 ---
 
-## Phase 1: Parse Argument
+## 阶段 1：解析参数
 
-Read the skill name from the first argument. If missing, output usage and stop:
+从第一个参数读取 skill 名称。若缺失，输出用法并停止：
 
 ```
 Usage: /skill-improve [skill-name]
 Example: /skill-improve tech-debt
 ```
 
-Verify `.claude/skills/[name]/SKILL.md` exists. If not, stop with:
+验证 `.claude/skills/[name]/SKILL.md` 存在。若不存在，停止并提示：
 "Skill '[name]' not found."
 
-Glob `CCGS Skill Testing Framework/catalog.yaml`. When it exists, say so first:
-"`CCGS Skill Testing Framework/` was renamed `studio-tests/` in 1.2.0, and this
-skill reads only `studio-tests/`. Move any specs you wrote there; UPGRADING.md
-(v1.1.3 → v1.2.0, `studio-tests/`) says how." Then go on.
+Glob `CCGS Skill Testing Framework/catalog.yaml`。若存在，先说明：
+"`CCGS Skill Testing Framework/` 在 1.2.0 中已重命名为 `studio-tests/`，本
+skill 只读取 `studio-tests/`。请将你写在那里的任何 spec 移过去；UPGRADING.md
+（v1.1.3 → v1.2.0，`studio-tests/`）说明了如何操作。" 然后继续。
 
 ---
 
-## Phase 2: Baseline Test
+## 阶段 2：基线测试
 
-Run `/skill-test static [name]` and record the baseline score:
-- Count of FAILs
-- Count of WARNs
-- Which specific checks failed (Check 1–7)
+运行 `/skill-test static [name]` 并记录基线分数：
+- FAIL 数量
+- WARN 数量
+- 具体哪些检查失败（检查 1–7）
 
-Display to the user:
+向用户显示：
 ```
 Static baseline:   [N] failures, [M] warnings
 Failing: Check 4 (no ask-before-write), Check 5 (no handoff)
 ```
 
-If the static result is **NOT ASSESSED** (the skill file could not be read or
-parsed), stop and report it with its reason: there is no score to improve, and
-0 FAILs from a file nobody could read is not a clean result.
+若静态结果为 **NOT ASSESSED**（无法读取或解析 skill 文件），停止并连同原因
+报告：没有可改进的分数，而一个没人能读取的文件得到 0 个 FAIL 并不是干净的结果。
 
-If baseline is 0 FAILs and 0 WARNs, note it and proceed to Phase 2b.
+若基线为 0 个 FAIL 且 0 个 WARN，说明这一点并进入阶段 2b。
 
-### Phase 2b: Category Baseline
+### 阶段 2b：类别基线
 
-Look up the skill's `category:` field in `studio-tests/catalog.yaml`.
+在 `studio-tests/catalog.yaml` 中查找该 skill 的 `category:` 字段。
 
-If no `category:` field is found, display:
+若未找到 `category:` 字段，显示：
 "Category: not yet assigned — skipping category checks."
-and skip to Phase 3.
+并跳到阶段 3。
 
-If category is found, run `/skill-test category [name]` and record the category baseline:
-- Count of FAILs
-- Count of WARNs
-- Which specific category rubric metrics failed
+若找到类别，运行 `/skill-test category [name]` 并记录类别基线：
+- FAIL 数量
+- WARN 数量
+- 具体哪些类别评分指标失败
 
-Display to the user:
+向用户显示：
 ```
 Category baseline: [N] failures, [M] warnings  ([category] rubric)
 ```
 
-A category result of **NOT ASSESSED** (a rubric section the skill-test could not
-find or apply) is reported with its reason and is not a zero: the category
-dimension is then excluded from "already passes" below.
+类别结果为 **NOT ASSESSED**（skill-test 找不到或无法应用的评分细则部分）时，
+连同原因报告，且不视为零：此时该类别维度从下方的"已通过"中排除。
 
-If BOTH static and category baselines are 0 FAILs and 0 WARNs — and neither is
-NOT ASSESSED — stop:
+若静态和类别基线均为 0 个 FAIL 且 0 个 WARN —— 且两者都不是 NOT ASSESSED —— 停止：
 "This skill already passes all static and category checks. No improvements needed."
 
 ---
 
-## Phase 3: Diagnose
+## 阶段 3：诊断
 
-Read the full skill: `.claude/skills/[name]/SKILL.md` and every file in its `references/` folder,
-if it has one — the longest skills keep each phase there. Name the file each
-gap is in.
+读取完整 skill：`.claude/skills/[name]/SKILL.md` 及其 `references/` 文件夹中的
+每个文件（若有）—— 最长的 skill 会把每个阶段放在那里。指出每个缺口所在的文件。
 
-For each failing or warning **static** check, identify the exact gap:
+对每个失败或警告的**静态**检查，找出确切缺口：
 
-- **Check 1 fail** → which frontmatter field is missing
-- **Check 2 fail** → how many phases found vs. minimum required
-- **Check 3 fail** → no verdict keywords anywhere in the skill body
-- **Check 4 fail** → Write or Edit in allowed-tools but no ask-before-write language
-- **Check 5 warn** → no follow-up or next-step section at the end
-- **Check 6 warn** → `context: fork` set but fewer than 5 phases found
-- **Check 7 warn** → argument-hint is empty or doesn't match documented modes
+- **检查 1 失败** → 缺少哪个 frontmatter 字段
+- **检查 2 失败** → 找到的阶段数 vs. 最低要求
+- **检查 3 失败** → skill 正文中任何地方都没有判定关键词
+- **检查 4 失败** → allowed-tools 中有 Write 或 Edit，但没有写入前询问的措辞
+- **检查 5 警告** → 末尾没有后续步骤或下一步部分
+- **检查 6 警告** → 设置了 `context: fork` 但找到的阶段少于 5 个
+- **检查 7 警告** → argument-hint 为空或与文档化的模式不匹配
 
-For each failing or warning **category** check (if category was assigned in Phase 2b),
-identify the exact gap in the skill's text. For example:
-- If G2 fails (gate mode, director panel width): skill body does not size the
-  PHASE-GATE panel from `modes.workflow` (PR at `minimal`, TD + PR at `standard`,
-  all 4 at `full`)
-- If A2 fails (authoring, no per-section May-I-write): skill asks once at the end, not
-  before each section write
-- If T3 fails (team, BLOCKED not surfaced): skill doesn't halt dependent work on blocked agent
+对每个失败或警告的**类别**检查（若阶段 2b 中已分配类别），找出 skill 文本中的
+确切缺口。例如：
+- 若 G2 失败（gate 模式、director 面板宽度）：skill 正文未根据 `modes.workflow`
+  设置 PHASE-GATE 面板的规模（`minimal` 时 PR，`standard` 时 TD + PR，
+  `full` 时全部 4 个）
+- 若 A2 失败（authoring，没有逐节的 May-I-write）：skill 只在末尾询问一次，而非
+  在每次写入节之前询问
+- 若 T3 失败（team，未暴露 BLOCKED）：skill 未在 agent 被阻塞时停止依赖工作
 
-Show the full combined diagnosis to the user before proposing any changes.
-
----
-
-## Phase 4: Propose Fix
-
-Write a targeted fix for each failure and warning. Show the proposed changes
-as clearly marked before/after blocks. Only change what is failing — do not
-rewrite sections that are passing. In a skill with a `references/` folder, a
-fix to a phase's steps goes in that phase's `references/` file, not back into
-`SKILL.md`; the question below then names each file the fix changes.
-
-Ask: "May I write this improved version to `.claude/skills/[name]/SKILL.md`?"
-
-If the user says no, stop here.
+在提出任何改动之前，向用户展示完整的合并诊断。
 
 ---
 
-## Phase 5: Write and Retest
+## 阶段 4：提出修复
 
-Record the current content of each file the fix changes — the exact text, kept
-in this conversation — so Phase 6 can restore it.
+为每个失败和警告编写针对性修复。以清晰标记的前后对比块展示拟议改动。只改动
+失败的部分 —— 不要重写已通过的部分。在带有 `references/` 文件夹的 skill 中，
+对某阶段步骤的修复应写入该阶段的 `references/` 文件，而不是写回 `SKILL.md`；
+下方的问题随后会列出该修复改动的每个文件。
 
-Write the improved skill to `.claude/skills/[name]/SKILL.md`, and to each
-`references/` file the fix changes.
+询问："May I write this improved version to `.claude/skills/[name]/SKILL.md`?"
 
-Re-run `/skill-test static [name]` and record the new static score — measured by that run, never stated from the edit.
-If a category was assigned, also re-run `/skill-test category [name]` and record the new category score.
+若用户拒绝，在此停止。
 
-Display the comparison:
+---
+
+## 阶段 5：写入并重新测试
+
+记录该修复改动的每个文件的当前内容 —— 确切文本，保留在本对话中 —— 以便阶段 6
+可以恢复它。
+
+将改进后的 skill 写入 `.claude/skills/[name]/SKILL.md`，以及该修复改动的每个
+`references/` 文件。
+
+重新运行 `/skill-test static [name]` 并记录新的静态分数 —— 以该次运行测得为准，
+绝不根据编辑内容声称。
+若已分配类别，也重新运行 `/skill-test category [name]` 并记录新的类别分数。
+
+显示对比：
 ```
 Static:   Before [N] failures, [M] warnings  →  After [N'] failures, [M'] warnings
 Category: Before [N] failures, [M] warnings  →  After [N'] failures, [M'] warnings  (if applicable)
 Combined: [before] → [after] (improved / no change / worse)
 ```
 
-`[before]` and `[after]` are the Phase 6 combined counts — failures plus
-warnings, both dimensions — e.g. `Combined: 3 → 0 (improved)`.
+`[before]` 和 `[after]` 是阶段 6 的合并计数 —— 失败加警告，两个维度 —— 例如
+`Combined: 3 → 0 (improved)`。
 
 ---
 
-## Phase 6: Verdict
+## 阶段 6：判定
 
-Count the combined failure total: static FAILs + category FAILs + static WARNs + category WARNs.
-**A re-test that comes back NOT ASSESSED** (for example, the edit broke the
-frontmatter so the file no longer parses) is never an improvement, whatever its
-counts: take the "did not improve" branch below.
+计算合并失败总数：静态 FAIL + 类别 FAIL + 静态 WARN + 类别 WARN。
+**重新测试返回 NOT ASSESSED**（例如，编辑破坏了 frontmatter 导致文件无法解析）
+绝不是改进，无论其计数如何：走下方"未改进"分支。
 
-**If combined score improved (combined failure count is lower than baseline):**
-Report: "Score improved. Changes kept."
-Show a summary of what was fixed in each dimension.
+**若合并分数改善（合并失败计数低于基线）：**
+报告："Score improved. Changes kept."
+展示每个维度修复内容的摘要。
 
-**If combined score is the same or worse:**
-Report: "Combined score did not improve."
-Show what changed and why it may not have helped.
-Ask: "May I restore `.claude/skills/[name]/SKILL.md` to the content it had before this run?"
-— naming every file Phase 5 wrote.
-If yes: write the content recorded in Phase 5 back to each file with Write; if no, leave the files as written. Never
-`git checkout` it — that returns the last *committed* version and discards any edits
-made before this run that were not yet committed.
+**若合并分数相同或更差：**
+报告："Combined score did not improve."
+展示改动了什么以及为何可能没有帮助。
+询问："May I restore `.claude/skills/[name]/SKILL.md` to the content it had before this run?"
+—— 并列出阶段 5 写入的每个文件。
+若同意：用 Write 将阶段 5 记录的内容写回每个文件；若不同意，保持文件为写入后的状态。绝不
+`git checkout` 它 —— 那会返回最后一次*已提交*的版本，并丢弃本次运行之前尚未提交的任何编辑。
 
 ---
 
-## Phase 7: Next Steps
+## 阶段 7：下一步
 
-- Run `/skill-test static all` to find the next skill with failures.
-- Run `/skill-improve [next-name]` to continue the loop on another skill.
-- Run `/skill-test audit` to see overall coverage progress.
+- 运行 `/skill-test static all` 找出下一个有失败的 skill。
+- 运行 `/skill-improve [next-name]` 在另一个 skill 上继续循环。
+- 运行 `/skill-test audit` 查看整体覆盖进度。

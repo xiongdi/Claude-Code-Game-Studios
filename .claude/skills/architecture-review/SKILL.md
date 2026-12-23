@@ -9,106 +9,80 @@ model: opus
 
 !`bash "${CLAUDE_SKILL_DIR}/../../hooks/yaml-helper.sh" resolve_config --keys automation,workflow`
 
-# Architecture Review
+# 架构评审
 
-The architecture review validates that the complete body of architectural decisions
-covers all game design requirements, is internally consistent, and correctly targets
-the project's pinned engine version. It is the quality gate between Technical Setup
-and Pre-Production.
+架构评审用于验证完整的架构决策集合是否覆盖了所有游戏设计需求、内部是否一致，以及是否正确针对项目锁定的引擎版本。它是技术设置与预制作阶段之间的质量关卡。
 
-**This skill spawns no agents.** Phase 5's engine specialist look runs here,
-from `references/lens-engine.md`.
+**此技能不启动任何代理。** 第 5 阶段的引擎专家视角在此处运行，来自 `references/lens-engine.md`。
 
-**Argument modes:**
-- **No argument / `full`**: Full review — all phases
-- **`coverage`**: Traceability only — which GDD requirements have no ADR
-- **`consistency`**: Cross-ADR conflict detection only
-- **`engine`**: Engine compatibility audit only
-- **`single-gdd [path]`**: Review architecture coverage for one specific GDD
-- **`rtm`**: Requirements Traceability Matrix — extends the standard matrix
-  to include story file paths and test file paths; outputs
-  `docs/architecture/requirements-traceability.md` with the full
-  GDD requirement → ADR → Story → Test chain. Use in Production phase when
-  stories and tests exist.
+**参数模式：**
+- **无参数 / `full`**：完整评审——所有阶段
+- **`coverage`**：仅可追溯性——哪些 GDD 需求没有对应的 ADR
+- **`consistency`**：仅跨 ADR 冲突检测
+- **`engine`**：仅引擎兼容性审计
+- **`single-gdd [path]`**：评审单个特定 GDD 的架构覆盖情况
+- **`rtm`**：需求可追溯性矩阵——扩展标准矩阵以包含故事文件路径和测试文件路径；输出 `docs/architecture/requirements-traceability.md`，包含完整的 GDD 需求 → ADR → 故事 → 测试链路。在制作阶段当故事和测试已存在时使用。
 
 ---
 
-Every `AskUserQuestion` call follows `.claude/docs/automation-modes.md`
-(collaborative asks always · guided major-only · autonomous logs and proceeds;
-`automation_always_ask` categories always prompt).
+每次 `AskUserQuestion` 调用都遵循 `.claude/docs/automation-modes.md`（协作模式始终询问 · 引导模式仅重大事项询问 · 自主模式记录并继续；`automation_always_ask` 类别始终提示）。
 
-**`workflow`** (see `.claude/docs/workflow-modes.md`):
-- `full` — full traceability matrix across all GDDs and all ADRs.
-- `standard` — reduced scope: architecture doc + critical ADRs only.
-- `minimal` — not applicable (no architecture doc required).
+**`workflow`**（参见 `.claude/docs/workflow-modes.md`）：
+- `full` — 覆盖所有 GDD 和所有 ADR 的完整可追溯性矩阵。
+- `standard` — 缩减范围：仅架构文档 + 关键 ADR。
+- `minimal` — 不适用（不需要架构文档）。
 
-## Phase 1: Load Everything
+## 第 1 阶段：加载所有内容
 
-**Read `references/1-load.md` now and follow it** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
+**现在阅读 `references/1-load.md` 并遵循它**——本阶段的步骤在该文件中，不在此处。如果对话在本阶段期间被压缩或恢复，请重新阅读。
 
-## Phase 2: Extract Technical Requirements from Every GDD
+## 第 2 阶段：从每个 GDD 中提取技术需求
 
-**Read `references/2-extract-requirements.md` now and follow it** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
+**现在阅读 `references/2-extract-requirements.md` 并遵循它**——本阶段的步骤在该文件中，不在此处。如果对话在本阶段期间被压缩或恢复，请重新阅读。
 
-## Phase 3: Build the Traceability Matrix
+## 第 3 阶段：构建可追溯性矩阵
 
-**Read `references/3-traceability.md` now and follow it** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
+**现在阅读 `references/3-traceability.md` 并遵循它**——本阶段的步骤在该文件中，不在此处。如果对话在本阶段期间被压缩或恢复，请重新阅读。
 
-## Phase 4: Cross-ADR Conflict Detection
+## 第 4 阶段：跨 ADR 冲突检测
 
-**Read `references/4-conflicts.md` now and follow it** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
+**现在阅读 `references/4-conflicts.md` 并遵循它**——本阶段的步骤在该文件中，不在此处。如果对话在本阶段期间被压缩或恢复，请重新阅读。
 
-## Phase 5: Engine Compatibility Cross-Check
+## 第 5 阶段：引擎兼容性交叉检查
 
-**Read `references/5-engine.md` now and follow it** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
+**现在阅读 `references/5-engine.md` 并遵循它**——本阶段的步骤在该文件中，不在此处。如果对话在本阶段期间被压缩或恢复，请重新阅读。
 
-## Phase 6: Architecture Document Coverage
+## 第 6 阶段：架构文档覆盖情况
 
-**Read `references/6-document-coverage.md` now and follow it** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
+**现在阅读 `references/6-document-coverage.md` 并遵循它**——本阶段的步骤在该文件中，不在此处。如果对话在本阶段期间被压缩或恢复，请重新阅读。
 
-## Phase 7: Output the Review Report
+## 第 7 阶段：输出评审报告
 
-**Read `references/7-report.md` now and follow it** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
+**现在阅读 `references/7-report.md` 并遵循它**——本阶段的步骤在该文件中，不在此处。如果对话在本阶段期间被压缩或恢复，请重新阅读。
 
-## Phase 8: Write and Update Traceability Index
+## 第 8 阶段：写入并更新可追溯性索引
 
-**Read `references/8-write.md` now and follow it** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
+**现在阅读 `references/8-write.md` 并遵循它**——本阶段的步骤在该文件中，不在此处。如果对话在本阶段期间被压缩或恢复，请重新阅读。
 
-## Phase 9: Handoff
+## 第 9 阶段：交接
 
-**Read `references/9-handoff.md` now and follow it** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
+**现在阅读 `references/9-handoff.md` 并遵循它**——本阶段的步骤在该文件中，不在此处。如果对话在本阶段期间被压缩或恢复，请重新阅读。
 
-## Error Recovery Protocol
+## 错误恢复协议
 
-**First, verify the artifact.** When a phase names a file it writes, check the
-path exists before treating the phase as done — **a named artifact that is not
-on disk is a failed phase, however fluent the response reads.**
+**首先，验证产物。** 当某个阶段指定了它要写入的文件时，在将该阶段视为完成之前检查该路径是否存在——**一个指定的产物如果不在磁盘上，就是失败的阶段，无论回复读起来多么流畅。**
 
-If a phase is blocked or cannot finish: **surface it immediately, don't proceed
-past a dependency it blocks, and always produce a partial report** (retry scope
-here = fewer GDDs / single-system). Full procedure:
-`.claude/docs/error-recovery-protocol.md`.
+如果某个阶段被阻塞或无法完成：**立即将其暴露出来，不要越过它所阻塞的依赖继续推进，并且始终生成部分报告**（此处的重试范围 = 更少的 GDD / 单个系统）。完整流程：`.claude/docs/error-recovery-protocol.md`。
 
 ---
 
-## Collaborative Protocol
+## 协作协议
 
-**Applies in `collaborative` mode (the default).** For `guided` and
-`autonomous` modes, see `.claude/docs/automation-modes.md` — the rules below
-describe what collaborative mode requires, not universal behavior.
+**适用于 `collaborative` 模式（默认）。** 对于 `guided` 和 `autonomous` 模式，参见 `.claude/docs/automation-modes.md`——以下规则描述的是协作模式的要求，而非通用行为。
 
-1. **Read silently** — do not narrate every file read
-2. **Show the matrix** — present the full traceability matrix before any write
-   approval; let the user see the state
-3. **Don't guess** — if a requirement is ambiguous, ask: "Is [X] a technical
-   requirement or a design preference?"
-4. **Draft before approval** — always show the content that will be written (the
-   report, the updated ADR section, the systems-index row) inline in the conversation
-   before requesting approval. Never ask to write something the user has not yet seen.
-5. **Use `AskUserQuestion` for write approvals** — plain text "May I?" is not
-   sufficient. Use the structured tool with labeled options [A]/[B]/[C] so the
-   user can choose between "write now", "show full draft first", and "not yet".
-   Multi-file changesets must list every file and what changes, then ask once
-   with grouped options — not a separate plain-text question per file.
-6. **Non-blocking** — the verdict is advisory; the user decides whether to continue
-   despite CONCERNS or even FAIL findings
+1. **静默阅读**——不要叙述每一次文件读取
+2. **展示矩阵**——在任何写入批准之前展示完整的可追溯性矩阵；让用户看到当前状态
+3. **不要猜测**——如果某个需求存在歧义，询问："[X] 是技术需求还是设计偏好？"
+4. **先草稿后批准**——在请求批准之前，始终在对话中内联展示将要写入的内容（报告、更新后的 ADR 章节、systems-index 行）。绝不要请求写入用户尚未看到的内容。
+5. **使用 `AskUserQuestion` 进行写入批准**——纯文本的"可以吗？"是不够的。使用带有标记选项 [A]/[B]/[C] 的结构化工具，以便用户可以在"立即写入"、"先展示完整草稿"和"暂不"之间选择。多文件变更集必须列出每个文件及其变更内容，然后用分组选项询问一次——而不是对每个文件分别提出纯文本问题。
+6. **非阻塞**——结论是建议性的；即使用户面对 CONCERNS 甚至 FAIL 发现，也由用户决定是否继续

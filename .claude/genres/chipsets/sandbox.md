@@ -1,71 +1,47 @@
-# Chipset: sandbox
+# 芯片组：沙盒
 
-There is no tested way to build deep simulation yet: a one-shot sandbox is one small space with a
-few materials and tools whose rules are few and readable, never a whole simulated world.
+目前还没有经过测试的方法来构建深度模拟：一次性沙盒是一个小空间，里面只有少量材料和工具，规则很少且易于理解，绝不是一整个模拟世界。
 
-**Camera:** `first`, building and breaking up close; `orbit` around a small build site;
-`follow2d` for a side view of falling sand and powders.
+**相机：** `first`，近距离建造和破坏；`orbit`，围绕一个小型建造场地；`follow2d`，用于从侧面观察落沙和粉末。
 
-## Card defaults
+## 卡片默认值
 
-- **few-materials**: A small set of materials, each with one plain property (wood burns, stone is
-  heavy, glass shatters), that act the same everywhere. Why: the player invents uses from rules they
-  can predict. Break it when: a building toy where materials differ only in look.
-- **try-list**: The game opens straight into the space with every tool ready and a short list of
-  things to try, ticked off as they happen and never required. Why: no goal, but never a blank page.
-  Break it when: the person wants set challenges, a bridge that must hold.
-- **undo-and-reset**: One key undoes the last thing placed or broken, and one puts the whole space
-  back. Why: experiments are free, so the wild idea gets tried. Break it when: the mess is meant to
-  stay, a town that remembers the trouble you caused.
+- **few-materials**：一小组材料，每种材料只有一个简单的属性（木头会燃烧，石头很重，玻璃会碎裂），且在任何地方表现都相同。原因：玩家可以根据他们能够预测的规则来发明用途。何时打破：一个建造玩具，其中材料只在外观上有所不同。
+- **try-list**：游戏直接进入空间，所有工具都已就绪，并附有一份简短的可尝试事项清单，事项发生时会被勾选，但从不强制要求。原因：没有目标，但绝不会是一片空白。何时打破：玩家想要设定好的挑战，比如一座必须承重的桥。
+- **undo-and-reset**：一个按键撤销最后放置或破坏的东西，另一个按键将整个空间恢复原状。原因：实验是免费的，所以大胆的想法会被尝试。何时打破：混乱本就应该保留下来，比如一座会记住你造成的麻烦的城镇。
 
-## Feel
+## 手感
 
-- **chain-reactions**: What you set going keeps going: fire spreads along wood, a pushed stack
-  topples into the next, a spark sets off a barrel. Why: watching your setup play out is the reward.
-  Break it when: a calm building toy where nothing moves once placed.
-- **breaks-with-weight**: Broken things split into pieces thrown along the hit, each material with
-  its own crack and thud, and the debris stays a while. Why: destruction reads as physical, and the
-  space remembers what you did. Break it when: nothing breaks, a building toy.
-- **snap-build**: Placed pieces snap to a grid with a ghost preview and join their neighbours
-  neatly. Why: anyone can build something that looks right. Break it when: loose props are the toy,
-  a pile of objects to fling and stack.
-- **build-then-use**: One key switches from building to using what you built, at once: the cart
-  rolls, the tower is climbed, the trap goes off. Why: a creation matters when it does something.
-  Break it when: the build is the art, a model to look at.
+- **chain-reactions**：你引发的事情会持续下去：火沿着木头蔓延，被推倒的一摞东西倒向下一摞，火花引爆一个桶。原因：看着你的布置运转起来就是回报。何时打破：一个平静的建造玩具，放置后什么都不动。
+- **breaks-with-weight**：破碎的东西会分裂成碎片，沿着撞击方向飞出，每种材料都有自己独特的碎裂声和闷响，碎片会停留一段时间。原因：破坏读起来具有物理感，空间会记住你做过的事。何时打破：什么都不破碎，一个建造玩具。
+- **snap-build**：放置的部件会吸附到网格上，带有幽灵预览，并与相邻部件整齐连接。原因：任何人都能建造出看起来正确的东西。何时打破：散落的道具才是玩具，一堆可以投掷和堆叠的物体。
+- **build-then-use**：一个按键立即从建造切换到使用你建造的东西：推车滚动，塔被攀爬，陷阱触发。原因：创造物在能发挥作用时才重要。何时打破：建造本身就是艺术，一个供观赏的模型。
 
-## Feel variants
+## 手感变体
 
-- **builder**: Calm builder: snapping blocks, placed pieces that stay put, a tidy grid.
-- **toybox**: Physics toybox: loose props with weight that roll, stack, tip and fall.
-- **wrecker**: Wrecker: everything breaks into pieces, fire spreads, and the mess is the fun.
+- **builder**：平静的建造者：吸附方块，放置的部件保持不动，整齐的网格。
+- **toybox**：物理玩具箱：散落的道具带有重量，可以滚动、堆叠、倾倒和掉落。
+- **wrecker**：破坏者：一切都会碎成碎片，火会蔓延，混乱就是乐趣所在。
 
-## Choices that shape the pitch
+## 塑造提案的选择
 
-- **The toy:** blocks to build with (default) · props to fling and stack · a built place to tear
-  down · a town that reacts to trouble, a crime sandbox (There is no tested way to build most of it
-  yet).
-- **Goals:** none, a list of things to try (default) · set challenges, a bridge that must hold a
-  cart · a need to survive, which makes it the survival-crafting chipset.
-- **The space:** one small hand-made yard (default) · a generated patch of land.
-- **What the player sees:** first person, `first` (default) · around a build site, `orbit` · a side
-  view of falling sand, `follow2d`.
-- **Feeling:** the player feels creative ownership by building something and then using it, because
-  the pieces snap together easily and the thing works.
+- **玩具：** 用来建造的方块（默认）· 用来投掷和堆叠的道具 · 一个可以拆毁的已建成场所 · 一座会对麻烦做出反应的城镇，一个犯罪沙盒（目前还没有经过测试的方法来构建其中大部分内容）。
+- **目标：** 没有目标，一份可尝试事项清单（默认）· 设定好的挑战，一座必须承载推车的桥 · 生存需求，这会使其成为生存制作芯片组。
+- **空间：** 一个手工制作的小院子（默认）· 一块生成的土地。
+- **玩家看到的内容：** 第一人称，`first`（默认）· 围绕建造场地，`orbit` · 落沙的侧视图，`follow2d`。
+- **感受：** 玩家通过建造某物然后使用它来感受到创造性的归属感，因为部件很容易吸附在一起，而且东西能正常运转。
 
-## Later, never in a one-shot
+## 以后再做，绝不在一次性版本中
 
-- A world that keeps running out of sight → not tested yet: ask for it after play and the AI will try it untested
-- People and police who react to trouble → not tested yet: ask for it after play and the AI will try it untested
-- Vehicles you build and drive → not tested yet: ask for it after play and the AI will try it untested
-- Ragdoll bodies that stumble and fall → not tested yet: ask for it after play and the AI will try it untested
-- Buildings that collapse when their supports go → not tested yet: ask for it after play and the AI will try it untested
-- Wires, switches and logic → add it as a feature
-- Saving creations and loading them again → change it after play
-- Building together with friends → needs a server: not built yet
+- 一个在视野之外持续运转的世界 → 尚未测试：在游玩后提出要求，AI 会尝试未经测试的实现
+- 会对麻烦做出反应的人和警察 → 尚未测试：在游玩后提出要求，AI 会尝试未经测试的实现
+- 你建造并驾驶的载具 → 尚未测试：在游玩后提出要求，AI 会尝试未经测试的实现
+- 会踉跄和摔倒的布娃娃身体 → 尚未测试：在游玩后提出要求，AI 会尝试未经测试的实现
+- 支撑消失时会坍塌的建筑 → 尚未测试：在游玩后提出要求，AI 会尝试未经测试的实现
+- 电线、开关和逻辑 → 将其作为一项功能添加
+- 保存创造物并再次加载 → 在游玩后更改
+- 与朋友一起建造 → 需要服务器：尚未构建
 
-## In a mashup
+## 在混搭中
 
-The sandbox leads materials and what the tools do to them. Survival-crafting leads needs and
-threats, and the materials become recipes. A puzzle half leads goals, and checks that each challenge
-can be solved. Racing leads handling when you drive what you built. A management half leads money
-when building costs.
+沙盒主导材料和工具对材料的作用。生存制作主导需求和威胁，材料变成配方。解谜部分主导目标，并检查每个挑战是否可解。竞速主导驾驶你建造的东西时的操控。管理部分主导建造产生成本时的金钱。

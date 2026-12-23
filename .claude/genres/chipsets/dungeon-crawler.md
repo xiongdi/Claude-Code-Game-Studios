@@ -1,62 +1,43 @@
-# Chipset: dungeon-crawler
+# 芯片组：地牢爬行
 
-**Camera:** `first`, one square per step and a quarter turn per turn; `topdown` for a crawl seen
-from above.
-**Research:** needs primary research: our research has two dungeon-crawler entries, on generated
-floors and rest that brings monsters back. It has no entry for grid steps, the party or fights in
-the crawl view.
+**镜头：** `first`，每走一步移动一格，每转一次转四分之一圈；`topdown` 用于从上方俯视的爬行。
+**研究：** 需要一手研究：我们的研究中有两条地牢爬行条目，分别关于生成楼层和让怪物复活的休息。它没有关于网格步进、队伍或爬行视图中的战斗的条目。
 
-## Card defaults
+## 卡片默认值
 
-- **auto-map**: A small map draws itself square by square as you walk, with an arrow for the way you
-  face. Why: the player always knows where they have been, so the blank squares pull them on. Break
-  it when: mapping by hand is the challenge, an old-school crawl with no map.
-- **stairs-down**: Each floor has stairs down to a harder one, and the floor you are on is on
-  screen. Why: going deeper is a choice, and the depth is the score. Break it when: the dungeon is
-  one hand-made floor and the way out is the goal.
-- **camp-rest**: Resting in a safe room heals the party and saves the game, but ordinary monsters
-  come back. Why: a safe room is a goal to reach, and rest has a price. Break it when: the crawl is
-  one short dive with no way to rest.
+- **auto-map**：一张小地图随着你行走逐格自行绘制，并用箭头标出你面朝的方向。原因：玩家始终知道自己去过哪里，因此空白方格会吸引他们继续前进。何时打破：手工绘制地图本身就是挑战，或是一款没有地图的老派爬行。
+- **stairs-down**：每层都有通往更困难一层的下行楼梯，且你所在的楼层显示在屏幕上。原因：向下深入是一种选择，而深度就是分数。何时打破：地牢是单个手工制作的楼层，且出口就是目标。
+- **camp-rest**：在安全房间休息可以治疗队伍并保存游戏，但普通怪物会回来。原因：安全房间是一个要抵达的目标，而休息是有代价的。何时打破：爬行只是一次短暂的潜入，没有休息的方式。
 
-## Feel
+## 感觉
 
-- **dark-ahead**: The corridor fades to dark a few squares ahead, and monsters are heard before they
-  are seen, from the side they are on. Why: each step into the dark is a small dare. Break it when:
-  the dungeon is bright and friendly, a cozy crawl for young players.
+- **dark-ahead**：走廊在几格之外渐入黑暗，怪物在被看见之前先被听见，且声音来自它们所在的一侧。原因：每一步踏入黑暗都是一次小小的冒险。何时打破：地牢明亮而友好，是一款面向年轻玩家的温馨爬行。
 
-## Feel variants
+## 感觉变体
 
-- **brisk**: Brisk: quick steps, quick fights, small floors and the stairs never far.
-- **tactical**: Tactical: fewer, harder fights where the front and back rows matter and the
-  monster's next move is shown.
-- **dread**: Tense and dark: a torch that burns down, scarce healing, sounds behind every wall.
+- **brisk**：轻快：快速的步进、快速的战斗、小型的楼层，楼梯从不遥远。
+- **tactical**：战术：更少但更艰难的战斗，前排和后排很重要，且怪物的下一步行动会显示出来。
+- **dread**：紧张而黑暗：一支逐渐燃尽的火把、稀缺的治疗、每堵墙后都有声响。
 
-## Choices that shape the pitch
+## 塑造提案的选择
 
-- **Fights:** turn by turn, the monster's next move shown (default) · real time on the grid,
-  stepping aside from a blow as it lands.
-- **Dungeon:** generated floors (default) · one hand-made floor of keys, levers and locked doors · a
-  single tower to climb.
-- **Party:** a ready-made party (default) · pick each hero's class at the start · one hero alone.
-- **What the player sees:** through the party's eyes, `first` (default) · from above,
-  `topdown`.
-- **Feeling:** the player feels dread and discovery by stepping into a dark square where they heard
-  something, because the map shows what is known and the dark hides the rest.
+- **战斗：** 回合制，显示怪物的下一步行动（默认）· 在网格上实时进行，在攻击落下时侧身闪避。
+- **地牢：** 生成楼层（默认）· 一个由钥匙、拉杆和锁门组成的手工制作楼层 · 一座要攀登的塔。
+- **队伍：** 一支现成的队伍（默认）· 在开始时为每位英雄选择职业 · 一名孤身英雄。
+- **玩家所见：** 透过队伍的眼睛，`first`（默认）· 从上方俯视，`topdown`。
+- **感受：** 玩家通过踏入一个听到过动静的黑暗方格来感受恐惧与发现，因为地图显示已知的部分，而黑暗隐藏其余。
 
-## Later, never in a one-shot
+## 以后再做，绝不在一次性项目中做
 
-- Classes and a party built from them → add it as a feature
-- Orders the party follows on its own → add it as a feature
-- Gear that teaches skills → add it as a feature
-- Traps, pressure plates and lever puzzles → change it after play
-- Hidden walls and secret rooms → change it after play
-- Food and torches that run out → change it after play
-- A town with shops between dives → add it as a feature
-- Many hand-made floors with a story → grow it
+- 职业以及由职业组建的队伍 → 作为功能添加
+- 队伍自行遵循的命令 → 作为功能添加
+- 传授技能的装备 → 作为功能添加
+- 陷阱、压力板和拉杆谜题 → 在试玩后修改
+- 隐藏墙壁和秘密房间 → 在试玩后修改
+- 会耗尽的食物和火把 → 在试玩后修改
+- 两次潜入之间带有商店的城镇 → 作为功能添加
+- 带有故事的许多手工制作楼层 → 逐步扩展
 
-## In a mashup
+## 在混搭中
 
-The crawler leads grid movement, the party and the map. A roguelike half leads generated floors and
-what a death costs. A card battler half leads fights as cards the party plays, and the grid stays. A
-horror half leads dread and sound. A puzzle half leads lever and pressure-plate rooms with one
-answer each.
+爬行部分主导网格移动、队伍和地图。类 Rogue 部分主导生成楼层以及死亡所付出的代价。卡牌战斗部分主导以队伍打出的卡牌形式进行的战斗，而网格保持不变。恐怖部分主导恐惧与声音。解谜部分主导每个只有一个答案的拉杆和压力板房间。

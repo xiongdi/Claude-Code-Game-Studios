@@ -1,68 +1,44 @@
-# Chipset: physics-puzzle
+# 芯片组：物理谜题
 
-There is no tested way to build real vehicle physics yet: a one-shot uses simple bodies of its own, and
-since no solver can search physics, each level is proved by a recorded clear.
+目前还没有经过测试的方法来构建真实的车辆物理：一次性实现使用它自己的简单刚体，而且由于没有求解器能搜索物理，每个关卡都通过一段录制的通关来证明。
 
-**Camera:** `static`; `follow2d` to follow a long shot, `orbit` for golf in 3D.
+**相机：** `static`；`follow2d` 用于跟随长距离射击，`orbit` 用于 3D 高尔夫。
 
-## Card defaults
+## 卡片默认值
 
-- **same-shot-same-result**: The physics runs on a fixed step, never tied to the frame rate, so the
-  same shot always does the same thing, and each level keeps a recorded clear. Why: a puzzle the
-  player can solve twice, where luck never decides. Break it when: chaos is the fun, a sandbox of
-  things to topple. [box2d-1], [matter-1], [fiedler-1]
-- **settle-then-judge**: A shot is judged only once everything has come to rest, so a tower still
-  wobbling can still fall, and a retry puts the level back at once. Why: the result is what the
-  physics did, and a miss costs seconds, not a menu. Break it when: a clock judges the level, a race
-  against time. [box2d-1], [limbo-5]
-- **rated-clear**: Any clear wins the level, and a better one, fewer shots or more knocked down,
-  earns a higher rating shown on the level select. Why: everyone moves on, and a player who wants
-  more has a reason to replay. Break it when: a calm puzzle where any answer is enough.
-  [angry-birds-1]
+- **same-shot-same-result**：物理以固定步长运行，从不与帧率绑定，因此同一发射击总是产生相同的结果，每个关卡都保留一段录制的通关。原因：一个玩家可以解两次的谜题，运气从不决定结果。何时打破：混乱本身就是乐趣，一个可以推倒各种东西的沙盒。[box2d-1], [matter-1], [fiedler-1]
+- **settle-then-judge**：只有等一切都静止下来后才判定一发射击，因此仍在摇晃的塔仍可能倒下，重试会立刻把关卡恢复原状。原因：结果就是物理所产生的结果，一次失误只花几秒钟，而不是一个菜单。何时打破：由时钟来判定关卡，一场与时间的赛跑。[box2d-1], [limbo-5]
+- **rated-clear**：任何通关都能赢得关卡，而更好的通关——更少的射击次数或推倒更多——会获得更高的评级，显示在关卡选择界面上。原因：每个人都能继续前进，而想要更多的玩家有理由重玩。何时打破：一个平静的谜题，任何答案都足够。[angry-birds-1]
 
-## Feel
+## 手感
 
-- **aim-preview**: Dragging back aims and sets power, with a dotted line showing the first part of
-  the flight. Why: the player aims by eye and learns the arc, but the landing stays theirs to judge.
-  Break it when: reading the arc is the challenge, golf with only a power bar.
-- **launch-and-follow**: The launch stretches and snaps with a whoosh, and the view follows the
-  shot, then pans back to the level. Why: the player watches their own shot play out. Break it when:
-  the level fits one screen and the shot never leaves it.
-- **material-crash**: Wood, glass, stone and rubber each sound and break their own way, and a tower
-  falls in a way you can read from what held it up. Why: the player learns which piece to hit by
-  watching it fall. Break it when: there is one kind of material, a clean abstract puzzle.
+- **aim-preview**：向后拖动来瞄准并设定力度，一条虚线显示飞行的前一段。原因：玩家凭眼睛瞄准并学习弧线，但落点仍由他们自己判断。何时打破：读懂弧线本身就是挑战，只有力度条的高尔夫。
+- **launch-and-follow**：发射时会拉伸并伴随一声呼啸弹回，视角跟随射击，然后平移回关卡。原因：玩家观看自己的射击展开。何时打破：关卡能装进一个屏幕，射击从不离开它。
+- **material-crash**：木头、玻璃、石头和橡胶各有自己的声音和破碎方式，一座塔倒下的方式可以从支撑它的东西中读出来。原因：玩家通过观察倒塌来学习该打哪一块。何时打破：只有一种材料，一个干净的抽象谜题。
 
-## Feel variants
+## 手感变体
 
-- **wrecking**: Big and destructive: towers that crash down, chain reactions, a score for the wreck.
-- **clever**: Clever and calm: one exact answer found by a trick, a rope cut at the right moment.
-- **golf**: Golf: a ball, a course of holes, strokes against par, slopes and walls to bank off.
+- **wrecking**：大而具破坏性：轰然倒塌的塔、连锁反应、为破坏而计分。
+- **clever**：巧妙而平静：通过一个技巧找到唯一精确的答案，在正确的时刻剪断一根绳子。
+- **golf**：高尔夫：一个球、一条由球洞组成的球道、相对标准杆的杆数、可以借力反弹的斜坡和墙壁。
 
-## Choices that shape the pitch
+## 塑造提案的选择
 
-- **What you do:** launch at a tower to knock it down (default) · cut, drop and swing things so they
-  land in a goal · hit a ball into a hole in few strokes, golf or mini-golf · build a bridge from
-  pieces that hold each other up.
-- **Stakes:** a few shots per level, stars for fewer (default) · unlimited tries, a score for
-  the best · par per hole over a round of holes.
-- **What the player sees:** the whole level on one screen, `static` (default) · a view that
-  follows the shot, `follow2d` · 3D behind the ball, `orbit`.
-- **Feeling:** the player feels clever satisfaction by watching a tower fall exactly as planned,
-  because the shot was aimed by eye and the physics did what they predicted.
+- **你做什么：** 发射击中一座塔将其推倒（默认）· 切割、掉落和摆动东西使它们落入目标 · 用尽量少的杆数把球打进洞，高尔夫或迷你高尔夫 · 用彼此支撑的部件搭建一座桥。
+- **赌注：** 每关几次射击，更少则得星（默认）· 无限次尝试，为最佳成绩计分 · 一轮球洞中每洞的标准杆。
+- **玩家看到什么：** 整个关卡在一个屏幕上，`static`（默认）· 跟随射击的视角，`follow2d` · 球后方的 3D 视角，`orbit`。
+- **感受：** 玩家通过观看一座塔完全按计划倒下而感到巧妙的满足，因为射击是凭眼睛瞄准的，而物理做了他们所预测的事。
 
-## Later, never in a one-shot
+## 以后再做，绝不在一次性实现中
 
-- Real rope, vehicle and soft-body physics → not tested yet: ask for it after play and the AI will try it untested
-- A level editor with a required clear before sharing → not tested yet: ask for it after play and the AI will try it untested
-- Worlds of hand-made levels → grow it
-- Shots with special powers, split or explode → change it after play
-- Wind and moving targets → change it after play
-- Best scores shared online → needs a server: not built yet
-- Full 3D golf with clubs, lie and wind → add it as a feature
+- 真实的绳索、车辆和软体物理 → 尚未测试：在游玩后提出要求，AI 会尝试未经测试的实现
+- 一个在分享前需要通关的关卡编辑器 → 尚未测试：在游玩后提出要求，AI 会尝试未经测试的实现
+- 手工制作关卡的世界 → 逐步扩展
+- 具有特殊能力、分裂或爆炸的射击 → 在游玩后更改
+- 风和移动目标 → 在游玩后更改
+- 在线分享最佳成绩 → 需要服务器：尚未构建
+- 带球杆、球位和风的完整 3D 高尔夫 → 作为一项功能添加
 
-## In a mashup
+## 在混搭中
 
-The physics puzzle leads the shot, the physics and how a level is judged. Puzzle leads the level's
-one idea and its teaching, and a recorded clear proves each level. A platformer half leads movement,
-and the physics serves the level. A sandbox leads free building, and the goal becomes optional. A
-sports half leads the ball and the score, mini-golf or a trick-shot contest.
+物理谜题主导射击、物理以及关卡的判定方式。谜题主导关卡的核心创意及其教学，一段录制的通关证明每个关卡。平台跳跃的一半主导移动，物理为关卡服务。沙盒主导自由建造，目标变为可选。体育的一半主导球和得分，迷你高尔夫或花式击球比赛。

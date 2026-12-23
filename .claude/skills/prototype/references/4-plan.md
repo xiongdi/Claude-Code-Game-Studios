@@ -1,28 +1,22 @@
-# /prototype — Phase 4: Plan the Prototype
+# /prototype — 阶段 4：规划原型
 
-> Part of `/prototype`. `SKILL.md` names when to read this file; the settings it
-> resolved and the rules under its later headings still apply here.
+> 属于 `/prototype` 的一部分。`SKILL.md` 说明了何时阅读本文件；它所解析的设置以及其后续标题下的规则在此仍然适用。
 
-## Phase 4: Plan the Prototype
+## 阶段 4：规划原型
 
-Define in 3–5 bullet points the minimum viable prototype:
+用 3–5 个要点定义最小可行原型：
 
-- What is the falsifiable hypothesis?
-- What is the riskiest assumption — and how does this prototype test it first?
-- What is the absolute minimum needed to answer the question?
-- What is explicitly cut? (menus, save systems, error handling, polish, architecture — all of it)
+- 可证伪的假设是什么？
+- 风险最高的假设是什么——这个原型如何首先测试它？
+- 回答该问题所需的绝对最低限度是什么？
+- 明确砍掉了什么？（菜单、存档系统、错误处理、打磨、架构——全部砍掉）
 
-**Scope constraint:** A concept prototype tests ONE mechanic — not the whole game.
-If scope covers more than one mechanic, cut it down. When in doubt, cut more.
+**范围约束：** 概念原型只测试一个机制——而不是整个游戏。
+如果范围涵盖不止一个机制，就削减它。拿不准时，就多砍一些。
 
-Present this plan to the user before building. Get confirmation before proceeding.
-Name the checkpoint file in that confirmation: "May I record this plan in
-`production/session-state/active.md`?"
+在构建之前，将此计划呈现给用户。在继续之前获得确认。
+在该确认中指明检查点文件：“我可以将此计划记录到 `production/session-state/active.md` 中吗？”
 
-Once confirmed, write a session checkpoint to `production/session-state/active.md`
-(create `production/session-state/` if it does not exist). Include: concept name,
-hypothesis, path chosen, scope bullet points, and current phase ("Phase 5 —
-Implement"). This lets the next session resume without starting over if the session
-ends mid-build — especially important for multi-day Engine path work.
+一旦确认，向 `production/session-state/active.md` 写入会话检查点（如果 `production/session-state/` 不存在则创建它）。包括：概念名称、假设、所选路径、范围要点，以及当前阶段（“阶段 5 — 实现”）。这样，如果会话在构建中途结束，下一次会话无需从头开始即可恢复——对于多日的 Engine 路径工作尤其重要。
 
 ---

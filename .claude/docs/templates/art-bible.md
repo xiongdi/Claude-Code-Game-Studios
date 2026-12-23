@@ -1,67 +1,45 @@
-# Art Bible: [Game Title]
+# 美术圣经：[游戏标题]
 
-> **Status**: [Draft / Under Review / Approved]
-> **Owned By**: art-director
-> **Last Updated**: [Date]
-> **Art Director Sign-Off (AD-ART-BIBLE)**: [Not yet reviewed]
+> **状态**：[草稿 / 审核中 / 已批准]
+> **负责人**：art-director
+> **最后更新**：[日期]
+> **美术总监签核（AD-ART-BIBLE）**：[尚未审核]
 
-`/art-bible` writes these nine sections in this order and replaces each
-section's `[To be designed]` line as that section is approved. A section still
-holding its placeholder is incomplete; a later run fills only those.
+`/art-bible` 按此顺序编写这九个章节，并在每个章节获批时替换该章节的
+`[待设计]` 行。仍保留占位符的章节即为未完成；后续运行只会填充这些章节。
 
-## 1. Visual Identity Statement
+## 1. 视觉识别声明
 
-[To be designed] — a one-line visual rule that resolves any visual ambiguity,
-plus 2–3 supporting principles, each with a design test ("when X is ambiguous,
-choose Y") and the pillar it serves.
+[待设计] —— 一条能解决任何视觉歧义的单行视觉规则，外加 2–3 条支撑原则，每条原则都附带一个设计测试（“当 X 存在歧义时，选择 Y”）以及它所服务的支柱。
 
-## 2. Mood & Atmosphere
+## 2. 情绪与氛围
 
-[To be designed] — for each major game state (exploration, combat, victory,
-defeat, menus — whichever this game has): the emotional target, lighting
-character (time of day, colour temperature, contrast), 3–5 atmospheric
-descriptors, and energy level. Each state must look distinct from the others.
+[待设计] —— 针对每个主要游戏状态（探索、战斗、胜利、失败、菜单——以本游戏实际拥有的为准）：情绪目标、光照特征（时间、色温、对比度）、3–5 个氛围描述词，以及能量水平。每个状态在视觉上必须与其他状态明显区分。
 
-## 3. Shape Language
+## 3. 形状语言
 
-[To be designed] — character silhouette philosophy (readable at thumbnail
-size, one distinguishing trait per archetype), environment geometry, UI shape
-grammar, and hero versus supporting shapes.
+[待设计] —— 角色剪影理念（在缩略图尺寸下可辨识，每个原型有一个区分特征）、环境几何、UI 形状语法，以及主角形状与辅助形状。
 
-## 4. Color System
+## 4. 色彩系统
 
-[To be designed] — a primary palette of 5–7 colours with their meaning in this
-world, semantic colour usage, per-area colour temperature rules, the UI palette
-and where it diverges, and colourblind safety: which semantic colours need a
-shape, icon or sound backup.
+[待设计] —— 由 5–7 种颜色组成的主调色板及其在本世界中的含义、语义化色彩用法、各区域的色温规则、UI 调色板及其偏离之处，以及色盲安全性：哪些语义颜色需要形状、图标或声音作为辅助。
 
-## 5. Character Design Direction
+## 5. 角色设计方向
 
-[To be designed] — the player character's visual archetype, how players tell
-enemies, NPCs and allies apart at a glance, expression and pose style, and how
-much detail survives at game camera distance (LOD philosophy).
+[待设计] —— 玩家角色的视觉原型、玩家如何一眼区分敌人、NPC 和盟友、表情与姿态风格，以及在游戏镜头距离下能保留多少细节（LOD 理念）。
 
-## 6. Environment Design Language
+## 6. 环境设计语言
 
-[To be designed] — architectural style and its tie to the world's culture,
-texture philosophy (painted, PBR or stylised, and why), prop density rules per
-area type, and environmental storytelling guidelines.
+[待设计] —— 建筑风格及其与世界文化的关联、纹理理念（手绘、PBR 或风格化，以及原因）、各区域类型的道具密度规则，以及环境叙事指南。
 
-## 7. UI/HUD Visual Direction
+## 7. UI/HUD 视觉方向
 
-[To be designed] — diegetic versus screen-space HUD, typography (personality,
-weight, size hierarchy, minimum readable size), iconography style, UI animation
-feel, and any art-direction versus readability conflict and how it was decided.
+[待设计] —— 叙事内 HUD 与屏幕空间 HUD 的取舍、字体排印（个性、字重、字号层级、最小可读字号）、图标风格、UI 动画手感，以及任何美术方向与可读性之间的冲突及其裁决方式。
 
-## 8. Asset Standards
+## 8. 资产标准
 
-[To be designed] — file formats, naming convention, texture resolution tiers,
-LOD levels, export settings, and the engine's hard limits (poly budgets per
-asset category, texture memory, material slots). Where an art preference and a
-technical limit disagree, record both and the trade-off chosen.
+[待设计] —— 文件格式、命名规范、纹理分辨率层级、LOD 级别、导出设置，以及引擎的硬性限制（各资产类别的面数预算、纹理内存、材质槽位）。当美术偏好与技术限制不一致时，记录两者及所选择的权衡。
 
-## 9. Reference Direction
+## 9. 参考方向
 
-[To be designed] — 3–5 references (games, films, art styles or artists). For
-each: the specific element to take from it, and what to avoid so the result
-does not read as a copy.
+[待设计] —— 3–5 个参考（游戏、电影、艺术风格或艺术家）。对每个参考：要从中汲取的具体元素，以及要避免的内容，以免结果被读作抄袭。

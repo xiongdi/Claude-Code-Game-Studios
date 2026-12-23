@@ -1,57 +1,44 @@
-# /prototype — Spike Mode
+# /prototype — 尖刺模式
 
-> Part of `/prototype`. `SKILL.md` names when to read this file; the settings it
-> resolved and the rules under its later headings still apply here.
+> 属于 `/prototype` 的一部分。`SKILL.md` 说明了何时读取本文件；它所解析的设置以及其后续标题下的规则在此同样适用。
 
-**Triggered by:** `--spike` flag, "Mid-production spike" entry choice in Phase 1, or a quick
-test of one mechanic picked at the one-shot's questions (`one-shot-1-card.md` section 3).
+**触发方式：** `--spike` 标志、阶段 1 中的“制作中期尖刺”入口选项，或在一次性提问的问题中选定某个机制进行快速测试（`one-shot-1-card.md` 第 3 节）。
 
-**Purpose:** Test a specific technical or design question mid-production, without
-the overhead of a full concept prototype workflow. No GDD prerequisites. No phase
-gate implications. Hard cap: ~4 hours.
+**目的：** 在制作中期测试某个特定的技术或设计问题，而无需承担完整概念原型工作流的开销。无 GDD 前置条件。无阶段门禁影响。硬性上限：约 4 小时。
 
-**When to use:**
-- You're in Production and want to test whether a new mechanic should be added
-- You're unsure if a technical approach will work before building it properly
-- A design change is being considered and you want a quick before/after comparison
-- A GDD system is proving harder than expected and you want to prototype the hard part
-- You need to confirm target hardware can sustain the required framerate before writing gameplay code (**performance spike** — see below)
+**何时使用：**
+- 你正处于制作阶段，想测试是否应添加某个新机制
+- 在正式构建之前，你不确定某种技术方案是否可行
+- 正在考虑某项设计变更，你想快速做一次前后对比
+- 某个 GDD 系统比预期更难实现，你想对困难部分做原型验证
+- 在编写玩法代码之前，你需要确认目标硬件能否维持所需的帧率（**性能尖刺**——见下文）
 
-**Spike Mode workflow (replaces Phases 1–9):**
+**尖刺模式工作流（替代阶段 1–9）：**
 
-1. **Define the spike question** (plain text, not a widget). From the one-shot's questions,
-   their words are the spike question: ask it again only when they named no mechanic. Otherwise: "What specific question does this spike answer? Give me one sentence: 'Can we [do X] using [approach Y]?'"
+1. **定义尖刺问题**（纯文本，不用控件）。来自一次性提问的问题中，他们的话就是尖刺问题：仅当他们没有指定任何机制时才再次提问。否则：“这个尖刺要回答什么具体问题？用一句话告诉我：‘我们能否用[方案 Y]实现[做 X]？’”
 
-2. **Choose path** — with an engine named, the path question from Phase 3. With no engine set, the spike is a browser build in the one-shot's folder shape, under the spike's own folder name.
+2. **选择路径**——若已指定引擎，则使用阶段 3 中的路径问题。若未设置引擎，则尖刺为浏览器构建，采用一次性提问的文件夹结构，置于尖刺自己的文件夹名下。
 
-3. **Scope** — maximum 2-3 bullet points. One mechanic, one technical question, nothing else.
+3. **范围**——最多 2-3 个要点。一个机制、一个技术问题，别无其他。
 
-4. **Build** — first ask "May I create `prototypes/[concept-name]-spike-[date]/` and build the spike there?" Same relaxed standards and header as the concept prototype. Hard cap: 4 hours. If not demonstrable in 4 hours, the question is too large. Split it.
+4. **构建**——首先询问“我可以创建 `prototypes/[concept-name]-spike-[date]/` 并在其中构建尖刺吗？”采用与概念原型相同的宽松标准和文件头。硬性上限：4 小时。若 4 小时内无法演示，说明问题过大。将其拆分。
 
-5. **Observe and decide** — no formal playtest debrief. Ask: "Did the spike answer the question? YES or NO, and why in one sentence."
+5. **观察并决定**——不做正式的试玩复盘。询问：“尖刺是否回答了问题？是或否，并用一句话说明原因。”
 
-6. **Write a spike note** (not a full report) to `prototypes/[concept-name]-spike-[date]/SPIKE-NOTE.md` — first ask once for this step and the next, naming both files: "May I write `prototypes/[concept-name]-spike-[date]/SPIKE-NOTE.md` and clear the spike from `production/session-state/active.md`?" The note holds:
-   - Question tested
-   - Result (YES it works / NO it doesn't / PARTIAL — needs more investigation)
-   - What to do next (add to current sprint — at `workflow: minimal`, the brief's build order — / investigate further / abandon the idea)
+6. **编写尖刺笔记**（而非完整报告）至 `prototypes/[concept-name]-spike-[date]/SPIKE-NOTE.md`——先就本步骤和下一步一次性询问，并指明两个文件：“我可以写入 `prototypes/[concept-name]-spike-[date]/SPIKE-NOTE.md` 并从 `production/session-state/active.md` 中清除该尖刺吗？”笔记包含：
+   - 所测试的问题
+   - 结果（是，可行 / 否，不可行 / 部分可行——需要进一步调查）
+   - 下一步做什么（加入当前冲刺——在 `workflow: minimal` 下，即简报的构建顺序——/ 进一步调查 / 放弃该想法）
 
-7. **Update `production/session-state/active.md`** to clear the spike and return to the current sprint state (at `workflow: minimal`, the story in progress).
+7. **更新 `production/session-state/active.md`** 以清除该尖刺并恢复当前冲刺状态（在 `workflow: minimal` 下，即进行中的故事）。
 
-**No CD gate. No phase gate. No PROCEED/PIVOT/KILL.** Spike results inform decisions; they don't make them. The developer decides whether to add the mechanic/approach to the sprint backlog (at `workflow: minimal`, to the brief's build order) based on what the spike revealed.
+**无 CD 门禁。无阶段门禁。无 PROCEED/PIVOT/KILL。** 尖刺结果用于为决策提供依据，而非做出决策。开发者根据尖刺揭示的内容，决定是否将该机制/方案加入冲刺待办列表（在 `workflow: minimal` 下，加入简报的构建顺序）。
 
-**Performance spike (special case):** If the game involves demanding rendering —
-large open worlds, hundreds of simultaneous physics bodies, heavy particle systems,
-complex shaders — run a performance spike before writing gameplay code to confirm
-the target hardware can sustain the required framerate. This is distinct from other
-spikes in two ways:
-- The question is "can the engine render [scene X] at 60fps on [minimum spec hardware]?"
-  not "does this mechanic feel good?"
-- The output is a benchmark number, not a feel verdict
-- No gameplay logic is needed — just the maximum intended scene load (terrain, draw
-  calls, physics objects, particles) running at once
-- Build time stays within the ~4-hour cap; the spike is setting up the rendering
-  load, not the game
-- If the answer is NO at this scope, this is an architecture or scope constraint
-  that affects everything downstream — better to surface it now than during Sprint 8
+**性能尖刺（特殊情况）：** 如果游戏涉及高负载渲染——大型开放世界、数百个同时存在的物理刚体、大量粒子系统、复杂着色器——请在编写玩法代码之前运行性能尖刺，以确认目标硬件能够维持所需的帧率。这与其他尖刺有两点不同：
+- 问题是“引擎能否在[最低配置硬件]上以 60fps 渲染[场景 X]？”，而不是“这个机制手感好吗？”
+- 输出是一个基准测试数值，而不是手感结论
+- 无需玩法逻辑——只需最大预期场景负载（地形、绘制调用、物理对象、粒子）同时运行
+- 构建时间保持在约 4 小时上限内；尖刺是搭建渲染负载，而不是游戏本身
+- 若在此范围内答案为否，这就是一个影响所有下游工作的架构或范围约束——现在暴露出来总比等到冲刺 8 时更好
 
 ---

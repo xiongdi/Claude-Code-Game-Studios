@@ -1,42 +1,30 @@
-# /setup-engine — Section 6: Determine Knowledge Gap
+# /setup-engine — 第 6 节：确定知识缺口
 
-> Part of `/setup-engine`. `SKILL.md` names when to read this file; the settings it
-> resolved and the rules under its later headings still apply here.
+> 属于 `/setup-engine` 的一部分。`SKILL.md` 说明了何时读取此文件；它解析出的设置以及其后续标题下的规则在此仍然适用。
 
-## 6. Determine Knowledge Gap
+## 6. 确定知识缺口
 
-Check whether the engine version is likely beyond the LLM's training data.
+检查引擎版本是否可能超出 LLM 的训练数据范围。
 
-**Known approximate coverage** — the same figures the shipped
-`docs/engine-reference/*/VERSION.md` files record:
-- LLM knowledge cutoff: **May 2025**, a floor: a newer model may know more, but
-  the comparison below still uses May 2025
-- Godot: training data likely covers up to ~4.3
-- Unity: training data likely covers up to ~2022 LTS (2022.3)
-- Unreal: training data likely covers up to ~5.3
+**已知的大致覆盖范围** — 与随附的 `docs/engine-reference/*/VERSION.md` 文件所记录的相同数据：
+- LLM 知识截止时间：**2025 年 5 月**，这是一个下限：更新的模型可能知道得更多，但下面的比较仍然使用 2025 年 5 月
+- Godot：训练数据可能覆盖到约 4.3
+- Unity：训练数据可能覆盖到约 2022 LTS（2022.3）
+- Unreal：训练数据可能覆盖到约 5.3
 
-> **This table goes stale silently, and a stale table fails in the dangerous
-> direction only if it is too *new*.** A cutoff left unchanged for a year after
-> it stopped being true over-classifies risk — safe, but every project then pays
-> for full reference docs it may not have needed.
-> The opposite error is the harmful one: a cutoff claimed *later* than the model's
-> actual one marks post-cutoff versions LOW RISK and suppresses the reference
-> docs that exist to stop invented APIs.
+> **此表会悄无声息地过时，而一张过时的表只有在它过于*新*时才会朝危险的方向失效。** 截止时间在不再属实之后仍保持一年不变，会过度归类风险——这是安全的，但此后每个项目都要为可能并不需要的完整参考文档付出代价。
+> 相反的错误才是有害的：声称的截止时间*晚于*模型实际的截止时间，会把截止时间之后的版本标记为低风险，并抑制那些本用于阻止编造 API 的参考文档。
 >
-> **If the model running this skill states an earlier training cutoff than the
-> one above, do not trust the table.** Say so, and treat the engine version as
-> `HIGH RISK` regardless of the comparison — a cutoff the model does not have is
-> not a cutoff that was met.
+> **如果运行此技能的模型声明的训练截止时间早于上述时间，则不要信任此表。** 请说明这一点，并无论比较结果如何，都将该引擎版本视为 `HIGH RISK`——模型不具备的截止时间，就不是已满足的截止时间。
 
-**Web** is HIGH RISK: every version the scaffold pins is newer than the model's
-training (`references/web.md`, W4).
+**Web** 属于高风险：脚手架固定的每个版本都比模型的训练数据更新（`references/web.md`，W4）。
 
-Compare the user's chosen version against these baselines:
+将用户选择的版本与这些基线进行比较：
 
-- **Within training data** → `LOW RISK` — reference docs optional but recommended
-- **Near the edge** → `MEDIUM RISK` — reference docs recommended
-- **Beyond training data** → `HIGH RISK` — reference docs required
+- **在训练数据范围内** → `LOW RISK` — 参考文档可选，但建议使用
+- **接近边缘** → `MEDIUM RISK` — 建议使用参考文档
+- **超出训练数据范围** → `HIGH RISK` — 必须使用参考文档
 
-Inform the user which category they're in and why.
+告知用户他们属于哪个类别以及原因。
 
 ---

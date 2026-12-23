@@ -1,60 +1,42 @@
-# Chipset: platformer
+# 芯片组：平台游戏
 
-**Camera:** `follow2d`; `orbit` in 3D.
+**相机：** `follow2d`；3D 中使用 `orbit`。
 
-## Card defaults
+## 卡片默认值
 
-- **instant-retry**: A fall or a hit puts you back at the last checkpoint at once: no lives, no
-  game-over screen. Why: failing costs seconds, so the hard jump gets tried again. Break it when:
-  arcade stakes are the point, lives and a game over.
+- **instant-retry**：一次坠落或一次受击会立刻把你送回上一个检查点：没有生命数，没有游戏结束画面。原因：失败只耗费几秒钟，所以那个困难的跳跃会被再次尝试。何时打破：街机式的赌注才是重点，需要生命数和游戏结束。
 
-## Feel
+## 手感
 
-- **forgiving-jump**: Late jumps off a ledge, early presses just before landing and clipped corners
-  still count. Why: a miss is the player's mistake, never the game's. Break it when: the person
-  wants exact, unforgiving jumps as the challenge.
-- **jump-control**: Hold the button to jump higher, tap it for a hop, and fall faster than you rise.
-  Why: the player shapes every arc and lands soon enough to act again. Break it when: every jump is
-  meant to be the same arc, as in a one-button game.
-- **jump-land-juice**: Every jump and landing has its own sound and a quick squash of the body, with
-  a puff of dust on a hard landing. Why: the body feels its weight without a word on screen. Break
-  it when: the look is still and abstract on purpose, shapes that never bend.
-- **look-ahead**: The camera shows more of where you are heading and holds still through ordinary
-  jumps. Why: the next hazard is seen in time, and the screen does not bob. Break it when: each
-  level is one room that fits the window.
-- **fair-hurtbox**: Only your body takes hits, never your hair or cape: the hit box sits inside the
-  sprite. Why: a near miss looks like one. Break it when: the part that can be hit is the hook, a
-  flame or a shadow.
+- **forgiving-jump**：从边缘起跳稍晚、落地前稍早按下以及擦过角落仍然算数。原因：失误是玩家自己的错，绝不是游戏的错。何时打破：玩家想要精确、毫不宽容的跳跃作为挑战。
+- **jump-control**：按住按钮跳得更高，轻点则小跳，下落比上升更快。原因：玩家塑造每一条弧线，并且足够快地落地以便再次行动。何时打破：每一次跳跃都应该是相同的弧线，比如单按钮游戏。
+- **jump-land-juice**：每一次跳跃和落地都有自己的音效和身体的快速挤压，重落地时还会扬起一团尘土。原因：身体能感受到自己的重量，而屏幕上无需一个字。何时打破：外观刻意保持静止和抽象，形状从不弯曲。
+- **look-ahead**：相机展示更多你前进方向的内容，并在普通跳跃过程中保持静止。原因：下一个危险能被及时看到，屏幕不会上下晃动。何时打破：每个关卡都是一个能装进窗口的房间。
+- **fair-hurtbox**：只有你的身体会受到攻击，头发或披风永远不会：受击框位于精灵内部。原因：擦身而过看起来就像擦身而过。何时打破：可被击中的部分才是关键，比如火焰或影子。
 
-## Feel variants
+## 手感变体
 
-- **precise**: Tight and arcade: quick to start and stop, short committed hops, fast falls.
-- **flowing**: Flowing: speed builds on slopes and carries through slides and wall runs.
-- **heavy**: Heavy and grounded: slow to turn, jumps with weight that land with a thud.
+- **precise**：紧凑而街机：启动和停止迅速，短促而不可更改的小跳，快速下落。
+- **flowing**：流畅：速度在斜坡上累积，并贯穿滑行和蹬墙跑。
+- **heavy**：沉重而扎实：转向缓慢，跳跃带有重量，落地时砰然作响。
 
-## Choices that shape the pitch
+## 塑造提案的选择
 
-- **Failure:** instant retry at checkpoints (default) · lives and a game over, arcade stakes · none,
-  exploring at your own pace.
-- **Progression:** hand-made screens in order (default) · one connected map opened by new moves, a
-  metroidvania · an endless run.
-- **What the player sees:** side view, `follow2d` (default) · 3D behind the avatar, `orbit`.
-- **Feeling:** the player feels precise mastery by clearing a jump they missed a moment ago, because
-  the miss was their own and the retry is instant.
+- **失败：** 在检查点即时重试（默认） · 生命数和游戏结束，街机式赌注 · 没有失败，按自己的节奏探索。
+- **进程：** 按顺序排列的手工制作画面（默认） · 一张由新动作开启的连通地图，类银河战士恶魔城 · 无尽的奔跑。
+- **玩家看到什么：** 侧视图，`follow2d`（默认） · 角色身后的 3D，`orbit`。
+- **感受：** 玩家通过完成一个刚才还失败的跳跃，感受到精确的掌控，因为失败是他们自己的，而重试是即时的。
 
-## Later, never in a one-shot
+## 以后再做，绝不在一次性制作中
 
-- New moves over time → grow it
-- Bosses → change it after play
-- Collectible hunts and completion → change it after play
-- Checkpoints traded for rewards → change it after play
-- A speedrun timer and ghosts → change it after play
-- Two-player co-op on one screen → change it after play
-- A level editor → not tested yet: ask for it after play and the AI will try it untested
+- 随时间获得新动作 → 扩展它
+- Boss → 试玩后修改
+- 收集品搜寻与完成度 → 试玩后修改
+- 用检查点换取奖励 → 试玩后修改
+- 速通计时器和幽灵 → 试玩后修改
+- 同屏双人合作 → 试玩后修改
+- 关卡编辑器 → 尚未测试：试玩后提出要求，AI 会尝试未经测试的实现
 
-## In a mashup
+## 在混搭中
 
-The platformer leads movement and camera. Puzzle leads rules, undo and level teaching, and movement
-forgiveness never lets a jump bypass the puzzle. A metroidvania leads the map and its ability gates.
-A roguelite leads the run and what carries over. A management half leads money and building between
-levels.
+平台游戏主导移动和相机。解谜主导规则、撤销和关卡教学，而移动宽容度绝不会让一次跳跃绕过谜题。类银河战士恶魔城主导地图及其能力门。类 Rogue 主导单局流程以及哪些内容会延续。管理类的一半主导关卡之间的金钱和建造。

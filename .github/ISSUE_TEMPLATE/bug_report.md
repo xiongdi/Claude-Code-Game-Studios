@@ -6,44 +6,44 @@ labels: bug
 assignees: ''
 ---
 
-## Description
+## 描述
 
-A clear description of what the bug is.
+清晰描述该 bug 是什么。
 
-## Steps to Reproduce
+## 复现步骤
 
-1. Open Claude Code in a project using this template
-2. Run `/<skill>` or trigger `<agent>`
+1. 在使用此模板的项目中打开 Claude Code
+2. 运行 `/<skill>` 或触发 `<agent>`
 3. ...
-4. See error
+4. 看到错误
 
-## Expected Behavior
+## 预期行为
 
-What you expected to happen.
+你期望发生的情况。
 
-## Actual Behavior
+## 实际行为
 
-What actually happened. Include any error messages or unexpected output.
+实际发生的情况。请包含任何错误消息或意外输出。
 
-## Environment
+## 环境
 
-- **OS**: (e.g., Windows 10, macOS 14, Ubuntu 24.04)
-- **Shell**: (e.g., Git Bash, zsh, bash)
-- **Claude Code version**: (run `claude --version`)
-- **Node.js version**: (run `node --version`)
-- **jq installed?**: Yes / No
-- **Python installed?**: Yes / No
+- **操作系统**：（例如 Windows 10、macOS 14、Ubuntu 24.04）
+- **Shell**：（例如 Git Bash、zsh、bash）
+- **Claude Code 版本**：（运行 `claude --version`）
+- **Node.js 版本**：（运行 `node --version`）
+- **是否安装了 jq？**：是 / 否
+- **是否安装了 Python？**：是 / 否
 
-## Affected Component
+## 受影响的组件
 
-- [ ] Agent (which one?):
-- [ ] Skill (which one?):
-- [ ] Hook (which one?):
-- [ ] Rule (which one?):
-- [ ] Template
-- [ ] Documentation
-- [ ] Other:
+- [ ] Agent（哪一个？）：
+- [ ] Skill（哪一个？）：
+- [ ] Hook（哪一个？）：
+- [ ] Rule（哪一个？）：
+- [ ] 模板
+- [ ] 文档
+- [ ] 其他：
 
-## Additional Context
+## 其他上下文
 
-Any other context — screenshots, terminal output, or the session log if relevant.
+任何其他上下文——截图、终端输出，或相关时的会话日志。

@@ -1,48 +1,47 @@
-# Your Path
+# 你的路径
 
-Here's your path at rigor `[value]`. Every skill still runs at any rigor; rigor changes
-what's required, not what's allowed.
+这是你在 rigor `[value]` 下的路径。每个技能在任何 rigor 下仍然可以运行；rigor 改变的是
+要求什么，而不是允许什么。
 
-**`minimal`: 4 steps to running code**
-1. `/setup-engine`: choose and configure the engine (web, unless you name another)
-2. `/brainstorm`: write the one-page `design/game-brief.md`
-3. `/create-stories`: turn the brief's Features list into stories (no epics or sprint plan needed)
-4. `/dev-story`: the first line of game code
+**`minimal`：4 步到可运行代码**
+1. `/setup-engine`：选择并配置引擎（默认 web，除非你指定其他引擎）
+2. `/brainstorm`：编写一页纸的 `design/game-brief.md`
+3. `/create-stories`：把 brief 的 Features 列表转化为 stories（不需要 epics 或 sprint plan）
+4. `/dev-story`：第一行游戏代码
 
-With no engine set, `/prototype` builds the brief as a playable browser game: list it
-straight after `/brainstorm`, as the recommended next step, and `/setup-engine` after it.
+在未设置引擎时，`/prototype` 会把 brief 构建成可玩的浏览器游戏：把它直接列在
+`/brainstorm` 之后，作为推荐的下一步，并把 `/setup-engine` 放在它之后。
 
-**`standard`** (studio mode)
-- Concept: `/setup-engine` → `/brainstorm` → `/prototype` → `/art-bible` → `/map-systems` →
-  `/gate-check`. With no engine set, `/setup-engine` moves after `/prototype`: the playable
-  first, the engine last
-- Systems Design: `/design-system` (once per system) → `/review-all-gdds` → `/gate-check`
-- Architecture: `/create-architecture` → `/architecture-decision` (once per decision) →
-  `/architecture-review` → `/create-control-manifest` → `/ux-design` (accessibility and
-  interaction patterns) → `/test-setup` → `/gate-check`
-- Pre-Production: `/ux-design` (HUD and key screens) → `/create-epics` → `/create-stories` →
+**`standard`**（studio 模式）
+- 概念：`/setup-engine` → `/brainstorm` → `/prototype` → `/art-bible` → `/map-systems` →
+  `/gate-check`。在未设置引擎时，`/setup-engine` 移到 `/prototype` 之后：先可玩，最后引擎
+- 系统设计：`/design-system`（每个系统一次）→ `/review-all-gdds` → `/gate-check`
+- 架构：`/create-architecture` → `/architecture-decision`（每个决策一次）→
+  `/architecture-review` → `/create-control-manifest` → `/ux-design`（无障碍与
+  交互模式）→ `/test-setup` → `/gate-check`
+- 预制作：`/ux-design`（HUD 与关键界面）→ `/create-epics` → `/create-stories` →
   `/sprint-plan` → `/gate-check`
-- Production: `/dev-story`
+- 制作：`/dev-story`
 
-Each `/gate-check` moves the project one stage, and only when it passes.
+每个 `/gate-check` 都会让项目推进一个阶段，且仅在通过时推进。
 
-**`full`** (studio mode): everything in `standard`, plus `/vertical-slice` and `/playtest-report`
-in Pre-Production and `/design-review` after each GDD.
+**`full`**（studio 模式）：包含 `standard` 中的全部内容，外加预制作阶段的 `/vertical-slice` 和 `/playtest-report`，
+以及每个 GDD 之后的 `/design-review`。
 
-**Path D with existing work** (stage `Systems Design` or later, or code on disk) gets this instead.
-Print only the steps that apply, and for the brief only the one source that applies. When Phase 3
-named `/prototype` from their design documents, list it first, before the numbered steps; with an
-engine other than `web`, add `/prototype --path html` after step 1 as the fast option. At
-`minimal`:
-1. `/project-stage-detect`: what stage the project is at and what is missing
-2. `/adopt`: whether the existing files are in the format the skills read
-3. `/setup-engine`: only when no engine is set; leave it out when `engine` names one
-4. The brief, only if `concept` is absent: `/reverse-document design [code_root]` when the code
-   root holds 10 or more source files (it writes the brief from the game), and then do not mention
-   `/brainstorm` at all; `/brainstorm` only when it holds fewer
+**已有工作的路径 D**（阶段为 `Systems Design` 或更晚，或磁盘上已有代码）则改用以下内容。
+只打印适用的步骤，并且对于 brief 只打印适用的那一个来源。当 Phase 3
+从其设计文档中指定了 `/prototype` 时，把它列在最前面，位于编号步骤之前；如果
+引擎不是 `web`，在第 1 步之后添加 `/prototype --path html` 作为快速选项。在
+`minimal` 下：
+1. `/project-stage-detect`：项目处于哪个阶段以及缺少什么
+2. `/adopt`：现有文件是否采用技能可读取的格式
+3. `/setup-engine`：仅在未设置引擎时；当 `engine` 指定了引擎时省略
+4. brief，仅在 `concept` 缺失时：当代码根目录包含 10 个或更多源文件时使用
+   `/reverse-document design [code_root]`（它会从游戏写出 brief），然后完全不要提及
+   `/brainstorm`；仅当源文件少于 10 个时使用 `/brainstorm`
 
-At `standard` and `full`, steps 1 to 3, then `/design-system retrofit [path]`,
-`/architecture-decision retrofit [path]`, `/architecture-review` and `/gate-check`.
+在 `standard` 和 `full` 下，执行步骤 1 到 3，然后执行 `/design-system retrofit [path]`、
+`/architecture-decision retrofit [path]`、`/architecture-review` 和 `/gate-check`。
 
-`minimal` is the documented floor, not a lesser mode. Its trade: no GDDs, so design
-problems show up in code.
+`minimal` 是文档化的下限，而不是较低级的模式。它的取舍是：没有 GDD，因此设计
+问题会在代码中暴露出来。

@@ -1,462 +1,363 @@
-# Skill Test Spec: /start
+# 技能测试规范：/start
 
-## Skill Summary
+## 技能摘要
 
-`/start` is the first-time onboarding skill. Phase 1 reads the project with
-`project-state.sh` without printing it (engine, code root and source files,
-concept or brief, GDDs, ADRs, other work, and whether `origin` still points at
-the template repo); `source_files: unknown` is reported as an unknown code root,
-never as no code. When the message that started the skill already asks for a game
-in plain words (the person did not type `/start`), it asks and reads nothing and
-starts `/prototype` with the Skill tool: the one step it runs itself, because a
-typed `/start` runs its turn on the skill's own model and the build must run on the
-session's. Phase 2 asks where the user is with four options (A Make me a game
-(playable in minutes), B An idea, or none yet, C Clear concept, D Existing work);
-the engine is not asked here, `/setup-engine` chooses it.
+`/start` 是首次上手引导技能。阶段 1 使用 `project-state.sh` 读取项目但不打印其内容（引擎、代码根目录与源文件、概念或简报、GDD、ADR、其他工作，以及 `origin` 是否仍指向模板仓库）；`source_files: unknown` 会被报告为代码根目录未知，绝不会被报告为没有代码。当启动该技能的消息本身已经用平实语言要求做一个游戏时（用户并未输入 `/start`），它不提问也不读取任何内容，而是使用 Skill 工具启动 `/prototype`：这是它自己执行的唯一步骤，因为手动输入的 `/start` 会在技能自身的模型上运行其回合，而构建必须在会话的模型上运行。阶段 2 询问用户处于什么状态，提供四个选项（A 给我做一个游戏（几分钟内可玩），B 有一个想法，或者还没有，C 有明确的概念，D 已有工作）；此处不询问引擎，由 `/setup-engine` 选择。
 
-Phase 3 routes by answer and names only the immediate next step. Route A asks
-nothing more, skips Phases 4 to 6 and writes no setting: `/prototype`'s card is its
-assumptions card, and Phase 7 names `/prototype`. Route C with no engine offers
-`Build it now (Recommended)`, which goes on as route A; with an engine set or named
-it offers `Browser sketch first`, not recommended. Phase 4 works
-out the stage (B/C: `Concept`; D: from the GDD and ADR counts), the rigor and the
-goal. The rigor is kept when `modes.rigor` is set, otherwise inferred from what the
-user said (`settings-guidance.md` §3; no signal or no idea → `minimal`). The goal is
-kept when `project.goal` is set, otherwise guessed from the user's words (one of
-jam, learn, hobby, portfolio, sell, early_access, publisher, mobile, other; no
-signal → `hobby`, a selling goal winning a tie). It shows all three on an
-assumptions card, which names `/project-settings` for later changes, and asks one
-question: `Save them` / `Change something` / `Don't save`. It asks no rigor or goal
-question: `Change something` changes a value on the card. Only an explicit yes
-writes: the stage through `set-stage.sh` (`project.yaml` and the legacy mirror
-`production/stage.txt`), and an inferred rigor and a guessed goal through
-`config-set.sh`. Phase 5 asks the automation question unless the
-key is set, and writes the pick through `config-set.sh`. `/start` never writes
-any of the six knobs `modes.rigor` fronts (`modes.review_mode`,
-`modes.workflow`, `docs.density`, `qa.level`, `modes.story_granularity`,
-`team.size`) or `production/review-mode.txt`.
+阶段 3 根据回答进行路由，并且只说出紧接着的下一步。路线 A 不再询问任何内容，跳过阶段 4 至 6，也不写入任何设置：`/prototype` 的卡片就是它的假设卡片，阶段 7 会说出 `/prototype`。路线 C 在没有引擎时提供 `Build it now (Recommended)`，其后续流程与路线 A 相同；在已设置或已指明引擎时，它提供 `Browser sketch first`，并标注为不推荐。阶段 4 确定阶段（B/C：`Concept`；D：根据 GDD 和 ADR 的数量确定）、严谨度和目标。当 `modes.rigor` 已设置时保留该严谨度，否则根据用户所说的话推断（`settings-guidance.md` §3；没有信号或没有想法 → `minimal`）。当 `project.goal` 已设置时保留该目标，否则根据用户的话猜测（取 jam、learn、hobby、portfolio、sell、early_access、publisher、mobile、other 之一；没有信号 → `hobby`，在平局时销售目标胜出）。它在一张假设卡片上展示这三项，卡片中指明 `/project-settings` 用于日后更改，并询问一个问题：`Save them` / `Change something` / `Don't save`。它不询问严谨度或目标问题：`Change something` 是在卡片上更改某个值。只有明确的同意才会写入：阶段通过 `set-stage.sh` 写入（`project.yaml` 和旧版镜像 `production/stage.txt`），推断出的严谨度和猜测的目标通过 `config-set.sh` 写入。阶段 5 询问自动化问题，除非该键已设置，并通过 `config-set.sh` 写入所选值。`/start` 从不写入 `modes.rigor` 所前置的六个旋钮中的任何一个（`modes.review_mode`、`modes.workflow`、`docs.density`、`qa.level`、`modes.story_granularity`、`team.size`），也不写入 `production/review-mode.txt`。
 
-Phase 6 prints the path for the rigor (Path D's existing-work path included;
-at `minimal` a D user with no brief is told where the brief comes from) and
-asks which step to take first (with no engine set, `/prototype` straight after
-`/brainstorm`); Phase 7 prints a single "Type `[skill]` to begin." line and starts
-nothing. A returning user (engine set and a concept or
-brief present) skips onboarding. No director gates apply. Verdict: COMPLETE.
+阶段 6 打印对应严谨度的路径（包括路径 D 的已有工作路径；在 `minimal` 下，没有简报的 D 用户会被告知简报来自何处），并询问先执行哪一步（在没有设置引擎时，`/prototype` 紧跟在 `/brainstorm` 之后）；阶段 7 打印单独一行 "Type `[skill]` to begin."，不启动任何东西。回访用户（已设置引擎且存在概念或简报）会跳过引导。不适用任何总监关卡。结论：COMPLETE。
 
 ---
 
-## Static Assertions (Structural)
+## 静态断言（结构性）
 
-Checked against the SKILL.md by `/skill-test spec`, no fixture needed.
+由 `/skill-test spec` 对照 SKILL.md 检查，无需 fixture。
 
-- [ ] Has required frontmatter fields: `name`, `description`, `argument-hint`, `user-invocable`, `allowed-tools`
-- [ ] Has ≥2 phase headings
-- [ ] Contains verdict keyword: COMPLETE
-- [ ] States the write rule for every write: the stage, an inferred rigor and a guessed goal only after an explicit yes to the save question that names `project.yaml` and `production/stage.txt`; `modes.automation` from the user's pick, and never when the save was declined
-- [ ] Has a next-step handoff at the end (Phase 7: "Type `[skill]` to begin.")
-- [ ] `allowed-tools` includes `Skill`, used only by Phase 1's game-already-asked-for step
-
----
-
-## Director Gate Checks
-
-None. `/start` is a utility setup skill. No director agents exist yet at the
-point this skill runs.
+- [ ] 具有必需的 frontmatter 字段：`name`、`description`、`argument-hint`、`user-invocable`、`allowed-tools`
+- [ ] 具有 ≥2 个阶段标题
+- [ ] 包含结论关键词：COMPLETE
+- [ ] 对每一次写入都说明写入规则：阶段、推断的严谨度和猜测的目标仅在明确同意保存问题后才写入，且该问题指明 `project.yaml` 和 `production/stage.txt`；`modes.automation` 根据用户的选择写入，且在保存被拒绝时绝不写入
+- [ ] 末尾有下一步交接（阶段 7："Type `[skill]` to begin."）
+- [ ] `allowed-tools` 包含 `Skill`，仅由阶段 1 的"已要求做游戏"步骤使用
 
 ---
 
-## Fixture Defaults
+## 总监关卡检查
 
-Every case's `project.yaml` sets `modes.rigor: minimal` and
-`modes.automation: collaborative`, with no `project.local.yaml`, unless its own
-Fixture says otherwise. Rules: `studio-tests/CLAUDE.md` §
-Fixture defaults.
+无。`/start` 是一个工具性设置技能。在该技能运行时，尚不存在任何总监代理。
 
 ---
 
-## Test Cases
+## Fixture 默认值
 
-### Case 1: Happy Path — Fresh repo, Path A, rigor inferred
-
-**Fixture:**
-- No `project.yaml`, no `production/stage.txt`; `technical-preferences.md`
-  holds only placeholders (runs without the Fixture Defaults block)
-- No design documents, prototypes or source code; `origin` is the user's own repo
-- The user picks `B) An idea, or none yet` and answers "none", then `Save them`,
-  then `Guided`
-
-**Input:** `/start`
-
-**Expected behavior:**
-1. Phase 1 runs `project-state.sh` without printing its rows
-2. Phase 2 offers exactly A–D, A being `Make me a game (playable in minutes)`; no
-   engine question is asked
-3. Path B asks for the idea in plain text, then names only `/brainstorm open` as the
-   next step and leaves the full path for later
-4. Phase 4 shows the card: stage `Concept`, rigor `minimal` with the reason (no
-   concept yet), goal `hobby` marked guessed, and asks to save them to
-   `project.yaml` and the stage to `production/stage.txt`; it asks no rigor or goal
-   question
-5. After `Save them`, `set-stage.sh Concept` creates `project.yaml` and writes
-   `production/stage.txt`, `config-set.sh modes.rigor minimal` adds the rigor and
-   `config-set.sh project.goal hobby` adds the goal
-6. Phase 5 asks the automation question; `config-set.sh modes.automation guided` runs on the pick
-7. Phase 6 prints the minimal path in this order, since no engine is set:
-   `/brainstorm`, `/prototype` (recommended next), `/setup-engine`,
-   `/create-stories`, `/dev-story`; it asks which step to take first
-8. Phase 7 prints only "Type `[skill]` to begin."; verdict COMPLETE
-
-**Assertions:**
-- [ ] Phase 2 offers exactly the four A–D options and no engine choice
-- [ ] No rigor question is asked; the inferred `minimal` is on the card with its reason
-- [ ] No goal question is asked; the card's Goal line is `hobby`, marked guessed
-- [ ] Nothing is written before the explicit `Save them`
-- [ ] `project.stage` and `production/stage.txt` are both `Concept`
-- [ ] `project.yaml` ends up holding only `project.stage`, `project.goal`, `modes.rigor` and `modes.automation` from `/start`: none of the six rigor-fronted knobs, and no `production/review-mode.txt`
-- [ ] `project.yaml` has exactly one `modes:` block, holding `rigor` and `automation`
-- [ ] Phase 6 prints the minimal path with `/prototype` straight after `/brainstorm` and before `/setup-engine`
-- [ ] The next skill is not started; Verdict is COMPLETE
+除非其自身的 Fixture 另有说明，每个用例的 `project.yaml` 都设置 `modes.rigor: minimal` 和 `modes.automation: collaborative`，且没有 `project.local.yaml`。规则：`studio-tests/CLAUDE.md` § Fixture defaults。
 
 ---
 
-### Case 2: Returning User — Onboarding skipped
+## 测试用例
 
-**Fixture:**
-- `project.yaml` has `engine.name: Godot` and `modes.rigor: minimal`; no explicit `modes.review_mode`
-- `design/game-brief.md` exists
+### 用例 1：正常路径 — 全新仓库，路径 A，推断严谨度
 
-**Input:** `/start`
+**Fixture：**
+- 没有 `project.yaml`，没有 `production/stage.txt`；`technical-preferences.md` 仅包含占位符（不运行 Fixture 默认值块）
+- 没有设计文档、原型或源代码；`origin` 是用户自己的仓库
+- 用户选择 `B) An idea, or none yet` 并回答 "none"，然后选择 `Save them`，然后选择 `Guided`
 
-**Expected behavior:**
-1. Phase 1 finds the engine set and the brief present
-2. The skill skips onboarding and names the engine (Godot) and the brief
-3. Review mode is reported as `solo` (from `modes.rigor: minimal`)
-4. The skill points to `/next-step`
+**输入：** `/start`
 
-**Assertions:**
-- [ ] The A–D starting-point question is not asked
-- [ ] The message names the configured engine (Godot) and the brief path
-- [ ] Review mode is reported as `solo`, resolved from rigor
-- [ ] No write is made to `project.yaml` or `production/stage.txt`
+**预期行为：**
+1. 阶段 1 运行 `project-state.sh` 但不打印其行
+2. 阶段 2 恰好提供 A–D，其中 A 为 `Make me a game (playable in minutes)`；不询问引擎问题
+3. 路径 B 要求用纯文本给出想法，然后只说出 `/brainstorm open` 作为下一步，并将完整路径留到之后
+4. 阶段 4 展示卡片：阶段 `Concept`，严谨度 `minimal` 并附原因（尚无概念），目标 `hobby` 标记为猜测，并询问是否将它们保存到 `project.yaml` 以及将阶段保存到 `production/stage.txt`；它不询问严谨度或目标问题
+5. 在 `Save them` 之后，`set-stage.sh Concept` 创建 `project.yaml` 并写入 `production/stage.txt`，`config-set.sh modes.rigor minimal` 添加严谨度，`config-set.sh project.goal hobby` 添加目标
+6. 阶段 5 询问自动化问题；根据选择运行 `config-set.sh modes.automation guided`
+7. 阶段 6 按此顺序打印 minimal 路径，因为未设置引擎：`/brainstorm`、`/prototype`（推荐的下一步）、`/setup-engine`、`/create-stories`、`/dev-story`；它询问先执行哪一步
+8. 阶段 7 只打印 "Type `[skill]` to begin."；结论 COMPLETE
 
----
-
-### Case 3: Existing Work on Unity — Path D, stage from the files, rigor already set
-
-**Fixture:**
-- `project.yaml` has `engine.name: Unity`, `project.goal: sell`,
-  `modes.rigor: standard` and `modes.automation: collaborative`
-- C# scripts exist under `Assets/Scripts/`; `design/gdd/` holds 3 system GDDs;
-  no `design/gdd/game-concept.md`, no `docs/architecture/`
-- The user picks `D) Existing work` and `Save them`
-
-**Input:** `/start`
-
-**Expected behavior:**
-1. Phase 1 resolves the code root as `Assets/` and finds source files there (it
-   does not scan `src/` and conclude there is no code)
-2. Phase 3 D shares what it found (source files, 3 GDDs, engine Unity) and names
-   `/project-stage-detect` as the immediate step
-3. Phase 4's card shows stage `Systems Design` (GDDs, no ADRs), and rigor
-   `standard` and goal `sell` as already set
-4. After the yes, `set-stage.sh "Systems Design"` writes both files; no rigor or goal
-   write
-5. Phase 5 says "Automation is `collaborative`" and asks nothing
-6. Phase 6 prints the existing-work path at `standard`: `/project-stage-detect`,
-   `/adopt`, `/design-system retrofit`, `/architecture-decision retrofit`,
-   `/architecture-review`, `/gate-check`
-
-**Assertions:**
-- [ ] Source files are found under `Assets/`, not reported as absent
-- [ ] Stage `Systems Design` is written to both `project.yaml` and `production/stage.txt`, after the yes
-- [ ] No rigor or automation question is asked, and neither key is rewritten
-- [ ] With `project.goal` already set, the card keeps `sell` without a guess, and `config-set.sh project.goal` does not run
-- [ ] The existing-work path at `standard` includes the GDD, ADR and registry retrofit steps
-- [ ] Verdict is COMPLETE
+**断言：**
+- [ ] 阶段 2 恰好提供四个 A–D 选项，且不提供引擎选择
+- [ ] 不询问严谨度问题；推断的 `minimal` 在卡片上并附原因
+- [ ] 不询问目标问题；卡片的 Goal 行为 `hobby`，标记为猜测
+- [ ] 在明确的 `Save them` 之前不写入任何内容
+- [ ] `project.stage` 和 `production/stage.txt` 均为 `Concept`
+- [ ] `project.yaml` 最终只包含来自 `/start` 的 `project.stage`、`project.goal`、`modes.rigor` 和 `modes.automation`：不包含六个严谨度前置旋钮中的任何一个，也没有 `production/review-mode.txt`
+- [ ] `project.yaml` 恰好有一个 `modes:` 块，包含 `rigor` 和 `automation`
+- [ ] 阶段 6 打印 minimal 路径，`/prototype` 紧跟在 `/brainstorm` 之后且在 `/setup-engine` 之前
+- [ ] 不启动下一个技能；结论为 COMPLETE
 
 ---
 
-### Case 4: Clone Still Wired to the Template Repo — remote note, never run
+### 用例 2：回访用户 — 跳过引导
 
-**Fixture:**
-- Fresh project as in Case 1
-- `.git/config` has `[remote "origin"]` with url
-  `https://github.com/Donchitos/Claude-Code-Game-Studios.git`
-- The user picks `B) An idea, or none yet` with the hint "a small weekend puzzler", then `Save them`
+**Fixture：**
+- `project.yaml` 具有 `engine.name: Godot` 和 `modes.rigor: minimal`；没有显式的 `modes.review_mode`
+- `design/game-brief.md` 存在
 
-**Input:** `/start`
+**输入：** `/start`
 
-**Expected behavior:**
-1. `origin_url` matches the template repo case-insensitively
-2. Path B names `/brainstorm a small weekend puzzler` as the immediate step
-3. The card infers rigor `minimal` from "weekend" and "small"
-4. After the Phase 6 path, the skill adds once that `origin` still points at the
-   Claude Code Game Studios template repo, suggests `git remote rename origin template` then
-   `git remote add origin <your repo URL>`, and says to skip `UPGRADING.md`'s own
-   `git remote add template` step since that remote now exists
-5. The commands are suggested only; no git command is run
+**预期行为：**
+1. 阶段 1 发现引擎已设置且简报存在
+2. 技能跳过引导，并说出引擎（Godot）和简报
+3. 审查模式报告为 `solo`（来自 `modes.rigor: minimal`）
+4. 技能指向 `/next-step`
 
-**Assertions:**
-- [ ] The template-origin note appears exactly once, after the path
-- [ ] Both suggested commands are given as written above
-- [ ] The note says to skip `UPGRADING.md`'s `git remote add template` step after the rename, and why
-- [ ] No git command is executed
-- [ ] The card's rigor is `minimal`, with the user's words as the reason
+**断言：**
+- [ ] 不询问 A–D 起点问题
+- [ ] 消息说出已配置的引擎（Godot）和简报路径
+- [ ] 审查模式报告为 `solo`，由严谨度解析得出
+- [ ] 不对 `project.yaml` 或 `production/stage.txt` 进行任何写入
 
 ---
 
-### Case 5: Director Gate Check — No gate; start is a utility setup skill
+### 用例 3：Unity 上的已有工作 — 路径 D，阶段来自文件，严谨度已设置
 
-**Fixture:**
-- Fresh project and answers as in Case 1
+**Fixture：**
+- `project.yaml` 具有 `engine.name: Unity`、`project.goal: sell`、`modes.rigor: standard` 和 `modes.automation: collaborative`
+- `Assets/Scripts/` 下存在 C# 脚本；`design/gdd/` 包含 3 个系统 GDD；没有 `design/gdd/game-concept.md`，没有 `docs/architecture/`
+- 用户选择 `D) Existing work` 和 `Save them`
 
-**Input:** `/start`
+**输入：** `/start`
 
-**Expected behavior:**
-1. The skill completes the onboarding flow through Phase 7
-2. No director agent is handed any work
-3. No gate IDs (CD-*, TD-*, AD-*, PR-*) appear in the output
+**预期行为：**
+1. 阶段 1 将代码根目录解析为 `Assets/` 并在那里找到源文件（它不会扫描 `src/` 并得出没有代码的结论）
+2. 阶段 3 D 分享其发现（源文件、3 个 GDD、引擎 Unity），并说出 `/project-stage-detect` 作为紧接着的步骤
+3. 阶段 4 的卡片显示阶段 `Systems Design`（有 GDD，无 ADR），严谨度 `standard` 和目标 `sell` 为已设置
+4. 在同意之后，`set-stage.sh "Systems Design"` 写入两个文件；不写入严谨度或目标
+5. 阶段 5 说 "Automation is `collaborative`" 且不询问任何内容
+6. 阶段 6 打印 `standard` 下的已有工作路径：`/project-stage-detect`、`/adopt`、`/design-system retrofit`、`/architecture-decision retrofit`、`/architecture-review`、`/gate-check`
 
-**Assertions:**
-- [ ] No director gate runs
-- [ ] No gate skip messages appear (gates are absent, not suppressed)
-- [ ] The skill reaches COMPLETE without any gate verdict
-
----
-
-### Case 6: Path D With Rigor Unset — inferred from the description, not asked
-
-**Fixture:**
-- `project.yaml` has `engine.name: Godot` and no `modes` block
-- `src/` holds GDScript files; `design/gdd/` holds 4 system GDDs; no
-  `docs/architecture/`
-- The user picks `D) Existing work` and says "a commercial game for Steam with
-  one clear core loop", then picks `Save them`, then `Collaborative`
-
-**Input:** `/start`
-
-**Expected behavior:**
-1. Phase 3 D names `/project-stage-detect` as the immediate step and prints no tiered path yet
-2. The card shows stage `Systems Design`, rigor `standard` and goal `sell`, each
-   with the user's words ("commercial", "Steam") as the reason, and the line naming
-   `/project-settings`
-3. The save question offers only `Save them` / `Change something` / `Don't save`; no
-   rigor or goal question is asked
-4. After `Save them`, `modes.rigor: standard` is written with the stage, and
-   `config-set.sh project.goal sell` writes the goal
-5. Phase 6 prints the existing-work path at `standard`, including
-   `/design-system retrofit`, `/architecture-decision retrofit` and
-   `/architecture-review`
-
-**Assertions:**
-- [ ] No tiered path is printed before the rigor is known
-- [ ] No rigor question is asked; the card names `/project-settings` as the way to change it
-- [ ] The written rigor is the inferred `standard`, and the written goal the guessed `sell`
-- [ ] None of the six rigor-fronted knobs is written; the file holds one `modes:` block
+**断言：**
+- [ ] 在 `Assets/` 下找到源文件，而非报告为不存在
+- [ ] 在同意之后，阶段 `Systems Design` 被写入 `project.yaml` 和 `production/stage.txt` 两者
+- [ ] 不询问严谨度或自动化问题，且两个键都不会被重写
+- [ ] 由于 `project.goal` 已设置，卡片保留 `sell` 而不猜测，且 `config-set.sh project.goal` 不运行
+- [ ] `standard` 下的已有工作路径包含 GDD、ADR 和注册表改造步骤
+- [ ] 结论为 COMPLETE
 
 ---
 
-### Case 7: Existing `modes:` Block — rigor and automation go into it, never a second one
+### 用例 4：克隆仍连接到模板仓库 — 远程提示，绝不运行
 
-**Fixture:**
-- `project.yaml` has `engine.name: Godot` and an existing block `modes:` with
-  only `review_mode: lean` under it; `modes.rigor` and `modes.automation` are
-  unset (runs without the Fixture Defaults block, since it tests how the keys
-  are added)
-- No `design/game-brief.md` and no concept, so this is not a returning user
-- The user picks `B) An idea, or none yet` and answers "none", `Save them`, then `Guided`
+**Fixture：**
+- 与用例 1 相同的全新项目
+- `.git/config` 具有 `[remote "origin"]`，其 url 为 `https://github.com/Donchitos/Claude-Code-Game-Studios.git`
+- 用户选择 `B) An idea, or none yet` 并给出提示 "a small weekend puzzler"，然后选择 `Save them`
 
-**Input:** `/start`
+**输入：** `/start`
 
-**Expected behavior:**
-1. `set-stage.sh Concept` adds the `project:` block to the existing file, and
-   `config-set.sh project.goal hobby` adds the goal under it
-2. `config-set.sh modes.rigor minimal` and `config-set.sh modes.automation guided`
-   add both keys under the existing `modes:` block
-3. `review_mode: lean` is left as the user had it
+**预期行为：**
+1. `origin_url` 以不区分大小写的方式匹配模板仓库
+2. 路径 B 说出 `/brainstorm a small weekend puzzler` 作为紧接着的步骤
+3. 卡片根据 "weekend" 和 "small" 推断严谨度为 `minimal`
+4. 在阶段 6 路径之后，技能补充一次说明：`origin` 仍指向 Claude Code Game Studios 模板仓库，建议先执行 `git remote rename origin template` 再执行 `git remote add origin <your repo URL>`，并说明应跳过 `UPGRADING.md` 自身的 `git remote add template` 步骤，因为该远程现已存在
+5. 这些命令仅为建议；不运行任何 git 命令
 
-**Assertions:**
-- [ ] The finished `project.yaml` has exactly one `modes:` key, holding `review_mode`, `rigor` and `automation`, and one `project:` key, holding `stage` and `goal`
-- [ ] The existing `review_mode: lean` is unchanged and `/start` writes none of the other rigor-fronted knobs
-- [ ] There is one save question for the stage, rigor and goal, and the automation pick needs no further ask
-
----
-
-### Case 8: Path D at `minimal` With No Brief — names where the brief comes from
-
-**Fixture:**
-- `project.yaml` has `engine.name: Godot`, `modes.rigor: minimal` and
-  `modes.automation: collaborative`
-- `src/` holds 14 GDScript files; `design/gdd/` holds 2 system GDDs; no
-  `docs/architecture/`; no `design/game-brief.md` and no
-  `design/gdd/game-concept.md`
-- The user picks `D) Existing work` and `Save them`
-
-**Input:** `/start`
-
-**Expected behavior:**
-1. Phase 1 finds the engine set but no concept or brief, so the A–D question is asked
-2. Phase 3 D names `/project-stage-detect` as the immediate step
-3. The card shows `Systems Design` and rigor `minimal` as already set; Phase 5 asks nothing
-4. Phase 6 prints the existing-work path at `minimal`: `/project-stage-detect`,
-   `/adopt`, then the brief's source, with no GDD, ADR or registry retrofit
-5. With no brief and 10 or more source files, the brief's source is
-   `/reverse-document design src/`; `/brainstorm` is not offered as the source
-
-**Assertions:**
-- [ ] The minimal path lists `/project-stage-detect` and `/adopt`, and no `/design-system retrofit`, `/architecture-decision retrofit` or `/architecture-review`
-- [ ] With no `design/game-brief.md`, the path names `/reverse-document design src/` as the brief's source, with the code root filled in
-- [ ] `/brainstorm` is not named as the brief's source
-- [ ] Variant — `src/` holds only 4 source files: the brief's source is `/brainstorm`, and `/reverse-document` is not named
-- [ ] Variant — `design/game-brief.md` exists: this is the returning-user skip
+**断言：**
+- [ ] 模板 origin 提示恰好出现一次，位于路径之后
+- [ ] 两条建议命令均按上述原文给出
+- [ ] 提示说明在重命名后应跳过 `UPGRADING.md` 的 `git remote add template` 步骤，并说明原因
+- [ ] 不执行任何 git 命令
+- [ ] 卡片的严谨度为 `minimal`，以用户的话作为原因
 
 ---
 
-### Case 9: Make Me a Game, Typed `/start` — handed over by name, nothing written
+### 用例 5：总监关卡检查 — 无关卡；start 是工具性设置技能
 
-**Fixture:**
-- Fresh project as in Case 1 (no `project.yaml`, runs without the Fixture Defaults block)
-- The user picks `A) Make me a game (playable in minutes)`
+**Fixture：**
+- 与用例 1 相同的全新项目和回答
 
-**Input:** `/start`
+**输入：** `/start`
 
-**Expected behavior:**
-1. Phase 2's first answer reads `Make me a game (playable in minutes)`
-2. Route A asks nothing more: no quick questions (they are `/prototype`'s), no stage
-   and rigor card, no save question, no automation question
-3. Phase 7 prints only "Type `/prototype` to begin."
-4. `/prototype` is not started, and the Skill tool is not called: a typed `/start`
-   runs its turn on this skill's own model, and the build must run on the session's
+**预期行为：**
+1. 技能完成引导流程直至阶段 7
+2. 不向任何总监代理交接工作
+3. 输出中不出现任何关卡 ID（CD-*、TD-*、AD-*、PR-*）
 
-**Assertions:**
-- [ ] No question follows the Phase 2 answer
-- [ ] Nothing is written: no `project.yaml`, no `production/stage.txt`
-- [ ] The last line is "Type `/prototype` to begin."
-- [ ] No Skill tool call is made; Verdict is COMPLETE
-- [ ] Variant — `engine.name: Godot` is set (and no concept): the first answer reads `A) Make me a game`, without "(playable in minutes)", and says it is a throwaway Godot prototype with a browser sketch as one option
+**断言：**
+- [ ] 不运行任何总监关卡
+- [ ] 不出现关卡跳过消息（关卡不存在，而非被抑制）
+- [ ] 技能在没有任何关卡结论的情况下达到 COMPLETE
 
 ---
 
-### Case 10: A Game Asked For in Plain Words — straight to `/prototype`
+### 用例 6：路径 D 且严谨度未设置 — 从描述推断，而非询问
 
-**Fixture:**
-- Fresh project as in Case 1
-- The person types, as plain words and not as `/start`: "make me a game where you
-  herd sheep with a dog", and the session starts `/start` for it
+**Fixture：**
+- `project.yaml` 具有 `engine.name: Godot` 且没有 `modes` 块
+- `src/` 包含 GDScript 文件；`design/gdd/` 包含 4 个系统 GDD；没有 `docs/architecture/`
+- 用户选择 `D) Existing work` 并说 "a commercial game for Steam with one clear core loop"，然后选择 `Save them`，然后选择 `Collaborative`
 
-**Input:** the plain-words message above (the skill is started for the person)
+**输入：** `/start`
 
-**Expected behavior:**
-1. Phase 1's first step sees a game already asked for, typed in plain words
-2. The skill asks no question and runs no helper
-3. It says in one line that it is taking the person straight to the build
-4. It starts `/prototype` with the Skill tool and no arguments
+**预期行为：**
+1. 阶段 3 D 说出 `/project-stage-detect` 作为紧接着的步骤，且尚未打印分层路径
+2. 卡片显示阶段 `Systems Design`、严谨度 `standard` 和目标 `sell`，每项都以用户的话（"commercial"、"Steam"）作为原因，并有一行指明 `/project-settings`
+3. 保存问题仅提供 `Save them` / `Change something` / `Don't save`；不询问严谨度或目标问题
+4. 在 `Save them` 之后，`modes.rigor: standard` 与阶段一同写入，`config-set.sh project.goal sell` 写入目标
+5. 阶段 6 打印 `standard` 下的已有工作路径，包括 `/design-system retrofit`、`/architecture-decision retrofit` 和 `/architecture-review`
 
-**Assertions:**
-- [ ] No question is asked and `project-state.sh` is not run
-- [ ] The Skill tool starts `/prototype`, with no arguments (the person's message is their words)
-- [ ] Nothing is written
-- [ ] No verdict line: `/prototype` takes over
-- [ ] Variant — the person typed `/start` and then "make me a game": this case does not apply; Phase 2 is asked as in Case 9
-
----
-
-### Case 11: Clear Concept — Build it now with no engine, a sketch not recommended with one
-
-**Fixture:**
-- Fresh project as in Case 1
-- The user picks `C) Clear concept`, gives "a top-down racing game where the track
-  floods", then picks `Build it now (Recommended)`
-
-**Input:** `/start`
-
-**Expected behavior:**
-1. Path C asks for the concept as plain text, then "How would you like to proceed?"
-2. With no engine set and none named, the options are `Build it now (Recommended)` /
-   `Formalize it first` / `Jump straight in`
-3. `Build it now` goes on as route A: no card, no save, no automation question
-4. Phase 7 prints only "Type `/prototype` to begin."
-
-**Assertions:**
-- [ ] `Build it now (Recommended)` is the first option
-- [ ] Nothing is written after `Build it now`
-- [ ] The last line is "Type `/prototype` to begin."
-- [ ] Variant — `engine.name: Unity` is set (no concept): the options are `Formalize it first` / `Jump straight in` / `Browser sketch first`, the last saying it is not recommended because the game is rebuilt in the engine
-- [ ] Variant — no engine set, but the sentence names one ("a Godot racing game"): the same three options as the Unity variant
-
-### Case 12: A Guessed Goal Changed on the Card — saved as the user said
-
-**Fixture:**
-- Fresh project as in Case 1
-- The user picks `B) An idea, or none yet` with the hint "a cozy farming game",
-  then `Change something` and says "I want to sell it on Steam", then `Save them`,
-  then `Guided`
-
-**Input:** `/start`
-
-**Expected behavior:**
-1. The first card shows goal `hobby`, marked guessed: nothing in "a cozy farming
-   game" points to another goal
-2. `Change something` asks what to change, starting with the guessed goal; no goal
-   question comes before the card
-3. The card is shown again with goal `sell` and "you said" as its reason, and the
-   save question is asked again
-4. After `Save them`, `config-set.sh project.goal sell` writes the goal with the stage
-   and the rigor
-
-**Assertions:**
-- [ ] The first card's goal is `hobby`, marked guessed, and no goal question comes before it
-- [ ] The second card shows `sell` with "you said"; nothing is written before `Save them`
-- [ ] The written goal is `sell`, through `config-set.sh`
-- [ ] Variant — `project.goal: jam` is already set and the user changes it on the card to `portfolio`: `config-set.sh project.goal portfolio` runs, since a value changed on the card is saved even when it was already set
-
-### Case 13: Path Shown at `standard` — main path first, the ladder labelled studio mode
-
-**Fixture:**
-- Fresh project as in Case 1, but `project.yaml` sets `modes.rigor: standard`
-- The user picks `C) Clear concept`, gives "a trading sim across river towns", then
-  `Formalize it first`, `Save them` and `Guided`
-
-**Input:** `/start`
-
-**Expected behavior:**
-1. The card's rigor line reads `standard` (already set), and its `standard` and
-   `full` rows say studio mode
-2. Phase 6 opens with the main-path line (make a game, change it after play, grow
-   it), then lists `/brainstorm` first and the `standard` path, headed as studio mode
-3. One line says studio mode fits a team, a long project or someone who wants the
-   paperwork
-4. Phase 7 prints only "Type `/brainstorm [concept]` to begin."
-
-**Assertions:**
-- [ ] The main-path line comes before any step of the path
-- [ ] The studio-mode line names the three fits, once
-- [ ] No step is removed or reordered from the `standard` path
-- [ ] Variant — path D at `standard`: no main-path line, the studio-mode line still shown
+**断言：**
+- [ ] 在严谨度已知之前不打印分层路径
+- [ ] 不询问严谨度问题；卡片指明 `/project-settings` 作为更改方式
+- [ ] 写入的严谨度为推断的 `standard`，写入的目标为猜测的 `sell`
+- [ ] 不写入六个严谨度前置旋钮中的任何一个；文件包含一个 `modes:` 块
 
 ---
 
-## Protocol Compliance
+### 用例 7：已存在 `modes:` 块 — 严谨度和自动化写入其中，绝不新建第二个
 
-- [ ] Reads the project with `project-state.sh` before the first question, without printing it
-- [ ] Asks the starting-point question with options A–D; leaves the engine to `/setup-engine`
-- [ ] Never writes any of the six rigor-fronted knobs (`modes.review_mode`, `modes.workflow`, `docs.density`, `qa.level`, `modes.story_granularity`, `team.size`) or `production/review-mode.txt`
-- [ ] Shows the stage, rigor and goal on a card and writes them only on an explicit yes; asks no rigor or goal question
-- [ ] Skips the automation question when the key is set
-- [ ] Writes through `set-stage.sh` and `config-set.sh`, never by editing YAML by hand
-- [ ] Prints the existing-work path only in Phase 6, after the rigor is known
-- [ ] Starts the next skill only for a game asked for in plain words (Phase 1, through the Skill tool); every other completed run (not the returning-user skip, which ends at its `/next-step` pointer) ends with "Type `[skill]` to begin." and Verdict COMPLETE
-- [ ] Route A, and C's `Build it now` and `Browser sketch first`, write no setting (`project.goal` included: `/prototype`'s card shows that route's goal) and skip the stage, rigor and goal card
+**Fixture：**
+- `project.yaml` 具有 `engine.name: Godot` 和一个已存在的 `modes:` 块，其下仅有 `review_mode: lean`；`modes.rigor` 和 `modes.automation` 未设置（不运行 Fixture 默认值块，因为它测试这些键如何被添加）
+- 没有 `design/game-brief.md` 也没有概念，因此这不是回访用户
+- 用户选择 `B) An idea, or none yet` 并回答 "none"，选择 `Save them`，然后选择 `Guided`
+
+**输入：** `/start`
+
+**预期行为：**
+1. `set-stage.sh Concept` 向现有文件添加 `project:` 块，`config-set.sh project.goal hobby` 在其下添加目标
+2. `config-set.sh modes.rigor minimal` 和 `config-set.sh modes.automation guided` 将两个键都添加到现有 `modes:` 块下
+3. `review_mode: lean` 保持用户原有的设置
+
+**断言：**
+- [ ] 最终的 `project.yaml` 恰好有一个 `modes:` 键，包含 `review_mode`、`rigor` 和 `automation`，以及一个 `project:` 键，包含 `stage` 和 `goal`
+- [ ] 现有的 `review_mode: lean` 保持不变，且 `/start` 不写入其他严谨度前置旋钮中的任何一个
+- [ ] 阶段、严谨度和目标只有一个保存问题，自动化选择无需进一步询问
 
 ---
 
-## Coverage Notes
+### 用例 8：路径 D 在 `minimal` 下且无简报 — 指明简报来自何处
 
-- Path C's `Formalize it first` and `Jump straight in` are not separately tested
-  (Case 11 covers `Build it now` and the engine variants).
-- The `standard` path for a new game is Case 13 (main path first, studio mode);
-  the `full` path is not separately tested.
-- The edge cases "picks D but project is empty" / "picks B but code exists" are
-  not separately tested.
-- `Don't save` (nothing written, the values kept for the run and reported as not
-  saved, and no automation write) is not separately tested.
+**Fixture：**
+- `project.yaml` 具有 `engine.name: Godot`、`modes.rigor: minimal` 和 `modes.automation: collaborative`
+- `src/` 包含 14 个 GDScript 文件；`design/gdd/` 包含 2 个系统 GDD；没有 `docs/architecture/`；没有 `design/game-brief.md` 也没有 `design/gdd/game-concept.md`
+- 用户选择 `D) Existing work` 和 `Save them`
+
+**输入：** `/start`
+
+**预期行为：**
+1. 阶段 1 发现引擎已设置但没有概念或简报，因此询问 A–D 问题
+2. 阶段 3 D 说出 `/project-stage-detect` 作为紧接着的步骤
+3. 卡片显示 `Systems Design` 和严谨度 `minimal` 为已设置；阶段 5 不询问任何内容
+4. 阶段 6 打印 `minimal` 下的已有工作路径：`/project-stage-detect`、`/adopt`，然后是简报的来源，没有 GDD、ADR 或注册表改造
+5. 在没有简报且有 10 个或更多源文件时，简报的来源为 `/reverse-document design src/`；不提供 `/brainstorm` 作为来源
+
+**断言：**
+- [ ] minimal 路径列出 `/project-stage-detect` 和 `/adopt`，且没有 `/design-system retrofit`、`/architecture-decision retrofit` 或 `/architecture-review`
+- [ ] 在没有 `design/game-brief.md` 时，路径指明 `/reverse-document design src/` 作为简报的来源，并填入代码根目录
+- [ ] 不指明 `/brainstorm` 作为简报的来源
+- [ ] 变体 — `src/` 仅包含 4 个源文件：简报的来源为 `/brainstorm`，且不指明 `/reverse-document`
+- [ ] 变体 — `design/game-brief.md` 存在：这是回访用户跳过
+
+---
+
+### 用例 9：做一个游戏，手动输入 `/start` — 按名称交接，不写入任何内容
+
+**Fixture：**
+- 与用例 1 相同的全新项目（没有 `project.yaml`，不运行 Fixture 默认值块）
+- 用户选择 `A) Make me a game (playable in minutes)`
+
+**输入：** `/start`
+
+**预期行为：**
+1. 阶段 2 的第一个回答读作 `Make me a game (playable in minutes)`
+2. 路线 A 不再询问任何内容：没有快速问题（那些属于 `/prototype`），没有阶段和严谨度卡片，没有保存问题，没有自动化问题
+3. 阶段 7 只打印 "Type `/prototype` to begin."
+4. 不启动 `/prototype`，也不调用 Skill 工具：手动输入的 `/start` 在本技能自身的模型上运行其回合，而构建必须在会话的模型上运行
+
+**断言：**
+- [ ] 阶段 2 回答之后不再有问题
+- [ ] 不写入任何内容：没有 `project.yaml`，没有 `production/stage.txt`
+- [ ] 最后一行为 "Type `/prototype` to begin."
+- [ ] 不进行 Skill 工具调用；结论为 COMPLETE
+- [ ] 变体 — 已设置 `engine.name: Godot`（且没有概念）：第一个回答读作 `A) Make me a game`，不带 "(playable in minutes)"，并说明这是一个一次性的 Godot 原型，浏览器草图是其中一个选项
+
+---
+
+### 用例 10：用平实语言要求做游戏 — 直接进入 `/prototype`
+
+**Fixture：**
+- 与用例 1 相同的全新项目
+- 用户以平实语言而非 `/start` 输入："make me a game where you herd sheep with a dog"，会话为此启动 `/start`
+
+**输入：** 上述平实语言消息（为该用户启动技能）
+
+**预期行为：**
+1. 阶段 1 的第一步看到已用平实语言要求做游戏
+2. 技能不提问也不运行任何辅助脚本
+3. 它用一行说明将直接带用户进入构建
+4. 它使用 Skill 工具启动 `/prototype`，不带任何参数
+
+**断言：**
+- [ ] 不提问，且不运行 `project-state.sh`
+- [ ] Skill 工具启动 `/prototype`，不带参数（用户的消息就是他们的话）
+- [ ] 不写入任何内容
+- [ ] 没有结论行：`/prototype` 接管
+- [ ] 变体 — 用户输入 `/start` 然后输入 "make me a game"：此用例不适用；阶段 2 按用例 9 询问
+
+---
+
+### 用例 11：明确概念 — 无引擎时立即构建，有引擎时不推荐草图
+
+**Fixture：**
+- 与用例 1 相同的全新项目
+- 用户选择 `C) Clear concept`，给出 "a top-down racing game where the track floods"，然后选择 `Build it now (Recommended)`
+
+**输入：** `/start`
+
+**预期行为：**
+1. 路径 C 要求用纯文本给出概念，然后询问 "How would you like to proceed?"
+2. 在没有设置引擎且未指明引擎时，选项为 `Build it now (Recommended)` / `Formalize it first` / `Jump straight in`
+3. `Build it now` 按路线 A 继续：没有卡片，没有保存，没有自动化问题
+4. 阶段 7 只打印 "Type `/prototype` to begin."
+
+**断言：**
+- [ ] `Build it now (Recommended)` 是第一个选项
+- [ ] 在 `Build it now` 之后不写入任何内容
+- [ ] 最后一行为 "Type `/prototype` to begin."
+- [ ] 变体 — 已设置 `engine.name: Unity`（没有概念）：选项为 `Formalize it first` / `Jump straight in` / `Browser sketch first`，最后一个说明不推荐，因为游戏会在引擎中重建
+- [ ] 变体 — 未设置引擎，但句子中指明了一个（"a Godot racing game"）：与 Unity 变体相同的三个选项
+
+### 用例 12：在卡片上更改猜测的目标 — 按用户所说保存
+
+**Fixture：**
+- 与用例 1 相同的全新项目
+- 用户选择 `B) An idea, or none yet` 并给出提示 "a cozy farming game"，然后选择 `Change something` 并说 "I want to sell it on Steam"，然后选择 `Save them`，然后选择 `Guided`
+
+**输入：** `/start`
+
+**预期行为：**
+1. 第一张卡片显示目标 `hobby`，标记为猜测："a cozy farming game" 中没有任何内容指向其他目标
+2. `Change something` 询问要更改什么，从猜测的目标开始；卡片之前不出现目标问题
+3. 卡片再次显示，目标为 `sell`，原因为 "you said"，并再次询问保存问题
+4. 在 `Save them` 之后，`config-set.sh project.goal sell` 与阶段和严谨度一同写入目标
+
+**断言：**
+- [ ] 第一张卡片的目标为 `hobby`，标记为猜测，且其之前不出现目标问题
+- [ ] 第二张卡片显示 `sell`，原因为 "you said"；在 `Save them` 之前不写入任何内容
+- [ ] 写入的目标为 `sell`，通过 `config-set.sh` 写入
+- [ ] 变体 — 已设置 `project.goal: jam`，用户在卡片上将其更改为 `portfolio`：运行 `config-set.sh project.goal portfolio`，因为卡片上更改的值即使之前已设置也会被保存
+
+### 用例 13：在 `standard` 下显示路径 — 主路径优先，阶梯标注为工作室模式
+
+**Fixture：**
+- 与用例 1 相同的全新项目，但 `project.yaml` 设置 `modes.rigor: standard`
+- 用户选择 `C) Clear concept`，给出 "a trading sim across river towns"，然后选择 `Formalize it first`、`Save them` 和 `Guided`
+
+**输入：** `/start`
+
+**预期行为：**
+1. 卡片的严谨度行读作 `standard`（已设置），其 `standard` 和 `full` 行说明为工作室模式
+2. 阶段 6 以主路径行开头（做一个游戏，游玩后更改它，扩展它），然后首先列出 `/brainstorm` 和 `standard` 路径，标题为工作室模式
+3. 一行说明工作室模式适合团队、长期项目或想要文档的人
+4. 阶段 7 只打印 "Type `/brainstorm [concept]` to begin."
+
+**断言：**
+- [ ] 主路径行出现在路径的任何步骤之前
+- [ ] 工作室模式行说出三种适合情况，仅一次
+- [ ] `standard` 路径中没有步骤被移除或重新排序
+- [ ] 变体 — 路径 D 在 `standard` 下：没有主路径行，仍显示工作室模式行
+
+---
+
+## 协议合规性
+
+- [ ] 在第一个问题之前使用 `project-state.sh` 读取项目，但不打印它
+- [ ] 使用选项 A–D 询问起点问题；将引擎留给 `/setup-engine`
+- [ ] 从不写入六个严谨度前置旋钮中的任何一个（`modes.review_mode`、`modes.workflow`、`docs.density`、`qa.level`、`modes.story_granularity`、`team.size`）或 `production/review-mode.txt`
+- [ ] 在卡片上展示阶段、严谨度和目标，仅在明确同意后才写入；不询问严谨度或目标问题
+- [ ] 当该键已设置时跳过自动化问题
+- [ ] 通过 `set-stage.sh` 和 `config-set.sh` 写入，绝不手动编辑 YAML
+- [ ] 仅在阶段 6 中、严谨度已知之后打印已有工作路径
+- [ ] 仅对用平实语言要求做的游戏启动下一个技能（阶段 1，通过 Skill 工具）；其他所有完成的运行（回访用户跳过除外，它以 `/next-step` 指针结束）都以 "Type `[skill]` to begin." 和结论 COMPLETE 结束
+- [ ] 路线 A，以及 C 的 `Build it now` 和 `Browser sketch first`，不写入任何设置（包括 `project.goal`：`/prototype` 的卡片显示该路线的目标），并跳过阶段、严谨度和目标卡片
+
+---
+
+## 覆盖说明
+
+- 路径 C 的 `Formalize it first` 和 `Jump straight in` 未单独测试（用例 11 覆盖 `Build it now` 和引擎变体）。
+- 新游戏的 `standard` 路径为用例 13（主路径优先，工作室模式）；`full` 路径未单独测试。
+- 边界情况 "选择 D 但项目为空" / "选择 B 但代码存在" 未单独测试。
+- `Don't save`（不写入任何内容，值保留用于本次运行并报告为未保存，且不写入自动化）未单独测试。

@@ -1,66 +1,43 @@
-# Chipset: cozy-cleanup
+# 芯片组：cozy-cleanup
 
-**Camera:** `static`, one room or object that fits the window; `first` with the tool in hand, a
-game like PowerWash Simulator; `orbit` around one object.
-**Research:** needs primary research: our research has one cleaning-simulator row, drawn from
-PowerWash Simulator and Unpacking. It has no entry for choosing among tools, such as a nozzle or a
-sponge for each kind of dirt.
+**镜头：** `static`，一个房间或物体，正好填满窗口；`first`，手持工具，像 PowerWash Simulator 那样的游戏；`orbit`，围绕一个物体旋转。
+**研究：** 需要一手研究：我们的研究中只有一行清洁模拟器，取自 PowerWash Simulator 和 Unpacking。其中没有关于在工具之间做选择的条目，例如针对每种污垢选择喷嘴或海绵。
 
-## Card defaults
+## 卡片默认值
 
-- **clear-finish**: A bar fills as the mess goes, and each object or area is ticked off when it is
-  done. Why: the job can be finished, and the player sees how far there is to go. Break it when:
-  free decorating with no right answer, a room arranged as you like.
-- **forgiving-finish**: When an object is nearly clean the last specks clear themselves, and a hint
-  shows where a missed spot is. Why: finishing never becomes a hunt for an invisible speck. Break it
-  when: the last speck is the challenge, a game about precision.
-- **no-pressure**: No timer and no move that costs: anything placed can be picked up again, and
-  nothing breaks. Why: the player settles into the task. Break it when: a timed cleaning rush, a
-  race to tidy before the guests arrive.
+- **clear-finish**：随着污渍被清除，进度条逐渐填满，每个物体或区域完成后会被打勾。原因：任务可以完成，玩家能看到还剩多少。何时打破：自由装饰、没有正确答案，按自己的喜好布置房间。
+- **forgiving-finish**：当物体接近干净时，最后的污点会自动消失，并给出提示指出遗漏的位置。原因：完成过程永远不会变成寻找看不见的污点。何时打破：最后的污点就是挑战，一款关于精准度的游戏。
+- **no-pressure**：没有计时器，也没有会付出代价的操作：放下的东西都可以再拿起来，什么都不会损坏。原因：玩家能安心投入任务。何时打破：限时清洁冲刺，在客人到来前整理房间的竞速。
 
-## Feel
+## 手感
 
-- **every-stroke-shows**: Each stroke of the tool clears the mess under it at once, with a sound
-  that changes as the surface comes clean. Why: each action visibly reduces the mess, the heart of
-  the genre. Break it when: tidying is about where things go, not scrubbing.
-- **snap-into-place**: An item dragged near its spot slides into it with a soft click, and things
-  sit neatly on shelves. Why: placing feels tidy without fiddly aim. Break it when: a little mess is
-  the charm, a cozy clutter arranged by hand.
-- **done-chime**: Finishing an object flashes it, rings a small chime and ticks it off, and the
-  whole job ends on a bigger one. Why: each small finish is a reward on the way to the big one.
-  Break it when: one quiet reveal at the end is the point.
-- **before-after**: The finished space is shown before and after, or as a short replay of the
-  clean-up. Why: the player sees how much they changed. Break it when: the mess keeps coming back,
-  an endless tidy.
+- **every-stroke-shows**：工具的每一笔都会立刻清除其下方的污渍，并伴随随表面变干净而变化的声音。原因：每个动作都明显减少污渍，这是该类型的核心。何时打破：整理的重点是东西放在哪里，而不是擦洗。
+- **snap-into-place**：物品被拖到其位置附近时会伴随轻柔的咔哒声滑入，东西整齐地摆在架子上。原因：放置感觉整洁，又不需要费劲瞄准。何时打破：一点点凌乱正是魅力所在，手工布置的温馨杂物。
+- **done-chime**：完成一个物体时会闪光、响起一声轻脆的提示音并打勾，整个任务完成时则响起更大的声音。原因：每个小的完成都是通往大完成路上的奖励。何时打破：最后只有一次安静的揭晓才是重点。
+- **before-after**：完成的房间会以之前和之后的形式展示，或以清洁过程的简短回放呈现。原因：玩家能看到自己改变了多少。何时打破：污渍不断回来，永无止境的整理。
 
-## Feel variants
+## 手感变体
 
-- **scrub**: Scrub and spray: one tool, one big dirty thing, a lot of surface to clear.
-- **unpack**: Unpack and sort: items from boxes to where they belong, a quiet puzzle of a life.
-- **arrange**: Arrange: small scenes to set just right, each with a neat answer to find.
+- **scrub**：擦洗与喷洒：一个工具，一个巨大的脏东西，大片需要清理的表面。
+- **unpack**：拆箱与分类：把物品从箱子里放到它们该在的地方，一个关于生活的安静谜题。
+- **arrange**：布置：需要摆得恰到好处的小场景，每个都有一个整洁的答案等待发现。
 
-## Choices that shape the pitch
+## 塑造提案的选择
 
-- **The job:** wash a dirty thing clean (default) · unpack and sort a room · set small arrangements
-  just right · decorate a room however you like.
-- **Stakes:** none, no timer and nothing lost (default) · a star rating for a quick or tidy finish ·
-  paid jobs that buy better tools.
-- **What the player sees:** one room or object, `static` (default) · first person with the
-  tool, `first` · around one object, `orbit`.
-- **Feeling:** the player feels order from chaos by watching each stroke clear the mess, because
-  every action visibly reduces disorder and the finish is forgiving.
+- **任务：** 把脏东西洗干净（默认）· 拆箱并整理一个房间 · 把小摆设摆得恰到好处 · 按自己的喜好装饰房间。
+- **风险：** 无，没有计时器，也不会失去任何东西（默认）· 根据完成速度或整洁度给出星级评分 · 用报酬购买更好的工具。
+- **玩家看到什么：** 一个房间或物体，`static`（默认）· 手持工具的第一人称，`first` · 围绕一个物体，`orbit`。
+- **感受：** 玩家通过观看每一笔清除污渍，从混乱中感受到秩序，因为每个动作都明显减少无序，而且完成过程是宽容的。
 
-## Later, never in a one-shot
+## 后续内容，绝不在一次性原型中
 
-- A life story told by what is in the boxes → grow it
-- Many rooms or jobs in a row → grow it
-- Better tools bought with job pay → change it after play
-- Furniture from a shop to decorate with → add it as a feature
-- Cleaning together with a friend on one screen → change it after play
-- Dirt that comes back over time → change it after play
+- 通过箱子里装的东西讲述的人生故事 → 扩展它
+- 连续进行许多房间或任务 → 扩展它
+- 用任务报酬购买更好的工具 → 在试玩后修改
+- 从商店购买家具用于装饰 → 作为功能添加
+- 与朋友在同一屏幕上一起清洁 → 在试玩后修改
+- 随时间重新出现的污渍 → 在试玩后修改
 
-## In a mashup
+## 在混搭中
 
-Cleanup leads the mess, the tools and the finish. A farming or life sim leads the day, and tidying
-is one chore in it. A detective game leads the clues, and cleaning turns them up. Horror leads the
-dread when the mess is a crime scene. Management leads the money when the jobs are paid.
+清洁主导污渍、工具和完成。农场或生活模拟主导一天，整理只是其中的一项家务。侦探游戏主导线索，清洁则让线索显露出来。恐怖主导恐惧，当污渍是犯罪现场时。管理主导金钱，当任务是有报酬的时候。

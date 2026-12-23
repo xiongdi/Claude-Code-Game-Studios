@@ -1,108 +1,76 @@
-# /reverse-document — brief: from a game
+# /reverse-document — 简报：来自一款游戏
 
-> Part of `/reverse-document`. `SKILL.md` names when to read this file; the settings it
-> resolved and the rules under its later headings still apply here.
+> 属于 `/reverse-document` 的一部分。`SKILL.md` 说明了何时阅读本文件；它所解析的设置以及其后续标题下的规则在此仍然适用。
 
-Reads a browser game someone already made (one `.html` file, or a folder with `index.html`) and
-writes its brief, the 1.3.0 one-page shape (`.claude/docs/templates/game-brief.md`), with the
-Features it has marked built, so the next story is new work and never a rebuild. It says what it
-could not read, by name, instead of guessing. Run as `/reverse-document brief <file or folder>`,
-or read by `/prototype`'s door (One-shot 0) for a game it just brought in.
+读取别人已经做好的浏览器游戏（一个 `.html` 文件，或一个包含 `index.html` 的文件夹），并写出它的简报，即 1.3.0 单页格式（`.claude/docs/templates/game-brief.md`），其中它已有的功能标记为已构建，这样下一个故事就是新工作，而绝不会是重建。它会按名称说明自己无法读取的内容，而不是猜测。以 `/reverse-document brief <file or folder>` 运行，或由 `/prototype` 的入口（One-shot 0）为它刚引入的游戏读取。
 
-**In this file:** 1 Read what is there · 2 Enough to go on? · 3 Read the code · 4 Look at it ·
-5 The brief · 6 The record · 7 Show it and write
+**本文件内容：** 1 读取现有内容 · 2 信息是否足够？ · 3 阅读代码 · 4 查看它 · 5 简报 · 6 记录 · 7 展示并写入
 
-## 1. Read what is there
+## 1. 读取现有内容
 
 ```bash
 bash .claude/scripts/game-read.sh <file or folder>
 ```
 
-It writes nothing. Keep its rows: `title`; `script` (each script, with its length); `minified`;
-`network`, `server`, `missing`; `loop`; `input` (with the key codes its file names); `count`
-(`Math.random`, `Date.now`, `performance.now`); `save`; `sound`; `other`; `states`; `todo`;
-`tune`. A README or notes file beside the game is a source too: read it, name it, never paste it.
-Screenshots of it, when the door took them, are in `<folder>/evidence/baseline/`.
+它不写入任何内容。保留它的各行：`title`；`script`（每个脚本及其长度）；`minified`；`network`、`server`、`missing`；`loop`；`input`（及其文件所命名的键码）；`count`（`Math.random`、`Date.now`、`performance.now`）；`save`；`sound`；`other`；`states`；`todo`；`tune`。游戏旁边的 README 或笔记文件也是来源：阅读它、说出它的名字，绝不粘贴它。它的截图（当入口拍摄了它们时）位于 `<folder>/evidence/baseline/`。
 
-## 2. Enough to go on?
+## 2. 信息是否足够？
 
-The skill's Phase 3b, for a game:
+该技能的 Phase 3b，针对一款游戏：
 
-- **`loop none`:** no frame loop and no timer, so there is no game loop to read. Say so: "I can't
-  find a game loop in it, so I can only describe what the page shows." The brief keeps the page's
-  title and what the screenshots show; Features stay empty, with why.
-- **Every script `minified`:** its rules cannot be read. Features come from the screenshots only,
-  each *(guessed)*, and the card says so.
-- Otherwise go on.
+- **`loop none`：** 没有帧循环也没有计时器，因此没有可读取的游戏循环。要说明这一点：“我在其中找不到游戏循环，所以我只能描述页面显示的内容。”简报保留页面标题和截图所示内容；Features 保持为空，并说明原因。
+- **每个脚本都是 `minified`：** 其规则无法读取。Features 仅来自截图，每项都标记为 *(guessed)*，卡片也会说明这一点。
+- 否则继续。
 
-## 3. Read the code
+## 3. 阅读代码
 
-Search, then read by range, in this order: the title; the loop; the input handlers (Controls);
-the state or scene names and what moves between them (Core loop, Goal & fail state); win and
-lose conditions; the named numbers and config objects (the tuning values a later `config.js`
-move would carry); sound; saves; network calls. A file too long to read whole is read by
-sections. Note each range you read, and each one you did not.
+先搜索，再按范围阅读，顺序如下：标题；循环；输入处理器（Controls）；状态或场景名称以及它们之间的转换（Core loop、Goal & fail state）；胜利和失败条件；具名数字和配置对象（后续 `config.js` 迁移会携带的调优值）；声音；存档；网络调用。太长而无法整体读取的文件按节阅读。记录你读过的每个范围，以及每个未读的范围。
 
-**A Feature is `[x]` only with evidence:** where it lives in the code (`file:line`), and, when a
-screenshot shows it, which one. Count, never judge: the `count` rows go into the record as they
-are.
+**一个 Feature 只有在有证据时才是 `[x]`：** 它在代码中的位置（`file:line`），以及当截图显示它时，是哪一张截图。只计数，绝不评判：`count` 各行按原样写入记录。
 
-## 4. Look at it
+## 4. 查看它
 
-Look at the screenshots (`first.png`, `start.png`, `play-10s.png`, `play-30s.png`): the Pitch,
-the look and sound in words, and what is visibly there. No screenshots: say so in the record.
+查看截图（`first.png`、`start.png`、`play-10s.png`、`play-30s.png`）：Pitch、用文字描述的外观和声音，以及明显存在的内容。没有截图：在记录中说明。
 
-## 5. The brief
+## 5. 简报
 
-Under the title, the skill's banner, naming the game's folder and, for a game the door brought
-in, the tag `baseline/<name>` in place of a commit. What the code cannot say is
-`INTENT UNKNOWN`. Each field carries the template's marks; unmarked only when the person said it.
+在标题下，是该技能的横幅，写明游戏的文件夹；对于入口引入的游戏，用标签 `baseline/<name>` 代替提交。代码无法说明的内容是 `INTENT UNKNOWN`。每个字段都带有模板的标记；只有当本人说过时才不加标记。
 
-| Field | From |
+| 字段 | 来源 |
 |---|---|
-| In your words | what the person wrote about the game, word for word; a README is a source, named, not pasted |
-| Pitch, Genre, Hooks | the code and the screenshots *(guessed)*; *(inferred (strong))* when the title or a README says it |
-| Look and references | the game's own look in words, from the screenshots *(inferred (strong))*: view, camera, shapes, palette; References: a game it plainly follows *(guessed)* |
-| First minute | what the screenshots and the start state show the player seeing and doing first *(inferred (strong))* |
-| Challenge | when its first lose condition can fire, and what makes it harder, from the code *(inferred (strong))*; empty with why when it has no way to lose |
-| Controls | the `input` rows and their handlers *(inferred (strong))* |
-| Question | empty: it was not built to answer one |
-| Core loop, Goal & fail state | its states and their win and lose conditions |
-| Features | `[x]` each thing it does, with evidence (section 3); `[ ]` only from the person's words, or a plain to-do in the game (a `todo` row, a "coming soon" button) *(inferred (strong))* |
-| Keep | empty: the person says what they love. Each answer becomes a Keep line *(you said)* |
-| Avoid, Out of scope | the person's words only, else empty |
-| Build order | step 1: the game as it came in, all `[x]`; then the `[ ]` items |
-| Games you love / don't | a game it plainly copies or follows *(guessed)* |
+| In your words | 本人关于该游戏所写的内容，逐字照录；README 是来源，要说出名字，不要粘贴 |
+| Pitch、Genre、Hooks | 代码和截图 *(guessed)*；当标题或 README 说明了它时，为 *(inferred (strong))* |
+| Look and references | 游戏自身的外观，用文字描述，来自截图 *(inferred (strong))*：视角、镜头、形状、配色；References：它明显效仿的一款游戏 *(guessed)* |
+| First minute | 截图和起始状态显示玩家首先看到和做什么 *(inferred (strong))* |
+| Challenge | 它的第一个失败条件何时可能触发，以及什么让它变难，来自代码 *(inferred (strong))*；当它没有失败方式时，留空并说明原因 |
+| Controls | `input` 各行及其处理器 *(inferred (strong))* |
+| Question | 留空：它不是为回答某个问题而构建的 |
+| Core loop、Goal & fail state | 它的状态及其胜利和失败条件 |
+| Features | 它所做的每件事都标记为 `[x]`，并附证据（第 3 节）；`[ ]` 仅来自本人的话，或游戏中的普通待办（`todo` 行、“coming soon”按钮）*(inferred (strong))* |
+| Keep | 留空：本人说出他们喜欢什么。每个回答成为一行 Keep *(you said)* |
+| Avoid、Out of scope | 仅来自本人的话，否则留空 |
+| Build order | 第 1 步：游戏引入时的样子，全部 `[x]`；然后是 `[ ]` 项 |
+| Games you love / don't | 它明显复制或效仿的一款游戏 *(guessed)* |
 
-**Not read, said by name** (in the brief's `INTENT UNKNOWN` lines and in the record; never
-guessed):
+**未读取的内容，按名称说明**（在简报的 `INTENT UNKNOWN` 行和记录中；绝不猜测）：
 
-| Row | Say |
+| 行 | 说明 |
 |---|---|
-| `minified` | its rules were not read; Features from the screenshots, *(guessed)* |
-| `network` | that file was not copied, and the game needs the network to play it; a copy in `vendor/` can be made later, with a yes |
-| `missing` | the page asks for it and it is not there; the screenshots show what that does |
-| `server` | the server is not here; name what needs it |
-| `other` | workers, iframes and service workers were not read |
-| a range not read | by line range |
-| why anything is as it is | `INTENT UNKNOWN`, never written into Keep |
-| how it feels, whether it is fun | not read from code: Keep comes from the person |
+| `minified` | 其规则未被读取；Features 来自截图，*(guessed)* |
+| `network` | 该文件未被复制，且游戏需要网络才能游玩；之后可在获得同意后于 `vendor/` 中制作副本 |
+| `missing` | 页面请求它但它不在那里；截图显示了这会造成什么 |
+| `server` | 服务器不在这里；说出需要它的内容 |
+| `other` | workers、iframe 和 service worker 未被读取 |
+| 未读取的范围 | 按行范围 |
+| 任何事物为何如此 | `INTENT UNKNOWN`，绝不写入 Keep |
+| 它的感觉如何、是否有趣 | 不从代码读取：Keep 来自本人 |
 
-## 6. The record
+## 6. 记录
 
-For a game in `prototypes/<name>/`, add a `## Read from the game` section to its
-`evidence/door.md` (made when missing): what was read (files and line ranges), where each `[x]`
-lives and which screenshot shows it, the not-read list, the tuning values found (name, value,
-`file:line`), and the `count` rows. A game outside `prototypes/` keeps the record at the end of
-the brief's draft, under `Read from the game`, and nowhere else.
+对于 `prototypes/<name>/` 中的游戏，向其 `evidence/door.md` 添加一个 `## Read from the game` 节（缺失时创建）：读取了什么（文件和行范围）、每个 `[x]` 位于何处以及哪张截图显示了它、未读取列表、找到的调优值（名称、值、`file:line`），以及 `count` 各行。`prototypes/` 之外的游戏将记录保留在简报草稿末尾的 `Read from the game` 下，不放在其他任何地方。
 
-## 7. Show it and write
+## 7. 展示并写入
 
-Show the brief and the record's not-read list, then ask: "Write this brief?" (`Looks right` /
-`Change something`). Corrections go into the brief *(you said)*; intent is not asked one question
-at a time. Writes: `prototypes/<name>/brief.md`, and `design/game-brief.md` when there is none
-or this becomes the game being worked on; the record. Only after the yes.
+展示简报和记录的未读取列表，然后询问：“写入这份简报吗？”（`Looks right` / `Change something`）。更正会写入简报 *(you said)*；意图不会一次一个问题地询问。写入：`prototypes/<name>/brief.md`，以及当不存在或这成为正在处理的游戏时的 `design/game-brief.md`；还有记录。仅在得到同意之后。
 
-Then name the next step in plain words: every `[ ]` item is new work. A change to the game itself
-is asked for as any change is (`/prototype`, for a game in `prototypes/`); `/create-stories`
-writes one story for each `[ ]` item, and none for an `[x]` one.
+然后用平实的语言说出下一步：每个 `[ ]` 项都是新工作。对游戏本身的更改按任何更改的方式请求（对于 `prototypes/` 中的游戏，使用 `/prototype`）；`/create-stories` 为每个 `[ ]` 项写一个故事，不为 `[x]` 项写。

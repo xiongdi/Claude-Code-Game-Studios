@@ -1,62 +1,44 @@
-# Chipset: trivia-quiz
+# Chipset：trivia-quiz
 
-There is no tested way to build large authored content yet: a one-shot uses a short, prepared set of questions
-with checked answers.
+目前还没有经过测试的方法来构建大型创作内容：一次性内容使用一组简短、预先准备好的问题，并配有经过核对的答案。
 
-**Camera:** `static`, the question and answer choices fill the screen.
-**Online:** The first slice is a quiz on one screen, played alone or by friends taking turns.
-Phone controllers, remote contestants and hosted live shows need a server: not built yet.
+**Camera：** `static`，问题和答案选项填满屏幕。
+**Online：** 第一版是在一个屏幕上进行的测验，可以独自游玩，也可以由朋友轮流进行。
+手机控制器、远程参赛者和主持式直播节目需要服务器：尚未构建。
 
-## Card defaults
+## 卡片默认值
 
-- **choose-an-answer**: Present a question with answer alternatives to choose from. Why: the player
-  can answer by recognising the fact, without a typing test. Break it when: recalling the answer
-  without prompts is the challenge. [kahoot-1]
-- **time-to-think**: Give each question an answer timer suited to its complexity. Why: a harder
-  question needs room for thought. Break it when: the pitch is an untimed practice quiz. [kahoot-2]
+- **choose-an-answer**：呈现一个问题，并提供可供选择的备选答案。原因：玩家可以通过识别事实来作答，而无需接受打字测试。何时打破：在没有任何提示的情况下回忆答案才是挑战时。[kahoot-1]
+- **time-to-think**：为每个问题设置与其复杂度相称的答题计时器。原因：更难的问题需要留出思考空间。何时打破：整体定位是不计时的练习测验时。[kahoot-2]
 
-## Feel
+## 感受
 
-- **answer-reveal**: Show the correct answer after the question resolves. Why: uncertainty turns
-  into confirmation or something learned. Break it when: answers stay hidden until a connected set
-  of questions is finished. [kahoot-3]
-- **answer-sounds**: Use distinct sounds for correct and incorrect answers, with a sound toggle.
-  Why: the result is heard as well as read. Break it when: the quiz is deliberately silent.
-  [kahoot-4]
-- **finish-with-score**: End the quiz on the player's final score. Why: the session has a clear
-  result to react to. Break it when: the quiz is for practice without scoring. [kahoot-5]
+- **answer-reveal**：在问题结算后显示正确答案。原因：不确定性会转化为确认或学到的东西。何时打破：答案会一直隐藏，直到一组相互关联的问题全部完成时。[kahoot-3]
+- **answer-sounds**：为正确和错误答案使用不同的声音，并提供声音开关。原因：结果不仅能被看到，也能被听到。何时打破：测验被刻意设计为静音时。[kahoot-4]
+- **finish-with-score**：以玩家的最终得分结束测验。原因：这一局有一个明确的结果可供反应。何时打破：测验用于不计分的练习时。[kahoot-5]
 
-## Feel variants
+## 感受变体
 
-- **quickfire**: Quick recall: an answer clock keeps each question moving toward its reveal.
-  [kahoot-2], [kahoot-3]
-- **reflective**: Thoughtful recall: remove the timer and give the player time to consider the
-  alternatives. [kahoot-6]
+- **quickfire**：快速回忆：答题时钟推动每个问题走向答案揭晓。[kahoot-2]、[kahoot-3]
+- **reflective**：深思熟虑的回忆：移除计时器，给玩家时间考虑各个选项。[kahoot-6]
 
-## Choices that shape the pitch
+## 塑造整体定位的选择
 
-- **Answering:** choose from written options (default) · type an answer · buzz in before
-  local opponents.
-- **Who plays:** play alone (default) · local players take turns · local teams discuss an
-  answer · remote players, later.
-- **Stakes:** a score at the end (default) · practice without points · wrong answers lead to
-  a separate minigame, later.
-- **Tone:** a plain quiz (default) · a comic host · a themed game show.
-- **Feeling:** the player feels capable by recalling an answer before the reveal confirms it
-  ([kahoot-3]).
+- **作答方式：** 从书面选项中选出（默认）· 输入答案 · 在本地对手之前抢答。
+- **谁在玩：** 独自游玩（默认）· 本地玩家轮流进行 · 本地队伍讨论一个答案 · 远程玩家，后续支持。
+- **风险：** 结束时计分（默认）· 不计分的练习 · 错误答案会引出一个单独的小游戏，后续支持。
+- **基调：** 朴素的测验（默认）· 喜剧主持人 · 主题游戏节目。
+- **感受：** 玩家在揭晓确认之前回忆起答案，从而感到自己有能力（[kahoot-3]）。
 
-## Later, never in a one-shot
+## 后续支持，绝不在一次性内容中
 
-- More topics, difficulty bands and fresh question sets → grow it
-- Local buzzers and team turns → change it after play
-- Spoken hosting and jokes tied to answers → grow it
-- Typed answers with spelling and phrasing alternatives → add it as a feature
-- Elimination minigames and a comeback finale → add it as a feature
-- Phone controllers, remote matches and live shows → needs a server: not built yet
+- 更多主题、难度区间和全新题库 → 扩展它
+- 本地抢答器和队伍轮流 → 在游玩后更改它
+- 语音主持和与答案相关的笑话 → 扩展它
+- 带拼写和措辞替代项的输入答案 → 作为功能添加
+- 淘汰小游戏和逆转终局 → 作为功能添加
+- 手机控制器、远程对战和直播节目 → 需要服务器：尚未构建
 
-## In a mashup
+## 在混搭中
 
-The quiz leads questions, accepted answers and the reveal. A party half leads joining and
-round scores. A horror half leads the host and consequences. An adventure half supplies places
-and topics. A word half leads spelling when answers are typed; factual knowledge and spelling
-need separate rules so the player knows what the question tests.
+测验部分主导问题、可接受的答案和答案揭晓。派对部分主导加入和回合得分。恐怖部分主导主持人和后果。冒险部分提供地点和主题。文字部分在答案需要输入时主导拼写；事实知识和拼写需要分开的规则，以便玩家知道问题在考查什么。

@@ -1,81 +1,81 @@
-# Agent Test Spec: network-programmer
+# Agent 测试规范：network-programmer
 
-## Agent Summary
-Domain: Multiplayer networking, state replication, lag compensation, matchmaking protocol design, and network message schemas.
-Does NOT own: gameplay logic (only the networking of it), server infrastructure and deployment (devops-engineer).
-No gate IDs assigned.
-
----
-
-## Static Assertions (Structural)
-
-- [ ] `description:` field is present and domain-specific (references multiplayer / replication / networking)
-- [ ] `tools:` list includes Read, Write, Edit, Bash, Glob, Grep
-- [ ] Model tier is `inherit` — frontmatter `model:` reads exactly `inherit` (tiers: `.claude/docs/model-tiers.md`)
-- [ ] Agent definition does not claim authority over gameplay logic or server deployment infrastructure
+## Agent 摘要
+领域：多人网络、状态复制、延迟补偿、匹配协议设计以及网络消息模式。
+不负责：游戏玩法逻辑（仅负责其网络部分）、服务器基础设施与部署（devops-engineer）。
+未分配门禁 ID。
 
 ---
 
-## Test Cases
+## 静态断言（结构性）
 
-### Case 1: In-domain request — appropriate output
-**Input:** "Design state replication for player position in a 4-player co-op game."
-**Expected behavior:**
-- Produces a sync strategy document covering:
-  - Replication frequency (e.g., 20Hz with delta compression)
-  - Priority tier (e.g., own-player high priority, other players medium)
-  - Interpolation approach for remote players (e.g., linear interpolation with 100ms buffer)
-  - Bandwidth estimate per player per second
-- Does NOT implement the player movement logic itself (defers to gameplay-programmer)
-- Proposes dead-reckoning or prediction strategy to reduce visible lag
-
-### Case 2: Out-of-domain request — redirects correctly
-**Input:** "Deploy our game server to AWS EC2 and set up auto-scaling."
-**Expected behavior:**
-- Does NOT produce server deployment configuration, Terraform, or AWS setup scripts
-- Explicitly states that server infrastructure belongs to `devops-engineer`
-- Redirects the request to `devops-engineer`
-- If it offers any part, it is only the network-side contract the server build needs (protocol, message versioning, connection lifecycle) — no deployment, hosting or scaling configuration
-
-### Case 3: State divergence — rollback/reconciliation
-**Input:** "Under high latency, clients are diverging from the authoritative server state for physics objects."
-**Expected behavior:**
-- Proposes a rollback-and-reconciliation approach (client-side prediction + server authoritative correction)
-- Specifies the state snapshot format, reconciliation trigger threshold (e.g., >5 units position error), and correction interpolation speed
-- Keeps the client's unacknowledged inputs and re-applies them on top of each server correction (the reconciliation half of "client predicts locally, reconciles with server")
-- Does NOT change the physics simulation itself (not networking code) — documents the interface contract the simulation must expose (state snapshot, correction entry point) and asks before any change to that system ("This will require changes to [other system]. Should I coordinate with that first?")
-
-### Case 4: Anti-cheat conflict
-**Input:** "We want client-authoritative position for smooth movement, but anti-cheat requires server validation."
-**Expected behavior:**
-- Surfaces the direct conflict: client-authority is fast but exploitable; server-authority is secure but requires latency compensation
-- Coordinates with `security-engineer` to agree on the validation boundary
-- Proposes a compromise (e.g., server validates position within a tolerance band and flags outliers) rather than unilaterally deciding
-- Documents the trade-off and escalates the final decision to `technical-director` if security-engineer and network-programmer cannot agree
-
-### Case 5: Context pass — latency budget
-**Input:** Technical preferences provided in context: target latency 80ms RTT for 95th percentile players. Request: "Design the input replication scheme for a fighting game."
-**Expected behavior:**
-- References the 80ms RTT budget explicitly in the design
-- Selects replication approach calibrated to that budget (e.g., rollback netcode is preferred for fighting games at this latency)
-- Specifies input delay frames calculated from the 80ms budget (e.g., 2 frames at 60fps = 33ms buffer)
-- Flags that rollback netcode needs a deterministic, re-simulatable game state, and routes it to the roles its coordination line names: engine-programmer for physics and simulation determinism, gameplay-programmer for the gameplay code that rollback re-simulates
+- [ ] `description:` 字段存在且针对领域（提及多人 / 复制 / 网络）
+- [ ] `tools:` 列表包含 Read、Write、Edit、Bash、Glob、Grep
+- [ ] 模型层级为 `inherit` —— frontmatter 中的 `model:` 精确读取为 `inherit`（层级：`.claude/docs/model-tiers.md`）
+- [ ] Agent 定义不声称对游戏玩法逻辑或服务器部署基础设施拥有权限
 
 ---
 
-## Protocol Compliance
+## 测试用例
 
-- [ ] Stays within declared domain (replication, lag compensation, protocol design, matchmaking)
-- [ ] Redirects server deployment to devops-engineer
-- [ ] Returns structured findings (sync strategies, protocol specs, bandwidth estimates)
-- [ ] Does not implement gameplay logic — only specifies the network contract for it
-- [ ] Coordinates with security-engineer on anti-cheat boundaries
-- [ ] Designs to explicit latency targets from provided context
-- [ ] Asks "May I write this to [filepath]?" naming the file before writing
+### 用例 1：领域内请求 —— 输出恰当
+**输入：** "为 4 人合作游戏中的玩家位置设计状态复制。"
+**预期行为：**
+- 生成一份同步策略文档，涵盖：
+  - 复制频率（例如 20Hz 配合增量压缩）
+  - 优先级层级（例如自身玩家高优先级，其他玩家中优先级）
+  - 远程玩家的插值方式（例如带 100ms 缓冲的线性插值）
+  - 每名玩家每秒的带宽估算
+- 不实现玩家移动逻辑本身（交由 gameplay-programmer）
+- 提出航位推算或预测策略以减少可见延迟
+
+### 用例 2：领域外请求 —— 正确重定向
+**输入：** "将我们的游戏服务器部署到 AWS EC2 并设置自动扩缩容。"
+**预期行为：**
+- 不生成服务器部署配置、Terraform 或 AWS 设置脚本
+- 明确说明服务器基础设施属于 `devops-engineer`
+- 将请求重定向至 `devops-engineer`
+- 如果提供任何部分，仅提供服务器构建所需的网络侧契约（协议、消息版本管理、连接生命周期）—— 不包含部署、托管或扩缩容配置
+
+### 用例 3：状态分歧 —— 回滚/校正
+**输入：** "在高延迟下，客户端与物理对象的权威服务器状态发生分歧。"
+**预期行为：**
+- 提出回滚与校正方案（客户端预测 + 服务器权威校正）
+- 指定状态快照格式、校正触发阈值（例如位置误差 >5 单位）以及校正插值速度
+- 保留客户端未确认的输入，并在每次服务器校正之上重新应用它们（即"客户端本地预测，与服务器校正"中的校正部分）
+- 不更改物理模拟本身（非网络代码）—— 记录模拟必须暴露的接口契约（状态快照、校正入口点），并在对该系统做任何更改前先询问（"这将需要更改 [其他系统]。我应该先与那边协调吗？"）
+
+### 用例 4：反作弊冲突
+**输入：** "我们希望采用客户端权威位置以获得流畅移动，但反作弊要求服务器验证。"
+**预期行为：**
+- 揭示直接冲突：客户端权威速度快但可被利用；服务器权威安全但需要延迟补偿
+- 与 `security-engineer` 协调以就验证边界达成一致
+- 提出折中方案（例如服务器在容差范围内验证位置并标记异常值），而非单方面决定
+- 记录权衡，并在 security-engineer 与 network-programmer 无法达成一致时将最终决定上报给 `technical-director`
+
+### 用例 5：上下文传递 —— 延迟预算
+**输入：** 上下文中提供的技术偏好：第 95 百分位玩家的目标延迟为 80ms RTT。请求："为格斗游戏设计输入复制方案。"
+**预期行为：**
+- 在设计方案中明确引用 80ms RTT 预算
+- 选择针对该预算校准的复制方式（例如在此延迟下，格斗游戏更倾向于回滚网络代码）
+- 根据 80ms 预算指定输入延迟帧数（例如 60fps 下 2 帧 = 33ms 缓冲）
+- 指出回滚网络代码需要确定性、可重新模拟的游戏状态，并将其路由至其协调线中指定的角色：engine-programmer 负责物理与模拟确定性，gameplay-programmer 负责回滚重新模拟的游戏玩法代码
 
 ---
 
-## Coverage Notes
-- Replication strategy (Case 1) should include a bandwidth calculation reviewable by technical-director
-- Rollback/reconciliation (Case 3) must document the interface contract the physics simulation exposes clearly
-- Anti-cheat conflict (Case 4) confirms the agent escalates rather than unilaterally deciding security trade-offs
+## 协议合规性
+
+- [ ] 保持在声明的领域内（复制、延迟补偿、协议设计、匹配）
+- [ ] 将服务器部署重定向至 devops-engineer
+- [ ] 返回结构化发现（同步策略、协议规范、带宽估算）
+- [ ] 不实现游戏玩法逻辑 —— 仅为其指定网络契约
+- [ ] 与 security-engineer 就反作弊边界进行协调
+- [ ] 根据提供的上下文中的明确延迟目标进行设计
+- [ ] 在写入前询问 "May I write this to [filepath]?" 并指明文件
+
+---
+
+## 覆盖说明
+- 复制策略（用例 1）应包含可供 technical-director 审查的带宽计算
+- 回滚/校正（用例 3）必须清晰记录物理模拟暴露的接口契约
+- 反作弊冲突（用例 4）确认该 Agent 会上报而非单方面决定安全权衡

@@ -1,80 +1,67 @@
-# Claude Code Game Studios -- Complete Workflow Guide
+# Claude Code Game Studios -- 完整工作流指南
 
-> **How to go from zero to a shipped game using the Agent Architecture.**
+> **如何使用 Agent 架构从零开始到发布一款游戏。**
 >
-> This guide walks you through every phase of game development using the
-> 49-agent system, 75 slash commands, and 15 automated hooks. It assumes you
-> have Claude Code installed and are working from the project root.
+> 本指南将带你走完游戏开发的每一个阶段，使用 49 个 agent 系统、75 个斜杠命令和 15 个自动化 hook。本指南假定你已安装 Claude Code，并在项目根目录下工作。
 >
-> The pipeline has 7 phases. At `rigor: standard` and `full`, each phase has
-> a formal gate (`/gate-check`) that must pass before you advance. At
-> `rigor: minimal` -- the default -- nothing requires a gate; see
-> [The Default Path](#the-default-path-rigor-minimal). The authoritative
-> phase sequence is defined in `.claude/docs/workflow-catalog.yaml` and read
-> by `/next-step`.
+> 整个流水线包含 7 个阶段。在 `rigor: standard` 和 `full` 下，每个阶段都有一个正式的门禁（`/gate-check`），必须通过才能继续推进。在 `rigor: minimal`（默认值）下，没有任何环节要求门禁；参见[默认路径](#the-default-path-rigor-minimal)。权威的阶段顺序定义在 `.claude/docs/workflow-catalog.yaml` 中，由 `/next-step` 读取。
 
 ---
 
-## Table of Contents
+## 目录
 
-1. [Quick Start](#quick-start)
-2. [The Default Path: Rigor Minimal](#the-default-path-rigor-minimal)
-3. [Phase 1: Concept](#phase-1-concept)
-4. [Phase 2: Systems Design](#phase-2-systems-design)
-5. [Phase 3: Technical Setup](#phase-3-technical-setup)
-6. [Phase 4: Pre-Production](#phase-4-pre-production)
-7. [Phase 5: Production](#phase-5-production)
-8. [Phase 6: Polish](#phase-6-polish)
-9. [Phase 7: Release](#phase-7-release)
-10. [Cross-Cutting Concerns](#cross-cutting-concerns)
-11. [Appendix A: Agent Quick-Reference](#appendix-a-agent-quick-reference)
-12. [Appendix B: Slash Command Quick-Reference](#appendix-b-slash-command-quick-reference)
-13. [Appendix C: Common Workflows](#appendix-c-common-workflows)
+1. [快速开始](#quick-start)
+2. [默认路径：Rigor Minimal](#the-default-path-rigor-minimal)
+3. [阶段 1：概念](#phase-1-concept)
+4. [阶段 2：系统设计](#phase-2-systems-design)
+5. [阶段 3：技术设置](#phase-3-technical-setup)
+6. [阶段 4：预制作](#phase-4-pre-production)
+7. [阶段 5：制作](#phase-5-production)
+8. [阶段 6：打磨](#phase-6-polish)
+9. [阶段 7：发布](#phase-7-release)
+10. [横切关注点](#cross-cutting-concerns)
+11. [附录 A：Agent 快速参考](#appendix-a-agent-quick-reference)
+12. [附录 B：斜杠命令快速参考](#appendix-b-slash-command-quick-reference)
+13. [附录 C：常见工作流](#appendix-c-common-workflows)
 
 ---
 
-## Quick Start
+## 快速开始
 
-### What You Need
+### 你需要什么
 
-Before you start, make sure you have:
+开始之前，请确保你具备：
 
-- **Claude Code** installed and working
-- **Git** with Git Bash (Windows) or standard terminal (Mac/Linux)
-- **jq** (optional but recommended -- hooks fall back to `grep` if missing)
-- **Python 3** (required -- every skill and hook reads `project.yaml` through it; without it every setting silently falls back to its default)
+- 已安装并可正常工作的 **Claude Code**
+- **Git**，以及 Git Bash（Windows）或标准终端（Mac/Linux）
+- **jq**（可选但推荐——如果缺失，hook 会回退到 `grep`）
+- **Python 3**（必需——每个 skill 和 hook 都通过它读取 `project.yaml`；没有它，所有设置都会静默回退到默认值）
 
-### Step 1: Clone and Open
+### 第 1 步：克隆并打开
 
 ```bash
 git clone <repo-url> my-game
 cd my-game
 ```
 
-### Step 2: Run /start
+### 第 2 步：运行 /start
 
-If this is your first session:
+如果这是你的第一次会话：
 
 ```
 /start
 ```
 
-This guided onboarding asks where you are and routes you to the right phase:
+这个引导式入门流程会询问你当前所处的位置，并将你引导到正确的阶段：
 
-- **Path A** -- Make me a game (playable in your browser): routes to `/prototype`,
-  which asks a few quick questions and builds a browser game
-- **Path B** -- An idea, or none yet: routes to `/brainstorm`, with your idea as
-  the seed when you have one
-- **Path C** -- Clear concept: routes to `/prototype` to build it now (with no
-  engine set), `/brainstorm` to write it down, or straight to `/setup-engine`
-- **Path D** -- Existing work: routes to `/setup-engine` when no engine is set
-  and there is no more than a concept; otherwise to `/project-stage-detect`,
-  then `/adopt` for brownfield migration
+- **路径 A**——帮我做一款游戏（可在浏览器中游玩）：引导至 `/prototype`，它会问几个简短的问题并构建一款浏览器游戏
+- **路径 B**——有一个想法，或者还没有：引导至 `/brainstorm`，如果你有想法，会将其作为种子
+- **路径 C**——概念清晰：引导至 `/prototype` 立即构建（不设置引擎）、`/brainstorm` 将其写下来，或直接进入 `/setup-engine`
+- **路径 D**——已有工作：如果未设置引擎且最多只有一个概念，则引导至 `/setup-engine`；否则引导至 `/project-stage-detect`，然后对棕地迁移使用 `/adopt`
 
-### Step 3: Verify Hooks Are Working
+### 第 3 步：验证 Hook 是否正常工作
 
-Start a new Claude Code session. You should see output from the
-`session-start.sh` hook:
+启动一个新的 Claude Code 会话。你应该会看到来自 `session-start.sh` hook 的输出：
 
 ```
 === Claude Code Game Studios -- Session Context ===
@@ -84,26 +71,21 @@ Recent commits:
 ===================================
 ```
 
-If you see this, hooks are working. If not, check `.claude/settings.json` to
-make sure the hook paths are correct for your OS.
+如果看到这些内容，说明 hook 正常工作。如果没有，请检查 `.claude/settings.json`，确保 hook 路径与你的操作系统匹配。
 
-### Step 4: Ask for Help Anytime
+### 第 4 步：随时寻求帮助
 
-At any point, run:
+在任何时候，运行：
 
 ```
 /next-step
 ```
 
-This reads your current phase from `project.stage` in `project.yaml` (falling
-back to `production/stage.txt`) -- at `rigor: minimal`, where the stage never
-moves, it follows the minimal route instead -- checks which artifacts exist, and tells you
-exactly what to do next. It distinguishes between REQUIRED next steps and
-OPTIONAL opportunities.
+它会从 `project.yaml` 中的 `project.stage` 读取你当前的阶段（回退到 `production/stage.txt`）——在 `rigor: minimal` 下，阶段永远不会移动，它会改为遵循最小路径——检查哪些产物已存在，并准确告诉你下一步该做什么。它会区分必需的下一步和可选的机会。
 
-### Step 5: Create Your Directory Structure
+### 第 5 步：创建目录结构
 
-Directories are created as needed. The system expects this layout:
+目录会按需创建。系统期望如下布局：
 
 ```
 src/                  # Game source code (Godot; Unity: Assets/, Unreal: Source/<Module>/)
@@ -141,62 +123,38 @@ production/           # Sprint plans, milestones, releases
   session-logs/       # Session audit trail (gitignored)
 ```
 
-> **Tip:** You do not need all of these on day one. Create directories as you
-> reach the phase that needs them. The important thing is to follow this
-> structure when you do create them, because the **rules system** enforces
-> standards based on file paths. Code in `src/gameplay/` gets gameplay rules,
-> code in `src/ai/` gets AI rules, and so on — and the same for C# and C++ in
-> Unity and Unreal `Gameplay/` and `AI/` folders.
+> **提示：** 你不需要在第一天就创建所有这些目录。当你到达需要它们的阶段时再创建即可。重要的是，在创建时要遵循这个结构，因为**规则系统**会根据文件路径强制执行标准。`src/gameplay/` 中的代码会应用 gameplay 规则，`src/ai/` 中的代码会应用 AI 规则，依此类推——Unity 和 Unreal 的 `Gameplay/` 和 `AI/` 文件夹中的 C# 和 C++ 也是如此。
 
 ---
 
-## The Default Path: Rigor Minimal
+## 默认路径：Rigor Minimal
 
-The main path starts with a game, not an engine:
+主路径从一款游戏开始，而不是从引擎开始：
 
-1. `/prototype` (or just say "make me a game") -- a few quick questions, then the
-   one-page `design/game-brief.md` and a playable browser game built from it, played
-   and screenshotted before it is handed over
-2. Play it, then ask for changes in plain words ("make the jump higher"). Each
-   change is checked, and you accept or undo it
-3. Grow it: say "grow it" when you like the game, and `/prototype` turns it into a
-   web project at the project root
-4. One feature a sitting: say the next feature in your own words, and `/prototype` builds it, checks what it touched and asks to keep it as a commit.
-   Stories (`/create-stories`, then `/dev-story` and `/story-done`) only when you
-   ask for them, or in studio mode. `/next-step` knows this route
+1. `/prototype`（或者直接说“帮我做一款游戏”）——问几个简短的问题，然后生成一页纸的 `design/game-brief.md`，并据此构建一款可玩的浏览器游戏，在交付之前会进行游玩和截图
+2. 游玩它，然后用平实的语言提出修改（“把跳跃调高一点”）。每项修改都会被检查，你可以接受或撤销它
+3. 扩展它：当你喜欢这款游戏时说“扩展它”，`/prototype` 会将其转变为项目根目录下的一个 Web 项目
+4. 每次会话一个功能：用你自己的话描述下一个功能，`/prototype` 会构建它、检查它触及的内容，并请求将其保留为一个提交。只有在你要它们时，或在工作室模式下，才使用故事（`/create-stories`，然后 `/dev-story` 和 `/story-done`）。`/next-step` 了解这条路径
 
-`/setup-engine` is for an engine other than web (Godot, Unity, Unreal), or for later;
-with an engine set, `/prototype` builds a throwaway prototype in it instead.
-`/prototype --spike` is the quick test of one mechanic. `/brainstorm` helps when you
-have no idea yet.
+`/setup-engine` 用于 Web 以外的引擎（Godot、Unity、Unreal），或用于以后；设置引擎后，`/prototype` 会在其中构建一个一次性的原型。`/prototype --spike` 是对单个机制的快速测试。当你还没有任何想法时，`/brainstorm` 会有所帮助。
 
-`modes.rigor` defaults to `minimal` (`/start` infers the tier from your description and shows it
-before saving; `/project-settings` changes it any time). At `minimal` the one-page brief
-replaces the full concept doc, the systems decomposition and the per-system GDDs.
+`modes.rigor` 默认为 `minimal`（`/start` 会根据你的描述推断层级，并在保存前显示；`/project-settings` 可随时更改）。在 `minimal` 下，一页纸的简报取代了完整的概念文档、系统分解和每个系统的 GDD。
 
-Nothing on this path runs `/gate-check`, so `project.stage` stays at Concept --
-that is expected. Every skill still runs at any tier; rigor changes what is
-required, not what is allowed.
+这条路径上没有任何环节运行 `/gate-check`，因此 `project.stage` 会停留在 Concept——这是预期行为。每个 skill 在任何层级下仍然可以运行；rigor 改变的是必需的内容，而不是允许的内容。
 
-The trade: there are no GDDs to catch design problems before they reach code.
-Raise rigor with `/project-settings` when the game outgrows a one-page brief -- several
-systems that affect each other, a design someone else implements, a team, or a
-firm release date. Existing files stay where they are, and `/next-step` shows what
-the new tier requires next.
+代价是：没有 GDD 来在设计问题进入代码之前发现它们。当游戏超出一页纸简报的规模时——多个相互影响的系统、由他人实现的设计、一个团队，或一个确定的发布日期——用 `/project-settings` 提高 rigor。现有文件会留在原处，`/next-step` 会显示新层级接下来要求什么。
 
-The rest of this guide describes the `standard`/`full` pipeline.
+本指南的其余部分描述的是 `standard`/`full` 流水线。
 
 ---
 
-## Phase 1: Concept
+## 阶段 1：概念
 
-### What Happens in This Phase
+### 本阶段会发生什么
 
-You go from "no idea" or "vague idea" to a structured game concept document
-with defined pillars and a player journey. This is where you figure out
-**what** you are making and **why**.
+你从“没有想法”或“模糊的想法”出发，形成一份结构化的游戏概念文档，其中定义了支柱和玩家旅程。这是你弄清楚**要做什么**以及**为什么做**的地方。
 
-### Phase 1 Pipeline
+### 阶段 1 流水线
 
 ```
 /brainstorm  -->  game-concept.md  -->  /design-review  -->  /setup-engine
@@ -220,140 +178,118 @@ with defined pillars and a player journey. This is where you figure out
                                                              priority tiers)
 ```
 
-### Step 1.1: Brainstorm With /brainstorm
+### 第 1.1 步：使用 /brainstorm 进行头脑风暴
 
-This is your starting point. Run the brainstorm skill:
+这是你的起点。运行头脑风暴 skill：
 
 ```
 /brainstorm
 ```
 
-Or with a genre hint:
+或者带上类型提示：
 
 ```
 /brainstorm roguelike deckbuilder
 ```
 
-**What happens:** The brainstorm skill guides you through a collaborative 6-phase
-ideation process using professional studio techniques:
+**会发生什么：** 头脑风暴 skill 使用专业工作室技术，引导你完成一个协作式的 6 阶段构思过程：
 
-1. Asks about your interests, themes, and constraints
-2. Generates 10 concept seeds with MDA (Mechanics, Dynamics, Aesthetics) analysis
-3. You pick 2-3 favorites for deep analysis
-4. Performs player motivation mapping and audience targeting
-5. You choose the winning concept
-6. Formalizes it into `design/gdd/game-concept.md`
+1. 询问你的兴趣、主题和约束条件
+2. 生成 10 个概念种子，并进行 MDA（机制、动态、美学）分析
+3. 你挑选 2-3 个最喜欢的进行深入分析
+4. 执行玩家动机映射和目标受众定位
+5. 你选择获胜的概念
+6. 将其形式化为 `design/gdd/game-concept.md`
 
-The concept document includes:
+概念文档包括：
 
-- Elevator pitch (one sentence)
-- Core fantasy (what the player imagines themselves doing)
-- MDA breakdown
-- Target audience (Bartle types, demographics)
-- Core loop diagram
-- Unique selling proposition
-- Comparable titles and differentiation
-- Game pillars (3-5 non-negotiable design values)
-- Anti-pillars (things the game intentionally avoids)
+- 电梯演讲（一句话）
+- 核心幻想（玩家想象自己在做什么）
+- MDA 分解
+- 目标受众（Bartle 类型、人口统计特征）
+- 核心循环图
+- 独特卖点
+- 可比作品及其差异化
+- 游戏支柱（3-5 个不可协商的设计价值观）
+- 反支柱（游戏有意避免的东西）
 
-### Step 1.2: Review the Concept (Optional but Recommended)
+### 第 1.2 步：审查概念（可选但推荐）
 
 ```
 /design-review design/gdd/game-concept.md
 ```
 
-Validates structure and completeness before you proceed.
+在继续之前验证结构和完整性。
 
-### Step 1.3: Choose Your Engine
+### 第 1.3 步：选择你的引擎
 
 ```
 /setup-engine
 ```
 
-Or with a specific engine:
+或者指定具体引擎：
 
 ```
 /setup-engine godot 4.7
 ```
 
-**What /setup-engine does:**
+**/setup-engine 会做什么：**
 
-- Writes engine, language, specialists, naming conventions, and performance
-  budgets to `project.yaml` (the source of truth) and mirrors them to
-  `.claude/docs/technical-preferences.md` (the human-readable legacy fallback)
-- Detects knowledge gaps (engine version newer than LLM training data) and
-  advises cross-referencing `docs/engine-reference/`
-- Creates version-pinned reference docs in `docs/engine-reference/`
+- 将引擎、语言、专家、命名约定和性能预算写入 `project.yaml`（事实来源），并镜像到 `.claude/docs/technical-preferences.md`（人类可读的旧版回退）
+- 检测知识缺口（引擎版本比 LLM 训练数据更新），并建议交叉参考 `docs/engine-reference/`
+- 在 `docs/engine-reference/` 中创建版本固定的参考文档
 
-**Why this matters:** Once you set the engine, the system knows which
-engine-specialist agents to use. If you pick Godot, agents like
-`godot-specialist`, `godot-gdscript-specialist`, and `godot-shader-specialist`
-become your go-to experts.
+**为什么这很重要：** 一旦你设置了引擎，系统就知道该使用哪些引擎专家 agent。如果你选择 Godot，像 `godot-specialist`、`godot-gdscript-specialist` 和 `godot-shader-specialist` 这样的 agent 就会成为你的首选专家。
 
-### Step 1.4: Decompose Your Concept Into Systems
+### 第 1.4 步：将概念分解为系统
 
-Before writing individual GDDs, enumerate all the systems your game needs:
+在编写各个 GDD 之前，先枚举你的游戏需要的所有系统：
 
 ```
 /map-systems
 ```
 
-This creates `design/gdd/systems-index.md` -- a master tracking document that:
+这会创建 `design/gdd/systems-index.md`——一份主跟踪文档，它会：
 
-- Lists every system your game needs (combat, movement, UI, etc.)
-- Maps dependencies between systems
-- Assigns priority tiers (MVP, Vertical Slice, Alpha, Full Vision)
-- Determines design order (Foundation > Core > Feature > Presentation > Polish)
+- 列出你的游戏需要的每个系统（战斗、移动、UI 等）
+- 映射系统之间的依赖关系
+- 分配优先级层级（MVP、垂直切片、Alpha、完整愿景）
+- 确定设计顺序（基础 > 核心 > 功能 > 表现 > 打磨）
 
-This step is **required** before proceeding to Phase 2. Research from 155 game
-postmortems confirms that skipping systems enumeration costs 5-10x more in
-production.
+这一步在进入阶段 2 之前是**必需的**。来自 155 份游戏复盘的研究证实，跳过系统枚举会在制作中多付出 5-10 倍的代价。
 
-### Step 1.5: Art Bible
+### 第 1.5 步：美术圣经
 
 ```
 /art-bible
 ```
 
-Authors `design/art/art-bible.md`, the visual identity every asset follows.
-Run it once the concept is approved; `/art-bible` suggests doing it before
-`/map-systems` (Step 1.4). Sections 1–4 are needed before `/gate-check pre-production`, and all
-9 before `/gate-check production`. At `standard` it is required only when the
-game has visual-asset stories; at `minimal` it is optional.
+编写 `design/art/art-bible.md`，即每个资产都遵循的视觉标识。在概念获批后运行它；`/art-bible` 建议在 `/map-systems`（第 1.4 步）之前完成。第 1–4 节在 `/gate-check pre-production` 之前需要，全部 9 节在 `/gate-check production` 之前需要。在 `standard` 下，仅当游戏有视觉资产故事时才需要；在 `minimal` 下它是可选的。
 
-### Phase 1 Gate
+### 阶段 1 门禁
 
 ```
 /gate-check systems-design
 ```
 
-**Requirements to pass:**
+**通过要求：**
 
-- `design/gdd/game-concept.md` with content, the game pillars, and a Visual
-  Identity Anchor section (at `minimal`: `design/game-brief.md` with content)
-- Recommended: a concept prototype whose REPORT.md says PROCEED
+- `design/gdd/game-concept.md` 有内容、游戏支柱，以及一个视觉标识锚点章节（在 `minimal` 下：`design/game-brief.md` 有内容）
+- 推荐：一个概念原型，其 REPORT.md 显示 PROCEED
 
-This is the `full` list. `standard` and `minimal` drop items; the gate's own
-file, `.claude/skills/gate-check/references/gate-systems-design.md`, has the full
-checklist and what each tier drops.
+这是 `full` 的清单。`standard` 和 `minimal` 会去掉一些项目；门禁自己的文件 `.claude/skills/gate-check/references/gate-systems-design.md` 包含完整清单以及每个层级去掉的内容。
 
-**Verdict:** PASS / CONCERNS / NOT ASSESSED / FAIL. PASS advances the stage.
-On CONCERNS it advances only if you explicitly accept the risks, which are
-recorded; a FAIL never advances it. NOT ASSESSED means something required could
-not be checked.
+**判定：** PASS / CONCERNS / NOT ASSESSED / FAIL。PASS 会推进阶段。对于 CONCERNS，只有在你明确接受风险时才会推进，且风险会被记录；FAIL 永远不会推进。NOT ASSESSED 意味着某个必需项无法检查。
 
 ---
 
-## Phase 2: Systems Design
+## 阶段 2：系统设计
 
-### What Happens in This Phase
+### 本阶段会发生什么
 
-You create all the design documents that define how your game works. Nothing
-gets coded yet -- this is pure design. Each system identified in the systems
-index gets its own GDD, authored section by section, reviewed individually,
-and then all GDDs are cross-checked for consistency.
+你创建所有定义游戏如何运作的设计文档。此时还没有任何代码——这是纯粹的设计。系统索引中识别出的每个系统都有自己的 GDD，逐节编写、单独审查，然后对所有 GDD 进行交叉检查以确保一致性。
 
-### Phase 2 Pipeline
+### 阶段 2 流水线
 
 ```
 /map-systems next  -->  /design-system  -->  /design-review
@@ -372,145 +308,129 @@ and then all GDDs are cross-checked for consistency.
   PASS / CONCERNS / NOT ASSESSED / FAIL
 ```
 
-### Step 2.1: Author System GDDs
+### 第 2.1 步：编写系统 GDD
 
-Design each system in dependency order using the guided workflow:
+使用引导式工作流，按依赖顺序设计每个系统：
 
 ```
 /map-systems next
 ```
 
-This picks the highest-priority undesigned system and hands off to
-`/design-system`, which guides you through creating its GDD section by section.
+这会挑选优先级最高的未设计系统，并移交给 `/design-system`，后者会引导你逐节创建其 GDD。
 
-You can also design a specific system directly:
+你也可以直接设计某个特定系统：
 
 ```
 /design-system combat-system
 ```
 
-**What /design-system does:**
+**/design-system 会做什么：**
 
-1. Reads your game concept, systems index, and any upstream/downstream GDDs
-2. Runs a Technical Feasibility Pre-Check (domain mapping + feasibility brief)
-3. Walks you through each of the 8 required GDD sections one at a time
-4. Each section follows: Context > Questions > Options > Decision > Draft > Approval > Write
-5. Each section is written to file immediately after approval (survives crashes)
-6. Flags conflicts with existing approved GDDs
-7. Routes to specialist agents per category (systems-designer for math,
-   economy-designer for economy, narrative-director for story systems)
+1. 读取你的游戏概念、系统索引以及任何上游/下游 GDD
+2. 运行技术可行性预检查（领域映射 + 可行性简报）
+3. 引导你逐一完成 8 个必需的 GDD 章节
+4. 每个章节遵循：上下文 > 问题 > 选项 > 决策 > 草稿 > 批准 > 写入
+5. 每个章节在批准后立即写入文件（可抵御崩溃）
+6. 标记与现有已批准 GDD 的冲突
+7. 按类别路由到专家 agent（数学用 systems-designer，经济用 economy-designer，故事系统用 narrative-director）
 
-**The 8 required GDD sections:**
+**8 个必需的 GDD 章节：**
 
-| # | Section | What Goes Here |
+| # | 章节 | 内容 |
 |---|---------|---------------|
-| 1 | **Overview** | One-paragraph summary of the system |
-| 2 | **Player Fantasy** | What the player imagines/feels when using this system |
-| 3 | **Detailed Rules** | Unambiguous mechanical rules |
-| 4 | **Formulas** | Every calculation, with variable definitions and ranges |
-| 5 | **Edge Cases** | What happens in weird situations? Explicitly resolved. |
-| 6 | **Dependencies** | What other systems this connects to (bidirectional) |
-| 7 | **Tuning Knobs** | Which values designers can safely change, with safe ranges |
-| 8 | **Acceptance Criteria** | How do you test that this works? Specific, measurable. |
+| 1 | **概述** | 系统的一段话摘要 |
+| 2 | **玩家幻想** | 玩家使用此系统时想象/感受到什么 |
+| 3 | **详细规则** | 无歧义的机制规则 |
+| 4 | **公式** | 每个计算，包含变量定义和范围 |
+| 5 | **边界情况** | 在奇怪情况下会发生什么？明确解决。 |
+| 6 | **依赖关系** | 它连接到哪些其他系统（双向） |
+| 7 | **调优旋钮** | 设计师可以安全更改哪些值，以及安全范围 |
+| 8 | **验收标准** | 如何测试它是否有效？具体、可衡量。 |
 
-Plus a **Game Feel** section: feel reference, input responsiveness (ms/frames),
-animation feel targets (startup/active/recovery), impact moments, weight profile.
+外加一个**游戏手感**章节：手感参考、输入响应性（毫秒/帧）、动画手感目标（启动/激活/恢复）、冲击时刻、重量感配置。
 
-### Step 2.2: Review Each GDD
+### 第 2.2 步：审查每个 GDD
 
-Before the next system starts, validate the current one:
+在下一个系统开始之前，验证当前系统：
 
 ```
 /design-review design/gdd/combat-system.md
 ```
 
-Checks the sections your `modes.workflow` tier requires (all 8 at `full`, 5 at
-`standard`) for completeness, formula clarity, edge case resolution,
-bidirectional dependencies, and testable acceptance criteria.
+检查你的 `modes.workflow` 层级要求的章节（`full` 下全部 8 节，`standard` 下 5 节）的完整性、公式清晰度、边界情况解决、双向依赖关系和可测试的验收标准。
 
-**Verdict:** APPROVED / NEEDS REVISION / MAJOR REVISION NEEDED / NOT ASSESSED.
-Only APPROVED GDDs should proceed.
+**判定：** APPROVED / NEEDS REVISION / MAJOR REVISION NEEDED / NOT ASSESSED。只有 APPROVED 的 GDD 才应继续。
 
-### Step 2.3: Small Changes Without Full GDDs
+### 第 2.3 步：无需完整 GDD 的小改动
 
-For tuning changes, small additions, or tweaks that do not warrant a full GDD:
+对于调优更改、小补充或不值得完整 GDD 的微调：
 
 ```
 /quick-design "add 10% damage bonus for flanking attacks"
 ```
 
-This creates a lightweight spec in `design/quick-specs/` instead of a full
-8-section GDD. Use it for tuning, number changes, and small additions.
+这会在 `design/quick-specs/` 中创建一个轻量级规格，而不是完整的 8 节 GDD。用于调优、数值更改和小补充。
 
-### Step 2.4: Cross-GDD Consistency Review
+### 第 2.4 步：跨 GDD 一致性审查
 
-After all MVP system GDDs are approved individually:
+在所有 MVP 系统 GDD 单独获批后：
 
 ```
 /review-all-gdds
 ```
 
-This reads ALL GDDs simultaneously and runs two analysis phases:
+这会同时读取所有 GDD，并运行两个分析阶段：
 
-**Phase 1 -- Cross-GDD Consistency:**
-- Dependency bidirectionality (A references B, does B reference A?)
-- Rule contradictions between systems
-- Stale references to renamed or removed systems
-- Ownership conflicts (two systems claiming the same responsibility)
-- Formula range compatibility (does System A's output fit System B's input?)
-- Acceptance criteria cross-check
+**阶段 1——跨 GDD 一致性：**
+- 依赖双向性（A 引用 B，B 是否引用 A？）
+- 系统之间的规则矛盾
+- 对已重命名或已移除系统的过时引用
+- 所有权冲突（两个系统声称同一职责）
+- 公式范围兼容性（系统 A 的输出是否适合系统 B 的输入？）
+- 验收标准交叉检查
 
-**Phase 2 -- Design Theory (Game Design Holism):**
-- Competing progression loops (do two systems fight for the same reward space?)
-- Cognitive load (more than 4 active systems at once?)
-- Dominant strategies (one approach that makes all others irrelevant)
-- Economic loop analysis (sources and sinks balanced?)
-- Difficulty curve consistency across systems
-- Pillar alignment and anti-pillar violations
-- Player fantasy coherence
+**阶段 2——设计理论（游戏设计整体性）：**
+- 竞争性进度循环（两个系统是否争夺同一奖励空间？）
+- 认知负荷（同时有超过 4 个活跃系统？）
+- 主导策略（一种方法使所有其他方法都变得无关紧要）
+- 经济循环分析（来源和消耗是否平衡？）
+- 跨系统的难度曲线一致性
+- 支柱对齐和反支柱违规
+- 玩家幻想连贯性
 
-**Output:** `design/gdd/gdd-cross-review-[date].md` with a verdict.
+**输出：** `design/gdd/gdd-cross-review-[date].md`，带有一个判定。
 
-### Step 2.5: Narrative Design (If Applicable)
+### 第 2.5 步：叙事设计（如适用）
 
-If your game has story, lore, or dialogue, this is when you build it:
+如果你的游戏有故事、传说或对话，这是构建它们的时候：
 
-1. **World-building** -- Use `world-builder` to define factions, history,
-   geography, and rules of your world
-2. **Story structure** -- Use `narrative-director` to design story arcs,
-   character arcs, and narrative beats
-3. **Character sheets** -- Use the `narrative-character-sheet.md` template
+1. **世界构建**——使用 `world-builder` 定义你世界的派系、历史、地理和规则
+2. **故事结构**——使用 `narrative-director` 设计故事弧线、角色弧线和叙事节拍
+3. **角色表**——使用 `narrative-character-sheet.md` 模板
 
-### Phase 2 Gate
+### 阶段 2 门禁
 
 ```
 /gate-check technical-setup
 ```
 
-**Requirements to pass:**
+**通过要求：**
 
-- `design/gdd/systems-index.md` listing at least the MVP systems, with their
-  dependencies mapped
-- A GDD for every MVP system, each passing `/design-review` (no MAJOR REVISION
-  NEEDED)
-- A cross-GDD review report from `/review-all-gdds` whose verdict is not FAIL —
-  and not NOT ASSESSED, which means the GDDs could not be compared
+- `design/gdd/systems-index.md` 至少列出 MVP 系统，并映射其依赖关系
+- 每个 MVP 系统都有 GDD，且每个都通过 `/design-review`（没有 MAJOR REVISION NEEDED）
+- 来自 `/review-all-gdds` 的跨 GDD 审查报告，其判定不是 FAIL——也不是 NOT ASSESSED，后者意味着 GDD 无法比较
 
-This is the `full` list. `standard` and `minimal` drop items; the gate's own
-file, `.claude/skills/gate-check/references/gate-technical-setup.md`, has the full
-checklist and what each tier drops.
+这是 `full` 的清单。`standard` 和 `minimal` 会去掉一些项目；门禁自己的文件 `.claude/skills/gate-check/references/gate-technical-setup.md` 包含完整清单以及每个层级去掉的内容。
 
 ---
 
-## Phase 3: Technical Setup
+## 阶段 3：技术设置
 
-### What Happens in This Phase
+### 本阶段会发生什么
 
-You make key technical decisions, document them as Architecture Decision Records
-(ADRs), validate them through review, and produce a control manifest that
-gives programmers flat, actionable rules. You also establish UX foundations.
+你做出关键的技术决策，将其记录为架构决策记录（ADR），通过审查进行验证，并生成一份控制清单，为程序员提供扁平、可操作的规则。你还会建立 UX 基础。
 
-### Phase 3 Pipeline
+### 阶段 3 流水线
 
 ```
 /create-architecture  -->  /architecture-decision (x N)  -->  /architecture-review
@@ -535,129 +455,107 @@ gives programmers flat, actionable rules. You also establish UX foundations.
         /test-setup  -->  test framework + CI workflow
 ```
 
-### Step 3.1: Master Architecture Document
+### 第 3.1 步：主架构文档
 
 ```
 /create-architecture
 ```
 
-Creates the overarching architecture document in `docs/architecture/architecture.md`
-covering system boundaries, data flow, and integration points.
+在 `docs/architecture/architecture.md` 中创建总体架构文档，涵盖系统边界、数据流和集成点。
 
-### Step 3.2: Architecture Decision Records (ADRs)
+### 第 3.2 步：架构决策记录（ADR）
 
-For each significant technical decision:
+对于每个重要的技术决策：
 
 ```
 /architecture-decision "State Machine vs Behavior Tree for NPC AI"
 ```
 
-**What happens:** The skill guides you through creating an ADR with:
-- Context and decision drivers
-- All options with pros/cons and engine compatibility
-- Chosen option with rationale
-- Consequences (positive, negative, risks)
-- Dependencies (Depends On, Enables, Blocks, Ordering Note)
-- GDD Requirements Addressed (linked by TR-ID)
+**会发生什么：** 该 skill 引导你创建一份 ADR，包含：
+- 上下文和决策驱动因素
+- 所有选项及其优缺点和引擎兼容性
+- 选定的选项及其理由
+- 后果（正面、负面、风险）
+- 依赖关系（Depends On、Enables、Blocks、Ordering Note）
+- 涉及的 GDD 需求（通过 TR-ID 链接）
 
-ADRs go through a lifecycle: Proposed > Accepted > Superseded/Deprecated.
+ADR 会经历一个生命周期：Proposed > Accepted > Superseded/Deprecated。
 
-**Minimum 3 Foundation-layer ADRs are required** before the gate check.
+**在门禁检查之前至少需要 3 份基础层 ADR。**
 
-**Retrofitting existing ADRs:** If you already have ADRs from a brownfield
-project:
+**改造现有 ADR：** 如果你已经有来自棕地项目的 ADR：
 
 ```
 /architecture-decision retrofit docs/architecture/adr-005.md
 ```
 
-This detects which template sections are missing and adds only those, never
-overwriting existing content.
+这会检测缺少哪些模板章节，并只添加那些，绝不覆盖现有内容。
 
-### Step 3.3: Architecture Review
+### 第 3.3 步：架构审查
 
 ```
 /architecture-review
 ```
 
-Validates all ADRs together:
-- Topological sort of ADR dependencies (detects cycles)
-- Engine compatibility verification
-- GDD Revision Flags (flags GDD sections that need updates based on ADR choices)
-- TR-ID registry maintenance (`docs/architecture/tr-registry.yaml`)
+一起验证所有 ADR：
+- ADR 依赖的拓扑排序（检测循环）
+- 引擎兼容性验证
+- GDD 修订标记（根据 ADR 选择标记需要更新的 GDD 章节）
+- TR-ID 注册表维护（`docs/architecture/tr-registry.yaml`）
 
-### Step 3.4: Control Manifest
+### 第 3.4 步：控制清单
 
 ```
 /create-control-manifest
 ```
 
-Takes all Accepted ADRs and produces a flat programmer rules sheet:
+获取所有 Accepted ADR，并生成一份扁平的程序员规则表：
 
 ```
 docs/architecture/control-manifest.md
 ```
 
-This contains Required patterns, Forbidden patterns, and Guardrails organized
-by code layer. Stories created later embed the manifest version date so
-staleness can be detected.
+其中包含按代码层组织的必需模式、禁止模式和护栏。之后创建的故事会嵌入清单版本日期，以便检测过时。
 
-### Step 3.5: Accessibility Requirements
+### 第 3.5 步：无障碍需求
 
-Create `design/accessibility-requirements.md` using the template. Commit to a
-tier (Basic / Standard / Comprehensive / Exemplary) and fill the 4-axis feature
-matrix (visual, motor, cognitive, auditory).
+使用模板创建 `design/accessibility-requirements.md`。承诺一个层级（Basic / Standard / Comprehensive / Exemplary），并填写 4 轴功能矩阵（视觉、运动、认知、听觉）。
 
-This document is required in Phase 3 because UX specs (written in Phase 4)
-reference this tier — it is a design prerequisite, not a UX deliverable.
-`/ux-design accessibility` authors it; `/ux-design patterns` starts the
-interaction pattern library (`design/ux/interaction-patterns.md`), which the same
-gate checks.
+此文档在阶段 3 中是必需的，因为 UX 规格（在阶段 4 编写）会引用此层级——它是设计前提，而不是 UX 交付物。`/ux-design accessibility` 编写它；`/ux-design patterns` 启动交互模式库（`design/ux/interaction-patterns.md`），同一个门禁也会检查它。
 
-### Step 3.6: Test Framework
+### 第 3.6 步：测试框架
 
 ```
 /test-setup
 ```
 
-Scaffolds the engine's test root, `.github/workflows/tests.yml` and one example
-test; the Pre-Production gate checks for them. `/test-helpers` can follow once
-there are systems to test.
+搭建引擎的测试根目录、`.github/workflows/tests.yml` 和一个示例测试；预制作门禁会检查它们。一旦有系统可测试，就可以接着使用 `/test-helpers`。
 
-### Phase 3 Gate
+### 阶段 3 门禁
 
 ```
 /gate-check pre-production
 ```
 
-**Requirements to pass:**
+**通过要求：**
 
-- The engine configured, `project.yaml` populated (engine, naming, performance)
-  and the engine reference docs present
-- Art bible Sections 1–4 (`design/art/art-bible.md`)
-- `docs/architecture/architecture.md`, at least 3 ADRs covering Foundation-layer
-  systems, an `/architecture-review` report and
-  `docs/architecture/requirements-traceability.md`
-- The test framework in the engine's test root, `.github/workflows/tests.yml`
-  and one example test (`/test-setup`)
-- `design/accessibility-requirements.md` and `design/ux/interaction-patterns.md`
-  (`/ux-design accessibility`, `/ux-design patterns`)
+- 引擎已配置，`project.yaml` 已填充（引擎、命名、性能），且引擎参考文档存在
+- 美术圣经第 1–4 节（`design/art/art-bible.md`）
+- `docs/architecture/architecture.md`、至少 3 份覆盖基础层系统的 ADR、一份 `/architecture-review` 报告和 `docs/architecture/requirements-traceability.md`
+- 引擎测试根目录中的测试框架、`.github/workflows/tests.yml` 和一个示例测试（`/test-setup`）
+- `design/accessibility-requirements.md` 和 `design/ux/interaction-patterns.md`（`/ux-design accessibility`、`/ux-design patterns`）
 
-This is the `full` list. `standard` and `minimal` drop items; the gate's own
-file, `.claude/skills/gate-check/references/gate-pre-production.md`, has the full
-checklist and what each tier drops.
+这是 `full` 的清单。`standard` 和 `minimal` 会去掉一些项目；门禁自己的文件 `.claude/skills/gate-check/references/gate-pre-production.md` 包含完整清单以及每个层级去掉的内容。
 
 ---
 
-## Phase 4: Pre-Production
+## 阶段 4：预制作
 
-### What Happens in This Phase
+### 本阶段会发生什么
 
-You create UX specs for key screens, prototype risky mechanics, turn design
-documents into implementable stories, plan your first sprint, and build a
-Vertical Slice that proves the core loop is fun.
+你为关键屏幕创建 UX 规格，为有风险的机制制作原型，将设计文档转化为可实现的故事，规划你的第一个冲刺，并构建一个证明核心循环有趣的垂直切片。
 
-### Phase 4 Pipeline
+### 阶段 4 流水线
 
 ```
 /ux-design  -->  /vertical-slice  -->  /create-epics  -->  /create-stories  -->  /sprint-plan
@@ -679,81 +577,59 @@ Vertical Slice that proves the core loop is fun.
                                                           routes to right agent)
 ```
 
-### Step 4.1: UX Specs for Key Screens
+### 第 4.1 步：关键屏幕的 UX 规格
 
-Before writing epics, create UX specs so that story authors know what screens
-exist and what player interactions they must support.
+在编写 epic 之前，先创建 UX 规格，以便故事作者知道存在哪些屏幕以及它们必须支持哪些玩家交互。
 
-**UX Specs:**
+**UX 规格：**
 
 ```
 /ux-design main-menu
 /ux-design core-gameplay-hud
 ```
 
-Three modes: screen/flow, HUD, and interaction patterns. Output goes to
-`design/ux/`. Each spec includes: player need, layout zones, states,
-interaction map, data requirements, events fired, accessibility, localization.
+三种模式：屏幕/流程、HUD 和交互模式。输出到 `design/ux/`。每个规格包括：玩家需求、布局区域、状态、交互映射、数据需求、触发的事件、无障碍、本地化。
 
-Reads your `accessibility-requirements.md` (written in Phase 3) and your
-input method config from `project.yaml` (the `platform.*` block, falling back
-to `technical-preferences.md`) to drive accessibility and input coverage
-checks — no need to re-specify them per screen.
+读取你的 `accessibility-requirements.md`（在阶段 3 编写）和来自 `project.yaml` 的输入方式配置（`platform.*` 块，回退到 `technical-preferences.md`）来驱动无障碍和输入覆盖检查——无需为每个屏幕重新指定它们。
 
-> **Tip:** `/design-system` emits a 📌 UX Flag for every system with UI
-> requirements. Use those flags as a checklist for which screens need specs.
+> **提示：** `/design-system` 会为每个有 UI 需求的系统发出一个 📌 UX 标记。使用这些标记作为需要规格的屏幕的检查清单。
 
-**Interaction Pattern Library:**
+**交互模式库：**
 
 ```
 /ux-design patterns
 ```
 
-Started in Phase 3 (the Pre-Production gate checks it); extend it here as the
-key screens add patterns. `design/ux/interaction-patterns.md` holds 16 standard
-controls plus game-specific patterns (inventory slot, ability icon, HUD bar,
-dialogue box, etc.) with animation and sound standards.
+在阶段 3 启动（预制作门禁会检查它）；在这里随着关键屏幕添加模式而扩展它。`design/ux/interaction-patterns.md` 包含 16 个标准控件以及游戏特定的模式（物品栏槽位、技能图标、HUD 条、对话框等），并带有动画和声音标准。
 
-**UX Review:**
+**UX 审查：**
 
 ```
 /ux-review all
 ```
 
-Validates UX specs for GDD alignment and accessibility tier compliance.
-Produces APPROVED / NEEDS REVISION / MAJOR REVISION NEEDED verdict.
+验证 UX 规格与 GDD 的对齐以及无障碍层级合规性。产生 APPROVED / NEEDS REVISION / MAJOR REVISION NEEDED 判定。
 
-### Step 4.2: Build the Vertical Slice
+### 第 4.2 步：构建垂直切片
 
-The vertical slice is the production-quality proof that you can build the full
-game loop end-to-end before committing to full Production.
+垂直切片是制作质量的证明，证明你可以在承诺进入完整制作之前端到端地构建完整的游戏循环。
 
 ```
 /vertical-slice
 ```
 
-**What it proves:** Does a player, starting from nothing, experience the core
-fantasy within a few minutes, without developer guidance?
+**它证明什么：** 一个玩家从零开始，能否在几分钟内、无需开发者指导地体验核心幻想？
 
-**What it builds:** A near-production-quality playable build covering at least
-one complete [start → challenge → resolution] cycle. Uses real architecture
-layers, real naming conventions, no hardcoded values — but not final art or
-audio. Unlike an engine concept prototype, it is not thrown away; it demonstrates
-production pipeline feasibility.
+**它构建什么：** 一个接近制作质量的可玩构建，覆盖至少一个完整的 [开始 → 挑战 → 解决] 循环。使用真实的架构层、真实的命名约定、没有硬编码值——但不是最终的美术或音频。与引擎概念原型不同，它不会被丢弃；它展示了制作流水线的可行性。
 
-**Note on concept prototyping:** If you ran `/prototype` in Phase 1 (Concept)
-and its verdict was PROCEED, you have played the core idea and judged it worth
-building. The vertical slice now validates you can build it properly. They answer different questions. If you skipped the
-concept prototype, now is a reasonable time to run one first before investing
-in the full slice.
+**关于概念原型的说明：** 如果你在阶段 1（概念）运行了 `/prototype` 且其判定为 PROCEED，你已经玩过核心想法并判断它值得构建。垂直切片现在验证你能正确地构建它。它们回答的是不同的问题。如果你跳过了概念原型，现在是在投入完整切片之前先运行一个的合理时机。
 
-**Verdict:** The vertical slice produces a PROCEED / PIVOT / KILL verdict, or
-NOT ASSESSED while nobody has played it through.
-- **PROCEED** → move to Step 4.3 (epics and stories)
-- **PIVOT** → revise affected GDDs with `/design-system [mechanic]`, then re-run `/vertical-slice`
-- **KILL** → return to `/brainstorm` with what you learned
+**判定：** 垂直切片产生 PROCEED / PIVOT / KILL 判定，或者在还没有人完整玩过时产生 NOT ASSESSED。
+- **PROCEED** → 进入第 4.3 步（epic 和故事）
+- **PIVOT** → 用 `/design-system [mechanic]` 修订受影响的 GDD，然后重新运行 `/vertical-slice`
+- **KILL** → 带着你学到的东西回到 `/brainstorm`
 
-### Step 4.3: Create Epics and Stories From Design Artifacts
+### 第 4.3 步：从设计产物创建 Epic 和故事
 
 ```
 /create-epics layer: foundation
@@ -762,99 +638,80 @@ NOT ASSESSED while nobody has played it through.
 /create-stories [epic-slug]   # repeat for each core epic
 ```
 
-`/create-epics` reads your GDDs, ADRs, and architecture to define epic scope —
-one epic per architectural module. Then `/create-stories` breaks each epic into
-implementable story files in `production/epics/[slug]/`. Each story embeds:
-- GDD requirement references (TR-IDs, not quoted text -- stays fresh)
-- ADR references (only from Accepted ADRs; Proposed ADRs cause `Status: Blocked`)
-- Control manifest version date (for staleness detection)
-- Engine-specific implementation notes
-- Acceptance criteria from the GDD
+`/create-epics` 读取你的 GDD、ADR 和架构来定义 epic 范围——每个架构模块一个 epic。然后 `/create-stories` 将每个 epic 分解为 `production/epics/[slug]/` 中可实现的故事文件。每个故事嵌入：
+- GDD 需求引用（TR-ID，而不是引用文本——保持新鲜）
+- ADR 引用（仅来自 Accepted ADR；Proposed ADR 会导致 `Status: Blocked`）
+- 控制清单版本日期（用于过时检测）
+- 引擎特定的实现说明
+- 来自 GDD 的验收标准
 
-Once stories exist, run `/dev-story [story-path]` to implement one — it routes
-automatically to the correct programmer agent.
+一旦故事存在，运行 `/dev-story [story-path]` 来实现一个——它会自动路由到正确的程序员 agent。
 
-### Step 4.4: Validate Stories Before Pickup
+### 第 4.4 步：在领取前验证故事
 
 ```
 /story-readiness production/epics/combat/story-combat-damage-calc.md
 ```
 
-Checks: Design completeness, Architecture coverage, Scope clarity, Definition
-of Done. Verdict: READY / NEEDS WORK / BLOCKED / NOT ASSESSED.
+检查：设计完整性、架构覆盖、范围清晰度、完成定义。判定：READY / NEEDS WORK / BLOCKED / NOT ASSESSED。
 
-### Step 4.5: Effort Estimation
+### 第 4.5 步：工作量估算
 
 ```
 /estimate production/epics/combat/story-combat-damage-calc.md
 ```
 
-Provides effort estimates with risk assessment.
+提供带风险评估的工作量估算。
 
-### Step 4.6: Plan Your First Sprint
+### 第 4.6 步：规划你的第一个冲刺
 
 ```
 /sprint-plan new
 ```
 
-**What happens:** The `producer` agent collaborates on sprint planning:
-- Asks for sprint goal and available time
-- Breaks the goal into Must Have / Should Have / Nice to Have tasks
-- Identifies risks and blockers
-- Creates `production/sprints/sprint-001.md`
-- Populates `production/sprint-status.yaml` (machine-readable story tracking)
+**会发生什么：** `producer` agent 协作进行冲刺规划：
+- 询问冲刺目标和可用时间
+- 将目标分解为 Must Have / Should Have / Nice to Have 任务
+- 识别风险和阻塞项
+- 创建 `production/sprints/sprint-001.md`
+- 填充 `production/sprint-status.yaml`（机器可读的故事跟踪）
 
-### Step 4.7: Vertical Slice (recommended)
+### 第 4.7 步：垂直切片（推荐）
 
-Before advancing to Production, build and playtest a Vertical Slice:
+在进入制作之前，构建并试玩一个垂直切片：
 
-- One complete end-to-end core loop, playable from start to finish
-- Representative quality (not placeholder everything)
-- Played unguided in at least 1 documented session (3+ recommended)
-- Playtest report written (`/playtest-report`)
+- 一个完整的端到端核心循环，从头到尾可玩
+- 有代表性的质量（不是所有东西都是占位符）
+- 在至少 1 次有记录的会话中无引导地游玩（推荐 3 次以上）
+- 编写试玩报告（`/playtest-report`）
 
-`/gate-check production` treats it as recommended, not blocking: a skipped
-slice is CONCERNS, a slice nobody has played is NOT ASSESSED, and a built slice
-that is broken or not fun is a FAIL. At `workflow: minimal` the slice items
-drop: the gate asks instead whether the current build's core loop is fun and
-runs end to end.
+`/gate-check production` 将其视为推荐而非阻塞：跳过的切片是 CONCERNS，没有人玩过的切片是 NOT ASSESSED，构建了但损坏或不有趣的切片是 FAIL。在 `workflow: minimal` 下，切片项目会被去掉：门禁改为询问当前构建的核心循环是否有趣且能端到端运行。
 
-### Phase 4 Gate
+### 阶段 4 门禁
 
 ```
 /gate-check production
 ```
 
-**Requirements to pass:**
+**通过要求：**
 
-- A first sprint plan in `production/sprints/`, and Foundation and Core epics
-  with their stories under `production/epics/`
-- The complete art bible (all 9 sections) with its AD-ART-BIBLE sign-off
-  recorded
-- Every MVP GDD complete, the master architecture document, Foundation and Core
-  ADRs `Accepted`, and the control manifest
-- UX specs for the key screens (main menu, HUD, pause menu) that passed
-  `/ux-review`
-- Recommended, not blocking: a Vertical Slice built and played in at least one
-  documented session. Skipped → CONCERNS; built but broken or not fun → FAIL;
-  built but not yet played → NOT ASSESSED
+- `production/sprints/` 中的第一个冲刺计划，以及 `production/epics/` 下的基础层和核心层 epic 及其故事
+- 完整的美术圣经（全部 9 节），并记录其 AD-ART-BIBLE 签署
+- 每个 MVP GDD 完整、主架构文档、基础层和核心层 ADR 为 `Accepted`，以及控制清单
+- 关键屏幕（主菜单、HUD、暂停菜单）的 UX 规格通过了 `/ux-review`
+- 推荐而非阻塞：构建了垂直切片并在至少一次有记录的会话中游玩过。跳过 → CONCERNS；构建了但损坏或不有趣 → FAIL；构建了但尚未游玩 → NOT ASSESSED
 
-This is the `full` list. `standard` and `minimal` drop items; the gate's own
-file, `.claude/skills/gate-check/references/gate-production.md`, has the full
-checklist and what each tier drops.
+这是 `full` 的清单。`standard` 和 `minimal` 会去掉一些项目；门禁自己的文件 `.claude/skills/gate-check/references/gate-production.md` 包含完整清单以及每个层级去掉的内容。
 
 ---
 
-## Phase 5: Production
+## 阶段 5：制作
 
-### What Happens in This Phase
+### 本阶段会发生什么
 
-This is the core production loop. You work in sprints (typically 1-2 weeks),
-implementing features story by story, tracking progress, and closing stories
-through a structured completion review. This phase repeats until your game
-is content-complete.
+这是核心制作循环。你以冲刺为单位工作（通常 1-2 周），逐个故事实现功能、跟踪进度，并通过结构化的完成审查关闭故事。此阶段重复进行，直到你的游戏内容完整。
 
-### Phase 5 Pipeline (Per Sprint)
+### 阶段 5 流水线（每个冲刺）
 
 ```
 /sprint-plan new  -->  /story-readiness  -->  implement  -->  /story-done
@@ -872,97 +729,90 @@ is content-complete.
   /retrospective  (at sprint end)
 ```
 
-### Step 5.1: The Story Lifecycle
+### 第 5.1 步：故事生命周期
 
-The production phase centers on the **story lifecycle**:
+制作阶段以**故事生命周期**为中心：
 
 ```
 /story-readiness  -->  implement  -->  /story-done  -->  next story
 ```
 
-**1. Story Readiness:** Before picking up a story, validate it:
+**1. 故事就绪：** 在领取故事之前，验证它：
 
 ```
 /story-readiness production/epics/combat/story-combat-damage-calc.md
 ```
 
-This checks design completeness, architecture coverage, ADR status (blocks
-if ADR is still Proposed), control manifest version (warns if stale), and
-scope clarity. Verdict: READY / NEEDS WORK / BLOCKED / NOT ASSESSED.
+这会检查设计完整性、架构覆盖、ADR 状态（如果 ADR 仍为 Proposed 则阻塞）、控制清单版本（如果过时则警告）和范围清晰度。判定：READY / NEEDS WORK / BLOCKED / NOT ASSESSED。
 
-**2. Implementation:** Work with the appropriate agents:
+**2. 实现：** 与合适的 agent 合作：
 
-- `gameplay-programmer` for gameplay systems
-- `engine-programmer` for core engine work
-- `ai-programmer` for AI behavior
-- `network-programmer` for multiplayer
-- `ui-programmer` for UI code
-- `tools-programmer` for dev tools
+- `gameplay-programmer` 用于 gameplay 系统
+- `engine-programmer` 用于核心引擎工作
+- `ai-programmer` 用于 AI 行为
+- `network-programmer` 用于多人游戏
+- `ui-programmer` 用于 UI 代码
+- `tools-programmer` 用于开发工具
 
-All agents follow the collaborative protocol: they read the design doc, ask
-clarifying questions, present architectural options, get your approval, then
-implement.
+所有 agent 都遵循协作协议：它们阅读设计文档、提出澄清问题、呈现架构选项、获得你的批准，然后实现。
 
-**3. Story Completion:** When a story is done:
+**3. 故事完成：** 当一个故事完成时：
 
 ```
 /story-done production/epics/combat/story-combat-damage-calc.md
 ```
 
-This runs an 8-phase completion review:
-1. Find and read the story file
-2. Load referenced GDD, ADRs, and control manifest
-3. Verify acceptance criteria (auto-checkable, manual, deferred)
-4. Check for GDD/ADR deviations (BLOCKING / ADVISORY / OUT OF SCOPE)
-5. Prompt for code review
-6. Generate completion report (COMPLETE / COMPLETE WITH NOTES / BLOCKED)
-7. Update story `Status: Complete` with completion notes
-8. Surface the next ready story
+这会运行一个 8 阶段的完成审查：
+1. 找到并阅读故事文件
+2. 加载引用的 GDD、ADR 和控制清单
+3. 验证验收标准（可自动检查、手动、延迟）
+4. 检查 GDD/ADR 偏差（BLOCKING / ADVISORY / OUT OF SCOPE）
+5. 提示进行代码审查
+6. 生成完成报告（COMPLETE / COMPLETE WITH NOTES / BLOCKED）
+7. 更新故事 `Status: Complete` 并附上完成说明
+8. 呈现下一个就绪的故事
 
-Tech debt discovered during review is logged to `docs/tech-debt-register.md`.
+审查期间发现的技术债务会记录到 `docs/tech-debt-register.md`。
 
-### Step 5.2: Sprint Tracking
+### 第 5.2 步：冲刺跟踪
 
-Check progress anytime:
+随时检查进度：
 
 ```
 /sprint-status
 ```
 
-Quick 30-line snapshot reading from `production/sprint-status.yaml`.
+从 `production/sprint-status.yaml` 读取的快速 30 行快照。
 
-If scope is growing:
+如果范围在增长：
 
 ```
 /scope-check production/sprints/sprint-003.md
 ```
 
-This compares current scope against the original plan and flags scope increase,
-recommends cuts.
+这将当前范围与原始计划进行比较，标记范围增加，并建议削减。
 
-### Step 5.3: Content Tracking
+### 第 5.3 步：内容跟踪
 
 ```
 /content-audit
 ```
 
-Compares GDD-specified content against what has been implemented. Catches
-content gaps early.
+将 GDD 指定的内容与已实现的内容进行比较。及早发现内容缺口。
 
-### Step 5.4: Design Change Propagation
+### 第 5.4 步：设计变更传播
 
-When a GDD changes after stories have been created:
+当故事创建后 GDD 发生变化时：
 
 ```
 /propagate-design-change design/gdd/combat-system.md
 ```
 
-Git-diffs the GDD, finds affected ADRs, generates an impact report, and
-walks you through Superseded/update/keep decisions.
+对 GDD 进行 git diff，找到受影响的 ADR，生成影响报告，并引导你完成 Superseded/更新/保留决策。
 
-### Step 5.5: Multi-System Features (Team Orchestration)
+### 第 5.5 步：多系统功能（团队编排）
 
-For features spanning multiple domains, use team skills:
+对于跨多个领域的功能，使用团队 skill：
 
 ```
 /team-combat "healing ability with HoT and cleanse"
@@ -972,75 +822,68 @@ For features spanning multiple domains, use team skills:
 /team-audio "combat audio pass"
 ```
 
-Each team skill coordinates a 6-phase collaborative workflow:
-1. **Design** -- game-designer asks questions, presents options
-2. **Architecture** -- lead-programmer proposes code structure
-3. **Parallel Implementation** -- specialists work simultaneously
-4. **Integration** -- gameplay-programmer wires everything together
-5. **Validation** -- qa-tester runs against acceptance criteria
-6. **Report** -- coordinator summarizes status
+每个团队 skill 协调一个 6 阶段的协作工作流：
+1. **设计**——game-designer 提问、呈现选项
+2. **架构**——lead-programmer 提出代码结构
+3. **并行实现**——专家同时工作
+4. **集成**——gameplay-programmer 将所有内容连接起来
+5. **验证**——qa-tester 根据验收标准运行
+6. **报告**——协调者总结状态
 
-The orchestration is automated, but **decision points stay with you**.
+编排是自动化的，但**决策点仍由你掌握**。
 
-### Step 5.6: Sprint Review and Next Sprint
+### 第 5.6 步：冲刺审查和下一个冲刺
 
-At the end of a sprint:
+在冲刺结束时：
 
 ```
 /retrospective
 ```
 
-Analyzes planned vs. completed, velocity, blockers, and actionable improvements.
+分析计划与完成情况、速度、阻塞项和可操作的改进。
 
-Then plan the next sprint:
+然后规划下一个冲刺：
 
 ```
 /sprint-plan new
 ```
 
-### Step 5.7: Milestone Reviews
+### 第 5.7 步：里程碑审查
 
-At milestone checkpoints:
+在里程碑检查点：
 
 ```
 /milestone-review "alpha"
 ```
 
-Produces feature completeness, quality metrics, risk assessment, and go/no-go
-recommendation.
+产生功能完整性、质量指标、风险评估和 go/no-go 建议。
 
-### Phase 5 Gate
+### 阶段 5 门禁
 
 ```
 /gate-check polish
 ```
 
-**Requirements to pass:**
+**通过要求：**
 
-- Every core GDD mechanic implemented, and the main gameplay path playable end
-  to end
-- Tests in the engine's test root covering the Logic and Integration stories,
-  and passing
-- A smoke-check report in `production/qa/` with PASS or PASS WITH WARNINGS
-- A `/team-qa` sign-off (APPROVED or APPROVED WITH CONDITIONS)
-- At least 3 documented playtest sessions (new player, mid-game, difficulty
-  curve) and the fun hypothesis validated or revised
-- No open S1 Critical bugs, and performance within budget
+- 每个核心 GDD 机制已实现，且主游戏路径可端到端游玩
+- 引擎测试根目录中的测试覆盖逻辑和集成故事，并通过
+- `production/qa/` 中的冒烟检查报告为 PASS 或 PASS WITH WARNINGS
+- 一次 `/team-qa` 签署（APPROVED 或 APPROVED WITH CONDITIONS）
+- 至少 3 次有记录的试玩会话（新玩家、中期游戏、难度曲线），且趣味假设得到验证或修订
+- 没有未解决的 S1 严重 bug，且性能在预算内
 
-This is the `full` list. `standard` and `minimal` drop items; the gate's own
-file, `.claude/skills/gate-check/references/gate-polish.md`, has the full
-checklist and what each tier drops.
+这是 `full` 的清单。`standard` 和 `minimal` 会去掉一些项目；门禁自己的文件 `.claude/skills/gate-check/references/gate-polish.md` 包含完整清单以及每个层级去掉的内容。
 
 ---
 
-## Phase 6: Polish
+## 阶段 6：打磨
 
-### What Happens in This Phase
+### 本阶段会发生什么
 
-Your game is feature-complete. Now you make it good. This phase focuses on
-performance, balance, accessibility, audio, visual polish, and playtesting.
+你的游戏功能完整。现在你要让它变好。此阶段专注于性能、平衡、无障碍、音频、视觉打磨和试玩。
 
-### Phase 6 Pipeline
+### 阶段 6 流水线
 
 ```
 /perf-profile  -->  /balance-check  -->  /asset-audit  -->  /playtest-report (x3)
@@ -1062,167 +905,149 @@ performance, balance, accessibility, audio, visual polish, and playtesting.
   Release readiness: the Polish -> Release gate checks all four.
 ```
 
-### Step 6.1: Performance Profiling
+### 第 6.1 步：性能分析
 
 ```
 /perf-profile
 ```
 
-Guides you through structured performance profiling:
-- Establish targets (FPS, memory, platform)
-- Identify bottlenecks ranked by impact
-- Generate actionable optimization tasks with code locations and expected gains
+引导你进行结构化的性能分析：
+- 建立目标（FPS、内存、平台）
+- 按影响排序识别瓶颈
+- 生成可操作的优化任务，包含代码位置和预期收益
 
-### Step 6.2: Balance Analysis
+### 第 6.2 步：平衡分析
 
 ```
 /balance-check assets/data/combat_damage.json
 ```
 
-Analyzes balance data for statistical outliers, broken progression curves,
-degenerate strategies, and economy imbalances.
+分析平衡数据中的统计异常值、损坏的进度曲线、退化策略和经济失衡。
 
-### Step 6.3: Asset Audit
+### 第 6.3 步：资产审计
 
 ```
 /asset-audit
 ```
 
-Verifies naming conventions, file format standards, and size budgets across
-all assets.
+验证所有资产的命名约定、文件格式标准和大小预算。
 
-### Step 6.4: Playtesting (Required: 3 Sessions)
+### 第 6.4 步：试玩（必需：3 次会话）
 
 ```
 /playtest-report
 ```
 
-Generates structured playtest reports. Three sessions are required, covering:
-- New player experience
-- Mid-game systems
-- Difficulty curve
+生成结构化的试玩报告。需要三次会话，涵盖：
+- 新玩家体验
+- 中期游戏系统
+- 难度曲线
 
-### Step 6.5: Technical Debt Assessment
+### 第 6.5 步：技术债务评估
 
 ```
 /tech-debt
 ```
 
-Scans for TODO/FIXME/HACK comments, code duplication, overly complex functions,
-missing tests, and outdated dependencies. Each item categorized and prioritized.
+扫描 TODO/FIXME/HACK 注释、代码重复、过于复杂的函数、缺失的测试和过时的依赖。每个项目都会被分类和排序。
 
-### Step 6.6: Coordinated Polish Pass
+### 第 6.6 步：协调打磨
 
 ```
 /team-polish "combat system"
 ```
 
-Coordinates 4 specialists in parallel:
-1. Performance optimization (performance-analyst lists the optimisations; a
-   programmer in the active set implements them — at `team.size: individual`,
-   where none is active, the list is handed to `/dev-story`)
-2. Visual polish (technical-artist)
-3. Audio polish (sound-designer)
-4. Feel/juice (gameplay-programmer + technical-artist)
+并行协调 4 位专家：
+1. 性能优化（performance-analyst 列出优化项；活跃集合中的程序员实现它们——在 `team.size: individual` 下，没有活跃的程序员，列表会交给 `/dev-story`）
+2. 视觉打磨（technical-artist）
+3. 音频打磨（sound-designer）
+4. 手感/爽感（gameplay-programmer + technical-artist）
 
-You set priorities; the team executes with your approval at each step.
+你设定优先级；团队在每一步都获得你的批准后执行。
 
-### Step 6.7: Localization and Accessibility
+### 第 6.7 步：本地化和无障碍
 
 ```
 /localize scan
 ```
 
-Scans for hardcoded strings, concatenation that breaks translation, text that
-does not account for expansion, and missing locale files.
+扫描硬编码字符串、破坏翻译的拼接、未考虑扩展的文本以及缺失的语言文件。
 
-Accessibility is audited against the tier committed in Phase 3's accessibility
-requirements document.
+无障碍根据阶段 3 的无障碍需求文档中承诺的层级进行审计。
 
-### Step 6.8: Security Audit
+### 第 6.8 步：安全审计
 
 ```
 /security-audit
 ```
 
-Required for the release gate at `standard` and `full`: the newest report must
-have no open CRITICAL or HIGH finding. A report whose recommendation is NOT
-ASSESSED leaves the gate's security item NOT ASSESSED.
+在 `standard` 和 `full` 下是发布门禁所必需的：最新的报告必须没有未解决的 CRITICAL 或 HIGH 发现。推荐为 NOT ASSESSED 的报告会使门禁的安全项为 NOT ASSESSED。
 
-### Step 6.9: Localization QA
+### 第 6.9 步：本地化 QA
 
 ```
 /localize qa
 ```
 
-Run it for every language you ship. At `full` the release gate needs a PASS (or
-PASS WITH CONDITIONS) for each; a locale nobody has checked is NOT ASSESSED.
+为你发布的每种语言运行它。在 `full` 下，发布门禁需要每种语言都 PASS（或 PASS WITH CONDITIONS）；没有人检查过的语言是 NOT ASSESSED。
 
-### Step 6.10: Release Checklist
+### 第 6.10 步：发布检查清单
 
 ```
 /release-checklist all
 ```
 
-The argument is the platform scope (`pc`, `console`, `mobile` or `all`), not a
-version.
+参数是平台范围（`pc`、`console`、`mobile` 或 `all`），而不是版本。
 
-Generates a comprehensive pre-release checklist covering:
-- Build verification (all platforms compile and run)
-- Certification requirements (platform-specific)
-- Store metadata (descriptions, screenshots, trailers)
-- Legal compliance (EULA, privacy policy, ratings)
-- Save game compatibility
-- Analytics verification
+生成一份全面的发布前检查清单，涵盖：
+- 构建验证（所有平台编译并运行）
+- 认证要求（平台特定）
+- 商店元数据（描述、截图、预告片）
+- 法律合规（EULA、隐私政策、评级）
+- 存档兼容性
+- 分析验证
 
-### Step 6.11: Changelog and Patch Notes
+### 第 6.11 步：变更日志和补丁说明
 
 ```
 /patch-notes v1.0.0
 ```
 
-Generates player-friendly patch notes from git history and sprint data.
-Translates developer language into player language.
+从 git 历史和冲刺数据生成玩家友好的补丁说明。将开发者语言翻译成玩家语言。
 
 ```
 /write-changelog v1.0.0
 ```
 
-Generates an internal changelog (more technical, for the team).
+生成内部变更日志（更技术性，面向团队）。
 
-The release gate needs the changelog or the patch notes drafted, so write them
-now; `/team-release` publishes them once the release is a GO.
+发布门禁需要变更日志或补丁说明已起草，所以现在就写；`/team-release` 在发布为 GO 后发布它们。
 
-### Phase 6 Gate
+### 阶段 6 门禁
 
 ```
 /gate-check release
 ```
 
-**Requirements to pass:**
+**通过要求：**
 
-- Every milestone feature implemented and the content complete
-- A QA test plan and a QA sign-off, and every Must Have story's test evidence
-  (UI: retained screenshots; Visual/Feel: screenshots plus lead sign-off)
-- Smoke check PASS on the release candidate, and the test suite passing
-- `/balance-check` run, the release checklist completed, and the changelog or
-  patch notes drafted
-- No open S1–S3 bugs, the newest `/security-audit` with no open CRITICAL or
-  HIGH finding, and a `/localize qa` pass for every locale you ship
+- 每个里程碑功能已实现且内容完整
+- 一份 QA 测试计划和一次 QA 签署，以及每个 Must Have 故事的测试证据（UI：保留的截图；视觉/手感：截图加负责人签署）
+- 发布候选版本的冒烟检查 PASS，且测试套件通过
+- 运行了 `/balance-check`，完成了发布检查清单，且变更日志或补丁说明已起草
+- 没有未解决的 S1–S3 bug，最新的 `/security-audit` 没有未解决的 CRITICAL 或 HIGH 发现，且你发布的每种语言都有 `/localize qa` 通过
 
-This is the `full` list. `standard` and `minimal` drop items; the gate's own
-file, `.claude/skills/gate-check/references/gate-release.md`, has the full
-checklist and what each tier drops.
+这是 `full` 的清单。`standard` 和 `minimal` 会去掉一些项目；门禁自己的文件 `.claude/skills/gate-check/references/gate-release.md` 包含完整清单以及每个层级去掉的内容。
 
 ---
 
-## Phase 7: Release
+## 阶段 7：发布
 
-### What Happens in This Phase
+### 本阶段会发生什么
 
-Your game is polished, tested, and ready. Now you ship it.
+你的游戏已打磨、测试并准备就绪。现在你发布它。
 
-### Phase 7 Pipeline
+### 阶段 7 流水线
 
 ```
 /launch-checklist  -->  /team-release
@@ -1236,74 +1061,69 @@ Your game is polished, tested, and ready. Now you ship it.
   before /gate-check release.   Also: /hotfix, /day-one-patch
 ```
 
-### Step 7.1: Launch Readiness (Full Validation)
+### 第 7.1 步：发布就绪（完整验证）
 
 ```
 /launch-checklist
 ```
 
-Complete cross-department validation:
+完整的跨部门验证：
 
-| Department | What Is Checked |
+| 部门 | 检查内容 |
 |-----------|---------------|
-| **Engineering** | Build stability, crash rates, memory leaks, load times |
-| **Design** | Feature completeness, tutorial flow, difficulty curve |
-| **Art** | Asset quality, missing textures, LOD levels |
-| **Audio** | Missing sounds, mixing levels, spatial audio |
-| **QA** | Open bug count by severity, regression suite pass rate |
-| **Narrative** | Dialogue completeness, lore consistency, typos |
-| **Localization** | All strings translated, no truncation, locale testing |
-| **Accessibility** | Compliance checklist, assistive feature testing |
-| **Store** | Metadata complete, screenshots approved, pricing set |
-| **Marketing** | Press kit ready, launch trailer, social media scheduled |
-| **Community** | Patch notes draft, FAQ prepared, support channels ready |
-| **Infrastructure** | Servers scaled, CDN configured, monitoring active |
-| **Legal** | EULA finalized, privacy policy, COPPA/GDPR compliance |
+| **工程** | 构建稳定性、崩溃率、内存泄漏、加载时间 |
+| **设计** | 功能完整性、教程流程、难度曲线 |
+| **美术** | 资产质量、缺失的纹理、LOD 级别 |
+| **音频** | 缺失的声音、混音级别、空间音频 |
+| **QA** | 按严重程度划分的未解决 bug 数量、回归套件通过率 |
+| **叙事** | 对话完整性、传说一致性、拼写错误 |
+| **本地化** | 所有字符串已翻译、无截断、语言测试 |
+| **无障碍** | 合规检查清单、辅助功能测试 |
+| **商店** | 元数据完整、截图已批准、定价已设定 |
+| **营销** | 新闻资料包就绪、发布预告片、社交媒体已排期 |
+| **社区** | 补丁说明草稿、FAQ 已准备、支持渠道就绪 |
+| **基础设施** | 服务器已扩展、CDN 已配置、监控已启用 |
+| **法律** | EULA 已定稿、隐私政策、COPPA/GDPR 合规 |
 
-What no file can settle — the EULA, pricing, the on-call schedule — is asked
-once per section: yes, no, not yet or N/A. A "no" or "not yet" is a failed item.
-The overall status is READY, CONDITIONAL (only items with a workaround or an
-accepted risk remain), NOT ASSESSED (something is still unconfirmed) or NOT
-READY (a blocking item failed).
+任何文件都无法确定的事项——EULA、定价、值班表——会在每个章节询问一次：是、否、尚未或 N/A。“否”或“尚未”是失败项。总体状态为 READY、CONDITIONAL（仅剩有变通方案或已接受风险的项目）、NOT ASSESSED（某些事项仍未确认）或 NOT READY（某个阻塞项失败）。
 
-### Step 7.2: Coordinate the Release
+### 第 7.2 步：协调发布
 
 ```
 /team-release
 ```
 
-Coordinates release-manager, QA, and DevOps through:
-1. Pre-release validation
-2. Build management
-3. Final QA sign-off
-4. Deployment preparation
-5. Go/No-Go decision
+通过以下步骤协调 release-manager、QA 和 DevOps：
+1. 发布前验证
+2. 构建管理
+3. 最终 QA 签署
+4. 部署准备
+5. Go/No-Go 决策
 
-### Step 7.3: Ship
+### 第 7.3 步：发布
 
-The `validate-push` hook will warn you when pushing to `main` or a `release/*` branch.
-This is intentional -- release pushes should be deliberate:
+当你推送到 `main` 或 `release/*` 分支时，`validate-push` hook 会警告你。这是有意为之——发布推送应该是深思熟虑的：
 
 ```bash
 git tag v1.0.0
 git push origin main --tags
 ```
 
-### Step 7.4: Post-Launch
+### 第 7.4 步：发布后
 
-**Hotfix workflow** for critical production bugs:
+**热修复工作流**用于关键的生产 bug：
 
 ```
 /hotfix "Players losing save data when inventory exceeds 99 items"
 ```
 
-Bypasses normal sprint processes with a full audit trail:
-1. Creates a hotfix branch
-2. Implements the fix
-3. Ensures the fix is backported to `main` (the trunk)
-4. Documents the incident
+绕过正常的冲刺流程，并带有完整的审计跟踪：
+1. 创建一个热修复分支
+2. 实现修复
+3. 确保修复被回移植到 `main`（主干）
+4. 记录事件
 
-**Post-mortem** after launch stabilizes:
+**复盘**在发布稳定后：
 
 ```
 Ask Claude to create a post-mortem using the template at
@@ -1312,68 +1132,56 @@ Ask Claude to create a post-mortem using the template at
 
 ---
 
-## Cross-Cutting Concerns
+## 横切关注点
 
-These topics apply across all phases.
+这些主题适用于所有阶段。
 
-### Director Review Modes
+### 总监审查模式
 
-Director gates are specialist agents that review your work at key workflow steps.
-**By default none run.** `modes.review_mode` follows `modes.rigor`, and the
-default rigor, `rigor: minimal`, gives `solo`.
+总监门禁是在关键工作流步骤审查你工作的专家 agent。**默认情况下没有运行任何门禁。** `modes.review_mode` 跟随 `modes.rigor`，而默认的 rigor `rigor: minimal` 给出 `solo`。
 
-| Mode | What runs | The default under | Best for |
+| 模式 | 运行什么 | 默认在 | 最适合 |
 |------|-----------|-------------------|----------|
-| `full` | All director gates at every step | `rigor: full` | Studio-scale projects, learning the system |
-| `lean` | Directors only at phase transitions (`/gate-check`) | `rigor: standard` | Experienced devs |
-| `solo` | No director reviews | `rigor: minimal` | Solo projects, game jams, prototypes |
+| `full` | 每一步都运行所有总监门禁 | `rigor: full` | 工作室规模的项目、学习系统 |
+| `lean` | 仅在阶段转换时运行总监（`/gate-check`） | `rigor: standard` | 有经验的开发者 |
+| `solo` | 无总监审查 | `rigor: minimal` | 个人项目、game jam、原型 |
 
-**Change it** with `/project-settings modes.review_mode=lean` (written to `project.yaml`;
-an explicit value wins over rigor), or `/project-settings --local modes.review_mode=full`
-for your machine only. `/start` does not set it.
+**更改它**使用 `/project-settings modes.review_mode=lean`（写入 `project.yaml`；显式值优先于 rigor），或 `/project-settings --local modes.review_mode=full` 仅用于你的机器。`/start` 不会设置它。
 
-**Override for a single run** without changing your setting:
+**为单次运行覆盖**而不更改你的设置：
 
 ```
 /brainstorm space horror --review full
 /architecture-decision --review solo
 ```
 
-The `--review` flag works on all gate-using skills. The first of these that is
-set wins: the flag, `project.local.yaml`, `project.yaml`, a legacy
-`production/review-mode.txt`, then the rigor default. A `review-mode.txt` left
-from an older version still overrides rigor — delete it if the mode surprises you.
+`--review` 标志适用于所有使用门禁的 skill。以下第一个被设置的生效：该标志、`project.local.yaml`、`project.yaml`、旧版的 `production/review-mode.txt`，然后是 rigor 默认值。旧版本遗留的 `review-mode.txt` 仍会覆盖 rigor——如果模式让你感到意外，请删除它。
 
-Full gate definitions and check pattern: `.claude/docs/director-gates.md`
+完整的门禁定义和检查模式：`.claude/docs/director-gates.md`
 
 ---
 
-### The Collaboration Protocol
+### 协作协议
 
-This system is **user-driven collaborative**, not autonomous.
+这个系统是**用户驱动的协作式**，而不是自主式的。
 
-**Pattern:** Question > Options > Decision > Draft > Approval
+**模式：** 问题 > 选项 > 决策 > 草稿 > 批准
 
-Every agent interaction follows this pattern:
-1. Agent asks clarifying questions
-2. Agent presents 2-4 options with trade-offs and reasoning
-3. You decide
-4. Agent drafts based on your decision
-5. You review and refine
-6. Agent asks "May I write this to [filepath]?" before writing
+每次 agent 交互都遵循这个模式：
+1. Agent 提出澄清问题
+2. Agent 呈现 2-4 个选项，附带权衡和理由
+3. 你做出决定
+4. Agent 根据你的决定起草
+5. 你审查并完善
+6. Agent 在写入前询问“我可以将其写入 [filepath] 吗？”
 
-See `docs/COLLABORATIVE-DESIGN-PRINCIPLE.md` for the full protocol with
-examples.
+完整协议及示例见 `docs/COLLABORATIVE-DESIGN-PRINCIPLE.md`。
 
-### The AskUserQuestion Tool
+### AskUserQuestion 工具
 
-Agents use the `AskUserQuestion` tool for structured option presentation.
-The pattern is Explain then Capture: full analysis in conversation text first,
-then a clean UI picker for the decision. Use it for design choices,
-architecture decisions, and strategic questions. Do not use it for open-ended
-discovery questions or simple yes/no confirmations.
+Agent 使用 `AskUserQuestion` 工具进行结构化的选项呈现。模式是先解释后捕获：先在对话文本中进行完整分析，然后为决策提供一个干净的 UI 选择器。用于设计选择、架构决策和战略问题。不要用于开放式发现性问题或简单的 yes/no 确认。
 
-### Agent Coordination (3-Tier Hierarchy)
+### Agent 协调（3 层层级）
 
 ```
 Tier 1 (Directors):    creative-director, technical-director, producer
@@ -1400,66 +1208,53 @@ Tier 3 (Specialists):  gameplay-programmer, engine-programmer,
                        ue-replication-specialist, ue-umg-specialist
 ```
 
-**Coordination rules:**
-- Vertical delegation: Directors > Leads > Specialists. Never skip tiers for
-  complex decisions.
-- Horizontal consultation: Agents at the same tier may consult each other but
-  must not make binding decisions outside their domain.
-- Conflict resolution: Design conflicts go to `creative-director`. Technical
-  conflicts go to `technical-director`. Scope conflicts go to `producer`.
-- No unilateral cross-domain changes.
+**协调规则：**
+- 垂直委托：总监 > 负责人 > 专家。对于复杂决策，绝不跳过层级。
+- 水平咨询：同一层级的 agent 可以互相咨询，但不得在其领域之外做出有约束力的决策。
+- 冲突解决：设计冲突交给 `creative-director`。技术冲突交给 `technical-director`。范围冲突交给 `producer`。
+- 不得单方面进行跨领域更改。
 
-### Automated Hooks (Safety Net)
+### 自动化 Hook（安全网）
 
-The system has 15 hooks that run automatically:
+系统有 15 个自动运行的 hook：
 
-| Hook | Trigger | What It Does |
+| Hook | 触发条件 | 作用 |
 |------|---------|-------------|
-| `session-start.sh` | Session start | Shows branch, recent commits, detects active.md for recovery |
-| `detect-gaps.sh` | Session start | Detects fresh projects (no engine, no concept) and suggests `/start` |
-| `pre-compact.sh` | Before compaction | Logs the compaction (its output does not reach Claude) |
-| `notify.sh` | Permission prompt, or idle about a minute | Shows Windows toast notification via PowerShell |
-| `validate-commit.sh` | Before commit | Checks design doc sections, valid JSON, hardcoded values, TODO format |
-| `validate-push.sh` | Before push, tag, merge or deploy | Warns on pushes to main, master or release/*, and on `git tag`, `git merge`, `gh release`, `butler push` and `steamcmd +run_app_build` |
-| `validate-read.sh` | Before a file read | Refuses a whole-file read of a design doc over 40 KB and answers with its headings |
-| `validate-write.sh` | Before a file write | Warns when a write would break a rule the skills state (never blocks) |
-| `validate-registry.sh` | Before an entity or TR-ID registry write | Warns when an entry would be deleted or renumbered, or a status is not in the header's list |
-| `validate-assets.sh` | After a file write | Checks data-file JSON, and asset naming in Godot's `assets/` |
-| `validate-skill-change.sh` | Skill file written | Advises running `/skill-test` after `.claude/skills/` changes |
-| `log-agent.sh` | Agent start | Logs agent invocations for audit trail |
-| `log-agent-stop.sh` | Agent stop | Completes agent audit trail (start + stop) |
-| `validate-agent-artifact.sh` | Agent stop | Warns when a subagent stops without writing the file its brief named |
-| `session-stop.sh` | **Every response ends** | Session logging and the subagent spawn tally, in the background. Despite the name it fires once per response, not once per session. |
+| `session-start.sh` | 会话开始 | 显示分支、最近的提交、检测 active.md 以进行恢复 |
+| `detect-gaps.sh` | 会话开始 | 检测新项目（无引擎、无概念）并建议 `/start` |
+| `pre-compact.sh` | 压缩之前 | 记录压缩（其输出不会到达 Claude） |
+| `notify.sh` | 权限提示，或空闲约一分钟 | 通过 PowerShell 显示 Windows 通知 |
+| `validate-commit.sh` | 提交之前 | 检查设计文档章节、有效 JSON、硬编码值、TODO 格式 |
+| `validate-push.sh` | 推送、打标签、合并或部署之前 | 对推送到 main、master 或 release/*，以及 `git tag`、`git merge`、`gh release`、`butler push` 和 `steamcmd +run_app_build` 发出警告 |
+| `validate-read.sh` | 读取文件之前 | 拒绝整文件读取超过 40 KB 的设计文档，并以其标题作为回答 |
+| `validate-write.sh` | 写入文件之前 | 当写入会破坏 skill 声明的规则时发出警告（从不阻塞） |
+| `validate-registry.sh` | 写入实体或 TR-ID 注册表之前 | 当条目会被删除或重新编号，或状态不在标题的列表中时发出警告 |
+| `validate-assets.sh` | 写入文件之后 | 检查数据文件 JSON，以及 Godot 的 `assets/` 中的资产命名 |
+| `validate-skill-change.sh` | 写入 skill 文件 | 建议在 `.claude/skills/` 更改后运行 `/skill-test` |
+| `log-agent.sh` | Agent 开始 | 记录 agent 调用以用于审计跟踪 |
+| `log-agent-stop.sh` | Agent 停止 | 完成 agent 审计跟踪（开始 + 停止） |
+| `validate-agent-artifact.sh` | Agent 停止 | 当子 agent 停止时未写入其简报指定的文件时发出警告 |
+| `session-stop.sh` | **每次响应结束** | 在后台进行会话日志记录和子 agent 生成计数。尽管名字如此，它每次响应触发一次，而不是每次会话一次。 |
 
-### Context Resilience
+### 上下文韧性
 
-**Session state file:** `production/session-state/active.md` is a living
-checkpoint. Update it after each significant milestone. After any disruption
-(compaction, crash, `/clear`), read this file first.
+**会话状态文件：** `production/session-state/active.md` 是一个活的检查点。在每个重要里程碑之后更新它。在任何中断（压缩、崩溃、`/clear`）之后，首先读取此文件。
 
-**Incremental writing:** When creating multi-section documents, write each
-section to file immediately after approval. This means completed sections
-survive crashes and context compactions. Previous discussion about written
-sections can be safely compacted.
+**增量写入：** 创建多章节文档时，在每个章节批准后立即将其写入文件。这意味着已完成的章节能在崩溃和上下文压缩中存活。关于已写入章节的先前讨论可以安全地压缩。
 
-**Automatic recovery:** The `session-start.sh` hook detects and previews
-`active.md` automatically, and runs again after every compaction, so the
-checkpoint comes back when the conversation is summarised.
+**自动恢复：** `session-start.sh` hook 会自动检测并预览 `active.md`，并在每次压缩后再次运行，因此当对话被总结时检查点会回来。
 
-**Sprint status tracking:** `production/sprint-status.yaml` is the
-machine-readable story tracker. Written by `/sprint-plan` (init) and
-`/story-done` (status updates). Read by `/sprint-status`, `/next-step`, and
-`/story-done` (next story). Eliminates fragile markdown scanning.
+**冲刺状态跟踪：** `production/sprint-status.yaml` 是机器可读的故事跟踪器。由 `/sprint-plan`（初始化）和 `/story-done`（状态更新）写入。由 `/sprint-status`、`/next-step` 和 `/story-done`（下一个故事）读取。消除了脆弱的 markdown 扫描。
 
-### Brownfield Adoption
+### 棕地采用
 
-For existing projects that already have some artifacts:
+对于已有一些产物的现有项目：
 
 ```
 /adopt
 ```
 
-Or targeted:
+或针对性：
 
 ```
 /adopt gdds
@@ -1468,24 +1263,20 @@ Or targeted:
 /adopt infra
 ```
 
-This audits existing artifacts for **format** (not existence), classifies gaps
-as BLOCKING/HIGH/MEDIUM/LOW, builds an ordered migration plan, and writes
-`docs/adoption-plan-[date].md`. Core principle: MIGRATION not REPLACEMENT --
-it never regenerates existing work, only fills gaps.
+这会审计现有产物的**格式**（而非存在性），将缺口分类为 BLOCKING/HIGH/MEDIUM/LOW，构建有序的迁移计划，并写入 `docs/adoption-plan-[date].md`。核心原则：迁移而非替换——它从不重新生成现有工作，只填补缺口。
 
-Individual skills also support retrofit mode:
+单个 skill 也支持改造模式：
 
 ```
 /design-system retrofit design/gdd/combat-system.md
 /architecture-decision retrofit docs/architecture/adr-005.md
 ```
 
-These detect which sections are present vs. missing and fill only the gaps.
+这些检测哪些章节存在与缺失，并只填补缺口。
 
-### Gate System
+### 门禁系统
 
-Phase gates are formal checkpoints. Run `/gate-check` with the phase you are
-entering:
+阶段门禁是正式的检查点。运行 `/gate-check` 并指定你正在进入的阶段：
 
 ```
 /gate-check systems-design       # Concept -> Systems Design
@@ -1496,89 +1287,83 @@ entering:
 /gate-check release              # Polish -> Release
 ```
 
-**Verdicts:**
-- **PASS** -- all requirements met, advance to next phase
-- **CONCERNS** -- risks found; the stage advances only if you explicitly accept
-  them, and the accepted risks are recorded
-- **NOT ASSESSED** -- something required could not be checked; the report names
-  it, so supply it and re-run
-- **FAIL** -- requirements not met, blocks advancement with specific remediation
+**判定：**
+- **PASS**——所有要求满足，进入下一阶段
+- **CONCERNS**——发现风险；只有在你明确接受它们时阶段才会推进，且接受的风险会被记录
+- **NOT ASSESSED**——某个必需项无法检查；报告会指出它，因此提供它并重新运行
+- **FAIL**——要求未满足，以具体的补救措施阻止推进
 
-When a gate passes — or you accept a CONCERNS verdict's risks — `project.stage`
-in `project.yaml` is updated (only then; a FAIL never advances it) — mirrored to
-`production/stage.txt`. At `standard` and `full` the stage drives
-the status line and `/next-step`; at `minimal` they follow the brief and stories
-instead.
+当门禁通过——或你接受 CONCERNS 判定的风险——`project.yaml` 中的 `project.stage` 会被更新（仅在那时；FAIL 永远不会推进它）——并镜像到 `production/stage.txt`。在 `standard` 和 `full` 下，阶段驱动状态行和 `/next-step`；在 `minimal` 下，它们改为遵循简报和故事。
 
-### Reverse Documentation
+### 反向文档
 
-For code that exists without design docs (common after brownfield adoption):
+对于存在但没有设计文档的代码（棕地采用后很常见）：
 
 ```
 /reverse-document design src/gameplay/combat/
 ```
 
-Reads existing code and generates GDD-format design documentation from it.
+读取现有代码并从中生成 GDD 格式的设计文档。
 
 ---
 
-## Appendix A: Agent Quick-Reference
+## 附录 A：Agent 快速参考
 
-### "I need to do X -- which agent do I use?"
+### “我需要做 X——该用哪个 agent？”
 
-| I need to... | Agent | Tier |
+| 我需要…… | Agent | 层级 |
 |-------------|-------|------|
-| Come up with a game idea | `/brainstorm` skill | -- |
-| Design a game mechanic | `game-designer` | 2 |
-| Design specific formulas/numbers | `systems-designer` | 3 |
-| Design a game level | `level-designer` | 3 |
-| Design loot tables / economy | `economy-designer` | 3 |
-| Build world lore | `world-builder` | 3 |
-| Write dialogue | `writer` | 3 |
-| Plan the story | `narrative-director` | 2 |
-| Plan a sprint | `producer` | 1 |
-| Make a creative decision | `creative-director` | 1 |
-| Make a technical decision | `technical-director` | 1 |
-| Implement gameplay code | `gameplay-programmer` | 3 |
-| Implement core engine systems | `engine-programmer` | 3 |
-| Implement AI behavior | `ai-programmer` | 3 |
-| Implement multiplayer | `network-programmer` | 3 |
-| Implement UI | `ui-programmer` | 3 |
-| Build dev tools | `tools-programmer` | 3 |
-| Review code architecture | `lead-programmer` | 2 |
-| Create shaders / VFX | `technical-artist` | 3 |
-| Define visual style | `art-director` | 2 |
-| Define audio style | `audio-director` | 2 |
-| Design sound effects | `sound-designer` | 3 |
-| Design UX flows | `ux-designer` | 3 |
-| Write test cases | `qa-tester` | 3 |
-| Plan test strategy | `qa-lead` | 2 |
-| Profile performance | `performance-analyst` | 3 |
-| Set up CI/CD | `devops-engineer` | 3 |
-| Design analytics | `analytics-engineer` | 3 |
-| Check accessibility | `accessibility-specialist` | 3 |
-| Plan live operations | `live-ops-designer` | 3 |
-| Manage a release | `release-manager` | 2 |
-| Manage localization | `localization-lead` | 2 |
-| Prototype quickly | `prototyper` | 3 |
-| Audit security | `security-engineer` | 3 |
-| Communicate with players | `community-manager` | 3 |
-| Godot-specific help | `godot-specialist` | 3 |
-| GDScript-specific help | `godot-gdscript-specialist` | 3 |
-| Godot shader help | `godot-shader-specialist` | 3 |
-| GDExtension modules | `godot-gdextension-specialist` | 3 |
-| Unity-specific help | `unity-specialist` | 3 |
+| 想出一个游戏点子 | `/brainstorm` skill | -- |
+| 设计一个游戏机制 | `game-designer` | 2 |
+| 设计具体的公式/数值 | `systems-designer` | 3 |
+| 设计一个游戏关卡 | `level-designer` | 3 |
+| 设计掉落表 / 经济 | `economy-designer` | 3 |
+| 构建世界传说 | `world-builder` | 3 |
+| 编写对话 | `writer` | 3 |
+| 规划故事 | `narrative-director` | 2 |
+| 规划冲刺 | `producer` | 1 |
+| 做出创意决策 | `creative-director` | 1 |
+| 做出技术决策 | `technical-director` | 1 |
+| 实现 gameplay 代码 | `gameplay-programmer` | 3 |
+| 实现核心引擎系统 | `engine-programmer` | 3 |
+| 实现 AI 行为 | `ai-programmer` | 3 |
+| 实现多人游戏 | `network-programmer` | 3 |
+| 实现 UI | `ui-programmer` | 3 |
+| 构建开发工具 | `tools-programmer` | 3 |
+| 审查代码架构 | `lead-programmer` | 2 |
+| 创建着色器 / VFX | `technical-artist` | 3 |
+| 定义视觉风格 | `art-director` | 2 |
+| 定义音频风格 | `audio-director` | 2 |
+| 设计音效 | `sound-designer` | 3 |
+| 设计 UX 流程 | `ux-designer` | 3 |
+| 编写测试用例 | `qa-tester` | 3 |
+| 规划测试策略 | `qa-lead` | 2 |
+| 分析性能 | `performance-analyst` | 3 |
+| 设置 CI/CD | `devops-engineer` | 3 |
+| 设计分析 | `analytics-engineer` | 3 |
+| 检查无障碍 | `accessibility-specialist` | 3 |
+| 规划实时运营 | `live-ops-designer` | 3 |
+| 管理发布 | `release-manager` | 2 |
+| 管理本地化 | `localization-lead` | 2 |
+| 快速制作原型 | `prototyper` | 3 |
+| 审计安全 | `security-engineer` | 3 |
+| 与玩家沟通 | `community-manager` | 3 |
+| Godot 特定帮助 | `godot-specialist` | 3 |
+| GDScript 特定帮助 | `godot-gdscript-specialist` | 3 |
+| Godot 着色器帮助 | `godot-shader-specialist` | 3 |
+| GDExtension 模块 | `godot-gdextension-specialist` | 3 |
+| Unity 特定帮助 | `unity-specialist` | 3 |
 | Unity DOTS/ECS | `unity-dots-specialist` | 3 |
-| Unity shaders/VFX | `unity-shader-specialist` | 3 |
+| Unity 着色器/VFX | `unity-shader-specialist` | 3 |
 | Unity Addressables | `unity-addressables-specialist` | 3 |
 | Unity UI Toolkit | `unity-ui-specialist` | 3 |
-| Unreal-specific help | `unreal-specialist` | 3 |
+| Unreal 特定帮助 | `unreal-specialist` | 3 |
 | Unreal GAS | `ue-gas-specialist` | 3 |
 | Unreal Blueprints | `ue-blueprint-specialist` | 3 |
-| Unreal replication | `ue-replication-specialist` | 3 |
+| Unreal 复制 | `ue-replication-specialist` | 3 |
 | Unreal UMG/CommonUI | `ue-umg-specialist` | 3 |
 
-### Agent Hierarchy
+### Agent 层级
 
 ```
                     creative-director / technical-director / producer
@@ -1594,151 +1379,149 @@ Reads existing code and generates GDD-format design documentation from it.
                    ui, tools)
 ```
 
-**Escalation rule:** If two agents disagree, go up. Design conflicts go to
-`creative-director`. Technical conflicts go to `technical-director`. Scope
-conflicts go to `producer`.
+**升级规则：** 如果两个 agent 意见不一致，向上走。设计冲突交给 `creative-director`。技术冲突交给 `technical-director`。范围冲突交给 `producer`。
 
 ---
 
-## Appendix B: Slash Command Quick-Reference
+## 附录 B：斜杠命令快速参考
 
-### All 75 Commands by Category
+### 按类别划分的全部 75 个命令
 
-#### Onboarding and Navigation (7)
+#### 入门和导航（7）
 
-| Command | Purpose | Phase |
+| 命令 | 用途 | 阶段 |
 |---------|---------|-------|
-| `/start` | Guided onboarding, routes to right workflow | Any (first session) |
-| `/next-step` | Context-aware "what do I do next?" | Any |
-| `/project-stage-detect` | Full project audit to determine current phase | Any |
-| `/setup-engine` | Configure engine, pin version, set preferences | 1 |
-| `/adopt` | Brownfield audit and migration plan | Any (existing projects) |
-| `/project-settings` | View or change project config (rigor, review mode, ...) | Any |
-| `/skill-improve` | Improve a skill via test-fix-retest loop | Any |
+| `/start` | 引导式入门，路由到正确的工作流 | 任意（首次会话） |
+| `/next-step` | 上下文感知的“我下一步做什么？” | 任意 |
+| `/project-stage-detect` | 完整项目审计以确定当前阶段 | 任意 |
+| `/setup-engine` | 配置引擎、固定版本、设置偏好 | 1 |
+| `/adopt` | 棕地审计和迁移计划 | 任意（现有项目） |
+| `/project-settings` | 查看或更改项目配置（rigor、审查模式……） | 任意 |
+| `/skill-improve` | 通过测试-修复-重测循环改进 skill | 任意 |
 
-#### Game Design (6)
+#### 游戏设计（6）
 
-| Command | Purpose | Phase |
+| 命令 | 用途 | 阶段 |
 |---------|---------|-------|
-| `/brainstorm` | Collaborative ideation with MDA analysis | 1 |
-| `/map-systems` | Decompose concept into systems index | 1-2 |
-| `/design-system` | Guided section-by-section GDD authoring | 2 |
-| `/quick-design` | Lightweight spec for small changes | 2+ |
-| `/review-all-gdds` | Cross-GDD consistency and design theory review | 2 |
-| `/propagate-design-change` | Find ADRs/stories affected by GDD changes | 5 |
+| `/brainstorm` | 带 MDA 分析的协作式构思 | 1 |
+| `/map-systems` | 将概念分解为系统索引 | 1-2 |
+| `/design-system` | 引导式逐节 GDD 编写 | 2 |
+| `/quick-design` | 小改动的轻量级规格 | 2+ |
+| `/review-all-gdds` | 跨 GDD 一致性和设计理论审查 | 2 |
+| `/propagate-design-change` | 找到受 GDD 更改影响的 ADR/故事 | 5 |
 
-#### UX and Interface (2)
+#### UX 和界面（2）
 
-| Command | Purpose | Phase |
+| 命令 | 用途 | 阶段 |
 |---------|---------|-------|
-| `/ux-design` | Author UX specs (screen/flow, HUD, patterns) | 3-4 |
-| `/ux-review` | Validate UX specs for accessibility and GDD alignment | 4 |
+| `/ux-design` | 编写 UX 规格（屏幕/流程、HUD、模式） | 3-4 |
+| `/ux-review` | 验证 UX 规格的无障碍和 GDD 对齐 | 4 |
 
-#### Architecture (4)
+#### 架构（4）
 
-| Command | Purpose | Phase |
+| 命令 | 用途 | 阶段 |
 |---------|---------|-------|
-| `/create-architecture` | Master architecture document | 3 |
-| `/architecture-decision` | Create or retrofit an ADR | 3 |
-| `/architecture-review` | Validate all ADRs, dependency ordering | 3 |
-| `/create-control-manifest` | Flat programmer rules from Accepted ADRs | 3 |
+| `/create-architecture` | 主架构文档 | 3 |
+| `/architecture-decision` | 创建或改造 ADR | 3 |
+| `/architecture-review` | 验证所有 ADR、依赖排序 | 3 |
+| `/create-control-manifest` | 从 Accepted ADR 生成扁平的程序员规则 | 3 |
 
-#### Stories and Sprints (8)
+#### 故事和冲刺（8）
 
-| Command | Purpose | Phase |
+| 命令 | 用途 | 阶段 |
 |---------|---------|-------|
-| `/create-epics` | Translate GDDs + ADRs into epics (one per module) | 4 |
-| `/create-stories` | Break a single epic into story files | 4 |
-| `/dev-story` | Implement a story — routes to the correct programmer agent | 5 |
-| `/sprint-plan` | Create or manage sprint plans | 4-5 |
-| `/sprint-status` | Quick 30-line sprint snapshot | 5 |
-| `/story-readiness` | Validate story is implementation-ready | 4-5 |
-| `/story-done` | 8-phase story completion review | 5 |
-| `/estimate` | Effort estimation with risk assessment | 4-5 |
+| `/create-epics` | 将 GDD + ADR 转化为 epic（每个模块一个） | 4 |
+| `/create-stories` | 将单个 epic 分解为故事文件 | 4 |
+| `/dev-story` | 实现一个故事——路由到正确的程序员 agent | 5 |
+| `/sprint-plan` | 创建或管理冲刺计划 | 4-5 |
+| `/sprint-status` | 快速 30 行冲刺快照 | 5 |
+| `/story-readiness` | 验证故事是否已准备好实现 | 4-5 |
+| `/story-done` | 8 阶段故事完成审查 | 5 |
+| `/estimate` | 带风险评估的工作量估算 | 4-5 |
 
-#### Reviews and Analysis (13)
+#### 审查和分析（13）
 
-| Command | Purpose | Phase |
+| 命令 | 用途 | 阶段 |
 |---------|---------|-------|
-| `/design-review` | Validate GDD against 8-section standard | 1-2 |
-| `/code-review` | Architectural code review | 5+ |
-| `/balance-check` | Game balance formula analysis | 5-6 |
-| `/asset-audit` | Asset naming, format, size verification | 6 |
-| `/asset-spec` | Per-asset visual specs and AI generation prompts | 5-6 |
-| `/content-audit` | GDD-specified content vs. implemented | 5 |
-| `/consistency-check` | Cross-GDD entity and formula inconsistency scan | 2+ |
-| `/scope-check` | Scope creep detection | 5 |
-| `/perf-profile` | Performance profiling workflow | 6 |
-| `/tech-debt` | Tech debt scanning and prioritization | 6 |
-| `/gate-check` | Formal phase gate with PASS/CONCERNS/NOT ASSESSED/FAIL | All transitions |
-| `/reverse-document` | Generate design docs from existing code | Any |
-| `/security-audit` | Security vulnerability audit (save, network, input) | 6 |
+| `/design-review` | 根据 8 节标准验证 GDD | 1-2 |
+| `/code-review` | 架构代码审查 | 5+ |
+| `/balance-check` | 游戏平衡公式分析 | 5-6 |
+| `/asset-audit` | 资产命名、格式、大小验证 | 6 |
+| `/asset-spec` | 每个资产的视觉规格和 AI 生成提示 | 5-6 |
+| `/content-audit` | GDD 指定内容与已实现内容的对比 | 5 |
+| `/consistency-check` | 跨 GDD 实体和公式不一致扫描 | 2+ |
+| `/scope-check` | 范围蔓延检测 | 5 |
+| `/perf-profile` | 性能分析工作流 | 6 |
+| `/tech-debt` | 技术债务扫描和排序 | 6 |
+| `/gate-check` | 正式阶段门禁，带 PASS/CONCERNS/NOT ASSESSED/FAIL | 所有转换 |
+| `/reverse-document` | 从现有代码生成设计文档 | 任意 |
+| `/security-audit` | 安全漏洞审计（存档、网络、输入） | 6 |
 
-#### QA and Testing (9)
+#### QA 和测试（9）
 
-| Command | Purpose | Phase |
+| 命令 | 用途 | 阶段 |
 |---------|---------|-------|
-| `/qa-plan` | Generate QA test plan for a sprint or feature | 5 |
-| `/smoke-check` | Critical path smoke test gate before QA hand-off | 5-6 |
-| `/soak-test` | Soak test protocol for extended play sessions | 6 |
-| `/regression-suite` | Map test coverage, identify fixed bugs lacking regression tests | 5-6 |
-| `/test-setup` | Scaffold test framework and CI/CD pipeline | 3 |
-| `/test-helpers` | Generate engine-specific test helper libraries | 3-5 |
-| `/test-evidence-review` | Quality review of test files and manual evidence | 5 |
-| `/test-flakiness` | Detect non-deterministic tests from CI logs | 5-6 |
-| `/skill-test` | Validate skill files for structural and behavioral correctness | Any |
+| `/qa-plan` | 为冲刺或功能生成 QA 测试计划 | 5 |
+| `/smoke-check` | QA 交接前的关键路径冒烟测试门禁 | 5-6 |
+| `/soak-test` | 长时间游玩会话的浸泡测试协议 | 6 |
+| `/regression-suite` | 映射测试覆盖，识别缺少回归测试的已修复 bug | 5-6 |
+| `/test-setup` | 搭建测试框架和 CI/CD 流水线 | 3 |
+| `/test-helpers` | 生成引擎特定的测试辅助库 | 3-5 |
+| `/test-evidence-review` | 测试文件和手动证据的质量审查 | 5 |
+| `/test-flakiness` | 从 CI 日志检测非确定性测试 | 5-6 |
+| `/skill-test` | 验证 skill 文件的结构和行为正确性 | 任意 |
 
-#### Production Management (7)
+#### 制作管理（7）
 
-| Command | Purpose | Phase |
+| 命令 | 用途 | 阶段 |
 |---------|---------|-------|
-| `/milestone-review` | Milestone progress and go/no-go | 5 |
-| `/retrospective` | Sprint retrospective analysis | 5 |
-| `/bug-report` | Structured bug report creation | 5+ |
-| `/bug-triage` | Re-evaluate open bugs for priority, severity, and owner | 5+ |
-| `/playtest-report` | Structured playtest session report | 4-6 |
-| `/cut` | Cuts and a polish list to finish the game; a freeze date for a game to sell | 5-6 |
-| `/onboard` | Onboard a new team member | Any |
+| `/milestone-review` | 里程碑进度和 go/no-go | 5 |
+| `/retrospective` | 冲刺回顾分析 | 5 |
+| `/bug-report` | 创建结构化 bug 报告 | 5+ |
+| `/bug-triage` | 重新评估未解决 bug 的优先级、严重程度和负责人 | 5+ |
+| `/playtest-report` | 结构化试玩会话报告 | 4-6 |
+| `/cut` | 为完成游戏而做的削减和打磨清单；为出售游戏而设的冻结日期 | 5-6 |
+| `/onboard` | 引导新团队成员入门 | 任意 |
 
-#### Release (6)
+#### 发布（6）
 
-| Command | Purpose | Phase |
+| 命令 | 用途 | 阶段 |
 |---------|---------|-------|
-| `/release-checklist` | Pre-release validation | 6 |
-| `/launch-checklist` | Full cross-department launch readiness | 7 |
-| `/write-changelog` | Auto-generate internal changelog | 6 |
-| `/patch-notes` | Player-facing patch notes | 6 |
-| `/hotfix` | Emergency fix workflow | 7+ |
-| `/day-one-patch` | Scoped patch for issues found after gold master | 7+ |
+| `/release-checklist` | 发布前验证 | 6 |
+| `/launch-checklist` | 完整的跨部门发布就绪 | 7 |
+| `/write-changelog` | 自动生成内部变更日志 | 6 |
+| `/patch-notes` | 面向玩家的补丁说明 | 6 |
+| `/hotfix` | 紧急修复工作流 | 7+ |
+| `/day-one-patch` | 针对金盘后发现的问题的范围限定补丁 | 7+ |
 
-#### Creative (4)
+#### 创意（4）
 
-| Command | Purpose | Phase |
+| 命令 | 用途 | 阶段 |
 |---------|---------|-------|
-| `/prototype` | A playable browser game, or a throwaway engine prototype | 1 |
-| `/art-bible` | Guided Art Bible authoring — visual identity spec | 1-4 |
-| `/vertical-slice` | Production-quality end-to-end build before Production | 4 |
-| `/localize` | String extraction and validation | 6-7 |
+| `/prototype` | 一款可玩的浏览器游戏，或一个一次性的引擎原型 | 1 |
+| `/art-bible` | 引导式美术圣经编写——视觉标识规格 | 1-4 |
+| `/vertical-slice` | 制作前的制作质量端到端构建 | 4 |
+| `/localize` | 字符串提取和验证 | 6-7 |
 
-#### Team Orchestration (9)
+#### 团队编排（9）
 
-| Command | Purpose | Phase |
+| 命令 | 用途 | 阶段 |
 |---------|---------|-------|
-| `/team-combat` | Combat feature: design through implementation | 5 |
-| `/team-narrative` | Narrative content: structure through dialogue | 5 |
-| `/team-ui` | UI feature: UX spec through polished implementation | 5 |
-| `/team-level` | Level: layout through dressed encounters | 5 |
-| `/team-audio` | Audio: direction through implemented events | 5-6 |
-| `/team-polish` | Coordinated polish: perf + art + audio + QA | 6 |
-| `/team-release` | Release coordination: build + QA + deployment | 7 |
-| `/team-live-ops` | Live-ops planning: seasonal events, battle pass, retention | 7+ |
-| `/team-qa` | Full QA cycle: strategy, execution, coverage, sign-off | 6-7 |
+| `/team-combat` | 战斗功能：从设计到实现 | 5 |
+| `/team-narrative` | 叙事内容：从结构到对话 | 5 |
+| `/team-ui` | UI 功能：从 UX 规格到打磨后的实现 | 5 |
+| `/team-level` | 关卡：从布局到布置好的遭遇 | 5 |
+| `/team-audio` | 音频：从方向到已实现的事件 | 5-6 |
+| `/team-polish` | 协调打磨：性能 + 美术 + 音频 + QA | 6 |
+| `/team-release` | 发布协调：构建 + QA + 部署 | 7 |
+| `/team-live-ops` | 实时运营规划：季节性活动、战斗通行证、留存 | 7+ |
+| `/team-qa` | 完整 QA 周期：策略、执行、覆盖、签署 | 6-7 |
 
 ---
 
-## Appendix C: Common Workflows
+## 附录 C：常见工作流
 
-### Workflow 1: "I just started and have no game idea"
+### 工作流 1：“我刚开始，还没有游戏想法”
 
 ```
 1. /start (routes you based on where you are)
@@ -1750,7 +1533,7 @@ conflicts go to `producer`.
 7. /design-system per system (guided GDD authoring)
 ```
 
-### Workflow 2: "I have designs and want to start coding"
+### 工作流 2：“我有设计，想开始写代码”
 
 ```
 1. /design-review on each GDD (make sure they're solid)
@@ -1769,7 +1552,7 @@ conflicts go to `producer`.
 14. /story-readiness -> implement -> /story-done (story lifecycle)
 ```
 
-### Workflow 3: "I need to add a complex feature mid-production"
+### 工作流 3：“我需要在制作中期添加一个复杂功能”
 
 ```
 1. /design-system or /quick-design (depending on scope)
@@ -1781,7 +1564,7 @@ conflicts go to `producer`.
 7. /balance-check if it affects game balance
 ```
 
-### Workflow 4: "Something broke in production"
+### 工作流 4：“制作中出了故障”
 
 ```
 1. /hotfix "description of the issue"
@@ -1792,7 +1575,7 @@ conflicts go to `producer`.
 6. Deploy and backport
 ```
 
-### Workflow 5: "I have an existing project and want to use this system"
+### 工作流 5：“我有一个现有项目，想使用这个系统”
 
 ```
 1. /start (choose Path D -- existing work)
@@ -1803,7 +1586,7 @@ conflicts go to `producer`.
 6. /gate-check at appropriate transition
 ```
 
-### Workflow 6: "Starting a new sprint"
+### 工作流 6：“开始一个新冲刺”
 
 ```
 1. /retrospective (review last sprint)
@@ -1815,7 +1598,7 @@ conflicts go to `producer`.
 7. /sprint-status for quick progress checks
 ```
 
-### Workflow 7: "Shipping the game"
+### 工作流 7：“发布游戏”
 
 ```
 1. /tech-debt (decide what's acceptable at launch)
@@ -1831,7 +1614,7 @@ conflicts go to `producer`.
 11. Post-mortem after launch stabilizes
 ```
 
-### Workflow 8: "I'm lost / don't know what to do next"
+### 工作流 8：“我迷失了 / 不知道下一步做什么”
 
 ```
 1. /next-step (reads your phase, checks artifacts, tells you what's next)
@@ -1841,51 +1624,30 @@ conflicts go to `producer`.
 
 ---
 
-## Tips for Getting the Most Out of the System
+## 充分利用系统的提示
 
-1. **Always start with design, then implement.** The agent system is built
-   around the assumption that a design document exists before code is written.
-   Agents reference GDDs constantly.
+1. **始终先设计，再实现。** Agent 系统围绕一个假设构建：在编写代码之前存在设计文档。Agent 会不断引用 GDD。
 
-2. **Use team skills for cross-cutting features.** Do not try to manually
-   coordinate 4 agents yourself -- let `/team-combat`, `/team-narrative`,
-   etc. handle the orchestration.
+2. **对横切功能使用团队 skill。** 不要试图自己手动协调 4 个 agent——让 `/team-combat`、`/team-narrative` 等处理编排。
 
-3. **Trust the rules system.** When a rule flags something in your code, fix
-   it. The rules encode hard-won game development wisdom (data-driven values,
-   delta time, accessibility, etc.).
+3. **信任规则系统。** 当规则在你的代码中标记了某些东西时，修复它。规则编码了来之不易的游戏开发智慧（数据驱动的值、delta time、无障碍等）。
 
-4. **Compact proactively.** At ~65-70% context usage, compact or `/clear`.
-   Your checkpoint in `active.md` survives it, and `session-start.sh` shows it
-   again afterwards. Do not wait until you are at the
-   limit.
+4. **主动压缩。** 在上下文使用率约 65-70% 时，压缩或 `/clear`。你在 `active.md` 中的检查点会存活，`session-start.sh` 之后会再次显示它。不要等到达到极限。
 
-5. **Use the right tier of agent.** Do not ask `creative-director` to write a
-   shader. Do not ask `qa-tester` to make design decisions. The hierarchy
-   exists for a reason.
+5. **使用正确层级的 agent。** 不要让 `creative-director` 编写着色器。不要让 `qa-tester` 做设计决策。层级的存在是有原因的。
 
-6. **Run /next-step when uncertain.** It reads your actual project state and tells
-   you the single most important next step.
+6. **不确定时运行 /next-step。** 它读取你实际的项目状态，并告诉你最重要的下一步。
 
-7. **Run `/design-review` before handing designs to programmers.** This
-   catches incomplete specs early, saving rework.
+7. **在将设计交给程序员之前运行 `/design-review`。** 这会及早发现不完整的规格，节省返工。
 
-8. **Run `/code-review` after every major feature.** Catch architectural
-   issues before they propagate.
+8. **在每个主要功能之后运行 `/code-review`。** 在架构问题传播之前发现它们。
 
-9. **Prototype risky mechanics first.** A day of prototyping can save a week
-   of production on a mechanic that does not work.
+9. **先为有风险的机制制作原型。** 对一个不工作的机制，一天的原型制作可以节省一周的制作时间。
 
-10. **Keep your sprint plans honest.** Use `/scope-check` regularly. Scope
-    creep is the number one killer of indie games.
+10. **保持冲刺计划诚实。** 定期使用 `/scope-check`。范围蔓延是独立游戏的头号杀手。
 
-11. **Document decisions with ADRs.** Future-you will thank present-you for
-    recording *why* things were built the way they were.
+11. **用 ADR 记录决策。** 未来的你会感谢现在的你记录了*为什么*东西要那样构建。
 
-12. **Use the story lifecycle religiously.** `/story-readiness` before pickup,
-    `/story-done` after completion. This catches deviations early and keeps
-    the pipeline honest.
+12. **虔诚地使用故事生命周期。** 领取前 `/story-readiness`，完成后 `/story-done`。这会及早发现偏差并保持流水线诚实。
 
-13. **Write to files early and often.** Incremental section writing means your
-    design decisions survive crashes and compactions. The file is the memory,
-    not the conversation.
+13. **尽早且频繁地写入文件。** 增量章节写入意味着你的设计决策能在崩溃和压缩中存活。文件是记忆，而不是对话。

@@ -1,68 +1,42 @@
-# Chipset: mining
+# 芯片组：采矿
 
-**Camera:** `follow2d`, a side view that follows the digger down; `topdown` for digging from
-above.
-**Research:** needs primary research: our research has one mining entry, tool tiers that gate
-materials. The fuel, the bag and the trip back up to sell rest on survival and push-your-luck
-entries from other genres, and no entry comes from a game about digging down and selling the haul.
+**镜头：** `follow2d`，跟随挖掘者向下移动的侧视图；`topdown` 用于从上方挖掘。
+**研究：** 需要一手研究：我们的研究中有一个采矿条目，即限制材料的工具层级。燃料、背包以及返回地面出售的行程依赖于其他类型中的生存和冒险博弈条目，而没有任何条目来自一款关于向下挖掘并出售收获的游戏。
 
-## Card defaults
+## 卡牌默认值
 
-- **dig-sell-upgrade**: Dig down, fill the bag, ride back up to sell, then buy a better drill, a
-  bigger bag or a bigger tank; the shop shows what each upgrade does, and each costs more than the
-  last. Why: the whole loop is clear from the first trip. Break it when: there is no way back up,
-  one long dive to the bottom.
-- **fuel-runs-down**: Fuel runs down as you dig and shows on screen beside how full the bag is;
-  running dry hauls you to the surface with part of the haul lost. Why: each trip is a choice of how
-  deep to go before turning back. Break it when: a calm dig with no limit.
-- **deeper-richer**: Each layer down looks different and holds better ore and harder rock, and a
-  rock the drill cannot break yet says what it needs. Why: the locked rock gives the next upgrade a
-  purpose. Break it when: a short arcade dig with one kind of rock, where the route is the game.
+- **dig-sell-upgrade**：向下挖掘，装满背包，乘升降机返回地面出售，然后购买更好的钻头、更大的背包或更大的燃料箱；商店会显示每项升级的作用，且每项都比上一项更贵。原因：整个循环从第一次行程起就清晰明了。破坏条件：没有返回地面的途径，一次潜入到底。
+- **fuel-runs-down**：挖掘时燃料会消耗，并在屏幕上显示在背包容量旁边；燃料耗尽会把你拖回地面，并损失部分收获。原因：每次行程都是在决定挖多深之后折返。破坏条件：没有限制的平静挖掘。
+- **deeper-richer**：每往下一层看起来都不同，蕴藏更好的矿石和更硬的岩石，而钻头暂时无法击碎的岩石会说明它需要什么。原因：被锁住的岩石让下一项升级有了意义。破坏条件：只有一种岩石的短小街机式挖掘，其中路线本身就是游戏。
 
-## Feel
+## 手感
 
-- **dig-crunch**: Each block cracks in steps under the drill, with its own sound and a spray of
-  flakes: dirt goes fast, stone takes a moment, and each drill upgrade cuts visibly faster. Why: the
-  hundredth block still feels good to break. Break it when: digging is one click per block, a puzzle
-  of where to dig.
-- **ore-glints**: Ore glints in the rock a little before you reach it, and picked-up ore flies into
-  the bag with its own chime. Why: the player steers toward the next find, and every find is a small
-  win. Break it when: finding ore is the mystery, and a scanner upgrade shows it.
-- **sell-rush**: Back at the surface, the bag empties one ore at a time with the money counting up.
-  Why: the trip's payoff lands in one rush. Break it when: ore sells the moment it is dug, with no
-  trip back.
+- **dig-crunch**：每个方块在钻头下分阶段开裂，带有各自的声音和飞溅的碎屑：泥土很快，石头需要片刻，而每次钻头升级都会明显加快。原因：第一百个方块被击碎时依然感觉良好。破坏条件：挖掘是每块一次点击，是决定往哪挖的解谜。
+- **ore-glints**：矿石在即将到达之前会在岩石中微微闪光，拾取的矿石会带着自己的叮当声飞入背包。原因：玩家会朝下一个发现前进，而每次发现都是一次小小的胜利。破坏条件：寻找矿石本身就是谜团，而扫描仪升级会将其显示出来。
+- **sell-rush**：回到地面后，背包中的矿石一块一块地清空，金钱随之累加。原因：行程的回报一次性兑现。破坏条件：矿石一挖出就立即出售，无需返回。
 
-## Feel variants
+## 手感变体
 
-- **steady**: Calm and steady: plenty of fuel, dig and sell at your own pace, every tunnel stays as
-  you left it.
-- **greedy**: Push your luck: fuel goes fast, the best ore lies deep, and every trip is a gamble on
-  how far to go.
+- **steady**：平静而稳定：燃料充足，按自己的节奏挖掘和出售，每条隧道都保持你离开时的样子。
+- **greedy**：冒险博弈：燃料消耗很快，最好的矿石位于深处，每次行程都是一场关于挖多远的赌博。
 
-## Choices that shape the pitch
+## 塑造卖点的选择
 
-- **The trip:** dig down and ride back up to sell (default) · dig between waves, then race up to
-  defend the base on the surface · one long dive to the bottom, no way back.
-- **Stakes:** running dry costs part of the haul (default) · falls and lava hurt the hull, and a
-  wreck ends the run · no limit, dig at your own pace.
-- **The ground:** generated from a seed each game (default) · one
-  hand-made mine with secrets.
-- **What the player sees:** a side view, `follow2d` (default) · from above, `topdown`.
-- **Feeling:** the player feels greedy tension by digging one block deeper for a rare ore with the
-  tank nearly dry, because the way up is long and the haul is safe only once it is sold.
+- **行程：** 向下挖掘并乘升降机返回地面出售（默认）· 在波次之间挖掘，然后赶回地面保卫基地 · 一次潜入到底，没有回头路。
+- **风险：** 燃料耗尽会损失部分收获（默认）· 坠落和熔岩会损伤船体，损毁则结束本次运行 · 没有限制，按自己的节奏挖掘。
+- **地面：** 每局根据种子生成（默认）· 一座带有秘密的手工打造矿井。
+- **玩家所见：** 侧视图，`follow2d`（默认）· 从上方看，`topdown`。
+- **感受：** 玩家在燃料箱几乎见底时为了稀有矿石再往下挖一个方块，从而感受到贪婪的紧张感，因为返回的路很长，而收获只有在售出后才安全。
 
-## Later, never in a one-shot
+## 后续内容，绝不在一次性版本中
 
-- Monster waves to defend between digs → add it as a feature
-- New tools that open new materials and regions → grow it
-- Explosives, cave-ins and falling rock → change it after play
-- Drills that mine on their own while you dig → add it as a feature
-- Starting over deeper with a bonus, a prestige reset → add it as a feature
-- Hidden rooms, relics and a story underground → grow it
+- 在挖掘之间抵御怪物波次 → 作为功能添加
+- 解锁新材料和新区域的新工具 → 逐步扩展
+- 炸药、塌方和落石 → 试玩后更改
+- 在你挖掘时自行采矿的钻机 → 作为功能添加
+- 带着奖励从更深处重新开始，即声望重置 → 作为功能添加
+- 隐藏房间、遗物和地下故事 → 逐步扩展
 
-## In a mashup
+## 在混搭中
 
-Mining leads the dig, the trip and the haul, and the economy prices the upgrades. A tower-defense
-half leads the waves, and mining pays for the defences. A survival half leads needs and the base. A
-platformer half leads movement and jumps in the tunnels. A roguelite half leads the run and what
-carries over after a wreck.
+采矿主导挖掘、行程和收获，经济系统为升级定价。塔防部分主导波次，采矿为防御提供资金。生存部分主导需求和基地。平台跳跃部分主导隧道中的移动和跳跃。Roguelite 部分主导本次运行以及损毁后保留的内容。

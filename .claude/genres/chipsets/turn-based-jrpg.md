@@ -1,69 +1,47 @@
-# Chipset: turn-based-jrpg
+# Chipset：turn-based-jrpg
 
-A one-shot is a short dungeon of a few battles and a boss.
+一次性体验是一个由几场战斗和一个首领组成的短地牢。
 
-**Camera:** `topdown` for the world, `static` for battles; `fixed` for a 3D battle stage.
-**Research:** needs primary research: our research on JRPGs holds a few entries, on direct battle
-commands, party rules and gear that teaches skills. It has no entry for a party with set roles or
-enemy weaknesses, and none on turn order beyond showing an enemy's next move.
+**镜头：** 世界使用 `topdown`，战斗使用 `static`；3D 战斗舞台使用 `fixed`。
+**研究：** 需要一手研究：我们关于 JRPG 的研究有几条记录，涉及直接战斗指令、队伍规则以及能传授技能的装备。它没有关于队伍固定角色或敌人弱点的条目，也没有关于回合顺序的条目，除了显示敌人的下一步行动。
 
-## Card defaults
+## 卡片默认值
 
-- **retry-battle**: A lost battle offers to retry it at once, from its first turn, with the party as
-  it came in. Why: a loss teaches without wiping progress. Break it when: the person asks for a real
-  game over.
+- **retry-battle**：输掉的战斗会立即提供重试，从第一回合开始，队伍保持进入时的状态。原因：失败能带来教训，而不会抹去进度。破坏条件：玩家要求真正的游戏结束。
 
-## Feel
+## 手感
 
-- **quick-commands**: Attack, skill, item and guard sit on fixed keys, the cursor remembers each
-  hero's last choice, and an action starts the moment it is picked. Why: the hundredth battle is as
-  quick as the first. Break it when: battles are rare and slow on purpose, each one a set piece.
-- **turn-order**: A strip shows who acts next, heroes and enemies, and a big enemy attack is
-  announced a turn before it lands. Why: the player plans ahead, and guards or heals before the hit.
-  Break it when: a plain fight where planning ahead is not the point.
-- **damage-pop**: Damage numbers pop from the target on their own arcs, a weakness or a critical hit
-  lands bigger and louder, and a health bar drains with a trailing ghost. Why: every hit is read at
-  a glance. Break it when: health is hidden on purpose, a story battle.
-- **victory-tally**: A won battle ends on a short fanfare, experience and gold count up, and a
-  level-up rings with what grew. Why: each fight ends on a reward the player sees. Break it when:
-  battles flow into each other with no break, a boss rush.
+- **quick-commands**：攻击、技能、物品和防御位于固定按键上，光标记住每位英雄上次的选择，并且一旦选定动作就立即开始。原因：第一百场战斗和第一场一样快。破坏条件：战斗稀少且刻意缓慢，每一场都是精心设计的重头戏。
+- **turn-order**：一条条带显示接下来谁行动，包括英雄和敌人，敌人的大型攻击会在命中前一回合宣布。原因：玩家可以提前规划，并在受击前防御或治疗。破坏条件：一场不需要提前规划的普通战斗。
+- **damage-pop**：伤害数字从目标身上沿各自的弧线弹出，弱点和暴击命中时更大更响亮，生命条下降时带有拖尾残影。原因：每一次命中都能一眼读懂。破坏条件：生命值被刻意隐藏，或是一场剧情战斗。
+- **victory-tally**：赢下的战斗以一段短促的胜利号角结束，经验和金币向上计数，升级时响起提示并显示成长了什么。原因：每场战斗都以玩家看得见的奖励结束。破坏条件：战斗之间无缝衔接没有停顿，或是一场首领连战。
 
-## Feel variants
+## 手感变体
 
-- **classic**: Classic: each hero picks in turn, a calm menu, battles won by the right matchup.
-- **timed**: Timed hits: a key pressed as a hit lands does more, and one pressed as the enemy's hit
-  lands blocks it.
-- **rules**: Rules: the party acts on its own from rules you set, and you step in to override.
+- **classic**：经典：每位英雄轮流选择，菜单平静，战斗靠正确的克制关系取胜。
+- **timed**：时机按键：在命中落下的瞬间按键会打出更多伤害，在敌人命中落下的瞬间按键可以格挡。
+- **rules**：规则：队伍根据你设定的规则自行行动，你介入以覆盖规则。
 
-## Choices that shape the pitch
+## 塑造提案的选择
 
-- **Battles:** turns picked from a menu in a fixed order (default) · a gauge that fills for each
-  fighter, and the enemy does not wait · timed presses on each hit.
-- **The world:** a short dungeon of a few rooms to a boss (default) · a small town and a route ·
-  battles only, one after another.
-- **Encounters:** enemies seen on the map and touched to fight (default) · random battles on a
-  route · set battles only.
-- **Growth:** levels from experience (default) · gear that teaches skills · jobs swapped between
-  battles.
-- **What the player sees:** a top-down world and a side-on battle (default) · a 3D battle stage,
-  `fixed`.
-- **Feeling:** the player feels like a careful leader by guarding the turn before a big hit and
-  winning, because the turn order and the warning showed it coming.
+- **战斗：** 按固定顺序从菜单中选择回合（默认）· 每位战斗者各自填充的计量条，敌人不会等待 · 每次命中时的时机按键。
+- **世界：** 一个由几个房间通向首领的短地牢（默认）· 一个小镇和一条路线 · 只有战斗，一场接一场。
+- **遭遇：** 在地图上看到敌人并触碰开战（默认）· 路线上的随机战斗 · 只有固定战斗。
+- **成长：** 通过经验升级（默认）· 能传授技能的装备 · 在战斗之间切换职业。
+- **玩家看到的内容：** 俯视世界和侧面战斗（默认）· 3D 战斗舞台，`fixed`。
+- **感受：** 玩家通过在大型攻击前一回合防御并取胜，感到自己像一位谨慎的领袖，因为回合顺序和警告已经预示了它的到来。
 
-## Later, never in a one-shot
+## 后续内容，绝不出现在一次性体验中
 
-- A story told in scenes and dialogue → grow it
-- Towns, shops and side quests → grow it
-- Gear that teaches skills → add it as a feature
-- Party rules set ahead of battles → add it as a feature
-- Jobs and skill boards → add it as a feature
-- A card game or another mini-game in a town → change it after play
-- Summons and special moves that charge over a battle → change it after play
-- Rest spots that heal the party and bring enemies back → change it after play
+- 通过场景和对话讲述的故事 → 扩展它
+- 城镇、商店和支线任务 → 扩展它
+- 能传授技能的装备 → 作为功能添加
+- 战斗前设定的队伍规则 → 作为功能添加
+- 职业和技能盘 → 作为功能添加
+- 城镇中的卡牌游戏或其他小游戏 → 试玩后更改
+- 在战斗中蓄力的召唤和特殊招式 → 试玩后更改
+- 治疗队伍并让敌人重新出现的休息点 → 试玩后更改
 
-## In a mashup
+## 在混搭中
 
-The JRPG leads the battle: the menu, the turn order and the party. An adventure half leads the world
-and the route between battles. A creature collector leads the collection, and the party is caught. A
-deckbuilder leads the commands, and skills become cards. An action half leads timed presses on each
-hit, and the menu still leads the turn.
+JRPG 主导战斗：菜单、回合顺序和队伍。冒险类主导世界和战斗之间的路线。收集类主导收集，队伍是被捕获的。牌组构筑类主导指令，技能变成卡牌。动作类主导每次命中时的时机按键，而菜单仍然主导回合。

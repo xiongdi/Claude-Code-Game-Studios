@@ -9,91 +9,74 @@ model: sonnet
 
 !`bash "${CLAUDE_SKILL_DIR}/../../hooks/yaml-helper.sh" resolve_config --keys automation,workflow,qa.level,testing.strict`
 
-# Smoke Check
+# 冒烟检查
 
-This skill is the gate between "implementation done" and "ready for QA
-hand-off". It runs the automated test suite, checks for test coverage gaps,
-batch-verifies critical paths with the person, and produces a PASS/FAIL
-report.
+此技能是"实现完成"与"准备好移交 QA"之间的关卡。它会运行自动化测试套件、检查测试覆盖缺口、与相关人员批量验证关键路径，并生成 PASS/FAIL 报告。
 
-The rule is simple: **a build that fails smoke check does not go to QA.**
-Handing a broken build to QA wastes their time and demoralises the team.
+规则很简单：**未通过冒烟检查的构建不得移交 QA。** 把有问题的构建交给 QA 会浪费他们的时间，也会打击团队士气。
 
-**Output:** `production/qa/smoke-[date].md`
+**输出：** `production/qa/smoke-[date].md`
 
 ---
 
-Every question follows `.claude/docs/automation-modes.md`
-(collaborative asks always · guided major-only · autonomous logs and proceeds;
-`automation_always_ask` categories always prompt).
+每个问题都遵循 `.claude/docs/automation-modes.md`
+（协作模式始终询问 · 引导模式仅重大事项询问 · 自主模式记录并继续；
+`automation_always_ask` 类别始终提示）。
 
-**`qa.level`**: at `minimal`, smoke-check is **optional** — if
-run, a FAIL is advisory and never blocks hand-off, and a project with no game
-tests is checked by its build, launch and critical paths alone (Phase 1 step 1); at `standard`, it is required
-before a phase transition; at `full`, before every commit. This sits in front of
-the Phase 6 `testing.strict.config` resolution (which only matters once a smoke run
-gates). Distinct axis from `workflow`.
+**`qa.level`**：在 `minimal` 级别下，冒烟检查是**可选的**——如果运行，FAIL 仅为建议性结果，绝不阻止移交；没有游戏测试的项目仅通过其构建、启动和关键路径进行检查（阶段 1 步骤 1）；在 `standard` 级别下，它是阶段转换前的必需项；在 `full` 级别下，每次提交前都必须执行。这位于阶段 6 的 `testing.strict.config` 解析之前（后者仅在冒烟运行构成关卡时才起作用）。它与 `workflow` 是相互独立的维度。
 
-## Parse Arguments
+## 解析参数
 
-Arguments can be combined: `/smoke-check sprint --platform console`
+参数可以组合使用：`/smoke-check sprint --platform console`
 
-**Base mode** (first argument, default: `sprint`):
-- `sprint` — full smoke check against the current sprint's stories
-- `quick` — skip coverage scan (Phase 3) and Batch 3; use for rapid re-checks
+**基础模式**（第一个参数，默认：`sprint`）：
+- `sprint` — 针对当前冲刺的故事执行完整冒烟检查
+- `quick` — 跳过覆盖扫描（阶段 3）和批次 3；用于快速复查
 
-**Platform flag** (`--platform`, default: none):
-- `--platform pc` — add PC-specific checks (keyboard, mouse, windowed mode)
-- `--platform console` — add console-specific checks (gamepad, TV safe zones,
-  platform certification requirements)
-- `--platform mobile` — add mobile-specific checks (touch, portrait/landscape,
-  battery/thermal behaviour)
-- `--platform all` — add all platform variants; output per-platform verdict table
+**平台标志**（`--platform`，默认：无）：
+- `--platform pc` — 添加 PC 专属检查（键盘、鼠标、窗口模式）
+- `--platform console` — 添加主机专属检查（手柄、电视安全区、
+  平台认证要求）
+- `--platform mobile` — 添加移动端专属检查（触摸、竖屏/横屏、
+  电池/发热行为）
+- `--platform all` — 添加所有平台变体；输出按平台的判定表
 
-If `--platform` is provided, Phase 4 adds platform-specific batches and
-Phase 5 outputs a per-platform verdict table in addition to the overall verdict.
+如果提供了 `--platform`，阶段 4 会添加平台专属批次，阶段 5 会在总体判定之外输出按平台的判定表。
 
 ---
 
-## Phase 1: Detect Test Setup
+## 阶段 1：检测测试设置
 
-**Read `references/1-detect-setup.md` now and follow it** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
+**立即阅读 `references/1-detect-setup.md` 并遵循它**——本阶段的步骤在该文件中，不在此处。如果对话在本阶段期间被压缩或恢复，请重新阅读该文件。
 
-## Phase 2: Run Automated Tests
+## 阶段 2：运行自动化测试
 
-**Read `references/2-run-tests.md` now and follow it** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
+**立即阅读 `references/2-run-tests.md` 并遵循它**——本阶段的步骤在该文件中，不在此处。如果对话在本阶段期间被压缩或恢复，请重新阅读该文件。
 
-## Phase 3: Check Test Coverage
+## 阶段 3：检查测试覆盖
 
-**Read `references/3-coverage.md` now and follow it** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
+**立即阅读 `references/3-coverage.md` 并遵循它**——本阶段的步骤在该文件中，不在此处。如果对话在本阶段期间被压缩或恢复，请重新阅读该文件。
 
-## Phase 4: Run Manual Smoke Checks
+## 阶段 4：运行手动冒烟检查
 
-**Read `references/4-manual-checks.md` now and follow it** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
+**立即阅读 `references/4-manual-checks.md` 并遵循它**——本阶段的步骤在该文件中，不在此处。如果对话在本阶段期间被压缩或恢复，请重新阅读该文件。
 
-## Phase 5: Generate Report
+## 阶段 5：生成报告
 
-**Read `references/5-report.md` now and follow it** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
+**立即阅读 `references/5-report.md` 并遵循它**——本阶段的步骤在该文件中，不在此处。如果对话在本阶段期间被压缩或恢复，请重新阅读该文件。
 
-## Phase 6: Write and Gate
+## 阶段 6：写入并设关卡
 
-**Read `references/6-write-gate.md` now and follow it** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
+**立即阅读 `references/6-write-gate.md` 并遵循它**——本阶段的步骤在该文件中，不在此处。如果对话在本阶段期间被压缩或恢复，请重新阅读该文件。
 
-## Collaborative Protocol
+## 协作协议
 
-**Applies in `collaborative` mode (the default).** For `guided` and
-`autonomous` modes, see `.claude/docs/automation-modes.md` — the rules below
-describe what collaborative mode requires, not universal behavior.
+**适用于 `collaborative` 模式（默认）。** 对于 `guided` 和
+`autonomous` 模式，请参阅 `.claude/docs/automation-modes.md`——以下规则描述的是协作模式的要求，而非通用行为。
 
-- **Never treat NOT RUN as automatic FAIL** — record it as NOT RUN and let
-  the person confirm status manually. Unconfirmed NOT RUN yields **NOT
-  ASSESSED**, not FAIL — and not a pass verdict either.
-- **Never auto-fix failures** — report them and state what must be resolved.
-  Do not attempt to edit source code or test files.
-- **PASS WITH WARNINGS does not block QA hand-off** — it records advisory
-  gaps for `/story-done` to follow up on.
-- **`quick` argument** skips Phase 3 (coverage scan) and Phase 4 Batch 3.
-  Use it for rapid re-checks after fixing a specific failure.
-- Ask with the question tool for all manual smoke check verification.
-- **Never write the report without asking** — Phase 6 requires explicit
-  approval before any file is created.
+- **绝不将 NOT RUN 视为自动 FAIL**——将其记录为 NOT RUN，并让相关人员手动确认状态。未经确认的 NOT RUN 结果为 **NOT ASSESSED**，而非 FAIL——也不是通过判定。
+- **绝不自动修复失败**——报告失败并说明必须解决什么。不要尝试编辑源代码或测试文件。
+- **PASS WITH WARNINGS 不阻止 QA 移交**——它会记录建议性缺口，供 `/story-done` 后续跟进。
+- **`quick` 参数**跳过阶段 3（覆盖扫描）和阶段 4 批次 3。用于修复特定失败后的快速复查。
+- 所有手动冒烟检查验证都使用提问工具进行询问。
+- **未经询问绝不写入报告**——阶段 6 在创建任何文件之前需要明确批准。

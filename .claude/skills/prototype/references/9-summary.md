@@ -1,64 +1,62 @@
-# /prototype — Phase 9: Summary and Next Steps
+# /prototype — 第 9 阶段：总结与后续步骤
 
-> Part of `/prototype`. `SKILL.md` names when to read this file; the settings it
-> resolved and the rules under its later headings still apply here.
+> 属于 `/prototype` 的一部分。`SKILL.md` 说明了何时阅读此文件；它解析的设置
+> 以及其后续标题下的规则在此同样适用。
 
-## Phase 9: Summary and Next Steps
+## 第 9 阶段：总结与后续步骤
 
-Output a summary: the hypothesis, the result, and the final recommendation.
-Link to `[folder]/REPORT.md`.
+输出一份总结：假设、结果以及最终建议。
+链接到 `[folder]/REPORT.md`。
 
-`[folder]` is the prototype's folder, `prototypes/[concept-name]-concept/`. A one-shot's verdict
-is One-shot 3's, section 3.
+`[folder]` 是原型的文件夹，即 `prototypes/[concept-name]-concept/`。一次性原型的结论
+采用 One-shot 3 的第 3 节。
 
-**If PROCEED:**
+**如果 PROCEED：**
 
-Your concept prototype validated the core idea. Now design it properly, informed by
-what you just learned.
+你的概念原型验证了核心想法。现在，根据你刚刚学到的东西，对其进行妥善设计。
 
-At `workflow: minimal`: `/create-stories` (from the brief), then `/dev-story`
-on the first story — the rest of this list is the `standard`/`full` path.
+在 `workflow: minimal` 下：`/create-stories`（基于简报），然后对第一个故事运行 `/dev-story`
+——此列表的其余部分是 `standard`/`full` 路径。
 
-Recommended path (in order, `standard`/`full`):
-1. `/design-review design/gdd/game-concept.md` — validate the concept doc against what the prototype revealed
-2. `/gate-check` — confirm readiness to advance to Systems Design
-3. `/art-bible` — define visual identity (optional but worth doing before GDDs)
-4. `/map-systems` — decompose the concept into all game systems
-5. `/design-system [mechanic]` — GDD for each MVP system; use prototype learnings
-   in the Tuning Knobs and Formulas sections
-6. `/review-all-gdds` — cross-system consistency check
+推荐路径（按顺序，`standard`/`full`）：
+1. `/design-review design/gdd/game-concept.md` — 根据原型所揭示的内容验证概念文档
+2. `/gate-check` — 确认已准备好进入系统设计阶段
+3. `/art-bible` — 定义视觉识别（可选，但值得在编写 GDD 之前完成）
+4. `/map-systems` — 将概念分解为所有游戏系统
+5. `/design-system [mechanic]` — 为每个 MVP 系统编写 GDD；在调参旋钮和公式部分
+   使用原型的经验教训
+6. `/review-all-gdds` — 跨系统一致性检查
 
-**If PIVOT:**
+**如果 PIVOT：**
 
-Before routing to the next prototype, capture the carry-forward note. Ask these
-two questions (plain text, one at a time):
+在转向下一个原型之前，记录结转说明。提出以下
+两个问题（纯文本，一次一个）：
 
-1. "What specifically worked in this prototype that we should preserve in the next version?"
-2. "What is the single most important thing to change?"
+1. “这个原型中具体有哪些部分奏效，我们应该在下一个版本中保留？”
+2. “最需要改变的一件事是什么？”
 
-Ask: "May I write this to `[folder]/PIVOT-NOTE.md`?"
+询问：“我可以将其写入 `[folder]/PIVOT-NOTE.md` 吗？”
 
-If yes, write the file with: original hypothesis, what to keep, what to change, and
-the revised hypothesis for the next prototype. The next `/prototype` run picks it
-up at the start of Phase 1.
+如果同意，写入该文件，内容包括：原始假设、需要保留的内容、需要改变的内容，以及
+下一个原型的修订假设。下一次 `/prototype` 运行会在第 1 阶段开始时读取它。
 
-- Run `/prototype [revised-concept]` to test the adjusted direction
-- Or `/brainstorm [hint]` if the concept needs more fundamental rethinking
+- 运行 `/prototype [revised-concept]` 来测试调整后的方向
+- 或者，如果概念需要更根本的重新思考，运行 `/brainstorm [hint]`
 
-**If KILL:**
+**如果 KILL：**
 
-Before moving on, run this check to confirm the verdict is sound and not temporary frustration:
+在继续之前，运行此检查以确认结论是可靠的，而不是暂时的挫败感：
 
-- [ ] Core mechanic still unclear to testers after 2+ playtests?
-- [ ] No "fun moment" (smile, laugh, or retry by choice) observed in any session?
-- [ ] 3+ PIVOT iterations on the same concept with no clear improvement?
-- [ ] Concept only works when heavily explained or when the dev guides the player?
-- [ ] Building this feels like obligation, not excitement?
+- [ ] 经过 2 次以上试玩后，测试者仍然不清楚核心机制？
+- [ ] 在任何一次测试中都没有观察到“有趣时刻”（微笑、大笑或主动重试）？
+- [ ] 对同一概念进行了 3 次以上 PIVOT 迭代，却没有明显改善？
+- [ ] 概念只有在大量解释或开发者引导玩家时才奏效？
+- [ ] 构建这个项目感觉像是义务，而不是兴奋？
 
-If 2+ boxes apply → KILL verdict is sound. If 0–1 apply → consider one more focused PIVOT before killing.
+如果 2 项以上适用 → KILL 结论是可靠的。如果 0–1 项适用 → 考虑在终止前再进行一次有针对性的 PIVOT。
 
-**Document the kill in `prototypes/GRAVEYARD.md`** (create if it doesn't exist).
-Ask: "May I append this concept to `prototypes/GRAVEYARD.md`?" If yes, add one entry:
+**在 `prototypes/GRAVEYARD.md` 中记录终止**（如果不存在则创建）。
+询问：“我可以将此概念追加到 `prototypes/GRAVEYARD.md` 吗？”如果同意，添加一条记录：
 
 ```
 ## [Concept Name] — YYYY-MM-DD
@@ -68,19 +66,17 @@ Ask: "May I append this concept to `prototypes/GRAVEYARD.md`?" If yes, add one e
 - **Next time:** [one explicit action to try differently on a similar concept]
 ```
 
-This file exists so the same mistake doesn't get made twice on the next concept.
+此文件的存在是为了避免在下一个概念上重犯同样的错误。
 
-- Run `/brainstorm open` or `/brainstorm [new-hint]` to explore a different concept
-- The prototype report is the deliverable — no further action needed
+- 运行 `/brainstorm open` 或 `/brainstorm [new-hint]` 来探索不同的概念
+- 原型报告就是交付物——无需进一步操作
 
-**If NOT ASSESSED (nobody has played it):**
+**如果 NOT ASSESSED（还没有人玩过）：**
 
-There is no fun evidence yet, so PROCEED, PIVOT and KILL are all unreachable —
-report NOT ASSESSED and stop here rather than guess.
+目前还没有关于乐趣的证据，因此 PROCEED、PIVOT 和 KILL 都无法达成——
+报告 NOT ASSESSED 并在此停止，而不是猜测。
 
-- Play it, then come back and say you've played it: the debrief runs then
-- The report and the concept index row read NOT ASSESSED until a playtest happens
-
----
+- 玩一下，然后回来告诉我们你已经玩过了：届时会进行复盘
+- 在试玩发生之前，报告和概念索引行都显示 NOT ASSESSED
 
 ---

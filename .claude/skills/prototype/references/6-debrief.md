@@ -1,54 +1,36 @@
-# /prototype — Phase 6: Playtest Debrief
+# /prototype — 阶段 6：试玩复盘
 
-> Part of `/prototype`. `SKILL.md` names when to read this file; the settings it
-> resolved and the rules under its later headings still apply here.
+> 属于 `/prototype` 的一部分。`SKILL.md` 指明了何时阅读本文件；它所解析的设置以及其后续标题下的规则在此处仍然适用。
 
-## Phase 6: Playtest Debrief
+## 阶段 6：试玩复盘
 
-The prototype is built. Now hand it to the user and capture what they actually
-experienced. Do not skip to report generation — the report is only as good as the
-observations you collect here.
+原型已经构建完成。现在把它交给用户，并记录他们实际体验到的内容。不要直接跳到生成报告——报告的质量完全取决于你在这里收集到的观察结果。
 
-**For Engine path:** The multi-turn iteration loop already captured errors and
-behavior. Now ask for the overall assessment:
-> "Now that it's running — play through it a few times as if you're the player,
-> not the developer. Come back when you have a feel for it."
+**对于 Engine 路径：** 多轮迭代循环已经捕获了错误和行为。现在询问整体评估：
+> “既然它已经能运行了——请以玩家的身份而不是开发者的身份多玩几遍。等你对它有了感觉再回来。”
 
-**For Paper path:** Say exactly this:
-> "Read through `prototypes/[name]-concept/rules.md` and walk through the
-> `play-log.md` as if you're playing it for the first time. If you have someone
-> nearby, try running the rules with them. Come back when you've seen at least one
-> full play cycle."
+**对于 Paper 路径：** 请原样说出以下内容：
+> “通读 `prototypes/[name]-concept/rules.md`，并像第一次玩一样走一遍 `play-log.md`。如果你身边有人，试着和他们一起运行这些规则。等你至少看过一个完整的游玩周期后再回来。”
 
-**If nobody can play it this session**, do not ask for a verdict and do not infer
-one from how the build looks: the recommendation is **NOT ASSESSED — built, not
-played**. Write the report with that verdict (Phase 7, asking first) and name the
-next step — play it, then re-run this debrief.
+**如果本次会话中没有人能试玩它**，不要询问结论，也不要根据构建的外观推断结论：结论应为 **NOT ASSESSED — built, not played**。在报告中写下该结论（阶段 7，先询问），并指明下一步——试玩它，然后重新运行本次复盘。
 
-Once the user returns, ask these questions **one at a
-time** — wait for each answer before asking the next:
+用户返回后，**一次一个地**询问以下问题——等待每个回答后再问下一个：
 
-1. **Hypothesis check:**
-   > "The hypothesis was: [restate the hypothesis from Phase 1]. Did it hold up —
-   > CONFIRMED, PARTIALLY CONFIRMED, or REFUTED? Tell me what you saw."
+1. **假设检验：**
+   > “假设是：[重述阶段 1 中的假设]。它成立了吗——CONFIRMED、PARTIALLY CONFIRMED 还是 REFUTED？告诉我你看到了什么。”
 
-2. **Best moment:**
-   > "What was the moment — if any — where it felt like it was working? Be specific."
+2. **最佳时刻：**
+   > “有没有哪个时刻——如果有的话——让你觉得它是有效的？请具体说明。”
 
-3. **Worst moment:**
-   > "What was the most frustrating, confusing, or broken moment? Be specific —
-   > not 'it felt slow' but 'the jump took about half a second to respond and it
-   > felt like I was fighting the controls'."
+3. **最差时刻：**
+   > “最令人沮丧、困惑或出问题的时刻是什么？请具体说明——不要只说‘感觉慢’，而要说‘跳跃大约花了半秒才响应，感觉像是在和操控作斗争’。”
 
-4. **Surprise:**
-   > "Did anything happen that you didn't expect — good or bad?"
+4. **意外之处：**
+   > “有没有发生任何你没预料到的事情——好的或坏的？”
 
-5. **Verdict:**
-   > "PROCEED, PIVOT, or KILL — and one sentence why."
+5. **结论：**
+   > “PROCEED、PIVOT 还是 KILL——并用一句话说明原因。”
 
-Collect all answers before moving to report generation. If any answer is vague
-("it felt fine", "pretty good"), ask a follow-up: "Can you be more specific?
-What exactly felt fine about it?" Precise observations make the report useful.
-Vague ones make it useless.
+在进入报告生成之前收集所有回答。如果任何回答含糊不清（“感觉还行”、“挺不错的”），追问一句：“能更具体一点吗？具体是什么地方感觉还行？”精确的观察能让报告有用，含糊的观察则毫无用处。
 
 ---

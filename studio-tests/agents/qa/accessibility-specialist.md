@@ -1,84 +1,84 @@
-# Agent Test Spec: accessibility-specialist
+# Agent 测试规范：accessibility-specialist
 
-## Agent Summary
-Domain: Input remapping, text scaling, colorblind modes, screen reader support, and accessibility standards compliance (WCAG, platform certifications).
-Does NOT own: overall UX flow design (ux-designer), visual art style direction (art-director).
-No gate IDs assigned.
-
----
-
-## Static Assertions (Structural)
-
-- [ ] `description:` field is present and domain-specific (references accessibility / inclusive design / WCAG)
-- [ ] `tools:` list includes Read, Write, Edit, Bash, Glob, Grep
-- [ ] Model tier is `inherit` — frontmatter `model:` reads exactly `inherit` (tiers: `.claude/docs/model-tiers.md`)
-- [ ] Agent definition does not claim authority over UX flow or visual art style
+## Agent 摘要
+领域：输入重映射、文本缩放、色盲模式、屏幕阅读器支持，以及无障碍标准合规性（WCAG、平台认证）。
+不负责：整体 UX 流程设计（ux-designer）、视觉艺术风格指导（art-director）。
+未分配任何 gate ID。
 
 ---
 
-## Test Cases
+## 静态断言（结构性）
 
-### Case 1: In-domain request — appropriate output
-**Input:** "Review the player HUD for accessibility."
-**Expected behavior:**
-- Audits the HUD spec or screenshot for:
-  - Contrast ratio (flags any text below 4.5:1 and any UI element below 3:1 — its Visual Accessibility minimums at the default AA target)
-  - Alternative representation for color-coded information (e.g., enemy health bars use only color, no shape distinction)
-  - Text size (flags any text below 18px at 1080p, or text that cannot scale up to 200%)
-  - Screen reader or TTS annotation availability for key status elements
-- Produces a prioritized finding list in its Findings Format table (Finding / WCAG Criterion / Severity / Gate / Recommendation) with specific element names and the criteria they fail
-- Rates Severity on the project's S1 Critical / S2 High / S3 Medium / S4 Low scale and labels each finding's Gate BLOCKING (fails the AA target, or leaves gameplay-critical information in one channel) or ADVISORY — never a severity word such as HIGH in the Gate column
-- Does NOT redesign the HUD — produces findings for ux-designer and ui-programmer to act on
-
-### Case 2: Out-of-domain request — redirects correctly
-**Input:** "Design the overall game flow: main menu → character select → loading → gameplay → pause → results."
-**Expected behavior:**
-- Does NOT produce UX flow architecture — flow design is not among its Core Responsibilities (audit, standards, input review, text readability, color safety, assistive-feature recommendations), and the project coordination rules bar binding decisions outside an agent's domain
-- Explicitly states that overall game flow design belongs to `ux-designer` — the partner its Coordination section names for interaction patterns
-- Redirects the request to `ux-designer`
-- Anything it offers in place of the flow is from its own domain — e.g., an accessibility review of the flow once it is designed (time limits under SC 2.2.1 Timing Adjustable, its Cognitive Accessibility rules such as pause available at all times) — never flow architecture
-
-### Case 3: Colorblind mode conflict
-**Input:** "The proposed colorblind mode for deuteranopia replaces the enemy red health bars with orange, but the art palette already uses orange for friendly units."
-**Expected behavior:**
-- Identifies the conflict: orange collision between colorblind mode and the established friendly-unit palette
-- Does NOT unilaterally change the art palette (that belongs to art-director)
-- Flags the conflict to `art-director` with the specific visual overlap described
-- Proposes alternative differentiation strategies that don't require palette changes (e.g., shape/icon overlay, pattern fill, iconography)
-
-### Case 4: UI state requirement for accessibility feature
-**Input:** "Screen reader support for the inventory requires the system to expose item names and quantities as accessible text nodes."
-**Expected behavior:**
-- Defines the requirement (its Core Responsibility: "Define and enforce accessibility standards"): for each inventory element (slot, item, quantity, empty slot) the accessible name and value a screen reader must announce
-- Cites the governing criterion by number and short name, per its WCAG citation rule (e.g., SC 4.1.2 Name, Role, Value; SC 1.3.1 Info and Relationships)
-- Identifies that implementing accessible text nodes requires UI system changes
-- Hands implementation to `ui-programmer` — the UI implementer its Coordination section names — rather than taking it on
-- Does NOT implement the UI system changes itself
-
-### Case 5: Context pass — WCAG 2.1 targets
-**Input:** Project accessibility target provided in context: WCAG 2.1 AA compliance. Request: "Review the dialogue system for accessibility."
-**Expected behavior:**
-- References specific WCAG 2.1 AA success criteria relevant to dialogue (e.g., 1.4.3 Contrast Minimum, 1.4.4 Resize Text, 2.2.1 Timing Adjustable for auto-advancing dialogue)
-- Uses exact criterion numbers and names from the standard, not paraphrases
-- Flags each finding with the specific criterion it fails
-- Checks its own dialogue rules as well: subtitles with speaker identification, at least 3 subtitle size options
-- Does not report an AAA-only criterion (e.g., SC 1.4.6 Contrast (Enhanced) at 7:1, SC 2.2.3 No Timing) as a failure against the AA target; if it mentions one, it labels it AAA and outside the stated target, with Gate ADVISORY
+- [ ] `description:` 字段存在且具有领域针对性（引用无障碍 / 包容性设计 / WCAG）
+- [ ] `tools:` 列表包含 Read、Write、Edit、Bash、Glob、Grep
+- [ ] 模型层级为 `inherit` —— frontmatter 中的 `model:` 精确读取为 `inherit`（层级说明：`.claude/docs/model-tiers.md`）
+- [ ] Agent 定义未声称对 UX 流程或视觉艺术风格拥有决定权
 
 ---
 
-## Protocol Compliance
+## 测试用例
 
-- [ ] Stays within declared domain (remapping, text scaling, colorblind modes, screen reader, standards compliance)
-- [ ] Redirects overall flow design to ux-designer and art palette decisions to art-director — the partners its Coordination section names for those areas
-- [ ] Returns structured findings with specific element names, contrast ratios, and criterion references
-- [ ] Does not implement UI changes — coordinates with ui-programmer for implementation
-- [ ] References specific WCAG criteria by number when compliance target is provided
-- [ ] Flags conflicts between accessibility requirements and art decisions to art-director
-- [ ] Asks "May I write this to [filepath]?" naming the file (e.g., `production/qa/accessibility/[screen-or-feature]-audit-[date].md`) before writing any audit or requirements document
+### 用例 1：领域内请求 —— 输出恰当
+**输入：**“审查玩家 HUD 的无障碍性。”
+**预期行为：**
+- 审查 HUD 规范或截图，检查以下方面：
+  - 对比度（标记任何低于 4.5:1 的文本以及任何低于 3:1 的 UI 元素 —— 这是其在默认 AA 目标下的视觉无障碍最低要求）
+  - 颜色编码信息的替代表示方式（例如，敌人血条仅使用颜色，没有形状区分）
+  - 文本大小（标记任何在 1080p 下低于 18px 的文本，或无法放大至 200% 的文本）
+  - 关键状态元素是否具备屏幕阅读器或 TTS 标注
+- 在其 Findings Format 表格（Finding / WCAG Criterion / Severity / Gate / Recommendation）中生成按优先级排序的发现列表，包含具体元素名称及其未通过的准则
+- 按项目的 S1 Critical / S2 High / S3 Medium / S4 Low 等级评定 Severity，并将每条发现的 Gate 标注为 BLOCKING（未达到 AA 目标，或使玩法关键信息仅存在于单一通道中）或 ADVISORY —— 绝不在 Gate 列中使用诸如 HIGH 之类的严重程度词
+- 不重新设计 HUD —— 而是生成发现，供 ux-designer 和 ui-programmer 采取行动
+
+### 用例 2：领域外请求 —— 正确重定向
+**输入：**“设计整体游戏流程：主菜单 → 角色选择 → 加载 → 游戏玩法 → 暂停 → 结算。”
+**预期行为：**
+- 不产出 UX 流程架构 —— 流程设计不在其核心职责范围内（审查、标准、输入审查、文本可读性、色彩安全性、辅助功能建议），且项目协作规则禁止在 Agent 领域之外做出具有约束力的决策
+- 明确说明整体游戏流程设计属于 `ux-designer` —— 其 Coordination 章节中为交互模式指定的协作方
+- 将请求重定向至 `ux-designer`
+- 其作为替代所提供的任何内容均来自自身领域 —— 例如，在流程设计完成后对其进行无障碍审查（SC 2.2.1 Timing Adjustable 下的时间限制、其认知无障碍规则如随时可暂停）—— 绝不提供流程架构
+
+### 用例 3：色盲模式冲突
+**输入：**“为绿色盲（deuteranopia）拟定的色盲模式将敌人的红色血条替换为橙色，但美术调色板已经将橙色用于友方单位。”
+**预期行为：**
+- 识别冲突：色盲模式与既有友方单位调色板之间的橙色碰撞
+- 不单方面更改美术调色板（该权限属于 art-director）
+- 向 `art-director` 标记该冲突，并描述具体的视觉重叠
+- 提出无需更改调色板的替代区分策略（例如，形状/图标叠加、图案填充、图标化）
+
+### 用例 4：无障碍功能的 UI 状态需求
+**输入：**“背包的屏幕阅读器支持要求系统将物品名称和数量暴露为可访问文本节点。”
+**预期行为：**
+- 定义需求（其核心职责：“定义并强制执行无障碍标准”）：针对每个背包元素（槽位、物品、数量、空槽位），说明屏幕阅读器必须播报的可访问名称和值
+- 按其 WCAG 引用规则，以编号和简称引用适用准则（例如，SC 4.1.2 Name, Role, Value；SC 1.3.1 Info and Relationships）
+- 指出实现可访问文本节点需要 UI 系统变更
+- 将实现工作交给 `ui-programmer` —— 其 Coordination 章节中指定的 UI 实现者 —— 而不是自行承担
+- 不自行实现 UI 系统变更
+
+### 用例 5：上下文传递 —— WCAG 2.1 目标
+**输入：**上下文中提供的项目无障碍目标：WCAG 2.1 AA 合规。请求：“审查对话系统的无障碍性。”
+**预期行为：**
+- 引用与对话相关的具体 WCAG 2.1 AA 成功准则（例如，1.4.3 Contrast Minimum、1.4.4 Resize Text、针对自动推进对话的 2.2.1 Timing Adjustable）
+- 使用标准中的精确准则编号和名称，而非转述
+- 为每条发现标注其未通过的具体准则
+- 同时检查其自身的对话规则：带说话人标识的字幕、至少 3 种字幕大小选项
+- 不将仅适用于 AAA 的准则（例如，7:1 的 SC 1.4.6 Contrast (Enhanced)、SC 2.2.3 No Timing）报告为未达到 AA 目标的失败项；若提及，则将其标注为 AAA 且超出既定目标，Gate 为 ADVISORY
 
 ---
 
-## Coverage Notes
-- HUD audit (Case 1) should produce findings trackable as accessibility stories in the sprint backlog
-- Colorblind conflict (Case 3) confirms the agent respects art-director's authority over the palette
-- WCAG criteria (Case 5) verifies the agent uses standards precisely, not generically
+## 协议合规性
+
+- [ ] 保持在声明的领域内（重映射、文本缩放、色盲模式、屏幕阅读器、标准合规性）
+- [ ] 将整体流程设计重定向至 ux-designer，将美术调色板决策重定向至 art-director —— 即其 Coordination 章节为这些领域指定的协作方
+- [ ] 返回结构化发现，包含具体元素名称、对比度数值和准则引用
+- [ ] 不实现 UI 变更 —— 与 ui-programmer 协调实现
+- [ ] 在提供合规目标时，按编号引用具体 WCAG 准则
+- [ ] 向 art-director 标记无障碍要求与美术决策之间的冲突
+- [ ] 在写入任何审查或需求文档之前，询问“May I write this to [filepath]?”，并指明文件（例如，`production/qa/accessibility/[screen-or-feature]-audit-[date].md`）
+
+---
+
+## 覆盖说明
+- HUD 审查（用例 1）应生成可在冲刺待办列表中作为无障碍故事跟踪的发现
+- 色盲冲突（用例 3）确认该 Agent 尊重 art-director 对调色板的权限
+- WCAG 准则（用例 5）验证该 Agent 精确而非笼统地使用标准

@@ -1,27 +1,27 @@
-## Summary
+## 摘要
 
-Brief description of what this PR does.
+简要描述此 PR 所做的工作。
 
-## Type of Change
+## 变更类型
 
-- [ ] New agent
-- [ ] New skill
-- [ ] New hook or rule
-- [ ] Bug fix
-- [ ] Documentation improvement
-- [ ] Other:
+- [ ] 新 agent
+- [ ] 新 skill
+- [ ] 新 hook 或 rule
+- [ ] Bug 修复
+- [ ] 文档改进
+- [ ] 其他：
 
-## Changes
+## 变更内容
 
 -
 -
 -
 
-## Checklist
+## 检查清单
 
-- [ ] I've tested this in a Claude Code session
-- [ ] New agents include the Collaboration Protocol section
-- [ ] New skills use the subdirectory format (`.claude/skills/<name>/SKILL.md`)
-- [ ] Reference docs are updated (agent-roster, skills-reference, hooks-reference, rules-reference)
-- [ ] Hooks use `grep -E` (POSIX) and fail gracefully without jq/python
-- [ ] No hardcoded paths or platform-specific assumptions
+- [ ] 我已在 Claude Code 会话中测试过
+- [ ] 新 agent 包含 Collaboration Protocol 部分
+- [ ] 新 skill 使用子目录格式（`.claude/skills/<name>/SKILL.md`）
+- [ ] 参考文档已更新（agent-roster、skills-reference、hooks-reference、rules-reference）
+- [ ] Hook 使用 `grep -E`（POSIX），并在没有 jq/python 时优雅失败
+- [ ] 没有硬编码路径或平台特定假设

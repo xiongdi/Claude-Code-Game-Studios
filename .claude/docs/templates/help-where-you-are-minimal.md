@@ -1,16 +1,16 @@
-## Where You Are: Minimal path — [N] of [M] stories complete
+## 你当前所处的位置：最小路径 — 已完成 [N] / [M] 个故事
 
-**In progress:** [from active.md, if any]
+**进行中：**[来自 active.md，如有]
 
-### ✓ Done
-- Engine: [engine] · Game brief · [N] stories
+### ✓ 已完成
+- 引擎：[engine] · 游戏简报 · [N] 个故事
 
-### → Next up
-**[Story NNN: title]** — [what it delivers]
-Command: `/story-done [story-path]` for an In Review story, or an In Progress one whose work is written; otherwise `/dev-story [story-path]`, or `/design-system <system>` first for a deepen story whose system has no design doc (Step 4m), with its one line of why
+### → 接下来
+**[故事 NNN：标题]** — [它交付的内容]
+命令：对于处于 In Review 状态的故事，或工作已写完的 In Progress 故事，使用 `/story-done [story-path]`；否则使用 `/dev-story [story-path]`，或者对于其系统尚无设计文档的 deepen 故事，先使用 `/design-system <system>`（步骤 4m），并附上一行说明原因
 
-### Coming up after that
-- [the next Ready stories in build order, at most 3]
+### 之后即将到来
+- [按构建顺序排列的下一个 Ready 故事，最多 3 个]
 
-### ~ Studio mode (only when Step 4m's size check passed)
-[M stories / N features / N systems]: past the size one brief fits. Studio mode adds a design doc per system and architecture decisions; `/project-settings` switches it on. Optional: the stories build as they are either way.
+### ~ 工作室模式（仅当步骤 4m 的规模检查通过时）
+[M 个故事 / N 个功能 / N 个系统]：超出了单份简报所能容纳的规模。工作室模式会为每个系统添加一份设计文档，并添加架构决策；`/project-settings` 可将其开启。可选：无论是否开启，故事都会照常构建。

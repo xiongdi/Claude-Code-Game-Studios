@@ -5,13 +5,13 @@ paths:
   - "Source/**/{AI,Ai,ai}/**/*.{h,cpp}"
 ---
 
-# AI Code Rules
+# AI 代码规则
 
-- AI update budget: 2ms per frame maximum — profile to verify
-- All AI parameters must be tunable from data files (behavior tree weights, perception ranges, timers)
-- AI must be debuggable: implement visualization hooks for all AI state (paths, perception cones, decision trees)
-- AI should telegraph intentions — players need time to read and react
-- Prefer utility-based or behavior tree approaches over hard-coded if/else chains
-- Group AI must support formation, flanking, and role assignment from data
-- All AI state machines must log transitions for debugging
-- Never trust AI input from the network without validation
+- AI 更新预算：每帧最多 2ms —— 需通过性能分析验证
+- 所有 AI 参数必须可从数据文件中调整（行为树权重、感知范围、计时器）
+- AI 必须可调试：为所有 AI 状态实现可视化钩子（路径、感知锥、决策树）
+- AI 应当预告其意图 —— 玩家需要时间来解读并做出反应
+- 优先采用基于效用或行为树的方法，而非硬编码的 if/else 链
+- 群体 AI 必须支持从数据中配置阵型、侧翼包抄和角色分配
+- 所有 AI 状态机必须记录状态转换以便调试
+- 绝不在未经校验的情况下信任来自网络的 AI 输入

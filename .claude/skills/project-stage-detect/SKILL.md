@@ -8,169 +8,150 @@ model: haiku
 # Read-only diagnostic skill — no specialist agent delegation needed
 ---
 
-# Project Stage Detection
+# 项目阶段检测
 
-This skill scans your project to determine its current development stage, completeness
-of artifacts, and gaps that need attention. It's especially useful when:
-- Starting with an existing project
-- Onboarding to a codebase
-- Checking what's missing before a milestone
-- Understanding "where are we?"
+此技能会扫描你的项目，以确定其当前的开发阶段、产物的完整程度，以及需要关注的缺口。它在以下情况下特别有用：
+- 从现有项目开始
+- 熟悉一个代码库
+- 在里程碑之前检查缺少什么
+- 理解“我们现在进展到哪了？”
 
 ---
 
-## Workflow
+## 工作流程
 
 !`bash "${CLAUDE_SKILL_DIR}/../../hooks/yaml-helper.sh" resolve_config --keys workflow,automation`
 
-**Automation mode**: Resolve `modes.automation` (`project.local.yaml` →
-`project.yaml` → default `collaborative`). Every `AskUserQuestion` call and
-every file write follows `.claude/docs/automation-modes.md`
-(collaborative asks always · guided major-only · autonomous logs and proceeds;
-`automation_always_ask` categories always prompt).
+**自动化模式**：解析 `modes.automation`（`project.local.yaml` →
+`project.yaml` → 默认 `collaborative`）。每次 `AskUserQuestion` 调用和
+每次文件写入都遵循 `.claude/docs/automation-modes.md`
+（collaborative 总是询问 · guided 仅重大事项询问 · autonomous 记录并继续；
+`automation_always_ask` 类别总是提示）。
 
-Resolved above — use as-is. No block → defaults in
-`.claude/docs/config-resolution.md`.
+已在上面解析——按原样使用。若无对应块 → 使用
+`.claude/docs/config-resolution.md` 中的默认值。
 
-> **Resolve the tier — do not assume it.** The tier decides what counts as a gap
-> at all: at `full` every missing doc is one; at `minimal` none of them are,
-> because a brief plus an engine is the normal state and code is the expected
-> next step. Guessing high tells a jam project it is missing GDDs, an art bible
-> and ADRs — the exact "process feels mismatched to my project" experience
-> `modes.rigor` exists to prevent.
+> **解析层级——不要假设。** 层级决定了什么才算缺口：
+> 在 `full` 下，每一份缺失的文档都算；在 `minimal` 下，它们都不算，
+> 因为一份简报加一个引擎就是正常状态，而代码才是预期的下一步。猜高了会告诉一个
+> 小型项目它缺少 GDD、美术圣经和 ADR——这正是 `modes.rigor` 旨在防止的
+> “流程与我的项目不匹配”的体验。
 
-**`workflow`** (per `.claude/docs/workflow-modes.md`). The tier governs
-which absent documents count as gaps (step 3) — below `full`, optional docs are
-not flagged.
+**`workflow`**（依据 `.claude/docs/workflow-modes.md`）。该层级决定哪些缺失的文档
+算作缺口（第 3 步）——在 `full` 以下，可选文档不会被标记。
 
-### 1. Scan Key Directories
+### 1. 扫描关键目录
 
-**Start with the deterministic pass — it answers "what exists" for every
-catalogued artifact in one call:**
+**从确定性检查开始——它一次调用就能回答每个已编目产物“是否存在”：**
 
 ```
 Bash: bash .claude/scripts/artifact-check.sh
 ```
 
-Run it exactly as written — from the project root, relative path, no
-arguments, no `cd`, no `2>&1`. This skill's permission grant matches that form;
-any other asks the user to approve it.
+完全按所写方式运行——从项目根目录、使用相对路径、不带参数、不 `cd`、不 `2>&1`。此技能的权限授予与该形式匹配；
+任何其他形式都会要求用户批准。
 
-With no `--phase` it reports every phase, so a single call covers the whole
-project: per step, `PRESENT` / `ABSENT` / `SHORT` (with `count=` and `min=`) /
-`PATTERN_MISS` / `NO_CHECK`. Use it instead of hand-globbing each artifact
-below, and treat its `NO_CHECK` total as the honest bound on what existence
-checks can tell you.
+不带 `--phase` 时它会报告每个阶段，因此一次调用即可覆盖整个项目：对每个步骤，报告 `PRESENT` / `ABSENT` / `SHORT`（带 `count=` 和 `min=`）/
+`PATTERN_MISS` / `NO_CHECK`。用它代替下面逐个手动 glob 每个产物，并把它的 `NO_CHECK` 总数视为存在性检查所能告诉你的诚实上限。
 
-It reports observations only — this skill still decides what stage those
-observations imply, and the tier still governs which absences are gaps at all
-(see the workflow-tier note below).
+它只报告观察结果——此技能仍决定这些观察结果意味着什么阶段，而层级仍决定哪些缺失才算缺口
+（见下面的工作流层级说明）。
 
-Then analyze what the script cannot: content quality, counts it does not
-track, and the judgement calls.
+然后分析脚本无法分析的内容：内容质量、它未跟踪的计数，以及需要判断的地方。
 
-**Design Documentation** (`design/`):
-- Count GDD files in `design/gdd/*.md`
-- Check for game-concept.md (or `design/game-brief.md` at `minimal`), game-pillars.md, systems-index.md
-- If systems-index.md exists, count total systems vs. designed systems
-- Analyze completeness (Overview, Detailed Design, Edge Cases, etc.). Read GDDs
-  by section: find the headings you need with the Grep tool (pattern `^#`, content
-  mode) and Read those ranges with offset and limit.
-- Count narrative docs in `design/narrative/`
-- Count level designs in `design/levels/`
+**设计文档**（`design/`）：
+- 统计 `design/gdd/*.md` 中的 GDD 文件数量
+- 检查是否存在 game-concept.md（或在 `minimal` 下的 `design/game-brief.md`）、game-pillars.md、systems-index.md
+- 如果 systems-index.md 存在，统计系统总数与已设计系统数
+- 分析完整程度（概述、详细设计、边界情况等）。按章节阅读 GDD：
+  用 Grep 工具找到所需标题（模式 `^#`，内容模式），再用 offset 和 limit 读取这些范围。
+- 统计 `design/narrative/` 中的叙事文档数量
+- 统计 `design/levels/` 中的关卡设计数量
 
-**Source Code** (the code root — `src/` Godot and Web, `Assets/` Unity, `Source/` Unreal; resolve per `.claude/docs/code-root-resolution.md`):
-- Count source files (language-agnostic)
-- Identify major systems (directories with 5+ files)
-- Check for core/, gameplay/, ai/, networking/, ui/ directories
-- Estimate lines of code (rough scale)
-- An unresolved root means none of these ran: report
-  `NOT ASSESSED — code root unresolved`, never zero source files — zero files
-  reads as a greenfield project, and the source-file rows of the stage table
-  cannot be decided without the count
+**源代码**（代码根目录——Godot 和 Web 为 `src/`，Unity 为 `Assets/`，Unreal 为 `Source/`；按 `.claude/docs/code-root-resolution.md` 解析）：
+- 统计源文件数量（与语言无关）
+- 识别主要系统（包含 5 个以上文件的目录）
+- 检查是否存在 core/、gameplay/、ai/、networking/、ui/ 目录
+- 估算代码行数（粗略规模）
+- 代码根目录未解析意味着以上检查都没有运行：报告
+  `NOT ASSESSED — code root unresolved`，绝不要报告零个源文件——零个文件
+  会被读作全新项目，而没有这个计数就无法判定阶段表中的源文件行
 
-**Production Artifacts** (`production/`):
-- Check for active sprint plans. At `workflow: minimal` there are no sprints:
-  read the story files' progress through the brief's build order instead, and
-  never report a missing sprint plan, milestone or roadmap as a gap
-- Look for milestone definitions
-- Find roadmap documents
+**制作产物**（`production/`）：
+- 检查是否存在活跃的冲刺计划。在 `workflow: minimal` 下没有冲刺：
+  改为通过简报的构建顺序读取故事文件的进度，并且
+  绝不要把缺失的冲刺计划、里程碑或路线图报告为缺口
+- 查找里程碑定义
+- 查找路线图文档
 
-**Prototypes** (`prototypes/`):
-- Count prototype directories
-- Check for READMEs (documented vs undocumented)
-- Assess if prototypes are archived or active
+**原型**（`prototypes/`）：
+- 统计原型目录数量
+- 检查是否存在 README（已记录 vs 未记录）
+- 评估原型是已归档还是活跃
 
-**Architecture Docs** (`docs/architecture/`):
-- Count ADRs (Architecture Decision Records)
-- Check for overview/index documents
+**架构文档**（`docs/architecture/`）：
+- 统计 ADR（架构决策记录）数量
+- 检查是否存在概览/索引文档
 
-**Tests** (`tests/`):
-- Count test files
-- Estimate test coverage (rough heuristic)
+**测试**（`tests/`）：
+- 统计测试文件数量
+- 估算测试覆盖率（粗略启发式）
 
-### 2. Classify Project Stage
+### 2. 判定项目阶段
 
-Based on scanned artifacts, determine stage. Check `project.stage` in `project.yaml` first (if present); else `production/stage.txt` (legacy fallback) — either is an explicit override from `/gate-check`. Otherwise, auto-detect using these heuristics (check from most-advanced backward):
+根据扫描到的产物确定阶段。先检查 `project.yaml` 中的 `project.stage`（如果存在）；否则检查 `production/stage.txt`（旧版回退）——两者都是来自 `/gate-check` 的显式覆盖。否则，使用以下启发式规则自动检测（从最先进的阶段往回检查）：
 
-> **Always run the heuristics, even when a stage is configured — then COMPARE.**
-> The configured value is authoritative for what the stage *is*; it is not
-> evidence that the artifacts support it. Report both, and when they disagree say
-> so explicitly:
+> **即使已配置阶段，也始终运行启发式规则——然后进行比较。**
+> 配置值对阶段*是什么*具有权威性；它并不是
+> 产物支持该阶段的证据。两者都要报告，当它们不一致时明确说明：
 >
-> > "Configured stage: **Release**. Observed artifacts indicate
-> > **Pre-Production** (2 source files, 0 ADRs, no architecture doc, no epics).
-> > These disagree — the configured stage may be stale, or work exists outside
-> > this repo."
+> > “配置阶段：**Release**。观察到的产物表明
+> > **Pre-Production**（2 个源文件、0 个 ADR、无架构文档、无史诗）。
+> > 两者不一致——配置阶段可能已过时，或者工作存在于
+> > 此仓库之外。”
 >
-> Reading config and reporting it back is not detection. This skill's own
-> description promises "analyze project state, detect stage", and a stage
-> detector that cannot contradict its input is the one thing it must never be —
-> it would report `Release` for a project whose artifacts match its own
-> Pre-Production row, three stages below, and say nothing.
+> 读取配置并把它报告回来并不是检测。此技能自己的描述承诺
+> “分析项目状态、检测阶段”，而一个无法反驳其输入的阶段检测器是它绝不能成为的东西——
+> 它会为一个产物与其自身 Pre-Production 行相符（低三个阶段）的项目报告 `Release`，并且什么也不说。
 >
-> **A disagreement makes Stage Confidence CONCERNS** (step 4) — ambiguous
-> signals by definition — however complete the artifacts are. One exception: at
-> `workflow: minimal` nothing runs `/gate-check`, so the configured stage stays
-> where `/start` set it. There, report the observed stage and say the configured
-> one is not advanced at this tier; that lag is expected, not a disagreement.
+> **不一致会使阶段置信度变为 CONCERNS**（第 4 步）——按定义就是模糊信号——
+> 无论产物多么完整。一个例外：在 `workflow: minimal` 下没有任何东西运行 `/gate-check`，因此配置阶段保持在
+> `/start` 设置的位置。在那里，报告观察到的阶段，并说明配置阶段在此层级不会推进；这种滞后是预期的，不是不一致。
 
-| Stage | Indicators |
+| 阶段 | 指标 |
 |-------|-----------|
-| **Concept** | No game concept doc, brainstorming phase |
-| **Systems Design** | Game concept exists, systems index missing or incomplete |
-| **Technical Setup** | Systems index exists, engine not configured |
-| **Pre-Production** | Engine configured, code root has <10 source files |
-| **Production** | code root has 10+ source files, active development |
-| **Polish** | Explicit only (set by `/gate-check` Production → Polish gate) |
-| **Release** | Explicit only (set by `/gate-check` Polish → Release gate) |
+| **Concept** | 无游戏概念文档，处于头脑风暴阶段 |
+| **Systems Design** | 游戏概念存在，系统索引缺失或不完整 |
+| **Technical Setup** | 系统索引存在，引擎未配置 |
+| **Pre-Production** | 引擎已配置，代码根目录有 <10 个源文件 |
+| **Production** | 代码根目录有 10+ 个源文件，活跃开发中 |
+| **Polish** | 仅显式设置（由 `/gate-check` 的 Production → Polish 关卡设置） |
+| **Release** | 仅显式设置（由 `/gate-check` 的 Polish → Release 关卡设置） |
 
-### 3. Collaborative Gap Identification
+### 3. 协作式缺口识别
 
-**Surface gaps per the resolved workflow tier:**
-- **`full`** — flag every missing doc type (GDDs, art bible, UX specs, ADRs) as a gap.
-- **`standard`** — flag only required docs: missing GDDs for built systems and
-  missing critical (Foundation-layer) ADRs. Do not flag an absent art bible unless
-  visual-asset stories exist, and do not flag non-core UX specs.
-- **`minimal`** — a `design/game-brief.md` + engine present is the normal state. Do not flag
-  absent GDDs, art bible, UX specs, ADRs, epics or sprint plans as gaps: the brief's build
-  order is the plan, and the expected next step is code.
+**按解析出的工作流层级呈现缺口：**
+- **`full`** —— 把每种缺失的文档类型（GDD、美术圣经、UX 规范、ADR）都标记为缺口。
+- **`standard`** —— 只标记必需文档：已构建系统缺失的 GDD 和
+  缺失的关键（Foundation 层）ADR。除非存在视觉资产故事，否则不要标记缺失的美术圣经，也不要标记非核心 UX 规范。
+- **`minimal`** —— 存在 `design/game-brief.md` + 引擎就是正常状态。不要把
+  缺失的 GDD、美术圣经、UX 规范、ADR、史诗或冲刺计划标记为缺口：简报的构建
+  顺序就是计划，预期的下一步是代码。
 
-A missing-file list says nothing of intent, so ask clarifying questions (only
-for gaps the tier above says to surface):
+缺失文件清单无法说明意图，因此提出澄清问题（仅针对上述层级说要呈现的缺口）：
 
-- "I see combat code (`<code root>/gameplay/combat/`) but no `design/gdd/combat-system.md`. Was this prototyped first, or should we reverse-document?"
-- "You have 15 ADRs but no architecture overview. Should I create one to help new contributors?"
-- (`standard`/`full` only) "I see [N] systems under `<code root>/` but no ADRs in `docs/architecture/`. Were those decisions recorded somewhere else, or should we write the critical ones with `/architecture-decision`?"
-- (`standard`/`full` only) "No sprint plans in `production/`. Are you tracking work elsewhere (Jira, Trello, etc.)?"
-- "I found a game concept but no systems index. Have you decomposed the concept into individual systems yet, or should we run `/map-systems`?"
-- "Prototypes directory has 3 projects with no READMEs. Were these experiments, or do they need documentation?"
+- “我看到战斗代码（`<code root>/gameplay/combat/`）但没有 `design/gdd/combat-system.md`。这是先做原型，还是我们应该反向编写文档？”
+- “你有 15 个 ADR 但没有架构概览。我应该创建一个来帮助新贡献者吗？”
+- （仅 `standard`/`full`）“我看到 `<code root>/` 下有 [N] 个系统，但 `docs/architecture/` 中没有 ADR。这些决策是否记录在别处，还是我们应该用 `/architecture-decision` 编写关键的那些？”
+- （仅 `standard`/`full`）“`production/` 中没有冲刺计划。你是在别处（Jira、Trello 等）跟踪工作吗？”
+- “我找到了游戏概念但没有系统索引。你是否已经把概念分解为各个系统，还是我们应该运行 `/map-systems`？”
+- “原型目录有 3 个项目但没有 README。这些是实验，还是需要文档？”
 
-### 4. Generate Stage Report
+### 4. 生成阶段报告
 
-Use template: `.claude/docs/templates/project-stage-report.md`
+使用模板：`.claude/docs/templates/project-stage-report.md`
 
-**Report structure**:
+**报告结构**：
 ```markdown
 # Project Stage Analysis
 
@@ -193,39 +174,36 @@ Use template: `.claude/docs/templates/project-stage-report.md`
 [Priority-ordered list based on stage and role]
 ```
 
-**Stage Confidence — first match wins:** **FAIL** if critical gaps block
-progress; else **CONCERNS** if the signals that were gathered are ambiguous —
-they fit more than one stage, or the configured and observed stages disagree
-(step 2); else **NOT ASSESSED** if a check the stage depends on did not run —
-name it (an unresolved code root, two candidate roots included, leaves the
-source-file count, and so the table's Production row, undecided); else
-**PASS**. NOT ASSESSED outranks PASS — a stage nobody could check is not a
-clearly detected one — and ranks below CONCERNS and FAIL, so a known problem is
-never buried behind it.
+**阶段置信度——先匹配者优先：** 如果关键缺口阻碍进展，则为 **FAIL**；否则，如果收集到的信号模糊——
+它们符合多个阶段，或者配置阶段与观察阶段不一致
+（第 2 步），则为 **CONCERNS**；否则，如果阶段所依赖的某项检查没有运行，则为 **NOT ASSESSED**——
+指出它（未解析的代码根目录，包括两个候选根目录，会使源文件计数以及阶段表的 Production 行无法判定）；否则为
+**PASS**。NOT ASSESSED 优先于 PASS——一个没人能检查的阶段不是
+清晰检测到的阶段——并且排在 CONCERNS 和 FAIL 之下，因此已知问题绝不会被它掩盖。
 
-### 5. Role-Filtered Recommendations (Optional)
+### 5. 按角色筛选的建议（可选）
 
-If user provided a role argument (e.g., `/project-stage-detect programmer`):
+如果用户提供了角色参数（例如 `/project-stage-detect programmer`）：
 
-**Programmer**:
-- Focus on architecture docs, test coverage, missing ADRs
-- Code-to-docs gaps
+**Programmer**：
+- 关注架构文档、测试覆盖率、缺失的 ADR
+- 代码与文档之间的缺口
 
-**Designer**:
-- Focus on GDD completeness, missing design sections
-- Prototype documentation
+**Designer**：
+- 关注 GDD 完整程度、缺失的设计章节
+- 原型文档
 
-**Producer**:
-- Focus on sprint plans, milestone tracking, roadmap
-- Cross-team coordination docs
+**Producer**：
+- 关注冲刺计划、里程碑跟踪、路线图
+- 跨团队协调文档
 
-**General** (no role):
-- Holistic view of all gaps
-- Highest-priority items across domains
+**General**（无角色）：
+- 所有缺口的整体视图
+- 跨领域的最高优先级事项
 
-### 6. Request Approval Before Writing
+### 6. 写入前请求批准
 
-**Collaborative protocol**:
+**协作协议**：
 ```
 I've analyzed your project. Here's what I found:
 
@@ -243,11 +221,11 @@ Recommended next steps:
 May I write the full stage analysis to production/project-stage-report.md?
 ```
 
-Wait for user approval before creating the file.
+在创建文件之前等待用户批准。
 
 ---
 
-## Example Usage
+## 使用示例
 
 ```bash
 # General project analysis
@@ -262,33 +240,30 @@ Wait for user approval before creating the file.
 
 ---
 
-## Follow-Up Actions
+## 后续操作
 
-After generating the report, suggest relevant next steps — **only for gaps the
-resolved workflow tier surfaces** (step 3). At `standard`/`minimal`, do not
-suggest authoring optional docs (e.g. don't suggest `/reverse-document` for an
-absent GDD at `minimal`, where code is the expected next step):
+生成报告后，建议相关的下一步——**仅针对解析出的工作流层级所呈现的缺口**
+（第 3 步）。在 `standard`/`minimal` 下，不要建议编写可选文档（例如在 `minimal` 下不要为缺失的 GDD 建议 `/reverse-document`，因为代码才是预期的下一步）：
 
-- **No `design/game-brief.md` at `minimal`?** → `/reverse-document design <code root>`
-  when the code root already holds the game (10 or more source files): it writes
-  the brief from what is built. With little or no code, `/brainstorm`.
-- **Concept exists but no systems index?** → `/map-systems` to decompose into systems
-- **Missing design docs?** → `/reverse-document design <code root>/[system]`
-- **Missing architecture docs?** → `/architecture-decision` or `/reverse-document architecture`
-- **Prototypes need documentation?** → `/reverse-document concept prototypes/[name]`
-- **No sprint plan?** → `/sprint-plan` (not at `rigor: minimal`, where the brief's build order is the plan)
-- **Approaching milestone?** → `/milestone-review`
+- **在 `minimal` 下没有 `design/game-brief.md`？** → 当代码根目录已经包含游戏（10 个或更多源文件）时，使用 `/reverse-document design <code root>`：
+  它会根据已构建的内容编写简报。如果代码很少或没有代码，使用 `/brainstorm`。
+- **概念存在但没有系统索引？** → 使用 `/map-systems` 分解为系统
+- **缺少设计文档？** → `/reverse-document design <code root>/[system]`
+- **缺少架构文档？** → `/architecture-decision` 或 `/reverse-document architecture`
+- **原型需要文档？** → `/reverse-document concept prototypes/[name]`
+- **没有冲刺计划？** → `/sprint-plan`（在 `rigor: minimal` 下不适用，因为简报的构建顺序就是计划）
+- **接近里程碑？** → `/milestone-review`
 
 ---
 
-## Collaborative Protocol
+## 协作协议
 
-This skill follows the collaborative design principle:
+此技能遵循协作设计原则：
 
-1. **Question First**: Ask about gaps, don't assume
-2. **Present Options**: "Should I create X, or is it tracked elsewhere?"
-3. **User Decides**: Wait for direction
-4. **Show Draft**: Display report summary
-5. **Get Approval**: "May I write to production/project-stage-report.md?"
+1. **先提问**：询问缺口，不要假设
+2. **呈现选项**：“我应该创建 X，还是它在别处跟踪？”
+3. **用户决定**：等待指示
+4. **展示草稿**：显示报告摘要
+5. **获得批准**：“我可以写入 production/project-stage-report.md 吗？”
 
-**Never** silently write files. **Always** show findings and ask before creating artifacts.
+**绝不**静默写入文件。**始终**展示发现并在创建产物前询问。

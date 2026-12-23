@@ -1,135 +1,129 @@
-> Authoring guidance for interaction-pattern-library.md. Load only the part covering the section currently being authored — not the whole file at once.
+> interaction-pattern-library.md 的编写指南。仅加载当前正在编写的章节所对应的部分——不要一次性加载整个文件。
 
-> Covers: **Navigation Patterns** (Screen Push / Pop / Replace, Focus Management, Escape / Cancel) and **Feedback and Loading Patterns** (Loading State, Empty State, Error State) — full reference specifications.
+> 涵盖：**导航模式**（屏幕推入 / 弹出 / 替换、焦点管理、Escape / 取消）以及**反馈与加载模式**（加载状态、空状态、错误状态）——完整参考规范。
 
-## Navigation Patterns
+## 导航模式
 
 ---
 
-#### Screen Push / Pop / Replace
+#### 屏幕推入 / 弹出 / 替换
 
-**Category**: Navigation
-**Status**: Draft
+**类别**：导航
+**状态**：草稿
 
-These three patterns define how screens enter and exit the navigation stack.
+这三种模式定义了屏幕如何进入和退出导航栈。
 
-| Pattern | Trigger | Animation | Stack Behavior | Focus Behavior |
+| 模式 | 触发条件 | 动画 | 栈行为 | 焦点行为 |
 |---------|---------|-----------|---------------|----------------|
-| Push | Navigate deeper (open submenu, open detail view) | New screen slides in from right. Previous screen slides left and dims. | Previous screen remains on stack | Focus moves to first interactive element on new screen |
-| Pop (Back) | Back button / Escape / B / Circle | Current screen slides right and exits. Previous screen slides in from left and brightens. | Current screen removed from stack | Focus returns to the element that triggered the Push |
-| Replace | Navigate to a peer screen (not child, not parent). Loading screen. | Fade out current, fade in new. No directional bias. | Current screen removed. New screen added. | Focus moves to first interactive element on new screen |
+| 推入 | 导航到更深层级（打开子菜单、打开详情视图） | 新屏幕从右侧滑入。上一屏幕向左滑动并变暗。 | 上一屏幕保留在栈中 | 焦点移动到新屏幕上的第一个可交互元素 |
+| 弹出（返回） | 返回按钮 / Escape / B / Circle | 当前屏幕向右滑出。上一屏幕从左侧滑入并变亮。 | 当前屏幕从栈中移除 | 焦点返回到触发推入的元素 |
+| 替换 | 导航到同级屏幕（非子级、非父级）。加载屏幕。 | 当前屏幕淡出，新屏幕淡入。无方向偏向。 | 当前屏幕被移除。新屏幕被添加。 | 焦点移动到新屏幕上的第一个可交互元素 |
 
-**Animation durations**: Push/Pop: 250ms ease-in-out. Replace: 200ms fade out + 200ms fade in.
+**动画时长**：推入/弹出：250ms ease-in-out。替换：200ms 淡出 + 200ms 淡入。
 
-**Motion reduction**: All slide animations become fades. Duration reduces to 100ms.
+**减少动态效果**：所有滑动动画变为淡入淡出。时长缩短至 100ms。
 
-**Implementation Notes**: [Godot: Implement as a `ScreenManager` singleton managing
-a stack of `Control` scenes. `push(screen_scene)` instantiates and animates in.
-`pop()` animates out and frees. `replace(screen_scene)` calls pop then push without
-the intermediate stack state. Use `CanvasLayer` per screen to isolate input handling.
-Store the "return focus" element reference before pushing so it can be restored on pop.]
+**实现说明**：[Godot：实现为一个 `ScreenManager` 单例，管理一个 `Control` 场景栈。`push(screen_scene)` 实例化并动画进入。`pop()` 动画退出并释放。`replace(screen_scene)` 调用 pop 然后 push，不保留中间栈状态。为每个屏幕使用 `CanvasLayer` 以隔离输入处理。在推入前存储“返回焦点”元素引用，以便在弹出时恢复。]
 
 ---
 
-#### Focus Management
+#### 焦点管理
 
-**Category**: Navigation
-**Status**: Draft
+**类别**：导航
+**状态**：草稿
 
-> Focus management is the most common keyboard and gamepad accessibility failure
-> in game UIs. These rules must be implemented consistently. A player should
-> never be in a state where they cannot see which element is focused, or where
-> Tab/D-pad produces no visible result.
+> 焦点管理是游戏 UI 中最常见的键盘和手柄无障碍失效问题。这些规则必须
+> 一致地实现。玩家绝不应处于无法看到哪个元素获得焦点的状态，也不应出现
+> Tab/方向键没有任何可见结果的情况。
 
-| Rule | Description |
+| 规则 | 描述 |
 |------|-------------|
-| Screen open | Focus is placed on the most logical interactive element — typically the Primary button, the first list item, or the last-focused element if the screen was previously visited. Never on a non-interactive element. |
-| Screen close / pop | Focus returns to the element that triggered the navigation (the button that opened the screen, the list item that was selected). If that element no longer exists, focus goes to the nearest preceding interactive element. |
-| Modal open | Focus is trapped inside the modal. See Modal Dialog pattern. |
-| Modal close | Focus returns to the element that triggered the modal. |
-| Element disabled | If the focused element becomes disabled, focus moves to the next available interactive element in the tab order. |
-| Element destroyed | If the focused element is removed from the scene, focus moves to the nearest preceding element in the tab order. |
-| Screen without interactive elements | Focus management is a no-op. Ensure back/cancel input still works. |
-| Tab key (keyboard) | Moves focus forward through interactive elements in document order (left to right, top to bottom). Shift+Tab moves backward. |
-| D-pad (gamepad) | Moves focus in the spatial direction pressed. Spatial navigation is preferred over strict tab order for gamepad. Never wrap focus between unrelated regions (e.g., Tab bar and content area should be separate navigation regions). |
-| Focus is always visible | Focus ring or equivalent focus indicator must ALWAYS be visible when an element is focused via keyboard or gamepad. Never suppress focus indicators. |
+| 屏幕打开 | 焦点放置在逻辑上最合理的可交互元素上——通常是主按钮、第一个列表项，或如果该屏幕之前访问过，则为上次聚焦的元素。绝不放在非交互元素上。 |
+| 屏幕关闭 / 弹出 | 焦点返回到触发导航的元素（打开屏幕的按钮、被选中的列表项）。如果该元素已不存在，焦点转到最近的前一个可交互元素。 |
+| 模态框打开 | 焦点被限制在模态框内。参见模态对话框模式。 |
+| 模态框关闭 | 焦点返回到触发模态框的元素。 |
+| 元素被禁用 | 如果获得焦点的元素被禁用，焦点移动到 Tab 顺序中的下一个可用可交互元素。 |
+| 元素被销毁 | 如果获得焦点的元素从场景中移除，焦点移动到 Tab 顺序中最近的前一个元素。 |
+| 没有可交互元素的屏幕 | 焦点管理为空操作。确保返回/取消输入仍然有效。 |
+| Tab 键（键盘） | 按文档顺序（从左到右、从上到下）向前移动焦点穿过可交互元素。Shift+Tab 向后移动。 |
+| 方向键（手柄） | 按所按下的空间方向移动焦点。对于手柄，空间导航优于严格的 Tab 顺序。绝不在不相关的区域之间循环焦点（例如，Tab 栏和内容区域应为独立的导航区域）。 |
+| 焦点始终可见 | 当元素通过键盘或手柄获得焦点时，焦点环或等效的焦点指示器必须始终可见。绝不抑制焦点指示器。 |
 
 ---
 
-#### Escape / Cancel
+#### Escape / 取消
 
-**Category**: Navigation
-**Status**: Draft
+**类别**：导航
+**状态**：草稿
 
-> The "go back" action is the most-used navigation input in all menu systems.
-> It must be consistent across every screen with no exceptions.
+> “返回”操作是所有菜单系统中使用最多的导航输入。它必须在每个屏幕上
+> 保持一致，没有例外。
 
-| Platform | Input | Behavior |
+| 平台 | 输入 | 行为 |
 |----------|-------|---------|
-| PC (keyboard) | Escape | Close top-most modal / go back one screen in stack / if at root screen (main menu), open "quit?" confirmation |
-| PC (gamepad) | B (Xbox layout) / Circle (PS layout) | Same as Escape |
-| Xbox | B button | Same as Escape |
-| PlayStation | Circle button | Same as Escape |
-| Nintendo Switch | B button | Same as Escape (NOTE: Nintendo uses B for confirm in some first-party titles — verify platform convention for this release and document the decision) |
+| PC（键盘） | Escape | 关闭最顶层的模态框 / 在栈中返回上一屏幕 / 如果位于根屏幕（主菜单），打开“退出？”确认 |
+| PC（手柄） | B（Xbox 布局）/ Circle（PS 布局） | 与 Escape 相同 |
+| Xbox | B 按钮 | 与 Escape 相同 |
+| PlayStation | Circle 按钮 | 与 Escape 相同 |
+| Nintendo Switch | B 按钮 | 与 Escape 相同（注意：任天堂在某些第一方作品中用 B 表示确认——请核实本发行版本的平台惯例并记录该决定） |
 
-**Rules**: This input must never be overridden to do something other than "go back / cancel." If a screen has no back action (e.g., the game is paused and the player must make a choice), Escape does nothing or shows a "you must choose" message — it does not navigate away. Every screen must define its Escape behavior explicitly in its UX spec.
-
----
-
-## Feedback and Loading Patterns
+**规则**：此输入绝不能被覆盖为执行“返回 / 取消”以外的其他操作。如果某个屏幕没有返回操作（例如，游戏已暂停且玩家必须做出选择），Escape 不做任何事或显示“你必须做出选择”的消息——它不会导航离开。每个屏幕都必须在其 UX 规范中明确定义其 Escape 行为。
 
 ---
 
-#### Loading State
+## 反馈与加载模式
 
-**Category**: Feedback
-**Status**: Draft
+---
 
-| Scope | Pattern | Notes |
+#### 加载状态
+
+**类别**：反馈
+**状态**：草稿
+
+| 范围 | 模式 | 备注 |
 |-------|---------|-------|
-| Full screen (initial load) | Full-screen loading screen with game art, progress bar (determinate if possible), tip text (optional). | Never use an empty black screen. Give the player something to read or look at. |
-| Full screen (level transition) | Fade to black, loading screen, fade from black to new scene. | The fade removes the pop of the previous scene disappearing. |
-| Component / inline | Spinner or skeleton placeholder replaces the loading component. Component does not shift layout when content loads. | Skeleton placeholder (grey boxes approximating content shape) is preferable to spinner for layout-heavy content — it prevents layout shift on load. |
-| Background / async | No visual indication unless operation exceeds 2 seconds. After 2 seconds, show a small spinner or toast. | Do not show loading indicators for operations that complete in under 2 seconds — the flash of an indicator is more disruptive than waiting. |
+| 全屏（初始加载） | 全屏加载屏幕，包含游戏美术、进度条（尽可能使用确定进度）、提示文本（可选）。 | 绝不使用空白的黑屏。给玩家一些可阅读或可观看的内容。 |
+| 全屏（关卡过渡） | 淡出至黑屏、加载屏幕、从黑屏淡入到新场景。 | 淡入淡出消除了上一场景消失时的突兀感。 |
+| 组件 / 内联 | 加载组件由旋转指示器或骨架占位符替换。内容加载时组件不引起布局偏移。 | 对于布局密集的内容，骨架占位符（近似内容形状的灰色方块）优于旋转指示器——它可防止加载时的布局偏移。 |
+| 后台 / 异步 | 除非操作超过 2 秒，否则不显示视觉指示。超过 2 秒后，显示小型旋转指示器或 toast。 | 对于在 2 秒内完成的操作不要显示加载指示器——指示器的闪现比等待更具干扰性。 |
 
-**Accessibility**: Loading states must announce to screen readers: "[Context] loading, please wait." Completion must announce "[Context] loaded." For full-screen loading, ensure the loading screen itself is navigable to screen readers — the tips text and any UI elements must be exposed.
+**无障碍**：加载状态必须向屏幕阅读器播报：“[上下文] 正在加载，请稍候。”完成时必须播报“[上下文] 已加载。”对于全屏加载，确保加载屏幕本身可被屏幕阅读器导航——提示文本和任何 UI 元素都必须暴露出来。
 
 ---
 
-#### Empty State
+#### 空状态
 
-**Category**: Feedback
-**Status**: Draft
+**类别**：反馈
+**状态**：草稿
 
-> Empty states are consistently the least-designed parts of game UIs. They are
-> the difference between a player feeling "this is where I'll store my items"
-> and "why is nothing here? did something break?" Every empty list and grid must
-> have a designed empty state. The empty state is not an error — it is a starting
-> point.
+> 空状态始终是游戏 UI 中设计得最不充分的部分。它们决定了玩家是感觉
+> “这里是我存放物品的地方”，还是“为什么这里什么都没有？是不是出问题了？”
+> 每个空列表和网格都必须有经过设计的空状态。空状态不是错误——它是一个
+> 起点。
 
-| Location | Empty State Content | Notes |
+| 位置 | 空状态内容 | 备注 |
 |----------|--------------------|----|
-| Inventory (no items) | Icon (subtle, large, centered). Message: "Your inventory is empty." Sub-message: "Items you find on your journey will appear here." | Do not say "No items found" — "found" implies a failed search. |
-| Quest Log (no active quests) | Icon. Message: "No active quests." Sub-message: "Talk to characters marked with [quest marker icon] to start a quest." | Give the player a clear action. |
-| Achievements (none earned) | Icon. Message: "No achievements yet." List of hint achievements: "Try [Action] to earn your first achievement." | Gamified motivation, not just emptiness. |
-| Search results (no matches) | Icon. Message: "No results for '[search term]'." Sub-message: "Try a different search or [browse all]." | Mirror the search term back at them. Give an alternative action. |
+| 物品栏（无物品） | 图标（细微、大、居中）。消息：“你的物品栏是空的。”副消息：“你在旅途中找到的物品将出现在这里。” | 不要说“未找到物品”——“找到”暗示搜索失败。 |
+| 任务日志（无进行中的任务） | 图标。消息：“没有进行中的任务。”副消息：“与标有 [任务标记图标] 的角色交谈以开始任务。” | 给玩家一个明确的行动。 |
+| 成就（未获得任何成就） | 图标。消息：“尚无成就。”提示成就列表：“尝试 [动作] 来获得你的第一个成就。” | 游戏化的激励，而不仅仅是空无一物。 |
+| 搜索结果（无匹配） | 图标。消息：“没有与‘[搜索词]’匹配的结果。”副消息：“尝试其他搜索或 [浏览全部]。” | 将搜索词回显给玩家。提供一个替代操作。 |
 
-**Rule**: Every empty state must include an icon, a message, and either a sub-message or an action button. A blank container with no explanation is never acceptable.
+**规则**：每个空状态都必须包含一个图标、一条消息，以及一条副消息或一个操作按钮。没有任何解释的空白容器绝不可接受。
 
 ---
 
-#### Error State
+#### 错误状态
 
-**Category**: Feedback
-**Status**: Draft
+**类别**：反馈
+**状态**：草稿
 
-| Error Type | Pattern | Tone |
+| 错误类型 | 模式 | 语气 |
 |-----------|---------|------|
-| Input validation (form field) | Inline error message below the field. Error icon left of message. Red border on field (colorblind-safe with icon). | Neutral and specific — "Username must be 3-20 characters." Not "Invalid input." |
-| Operation failed (save error, network error) | Toast notification for non-critical failures. Modal Dialog for critical failures (save file cannot be written). | Calm and actionable — "Save failed. Check storage space." Not "FATAL ERROR." |
-| System error (crash, data corruption) | Full-screen error screen with error code, recovery options ("Restart Game," "Load last save"), and support contact. | Reassuring — acknowledge the problem, give the player agency. Never blame the player. |
-| Soft error (action cannot be performed) | Toast or inline message. | Explanatory — "Not enough gold" not "Action unavailable." |
+| 输入验证（表单字段） | 字段下方的内联错误消息。消息左侧有错误图标。字段带红色边框（配合图标以确保色盲安全）。 | 中立且具体——“用户名必须为 3-20 个字符。”而不是“无效输入。” |
+| 操作失败（保存错误、网络错误） | 非关键失败使用 toast 通知。关键失败（无法写入存档文件）使用模态对话框。 | 冷静且可操作——“保存失败。请检查存储空间。”而不是“致命错误。” |
+| 系统错误（崩溃、数据损坏） | 全屏错误屏幕，包含错误代码、恢复选项（“重新开始游戏”、“加载上次存档”）以及支持联系方式。 | 令人安心——承认问题，赋予玩家自主权。绝不责怪玩家。 |
+| 软错误（无法执行操作） | Toast 或内联消息。 | 解释性——“金币不足”而不是“操作不可用。” |
 
-**Principle**: Error messages are never the player's fault. They are the game telling the player what happened and what to do next. Remove the word "invalid" from all error messages — replace with specific explanations.
+**原则**：错误消息绝不是玩家的错。它们是游戏在告诉玩家发生了什么以及接下来该做什么。从所有错误消息中移除“无效”一词——替换为具体的解释。
 
 ---

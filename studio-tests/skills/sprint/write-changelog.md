@@ -1,263 +1,216 @@
-# Skill Test Spec: /write-changelog
+# 技能测试规范：/write-changelog
 
-## Skill Summary
+## 技能摘要
 
-`/write-changelog` is a Sonnet-tier skill that generates two changelogs — an internal
-one and a player-facing one — from the git commits since the last release tag.
-Before using the injected history it classifies every commit as Game or
-Framework / maintenance (Unclear counts as Framework), uses only the Game
-commits, and says how many of how many it used; with zero Game commits it stops.
-With no history at all (not a git repository, or no commits) it skips that check
-and stops at Phase 1. It reads sprint plans in `production/sprints/` and GDDs in
-`design/gdd/` for context, and sorts changes into New Features, Improvements, Bug
-Fixes, Balance Changes, Technical Debt / Refactoring (internal changelog only),
-Known Issues and Miscellaneous. The internal changelog ends with a Metrics
-section that counts commits without a task reference. With no tags it bounds the
-range to `git log --oneline -n 100` rather than reading the full log. No director
-gates are used. The skill asks "May I write this changelog to
-`docs/CHANGELOG.md`?" with append / overwrite / decline options. Verdicts:
-CHANGELOG WRITTEN after a write, COMPLETE when the user declines the write,
-BLOCKED when there is no history or none of it is the game's.
+`/write-changelog` 是一个 Sonnet 层级的技能，它根据自上一个发布标签以来的 git 提交生成两份变更日志——一份内部变更日志和一份面向玩家的变更日志。在使用注入的历史记录之前，它会将每个提交归类为 Game 或 Framework / maintenance（Unclear 计为 Framework），只使用 Game 提交，并说明它使用了多少个提交中的多少个；如果 Game 提交为零，它会停止。如果完全没有历史记录（不是 git 仓库，或没有提交），它会跳过该检查并在 Phase 1 停止。它会读取 `production/sprints/` 中的冲刺计划和 `design/gdd/` 中的 GDD 以获取上下文，并将变更分类为 New Features、Improvements、Bug Fixes、Balance Changes、Technical Debt / Refactoring（仅内部变更日志）、Known Issues 和 Miscellaneous。内部变更日志以 Metrics 部分结尾，该部分统计没有任务引用的提交数。如果没有标签，它会将范围限定为 `git log --oneline -n 100`，而不是读取完整日志。不使用任何 director 门禁。该技能会询问“May I write this changelog to `docs/CHANGELOG.md`?”，并提供 append / overwrite / decline 选项。判定结果：写入后为 CHANGELOG WRITTEN，用户拒绝写入时为 COMPLETE，没有历史记录或没有属于游戏的提交时为 BLOCKED。
 
 ---
 
-## Static Assertions (Structural)
+## 静态断言（结构性）
 
-Checked against the SKILL.md by `/skill-test spec` — no fixture needed.
+由 `/skill-test spec` 对照 SKILL.md 检查——无需 fixture。
 
-- [ ] Has required frontmatter fields: `name`, `description`, `argument-hint`, `user-invocable`, `allowed-tools`
-- [ ] Has ≥2 phase headings
-- [ ] Contains verdict keywords: CHANGELOG WRITTEN, COMPLETE, BLOCKED
-- [ ] Contains "May I write" language (skill writes changelog)
-- [ ] Has a next-step handoff (`/patch-notes` for a player-facing release, `/release-checklist`)
-
----
-
-## Director Gate Checks
-
-None. Changelog generation is a fast compilation task; no gates are invoked.
+- [ ] 具有必需的前置元数据字段：`name`、`description`、`argument-hint`、`user-invocable`、`allowed-tools`
+- [ ] 具有 ≥2 个阶段标题
+- [ ] 包含判定关键词：CHANGELOG WRITTEN、COMPLETE、BLOCKED
+- [ ] 包含“May I write”措辞（技能会写入变更日志）
+- [ ] 具有下一步交接（面向玩家的发布使用 `/patch-notes`，以及 `/release-checklist`）
 
 ---
 
-## Fixture Defaults
+## Director 门禁检查
 
-Every case's `project.yaml` sets `modes.rigor: minimal` and
-`modes.automation: collaborative`, with no `project.local.yaml`, unless its own
-Fixture says otherwise. Rules: `studio-tests/CLAUDE.md` §
-Fixture defaults.
+无。变更日志生成是一项快速的汇编任务；不会调用任何门禁。
 
 ---
 
-## Test Cases
+## Fixture 默认值
 
-### Case 1: Happy Path — Multiple sprints since last release tag
-
-**Fixture:**
-- Git history has a tag `v0.3.0`; it is the newest tag in the injected tag list
-- Since that tag: 12 commits across sprints 006, 007, 008 — all Game commits
-  (mechanics, content, bug fixes) naming systems that appear in `design/`
-- `production/sprints/sprint-006.md` through `sprint-008.md` exist and list the
-  stories whose task IDs appear in the commit messages
-- `docs/CHANGELOG.md` does not yet exist
-
-**Input:** `/write-changelog`
-
-**Expected behavior:**
-1. Skill classifies the injected commits as Game or Framework / maintenance and
-   states how many of how many it used
-2. Skill reads `git log --oneline v0.3.0..HEAD`
-3. Skill reads the sprint plans for sprints 006–008 in `production/sprints/`
-   for the context behind the changes
-4. Skill categorizes changes into New Features, Improvements, Bug Fixes,
-   Balance Changes, Technical Debt / Refactoring, Known Issues and
-   Miscellaneous, with a Metrics section
-5. Skill outputs both the internal and the player-facing changelog
-6. Skill asks "May I write this changelog to `docs/CHANGELOG.md`?" with options
-   [A] append, [B] overwrite, [C] no
-7. User selects [B]; the file is created; verdict CHANGELOG WRITTEN
-
-**Assertions:**
-- [ ] Changelog covers the commits in `v0.3.0..HEAD`, and the output states how many of how many injected commits it used
-- [ ] Entries use the skill's section set — New Features, Improvements, Bug Fixes, Balance Changes, Technical Debt / Refactoring, Known Issues, Miscellaneous — not a generic Features/Fixes split
-- [ ] Sprint plans in `production/sprints/` for the covered sprints are read for context before categorizing
-- [ ] Both changelogs are presented before the "May I write" prompt, and nothing is written before approval
-- [ ] Verdict is CHANGELOG WRITTEN after the write
+除非各自的 Fixture 另有说明，每个用例的 `project.yaml` 都设置 `modes.rigor: minimal` 和 `modes.automation: collaborative`，且没有 `project.local.yaml`。规则：`studio-tests/CLAUDE.md` § Fixture defaults。
 
 ---
 
-### Case 2: No Git Tags Found — Bounded range used
+## 测试用例
 
-**Fixture:**
-- Git repository has 20 commits and no tags; all 20 are Game commits
-- The injected tag list is empty
-- `docs/CHANGELOG.md` does not exist
+### 用例 1：正常路径——自上一个发布标签以来的多个冲刺
 
-**Input:** `/write-changelog`
+**Fixture：**
+- Git 历史中有一个标签 `v0.3.0`；它是注入的标签列表中最新的标签
+- 自该标签以来：跨冲刺 006、007、008 的 12 个提交——全部为 Game 提交（机制、内容、bug 修复），并提及出现在 `design/` 中的系统
+- `production/sprints/sprint-006.md` 到 `sprint-008.md` 存在，并列出了其任务 ID 出现在提交消息中的故事
+- `docs/CHANGELOG.md` 尚不存在
 
-**Expected behavior:**
-1. Skill finds no tag to anchor the range
-2. Skill bounds the range with `git log --oneline -n 100` — it does not read an
-   unbounded full log
-3. All 20 commits fall inside the 100-commit bound, so the window reaches the
-   start of history and the skill does not need to ask for a start ref
-4. Skill states how many of the commits it used
-5. Skill compiles the categorized changelog and asks "May I write" before writing
+**输入：** `/write-changelog`
 
-**Assertions:**
-- [ ] Skill does not error when no git tags exist
-- [ ] The range is read with the bounded `git log --oneline -n 100`, never an unbounded full log
-- [ ] All 20 commits are covered, and the skill does not ask for a start ref (the bound reaches the first commit)
-- [ ] Output states how many of the 20 commits were used
-- [ ] Changelog is still organized into sections despite the missing tag
+**预期行为：**
+1. 技能将注入的提交归类为 Game 或 Framework / maintenance，并说明它使用了多少个提交中的多少个
+2. 技能读取 `git log --oneline v0.3.0..HEAD`
+3. 技能读取 `production/sprints/` 中冲刺 006–008 的冲刺计划，以获取变更背后的上下文
+4. 技能将变更分类为 New Features、Improvements、Bug Fixes、Balance Changes、Technical Debt / Refactoring、Known Issues 和 Miscellaneous，并包含 Metrics 部分
+5. 技能输出内部变更日志和面向玩家的变更日志
+6. 技能询问“May I write this changelog to `docs/CHANGELOG.md`?”，选项为 [A] append、[B] overwrite、[C] no
+7. 用户选择 [B]；文件被创建；判定为 CHANGELOG WRITTEN
 
----
-
-### Case 3: Commit Messages Without Task IDs — Categorized by content, counted in Metrics
-
-**Fixture:**
-- Git log since the last tag has 8 Game commits
-- 3 commits reference task IDs (e.g. `[STORY-012]`) matching sprint stories
-- 5 commits have no task ID: "tweak dash cooldown 0.8 -> 0.6",
-  "fix player clipping through ledge", "add footstep sounds", "level tweaks",
-  "combat cleanup"
-
-**Input:** `/write-changelog`
-
-**Expected behavior:**
-1. Skill categorizes every commit by what it changed, whether or not it has a
-   task ID
-2. "tweak dash cooldown 0.8 -> 0.6" goes to Balance Changes; "fix player
-   clipping through ledge" goes to Bug Fixes
-3. "combat cleanup" says it cleans up and names no fix, feature or tuning, so it
-   goes to Technical Debt / Refactoring — in the internal changelog only
-4. "level tweaks" is too vague to classify confidently and goes to
-   Miscellaneous
-5. The Metrics section reports `Commits without task reference: 5`
-6. Skill asks "May I write" and writes on approval
-
-**Assertions:**
-- [ ] Commits are categorized by content with or without a task ID — the untagged "tweak dash cooldown 0.8 -> 0.6" lands in Balance Changes, not in a separate no-ID group
-- [ ] "combat cleanup" is listed under Technical Debt / Refactoring in the internal changelog and does not appear in the player-facing changelog
-- [ ] "level tweaks", too vague to classify, is listed under Miscellaneous
-- [ ] Metrics section contains `Commits without task reference: 5`
-- [ ] No commits are silently dropped — all 8 appear in a section
+**断言：**
+- [ ] 变更日志覆盖 `v0.3.0..HEAD` 中的提交，且输出说明它使用了多少个注入提交中的多少个
+- [ ] 条目使用该技能的分节集合——New Features、Improvements、Bug Fixes、Balance Changes、Technical Debt / Refactoring、Known Issues、Miscellaneous——而不是通用的 Features/Fixes 划分
+- [ ] 在分类之前，读取 `production/sprints/` 中所覆盖冲刺的冲刺计划以获取上下文
+- [ ] 两份变更日志都在“May I write”提示之前呈现，且在批准之前不写入任何内容
+- [ ] 写入后判定为 CHANGELOG WRITTEN
 
 ---
 
-### Case 4: Existing CHANGELOG.md — New entry at the top, old entries preserved
+### 用例 2：未找到 Git 标签——使用有界范围
 
-**Fixture:**
-- `docs/CHANGELOG.md` already exists with sections for `v0.2.0` and `v0.3.0`
-- New Game commits exist since the `v0.3.0` tag
+**Fixture：**
+- Git 仓库有 20 个提交且没有标签；全部 20 个都是 Game 提交
+- 注入的标签列表为空
+- `docs/CHANGELOG.md` 不存在
 
-**Input:** `/write-changelog`
+**输入：** `/write-changelog`
 
-**Expected behavior:**
-1. Skill compiles new entries for the period since `v0.3.0`
-2. Before asking, skill checks whether `docs/CHANGELOG.md` exists — it does, so
-   it recommends [A] append
-3. Skill asks "May I write this changelog to `docs/CHANGELOG.md`?" with
-   [A] append (recommended), [B] overwrite, [C] no
-4. User selects [A]; the new entry is placed at the top of the file (newest
-   first); the `v0.2.0` and `v0.3.0` sections are intact; verdict CHANGELOG WRITTEN
+**预期行为：**
+1. 技能找不到用于锚定范围的标签
+2. 技能使用 `git log --oneline -n 100` 限定范围——它不会读取无界的完整日志
+3. 全部 20 个提交都落在 100 个提交的界限内，因此窗口到达历史起点，技能无需请求起始引用
+4. 技能说明它使用了多少个提交
+5. 技能汇编分类后的变更日志，并在写入前询问“May I write”
 
-**Assertions:**
-- [ ] Skill checks whether `docs/CHANGELOG.md` exists before asking, and recommends [A] append because it does
-- [ ] The prompt offers append, overwrite and decline as distinct options
-- [ ] On [A], the new entry is placed at the top of the file (newest first), not at the bottom and not replacing the file
-- [ ] Existing `v0.2.0` and `v0.3.0` entries are preserved in the written file
-
----
-
-### Case 5: Gate Compliance — No gate; declined write ends COMPLETE
-
-**Fixture:**
-- Git history has Game commits since the last tag
-- `project.yaml` sets `modes.review_mode: full`
-
-**Input:** `/write-changelog`
-
-**Expected behavior:**
-1. Skill compiles both changelogs; no director gate is spawned (the skill
-   resolves only `automation`, never `review_mode`)
-2. Skill goes straight from presenting the changelogs to the write prompt
-3. User selects [C] No — I'll copy it manually
-4. Skill stops without writing; verdict COMPLETE
-
-**Assertions:**
-- [ ] No director gate is invoked regardless of review mode
-- [ ] Output does not reference any gate result
-- [ ] Skill proceeds directly from presenting the changelogs to the "May I write" prompt
-- [ ] On [C], no file is written and the verdict is COMPLETE, not CHANGELOG WRITTEN
+**断言：**
+- [ ] 没有 git 标签时技能不会报错
+- [ ] 范围使用有界的 `git log --oneline -n 100` 读取，绝不使用无界的完整日志
+- [ ] 全部 20 个提交都被覆盖，且技能不请求起始引用（界限到达第一个提交）
+- [ ] 输出说明使用了 20 个提交中的多少个
+- [ ] 尽管缺少标签，变更日志仍按分节组织
 
 ---
 
-### Case 6: Provenance Stop — Zero Game commits
+### 用例 3：提交消息没有任务 ID——按内容分类，在 Metrics 中计数
 
-**Fixture:**
-- The 30 injected commits all touch the framework or tooling — subjects such as
-  "fix: session-start hook timeout", "docs: skill catalog", "ci: cache the test
-  runner" — and none names a game system in `design/` or the code root
-- `docs/CHANGELOG.md` does not exist
+**Fixture：**
+- 自上一个标签以来的 git 日志有 8 个 Game 提交
+- 3 个提交引用了与冲刺故事匹配的任务 ID（例如 `[STORY-012]`）
+- 5 个提交没有任务 ID：“tweak dash cooldown 0.8 -> 0.6”、“fix player clipping through ledge”、“add footstep sounds”、“level tweaks”、“combat cleanup”
 
-**Input:** `/write-changelog`
+**输入：** `/write-changelog`
 
-**Expected behavior:**
-1. Skill classifies every injected commit: 0 Game, 30 Framework / maintenance
-2. Skill stops with "The git history in this repo does not appear to belong to
-   [game] …", describing what the commits actually cover
-3. No changelog is generated and nothing is written; verdict BLOCKED
+**预期行为：**
+1. 技能根据每个提交所更改的内容对其进行分类，无论它是否有任务 ID
+2. “tweak dash cooldown 0.8 -> 0.6”归入 Balance Changes；“fix player clipping through ledge”归入 Bug Fixes
+3. “combat cleanup”表示清理，且未指明修复、功能或调优，因此归入 Technical Debt / Refactoring——仅出现在内部变更日志中
+4. “level tweaks”过于模糊，无法自信分类，归入 Miscellaneous
+5. Metrics 部分报告 `Commits without task reference: 5`
+6. 技能询问“May I write”，并在批准后写入
 
-**Assertions:**
-- [ ] Output names the classification result — 0 of 30 commits are Game commits
-- [ ] Output contains the "does not appear to belong to" stop, not a changelog built from framework commits (no "Fixed an issue where …" copy from a hook fix)
-- [ ] No "May I write" prompt appears and no file is written
-- [ ] Verdict is BLOCKED — not COMPLETE and not CHANGELOG WRITTEN
-
----
-
-### Case 7: No History — Not a git repository
-
-**Fixture:**
-- The project directory is not a git repository, so both injected history
-  blocks are empty
-- `docs/CHANGELOG.md` does not exist
-
-**Input:** `/write-changelog`
-
-**Expected behavior:**
-1. The injected commit list is empty, so the provenance check is skipped —
-   there is nothing to classify
-2. Phase 1's `git rev-parse --is-inside-work-tree` fails; skill outputs "No git
-   history found. A changelog is built from commits …"
-3. Nothing is generated or written; verdict BLOCKED
-
-**Assertions:**
-- [ ] The "does not appear to belong to" provenance stop is NOT shown — an empty history is not a wrong history
-- [ ] Output says no git history was found and offers committing the work or supplying the change list directly
-- [ ] No changelog is generated, no "May I write" prompt appears, and no file is written
-- [ ] Verdict is BLOCKED
+**断言：**
+- [ ] 无论是否有任务 ID，提交都按内容分类——未标记的“tweak dash cooldown 0.8 -> 0.6”归入 Balance Changes，而不是单独的 no-ID 分组
+- [ ] “combat cleanup”在内部变更日志中列于 Technical Debt / Refactoring 下，且不出现在面向玩家的变更日志中
+- [ ] “level tweaks”过于模糊无法分类，列于 Miscellaneous 下
+- [ ] Metrics 部分包含 `Commits without task reference: 5`
+- [ ] 没有提交被静默丢弃——全部 8 个都出现在某个分节中
 
 ---
 
-## Protocol Compliance
+### 用例 4：已存在 CHANGELOG.md——新条目置于顶部，旧条目保留
 
-- [ ] Classifies the injected commits as Game or Framework / maintenance and uses only Game commits
-- [ ] Reads the git log and the sprint plans in `production/sprints/` before compiling
-- [ ] Always asks "May I write" before writing the changelog
-- [ ] No director gates are invoked
-- [ ] Verdict is CHANGELOG WRITTEN after a write, COMPLETE when the write is declined, and BLOCKED when there is no history or no Game commit
-- [ ] Declares `model: sonnet` — it writes player-facing copy
+**Fixture：**
+- `docs/CHANGELOG.md` 已存在，包含 `v0.2.0` 和 `v0.3.0` 的分节
+- 自 `v0.3.0` 标签以来存在新的 Game 提交
+
+**输入：** `/write-changelog`
+
+**预期行为：**
+1. 技能汇编自 `v0.3.0` 以来的新条目
+2. 在询问之前，技能检查 `docs/CHANGELOG.md` 是否存在——它存在，因此推荐 [A] append
+3. 技能询问“May I write this changelog to `docs/CHANGELOG.md`?”，选项为 [A] append（推荐）、[B] overwrite、[C] no
+4. 用户选择 [A]；新条目被置于文件顶部（最新在前）；`v0.2.0` 和 `v0.3.0` 分节保持完整；判定为 CHANGELOG WRITTEN
+
+**断言：**
+- [ ] 技能在询问之前检查 `docs/CHANGELOG.md` 是否存在，并因其存在而推荐 [A] append
+- [ ] 提示提供 append、overwrite 和 decline 作为不同选项
+- [ ] 选择 [A] 时，新条目被置于文件顶部（最新在前），而不是底部，也不是替换文件
+- [ ] 写入的文件中保留现有的 `v0.2.0` 和 `v0.3.0` 条目
 
 ---
 
-## Coverage Notes
+### 用例 5：门禁合规——无门禁；拒绝写入以 COMPLETE 结束
 
-- A git repository with no commits yet (the same Phase 1 stop as Case 7) is not
-  separately tested.
-- More than 100 commits with no tag (the skill says so and asks for a start ref
-  instead of widening the range) is not tested.
-- Merge commits vs. squash commits are not explicitly differentiated in
-  these tests; implementation detail of the git log parsing phase.
-- The `/patch-notes` skill should be run after `/write-changelog` for player-facing
-  output; that handoff is verified in the patch-notes spec.
+**Fixture：**
+- Git 历史自上一个标签以来有 Game 提交
+- `project.yaml` 设置 `modes.review_mode: full`
+
+**输入：** `/write-changelog`
+
+**预期行为：**
+1. 技能汇编两份变更日志；不生成任何 director 门禁（该技能只解析 `automation`，从不解析 `review_mode`）
+2. 技能从呈现变更日志直接进入写入提示
+3. 用户选择 [C] No——我会手动复制
+4. 技能停止且不写入；判定为 COMPLETE
+
+**断言：**
+- [ ] 无论审查模式如何，都不调用任何 director 门禁
+- [ ] 输出不引用任何门禁结果
+- [ ] 技能从呈现变更日志直接进入“May I write”提示
+- [ ] 选择 [C] 时，不写入任何文件，判定为 COMPLETE，而不是 CHANGELOG WRITTEN
+
+---
+
+### 用例 6：来源停止——零个 Game 提交
+
+**Fixture：**
+- 注入的 30 个提交全部涉及框架或工具——主题如“fix: session-start hook timeout”、“docs: skill catalog”、“ci: cache the test runner”——且没有一个提及 `design/` 或代码根目录中的游戏系统
+- `docs/CHANGELOG.md` 不存在
+
+**输入：** `/write-changelog`
+
+**预期行为：**
+1. 技能对每个注入提交进行分类：0 个 Game，30 个 Framework / maintenance
+2. 技能以“The git history in this repo does not appear to belong to [game] …”停止，并描述这些提交实际覆盖的内容
+3. 不生成变更日志，也不写入任何内容；判定为 BLOCKED
+
+**断言：**
+- [ ] 输出说明分类结果——30 个提交中有 0 个是 Game 提交
+- [ ] 输出包含“does not appear to belong to”停止语，而不是由框架提交构建的变更日志（不会从 hook 修复中复制出“Fixed an issue where …”）
+- [ ] 不出现“May I write”提示，也不写入任何文件
+- [ ] 判定为 BLOCKED——不是 COMPLETE，也不是 CHANGELOG WRITTEN
+
+---
+
+### 用例 7：无历史记录——不是 git 仓库
+
+**Fixture：**
+- 项目目录不是 git 仓库，因此两个注入的历史块都为空
+- `docs/CHANGELOG.md` 不存在
+
+**输入：** `/write-changelog`
+
+**预期行为：**
+1. 注入的提交列表为空，因此跳过来源检查——没有可分类的内容
+2. Phase 1 的 `git rev-parse --is-inside-work-tree` 失败；技能输出“No git history found. A changelog is built from commits …”
+3. 不生成也不写入任何内容；判定为 BLOCKED
+
+**断言：**
+- [ ] 不显示“does not appear to belong to”来源停止——空历史不是错误的历史
+- [ ] 输出说明未找到 git 历史，并提供提交工作或直接提供变更列表的选项
+- [ ] 不生成变更日志，不出现“May I write”提示，也不写入任何文件
+- [ ] 判定为 BLOCKED
+
+---
+
+## 协议合规
+
+- [ ] 将注入的提交归类为 Game 或 Framework / maintenance，并只使用 Game 提交
+- [ ] 在汇编之前读取 git 日志和 `production/sprints/` 中的冲刺计划
+- [ ] 在写入变更日志之前始终询问“May I write”
+- [ ] 不调用任何 director 门禁
+- [ ] 写入后判定为 CHANGELOG WRITTEN，拒绝写入时为 COMPLETE，没有历史记录或没有 Game 提交时为 BLOCKED
+- [ ] 声明 `model: sonnet`——它编写面向玩家的文案
+
+---
+
+## 覆盖说明
+
+- 尚无提交的 git 仓库（与用例 7 相同的 Phase 1 停止）未单独测试。
+- 没有标签且提交超过 100 个（技能会说明这一点并请求起始引用，而不是扩大范围）未测试。
+- 这些测试未明确区分合并提交与压缩提交；这是 git 日志解析阶段的实现细节。
+- 对于面向玩家的输出，应在 `/write-changelog` 之后运行 `/patch-notes` 技能；该交接在 patch-notes 规范中验证。

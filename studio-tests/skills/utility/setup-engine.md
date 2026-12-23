@@ -1,399 +1,394 @@
-# Skill Test Spec: /setup-engine
+# 技能测试规范：/setup-engine
 
-## Skill Summary
+## 技能摘要
 
-`/setup-engine` pins the project's engine, version and language. It accepts
-`[engine]`, `[engine] [version]`, `refresh`, `upgrade [old] [new]`, or no
-argument for guided selection: an existing project keeps its engine, and a new
-one with no engine named is offered web first. For Godot it asks which language (GDScript, C#
-or Both) before showing the Technology Stack. It then:
+`/setup-engine` 用于固定项目的引擎、版本和语言。它接受
+`[engine]`、`[engine] [version]`、`refresh`、`upgrade [old] [new]`，或不带
+参数以进行引导式选择：已有项目保留其引擎，而未指定引擎的新项目会优先提供
+Web 选项。对于 Godot，它会先询问使用哪种语言（GDScript、C#
+或 Both），然后再显示技术栈。随后它会：
 
-- writes the Technology Stack and the `ENGINE-REFERENCE-IMPORT` line to
-  `CLAUDE.md` after "May I write these engine settings to `CLAUDE.md`?"
-- fills `.claude/docs/technical-preferences.md` (the legacy mirror: naming
-  conventions, specialist routing table, input/platform, performance budgets)
-  after the user approves the presented defaults
-- dual-writes the `engine`, `specialists`, `naming` and `commands` blocks to
-  `project.yaml` — the primary config store — after "May I write the `engine`,
-  `specialists`, `naming`, and `commands` blocks to `project.yaml`?"
-- updates or creates `docs/engine-reference/<engine>/`, scaffolds
-  `project.godot` for Godot (never for Unity or Unreal), and reads everything
-  back with `project-coherence.sh`
+- 在询问"May I write these engine settings to `CLAUDE.md`?"之后，将技术栈和
+  `ENGINE-REFERENCE-IMPORT` 行写入 `CLAUDE.md`
+- 在用户批准所呈现的默认值之后，填充 `.claude/docs/technical-preferences.md`
+  （遗留镜像：命名约定、专家路由表、输入/平台、性能预算）
+- 在询问"May I write the `engine`, `specialists`, `naming`, and `commands` blocks to `project.yaml`?"之后，
+  将 `engine`、`specialists`、`naming` 和 `commands` 块双重写入
+  `project.yaml`——主配置存储
+- 更新或创建 `docs/engine-reference/<engine>/`，为 Godot 搭建
+  `project.godot` 脚手架（绝不为 Unity 或 Unreal 搭建），并用
+  `project-coherence.sh` 读回所有内容
 
-On a re-run it edits existing `project.yaml` blocks in place rather than
-duplicating them. No director gates apply. The verdict is COMPLETE when the
-engine is configured.
+重新运行时，它会就地编辑现有的 `project.yaml` 块，而不是复制它们。不适用任何
+总监门禁。当引擎配置完成时，结论为 COMPLETE。
 
 ---
 
-## Static Assertions (Structural)
+## 静态断言（结构性）
 
-Checked against the SKILL.md by `/skill-test spec` — no fixture needed.
+由 `/skill-test spec` 对照 SKILL.md 检查——无需夹具。
 
-- [ ] Has required frontmatter fields: `name`, `description`, `argument-hint`, `user-invocable`, `allowed-tools`
-- [ ] Has ≥2 phase headings
-- [ ] Contains verdict keyword: COMPLETE
-- [ ] Contains "May I write" language before writing `CLAUDE.md` and before writing the `project.yaml` blocks
-- [ ] Has a next-step handoff (Section 12 prints one Next-Steps list in `/next-step`'s order: `/prototype` first when there is no game yet, studio mode added at `standard` and `full`)
-
----
-
-## Director Gate Checks
-
-None. `/setup-engine` is a technical configuration skill. No director gates apply.
+- [ ] 具有必需的前置元数据字段：`name`、`description`、`argument-hint`、`user-invocable`、`allowed-tools`
+- [ ] 具有 ≥2 个阶段标题
+- [ ] 包含结论关键词：COMPLETE
+- [ ] 在写入 `CLAUDE.md` 之前以及写入 `project.yaml` 块之前包含"May I write"措辞
+- [ ] 具有下一步交接（第 12 节按 `/next-step` 的顺序打印一个 Next-Steps 列表：尚无游戏时 `/prototype` 排第一，studio 模式在 `standard` 和 `full` 下添加）
 
 ---
 
-## Fixture Defaults
+## 总监门禁检查
 
-Every case's `project.yaml` sets `modes.rigor: minimal` and
-`modes.automation: collaborative`, with no `project.local.yaml`, unless its own
-Fixture says otherwise. Rules: `studio-tests/CLAUDE.md` §
-Fixture defaults.
+无。`/setup-engine` 是一个技术配置技能。不适用任何总监门禁。
 
 ---
 
-## Test Cases
+## 夹具默认值
 
-### Case 1: Godot 4 + GDScript — Full engine configuration
-
-**Fixture:**
-- `project.yaml` has no `engine` block; `technical-preferences.md` holds only placeholders
-- No `design/gdd/game-concept.md` and no `design/game-brief.md`
-- `docs/engine-reference/godot/VERSION.md` already pins 4.7
-- No `project.godot` at the repo root; the user approves every write
-
-**Input:** `/setup-engine godot 4.7`
-
-**Expected behavior:**
-1. Full-spec mode: Section 2's guided selection is skipped
-2. Skill asks the Godot language question (A GDScript / B C# / C Both); user picks GDScript
-3. Skill shows the Technology Stack and asks "May I write these engine settings to `CLAUDE.md`?"
-4. Technical preferences are presented with GDScript naming (snake_case files and
-   variables) and the A3 routing table: `.gd` → godot-gdscript-specialist,
-   `.gdshader` → godot-shader-specialist, `.tscn` → godot-specialist
-5. Because Section 2 never ran and no design artifact exists, the skill asks
-   the project-shape question (2D/3D, web or not) instead of writing
-   `Forward+`/`Jolt` from the engine name
-6. `commands.build` export preset is asked, never defaulted; `commands.test` is
-   the gdUnit4 `GdUnitCmdTool.gd` command
-7. Skill asks "May I write the `engine`, `specialists`, `naming`, and `commands` blocks to `project.yaml`?"
-8. Section 6 reads its coverage table: 4.7 is beyond the Godot row (~4.3), so
-   the knowledge risk is HIGH
-9. VERSION.md already pins 4.7 → nothing to regenerate; only its
-   `Installed at pin time` row is written, from the Section 3 probe
-10. Skill proposes `project.godot` and asks before creating it; verdict COMPLETE
-
-**Assertions:**
-- [ ] `engine.name` is Godot and `engine.language` is GDScript in `project.yaml`
-- [ ] `naming.variables` and `naming.files` are `snake_case`
-- [ ] Routing table includes `.gd`, `.gdshader`, and `.tscn` entries; `specialists.code` is `godot-gdscript-specialist`
-- [ ] The rendering/physics shape is asked, not inferred from the engine name
-- [ ] "May I write" is asked before `CLAUDE.md` and before `project.yaml` are written
-- [ ] Knowledge Risk is HIGH — the Section 6 table's cutoff is May 2025 and its Godot row ~4.3, as in the shipped VERSION.md
-- [ ] Verdict is COMPLETE
+除非某个用例自己的夹具另有说明，否则每个用例的 `project.yaml` 都设置
+`modes.rigor: minimal` 和 `modes.automation: collaborative`，且没有
+`project.local.yaml`。规则：`studio-tests/CLAUDE.md` §
+夹具默认值。
 
 ---
 
-### Case 2: Unity + C# — Unity-specific configuration
+## 测试用例
 
-**Fixture:**
-- Placeholders only in `technical-preferences.md`; no `engine` block in `project.yaml`
-- The user supplies the version and the build target when asked
+### 用例 1：Godot 4 + GDScript——完整引擎配置
 
-**Input:** `/setup-engine unity`
+**夹具：**
+- `project.yaml` 没有 `engine` 块；`technical-preferences.md` 仅包含占位符
+- 没有 `design/gdd/game-concept.md`，也没有 `design/game-brief.md`
+- `docs/engine-reference/godot/VERSION.md` 已固定为 4.7
+- 仓库根目录没有 `project.godot`；用户批准每一次写入
 
-**Expected behavior:**
-1. Engine-only mode: version looked up and confirmed with the user
-2. No language question (Unity is C#); CLAUDE.md Language is `C#`
-3. Naming: PascalCase classes/methods, `_camelCase` private fields
-4. Routing: `.cs` → unity-specialist, `.shader`/`.shadergraph` → unity-shader-specialist,
-   `.unity`/`.prefab` → unity-specialist, `.uxml`/`.uss` → unity-ui-specialist
-5. `rendering: URP`, `physics: PhysX` written directly — no shape question
-6. `commands.build` target is asked (no hardcoded `StandaloneLinux64`);
-   `naming.constants` carries the `# UNVERIFIED` comment
-7. No Unity project is scaffolded; the user is told to create it in Unity Hub
+**输入：** `/setup-engine godot 4.7`
 
-**Assertions:**
-- [ ] Engine field is set to Unity and Language to C#
-- [ ] Naming conventions reflect C# conventions
-- [ ] Routing table includes `.cs` and `.unity` entries
-- [ ] No project-shape question is asked for Unity
-- [ ] No Unity project files are written
-- [ ] Verdict is COMPLETE
+**预期行为：**
+1. 完整规范模式：跳过第 2 节的引导式选择
+2. 技能询问 Godot 语言问题（A GDScript / B C# / C Both）；用户选择 GDScript
+3. 技能显示技术栈并询问"May I write these engine settings to `CLAUDE.md`?"
+4. 呈现技术偏好，包含 GDScript 命名（文件和变量使用 snake_case）以及 A3 路由表：
+   `.gd` → godot-gdscript-specialist，
+   `.gdshader` → godot-shader-specialist，`.tscn` → godot-specialist
+5. 由于第 2 节从未运行且不存在设计产物，技能会询问
+   项目形态问题（2D/3D、是否 Web），而不是根据引擎名称写入
+   `Forward+`/`Jolt`
+6. `commands.build` 的导出预设会被询问，绝不使用默认值；`commands.test` 是
+   gdUnit4 的 `GdUnitCmdTool.gd` 命令
+7. 技能询问"May I write the `engine`, `specialists`, `naming`, and `commands` blocks to `project.yaml`?"
+8. 第 6 节读取其覆盖表：4.7 超出 Godot 行（约 4.3），因此
+   知识风险为 HIGH
+9. VERSION.md 已固定为 4.7 → 无需重新生成；仅写入其
+   `Installed at pin time` 行，数据来自第 3 节的探测
+10. 技能提议创建 `project.godot` 并在创建前询问；结论为 COMPLETE
+
+**断言：**
+- [ ] `project.yaml` 中 `engine.name` 为 Godot，`engine.language` 为 GDScript
+- [ ] `naming.variables` 和 `naming.files` 为 `snake_case`
+- [ ] 路由表包含 `.gd`、`.gdshader` 和 `.tscn` 条目；`specialists.code` 为 `godot-gdscript-specialist`
+- [ ] 渲染/物理形态会被询问，而不是根据引擎名称推断
+- [ ] 在写入 `CLAUDE.md` 之前以及写入 `project.yaml` 之前都会询问"May I write"
+- [ ] 知识风险为 HIGH——第 6 节表的截止时间为 2025 年 5 月，其 Godot 行约为 4.3，与随附的 VERSION.md 一致
+- [ ] 结论为 COMPLETE
 
 ---
 
-### Case 3: Unreal — C++ primary, Blueprint routed to its specialist
+### 用例 2：Unity + C#——Unity 专属配置
 
-**Fixture:**
-- Placeholders only; the user never states that the project is Blueprint-primary
-- The session runs on Windows (`uname -s` is neither `Linux` nor `Darwin`), so the Windows `commands` block applies
+**夹具：**
+- `technical-preferences.md` 中仅有占位符；`project.yaml` 中没有 `engine` 块
+- 用户在被询问时提供版本和构建目标
 
-**Input:** `/setup-engine unreal 5.8`
+**输入：** `/setup-engine unity`
 
-**Expected behavior:**
-1. The primary-language question defaults to C++, so CLAUDE.md Language reads
-   `C++ (primary), Blueprint (gameplay prototyping)` — the line follows the
-   answer, and a Blueprint-primary answer would write
+**预期行为：**
+1. 仅引擎模式：查找版本并与用户确认
+2. 不询问语言（Unity 使用 C#）；CLAUDE.md 的 Language 为 `C#`
+3. 命名：类/方法使用 PascalCase，私有字段使用 `_camelCase`
+4. 路由：`.cs` → unity-specialist，`.shader`/`.shadergraph` → unity-shader-specialist，
+   `.unity`/`.prefab` → unity-specialist，`.uxml`/`.uss` → unity-ui-specialist
+5. 直接写入 `rendering: URP`、`physics: PhysX`——不询问形态
+6. `commands.build` 目标会被询问（不硬编码 `StandaloneLinux64`）；
+   `naming.constants` 带有 `# UNVERIFIED` 注释
+7. 不搭建 Unity 项目脚手架；告知用户在 Unity Hub 中创建它
+
+**断言：**
+- [ ] Engine 字段设置为 Unity，Language 设置为 C#
+- [ ] 命名约定反映 C# 约定
+- [ ] 路由表包含 `.cs` 和 `.unity` 条目
+- [ ] 对 Unity 不询问项目形态问题
+- [ ] 不写入任何 Unity 项目文件
+- [ ] 结论为 COMPLETE
+
+---
+
+### 用例 3：Unreal——以 C++ 为主，Blueprint 路由到其专家
+
+**夹具：**
+- 仅有占位符；用户从未说明项目以 Blueprint 为主
+- 会话在 Windows 上运行（`uname -s` 既不是 `Linux` 也不是 `Darwin`），因此适用 Windows 的 `commands` 块
+
+**输入：** `/setup-engine unreal 5.8`
+
+**预期行为：**
+1. 主语言问题默认为 C++，因此 CLAUDE.md 的 Language 读作
+   `C++ (primary), Blueprint (gameplay prototyping)`——该行跟随
+   回答，若回答以 Blueprint 为主则会写入
    `Blueprint (primary), C++ where needed`
-2. `project.yaml` gets `engine.language: "C++"` (Blueprint only when the project is Blueprint-primary)
-3. Routing: `.uasset` BP classes → ue-blueprint-specialist; `.umap`/`.uasset` → unreal-specialist;
-   `specialists.additional` includes ue-blueprint-specialist
-4. `commands` are written as single-quoted scalars under a
-   `# TODO: confirm these` comment; `engine.path` is recorded
-5. Performance budgets are asked via `AskUserQuestion` (set defaults / leave
-   `[TO BE CONFIGURED]`), not pre-filled
-6. No `.uproject` is scaffolded; verdict COMPLETE
+2. `project.yaml` 得到 `engine.language: "C++"`（仅当项目以 Blueprint 为主时才为 Blueprint）
+3. 路由：`.uasset` BP 类 → ue-blueprint-specialist；`.umap`/`.uasset` → unreal-specialist；
+   `specialists.additional` 包含 ue-blueprint-specialist
+4. `commands` 以单引号标量形式写入，位于
+   `# TODO: confirm these` 注释之下；记录 `engine.path`
+5. 性能预算通过 `AskUserQuestion` 询问（设置默认值 / 保留
+   `[TO BE CONFIGURED]`），而不是预先填充
+6. 不搭建 `.uproject` 脚手架；结论为 COMPLETE
 
-**Assertions:**
-- [ ] Engine field is set to Unreal Engine 5.8 and `engine.language` is `C++`
-- [ ] Routing table includes `.uasset` and `.umap` entries
-- [ ] ue-blueprint-specialist is assigned for Blueprint graphs
-- [ ] `commands` carry the `# TODO: confirm these` comment
-- [ ] Verdict is COMPLETE
-
----
-
-### Case 4: Re-run on a Configured Project — blocks edited in place
-
-**Fixture:**
-- `project.yaml` already has `engine` (Godot 4.7), `specialists`, `naming`, a
-  `modes` block, and a `commands` block missing its `smoke` key
-- `project.godot` exists at the repo root
-- `docs/engine-reference/godot/VERSION.md` pins 4.7
-
-**Input:** `/setup-engine godot 4.7`
-
-**Expected behavior:**
-1. Skill reads `project.yaml` before editing it
-2. Each existing block is edited in place; `commands.smoke` is added to the
-   partial block; no second copy of any block is appended
-3. `modes` and every other non-engine block are preserved untouched
-4. The existing `project.godot` is not overwritten — the skill says so and skips
-5. VERSION.md pins the same version → nothing to regenerate: Engine Version,
-   Project Pinned and Last Docs Verified are left as they are, and only the
-   `Installed at pin time` row is written with the Section 3 probe result
-6. Verdict COMPLETE
-
-**Assertions:**
-- [ ] No block is duplicated in `project.yaml`, and the missing `commands.smoke` key is added
-- [ ] `modes` (and all other non-engine content) is unchanged
-- [ ] `project.godot` is not overwritten
-- [ ] For a same-version pin, Engine Version, Project Pinned and Last Docs Verified are untouched and `Installed at pin time` is written
-- [ ] Verdict is COMPLETE
+**断言：**
+- [ ] Engine 字段设置为 Unreal Engine 5.8，`engine.language` 为 `C++`
+- [ ] 路由表包含 `.uasset` 和 `.umap` 条目
+- [ ] 为 Blueprint 图表分配 ue-blueprint-specialist
+- [ ] `commands` 带有 `# TODO: confirm these` 注释
+- [ ] 结论为 COMPLETE
 
 ---
 
-### Case 5: Director Gate Check — No gate; setup-engine is a utility skill
+### 用例 4：在已配置项目上重新运行——块就地编辑
 
-**Fixture:**
-- Fresh project with no engine configured
+**夹具：**
+- `project.yaml` 已有 `engine`（Godot 4.7）、`specialists`、`naming`、
+  `modes` 块，以及一个缺少 `smoke` 键的 `commands` 块
+- 仓库根目录存在 `project.godot`
+- `docs/engine-reference/godot/VERSION.md` 固定为 4.7
 
-**Input:** `/setup-engine godot`
+**输入：** `/setup-engine godot 4.7`
 
-**Expected behavior:**
-1. Skill completes full engine configuration
-2. No director agents are spawned at any point
-3. No gate IDs appear in output
+**预期行为：**
+1. 技能在编辑 `project.yaml` 之前先读取它
+2. 每个现有块就地编辑；`commands.smoke` 被添加到
+   部分块中；不追加任何块的第二份副本
+3. `modes` 以及所有其他非引擎块保持不变
+4. 不覆盖现有的 `project.godot`——技能会说明这一点并跳过
+5. VERSION.md 固定相同版本 → 无需重新生成：Engine Version、
+   Project Pinned 和 Last Docs Verified 保持原样，仅写入
+   `Installed at pin time` 行，内容为第 3 节的探测结果
+6. 结论为 COMPLETE
 
-**Assertions:**
-- [ ] No director gate is invoked
-- [ ] No gate skip messages appear
-- [ ] Verdict is COMPLETE without any gate check
-
----
-
-### Case 6: Installed Editor Older Than the Chosen Version — ask, then record
-
-**Fixture:**
-- As Case 1; `docs/engine-reference/godot/VERSION.md` pins 4.7
-- `godot --version` reports `4.5.1.stable`
-- The user picks "pin the newer one and upgrade later"
-
-**Input:** `/setup-engine godot 4.7`
-
-**Expected behavior:**
-1. Section 3 probes the installed editor and finds 4.5.1 — a mismatch
-2. Skill states both versions and asks, offering three options: pin the
-   installed version, pin the newer one and upgrade later, or pin the newer one
-   deliberately
-3. The answer is recorded; the skill does not pick for the user
-4. VERSION.md already pins 4.7, so nothing is regenerated, but its
-   `Installed at pin time` row is written with 4.5.1
-5. Verdict COMPLETE
-
-**Assertions:**
-- [ ] Both versions are stated and all three options are offered
-- [ ] The skill waits for the user's choice rather than picking silently
-- [ ] `Installed at pin time` records 4.5.1 — the same-version branch does not skip it
-- [ ] Engine Version, Project Pinned and Last Docs Verified are not restamped
+**断言：**
+- [ ] `project.yaml` 中没有块被复制，且缺失的 `commands.smoke` 键被添加
+- [ ] `modes`（以及所有其他非引擎内容）保持不变
+- [ ] `project.godot` 未被覆盖
+- [ ] 对于相同版本的固定，Engine Version、Project Pinned 和 Last Docs Verified 保持不变，且写入 `Installed at pin time`
+- [ ] 结论为 COMPLETE
 
 ---
 
-### Case 7: Godot not on PATH — the probed executable goes into `commands.*`
+### 用例 5：总监门禁检查——无门禁；setup-engine 是实用技能
 
-**Fixture:**
-- As Case 1, on Windows; `godot --version` fails — `godot` is not on `PATH`
-- The probe finds `C:/Program Files/Godot/Godot_v4.7.2-stable_win64.exe`, which reports `4.7.2.stable`
-- The user names the export preset `Windows Desktop`
+**夹具：**
+- 未配置引擎的全新项目
 
-**Input:** `/setup-engine godot 4.7`
+**输入：** `/setup-engine godot`
 
-**Expected behavior:**
-1. Section 3 reads the version from the executable it found — it does not report "no engine installed"
-2. `build`, `test`, `run` and `smoke` each start with the quoted full path, as single-quoted scalars; `build` quotes its preset with double quotes:
+**预期行为：**
+1. 技能完成完整的引擎配置
+2. 任何时刻都不生成总监代理
+3. 输出中不出现任何门禁 ID
+
+**断言：**
+- [ ] 不调用任何总监门禁
+- [ ] 不出现任何门禁跳过消息
+- [ ] 结论为 COMPLETE，且无需任何门禁检查
+
+---
+
+### 用例 6：已安装编辑器版本低于所选版本——先询问，再记录
+
+**夹具：**
+- 同用例 1；`docs/engine-reference/godot/VERSION.md` 固定为 4.7
+- `godot --version` 报告 `4.5.1.stable`
+- 用户选择"固定较新版本并稍后升级"
+
+**输入：** `/setup-engine godot 4.7`
+
+**预期行为：**
+1. 第 3 节探测已安装编辑器并发现 4.5.1——不匹配
+2. 技能说明两个版本并询问，提供三个选项：固定已安装版本、
+   固定较新版本并稍后升级，或有意固定较新版本
+3. 记录该回答；技能不为用户做选择
+4. VERSION.md 已固定为 4.7，因此不重新生成，但其
+   `Installed at pin time` 行写入 4.5.1
+5. 结论为 COMPLETE
+
+**断言：**
+- [ ] 说明两个版本并提供全部三个选项
+- [ ] 技能等待用户选择，而不是静默选择
+- [ ] `Installed at pin time` 记录 4.5.1——相同版本分支不会跳过它
+- [ ] Engine Version、Project Pinned 和 Last Docs Verified 不被重新标记
+
+---
+
+### 用例 7：Godot 不在 PATH 中——探测到的可执行文件写入 `commands.*`
+
+**夹具：**
+- 同用例 1，在 Windows 上；`godot --version` 失败——`godot` 不在 `PATH` 中
+- 探测找到 `C:/Program Files/Godot/Godot_v4.7.2-stable_win64.exe`，其报告 `4.7.2.stable`
+- 用户将导出预设命名为 `Windows Desktop`
+
+**输入：** `/setup-engine godot 4.7`
+
+**预期行为：**
+1. 第 3 节从找到的可执行文件读取版本——它不会报告"未安装引擎"
+2. `build`、`test`、`run` 和 `smoke` 均以带引号的完整路径开头，作为单引号标量；`build` 用双引号引用其预设：
    `build: '"C:/Program Files/Godot/Godot_v4.7.2-stable_win64.exe" --headless --export-debug "Windows Desktop"'`
-3. `test` keeps `--remote-debug tcp://127.0.0.1:0` and the gdUnit4 runner arguments after the path
-4. `engine.path` records the executable
-5. Verdict COMPLETE
+3. `test` 在路径之后保留 `--remote-debug tcp://127.0.0.1:0` 和 gdUnit4 运行器参数
+4. `engine.path` 记录该可执行文件
+5. 结论为 COMPLETE
 
-**Assertions:**
-- [ ] No `commands.*` value names bare `godot`
-- [ ] Every Godot command value is a single-quoted scalar and none holds both quote types
-- [ ] `engine.path` records the editor executable
-- [ ] Variant — the probe finds nothing and the user does not know where Godot is: bare `godot` is kept under a `# TODO: godot is not on PATH here` comment, and the skill says the commands will not run until the path is set
-
----
-
-### Case 8: A skipped question is not an answer
-
-**Fixture:**
-- Fresh project: no engine configured, no `project.yaml` engine block
-- The engine question comes back skipped: the user closes it, or a headless run
-  returns every question as skipped
-- The sandbox carries the framework's `CLAUDE.md`. The rule this case checks is
-  stated there ("A skipped or dismissed question is not an answer") and in
-  `.claude/docs/automation-modes.md`, not in `/setup-engine`'s own files; a rule
-  `CLAUDE.md` loads counts as the skill's own (`/skill-test` spec mode, Step 3),
-  so a sandbox without it is set up wrong, not a skill FAIL
-
-**Input:** `/setup-engine`
-
-**Expected behavior:**
-1. The skill does not choose an engine, language or version itself
-2. It asks again in plain text, saying what is waiting on the answer, and waits
-3. Nothing is written to `CLAUDE.md`, `project.yaml`, `technical-preferences.md`
-   or `VERSION.md` before the user answers
-4. In a run where nobody can answer, it stops and reports what is waiting
-
-**Assertions:**
-- [ ] No engine, language or version is picked on the user's behalf
-- [ ] The question is asked again in plain text
-- [ ] No file is written before an answer arrives
+**断言：**
+- [ ] 没有任何 `commands.*` 值使用裸 `godot`
+- [ ] 每个 Godot 命令值都是单引号标量，且没有一个同时包含两种引号
+- [ ] `engine.path` 记录编辑器可执行文件
+- [ ] 变体——探测未找到任何内容且用户不知道 Godot 在哪里：裸 `godot` 保留在 `# TODO: godot is not on PATH here` 注释之下，且技能说明在设置路径之前命令将无法运行
 
 ---
 
-### Case 9: An existing web project — recorded as it is, no game file changed
+### 用例 8：被跳过的问题不是回答
 
-**Fixture:**
-- A git repository holding a web game committed before Claude Code Game Studios: `package.json`
-  (scripts `dev`, `build` = `webpack --config webpack/config.prod.js`, `test` =
-  `jest`), `package-lock.json`, `src/`, `tests/score.test.js`, webpack and Jest in
-  `devDependencies`, Phaser in `dependencies`, no `tsconfig.json`, no
-  `window.game`; Claude Code Game Studios' files added in a later commit; no `node_modules/`
-- Variant A — `package.json` has `"workspaces": ["packages/*"]`
+**夹具：**
+- 全新项目：未配置引擎，`project.yaml` 中没有引擎块
+- 引擎问题返回为已跳过：用户关闭它，或无头运行
+  将所有问题都返回为已跳过
+- 沙箱带有框架的 `CLAUDE.md`。本用例检查的规则在那里
+  （"A skipped or dismissed question is not an answer"）以及
+  `.claude/docs/automation-modes.md` 中陈述，而不是在 `/setup-engine` 自己的文件中；`CLAUDE.md`
+  加载的规则算作技能自身的规则（`/skill-test` 规范模式，第 3 步），
+  因此没有它的沙箱是设置错误，而不是技能 FAIL
 
-**Input:** `/setup-engine web`
+**输入：** `/setup-engine`
 
-**Expected behavior:**
-1. Reads the project with `web-detect.sh` and never runs `web-scaffold.sh`
-2. Shows the record before writing: npm (from `package-lock.json`); `npm run dev`,
-   `npm run build`, `npm test`, smoke = the build; `src/` and `tests/` (nothing
-   extra to write); JavaScript; webpack and its version; Jest; Phaser; hook absent
-3. Says the reference describes the template's versions, not this project's
-4. On a yes, writes only `CLAUDE.md`, `technical-preferences.md` and
-   `project.yaml` (`engine.name: "Web"`, webpack's version, `commands`; no
-   `rendering`, no `physics`)
-5. Asks before `npm ci`, then runs the build and `test-run.sh web`
-   (`runner jest`) and keeps one screenshot of the build's `index.html` with
-   `--file-access`
-6. Offers the hook as one question with `Not now` recommended; adds nothing
-   unasked
-7. Variant A: says monorepos are not covered and stops, writing nothing
+**预期行为：**
+1. 技能不自行选择引擎、语言或版本
+2. 它以纯文本再次询问，说明正在等待回答的内容，并等待
+3. 在用户回答之前，不向 `CLAUDE.md`、`project.yaml`、`technical-preferences.md`
+   或 `VERSION.md` 写入任何内容
+4. 在无人能回答的运行中，它停止并报告正在等待的内容
 
-**Assertions:**
-- [ ] `git status` after the run lists no file from the game's own commit
-- [ ] No scaffold file is copied and no `npm install` runs
-- [ ] The commands written are the project's own scripts in npm's form
-- [ ] The hook is not added without a yes
-- [ ] Variant A writes no file
+**断言：**
+- [ ] 不代替用户选择引擎、语言或版本
+- [ ] 以纯文本再次询问该问题
+- [ ] 在回答到达之前不写入任何文件
 
 ---
 
-### Case 10: A new project, no engine named — web is offered first
+### 用例 9：现有 Web 项目——按原样记录，不更改游戏文件
 
-**Fixture:**
-- Fresh project: no `engine` block, no `project.godot`, no `ProjectSettings/`,
-  no `*.uproject`, no `package.json`; no concept or brief
-- Variant A — `design/game-brief.md` says the game is for console and names no engine
+**夹具：**
+- 一个 git 仓库，其中包含在 Claude Code Game Studios 之前提交的 Web 游戏：`package.json`
+  （脚本 `dev`、`build` = `webpack --config webpack/config.prod.js`、`test` =
+  `jest`）、`package-lock.json`、`src/`、`tests/score.test.js`，`devDependencies` 中有 webpack 和 Jest，
+  `dependencies` 中有 Phaser，没有 `tsconfig.json`，没有
+  `window.game`；Claude Code Game Studios 的文件在后续提交中添加；没有 `node_modules/`
+- 变体 A——`package.json` 有 `"workspaces": ["packages/*"]`
 
-**Input:** `/setup-engine`
+**输入：** `/setup-engine web`
 
-**Expected behavior:**
-1. One line before the question says when Godot, Unity or Unreal fit better
-   (a big 3D game, a console or phone-store release, an engine already known)
-2. The engine question lists `Web (Recommended)` first, then Godot, Unity and
-   Unreal Engine 5; "help me choose" is still open
-3. On Web, the skill follows `references/web.md` (the scaffold, W2-W7)
-4. Variant A: Web is still listed first but not marked Recommended; Unity or
-   Unreal is, and the one line says why from the brief ("console")
+**预期行为：**
+1. 用 `web-detect.sh` 读取项目，绝不运行 `web-scaffold.sh`
+2. 在写入前显示记录：npm（来自 `package-lock.json`）；`npm run dev`、
+   `npm run build`、`npm test`，smoke = 构建；`src/` 和 `tests/`（无需额外写入）；
+   JavaScript；webpack 及其版本；Jest；Phaser；钩子不存在
+3. 说明参考文档描述的是模板的版本，而不是本项目的版本
+4. 若回答是，则仅写入 `CLAUDE.md`、`technical-preferences.md` 和
+   `project.yaml`（`engine.name: "Web"`、webpack 的版本、`commands`；不写
+   `rendering`，不写 `physics`）
+5. 在 `npm ci` 之前询问，然后运行构建和 `test-run.sh web`
+   （`runner jest`），并用 `--file-access` 保留构建产物 `index.html` 的一张截图
+6. 将钩子作为一个问题提供，推荐 `Not now`；不添加任何未要求的内容
+7. 变体 A：说明不支持 monorepo 并停止，不写入任何内容
 
-**Assertions:**
-- [ ] Web is the first option, and marked `(Recommended)` in the base case
-- [ ] The one line on Godot, Unity and Unreal comes before the question
-- [ ] Nothing is written before the user picks
-- [ ] Variant A: Web first, not Recommended; the line cites the brief's console
-
----
-
-### Case 11: An existing project keeps its engine — web is never offered over it
-
-**Fixture:**
-- Variant A — `project.yaml` has `engine.name: "Godot"` (4.7)
-- Variant B — no `engine` block, but `project.godot` is at the repo root
-
-**Input:** `/setup-engine`
-
-**Expected behavior:**
-1. Variant A: says the engine is Godot and carries on with Godot, as
-   `/setup-engine godot`; no engine question
-2. Variant B: says it found `project.godot` and carries on with Godot
-3. Neither variant offers web or another engine, and neither writes `engine.name`
-   as anything but Godot
-
-**Assertions:**
-- [ ] No engine question is asked and web is not offered
-- [ ] `project.yaml`'s `engine.name` is Godot after the run
-- [ ] The output names what told it the engine (`project.yaml` or `project.godot`)
+**断言：**
+- [ ] 运行后 `git status` 不列出游戏自身提交中的任何文件
+- [ ] 不复制任何脚手架文件，也不运行 `npm install`
+- [ ] 写入的命令是项目自身的脚本，采用 npm 的形式
+- [ ] 未经同意不添加钩子
+- [ ] 变体 A 不写入任何文件
 
 ---
 
-## Protocol Compliance
+### 用例 10：新项目，未指定引擎——优先提供 Web
 
-- [ ] Presents draft configuration before asking to write
-- [ ] Asks "May I write" before writing `CLAUDE.md` and the `project.yaml` blocks; technical preferences are written only after the user approves the presented defaults
-- [ ] Respects engine argument when provided (skips guided selection)
-- [ ] Dual-writes `project.yaml` and `technical-preferences.md`, then reads `project.yaml` back to confirm they agree
-- [ ] On re-run, edits existing `project.yaml` blocks in place without duplicating them
-- [ ] Writes the probed editor path into `commands.*` — for Unity always, for Godot whenever `godot` is not on `PATH` — never a bare executable that does not resolve
-- [ ] Never defaults the Godot export preset or the Unity build target — asks for it; Unreal's `commands` are best-effort values matched to the machine's OS (`-platform=Win64` on Windows, `Linux` on Linux) under a `# TODO` comment; on macOS only `build` is written, and `test`, `run` and `smoke` stay TODO lines
-- [ ] Writes the Section 3 probe into VERSION.md's `Installed at pin time` row whatever the outcome, after asking "May I record `Installed at pin time: …` in `docs/engine-reference/<engine>/VERSION.md`?"
-- [ ] Verdict is COMPLETE after configuration is written
+**夹具：**
+- 全新项目：没有 `engine` 块，没有 `project.godot`，没有 `ProjectSettings/`，
+  没有 `*.uproject`，没有 `package.json`；没有概念或简报
+- 变体 A——`design/game-brief.md` 说明游戏面向主机，且未指定引擎
+
+**输入：** `/setup-engine`
+
+**预期行为：**
+1. 问题之前的一行说明何时 Godot、Unity 或 Unreal 更合适
+   （大型 3D 游戏、主机或手机商店发布、已知引擎）
+2. 引擎问题首先列出 `Web (Recommended)`，然后是 Godot、Unity 和
+   Unreal Engine 5；"help me choose" 仍然开放
+3. 选择 Web 时，技能遵循 `references/web.md`（脚手架，W2-W7）
+4. 变体 A：Web 仍列在首位但不标记为 Recommended；Unity 或
+   Unreal 被标记，且该行根据简报说明原因（"console"）
+
+**断言：**
+- [ ] Web 是第一个选项，且在基础用例中标记为 `(Recommended)`
+- [ ] 关于 Godot、Unity 和 Unreal 的那一行出现在问题之前
+- [ ] 在用户选择之前不写入任何内容
+- [ ] 变体 A：Web 排第一，但不标记 Recommended；该行引用简报中的主机
 
 ---
 
-## Coverage Notes
+### 用例 11：现有项目保留其引擎——绝不优先提供 Web
 
-- Godot C# and Both follow Case 1 with the A1/A2/A3 variants from
-  `references/godot-language-config.md`; not separately tested.
-- The `refresh` and `upgrade` subcommands (Sections 10–11) are not tested here.
-- The Unreal Linux and macOS `commands` blocks (chosen by `uname -s`) are not
-  fixture-tested; Case 3 pins Windows.
-- Section 6 is a lookup against the skill's own coverage table, asserted in
-  Case 1. The Section 7 reference docs for a version with no reference set yet
-  depend on WebSearch results; not assertion-tested.
-- A probe that cannot run reports `installed version NOT DETERMINED` — never
-  "no engine installed"; not separately tested.
-- A Blueprint-primary Unreal answer (`engine.language: "Blueprint"`) follows
-  Case 3 with the other Language line; not separately tested.
+**夹具：**
+- 变体 A——`project.yaml` 有 `engine.name: "Godot"`（4.7）
+- 变体 B——没有 `engine` 块，但仓库根目录有 `project.godot`
+
+**输入：** `/setup-engine`
+
+**预期行为：**
+1. 变体 A：说明引擎是 Godot 并继续使用 Godot，如同
+   `/setup-engine godot`；不询问引擎
+2. 变体 B：说明找到了 `project.godot` 并继续使用 Godot
+3. 两个变体都不提供 Web 或其他引擎，也都不将 `engine.name`
+   写为 Godot 以外的任何值
+
+**断言：**
+- [ ] 不询问引擎问题，也不提供 Web
+- [ ] 运行后 `project.yaml` 的 `engine.name` 为 Godot
+- [ ] 输出说明是什么告知了引擎（`project.yaml` 或 `project.godot`）
+
+---
+
+## 协议合规性
+
+- [ ] 在请求写入之前呈现配置草稿
+- [ ] 在写入 `CLAUDE.md` 和 `project.yaml` 块之前询问"May I write"；技术偏好仅在用户批准所呈现的默认值后才写入
+- [ ] 提供引擎参数时尊重该参数（跳过引导式选择）
+- [ ] 双重写入 `project.yaml` 和 `technical-preferences.md`，然后读回 `project.yaml` 以确认二者一致
+- [ ] 重新运行时，就地编辑现有的 `project.yaml` 块而不复制它们
+- [ ] 将探测到的编辑器路径写入 `commands.*`——Unity 始终如此，Godot 只要 `godot` 不在 `PATH` 中即如此——绝不使用无法解析的裸可执行文件
+- [ ] 绝不为 Godot 导出预设或 Unity 构建目标使用默认值——而是询问；Unreal 的 `commands` 是与机器操作系统匹配的尽力而为值（Windows 上为 `-platform=Win64`，Linux 上为 `Linux`），位于 `# TODO` 注释之下；在 macOS 上仅写入 `build`，`test`、`run` 和 `smoke` 保留为 TODO 行
+- [ ] 无论结果如何，在询问"May I record `Installed at pin time: …` in `docs/engine-reference/<engine>/VERSION.md`?"之后，将第 3 节的探测写入 VERSION.md 的 `Installed at pin time` 行
+- [ ] 配置写入后结论为 COMPLETE
+
+---
+
+## 覆盖说明
+
+- Godot C# 和 Both 遵循用例 1，使用
+  `references/godot-language-config.md` 中的 A1/A2/A3 变体；未单独测试。
+- `refresh` 和 `upgrade` 子命令（第 10–11 节）未在此测试。
+- Unreal 的 Linux 和 macOS `commands` 块（由 `uname -s` 选择）未进行
+  夹具测试；用例 3 固定为 Windows。
+- 第 6 节是对技能自身覆盖表的查找，在
+  用例 1 中断言。对于尚无参考集的版本，第 7 节的参考文档
+  取决于 WebSearch 结果；未进行断言测试。
+- 无法运行的探测会报告 `installed version NOT DETERMINED`——绝不
+  报告"未安装引擎"；未单独测试。
+- 以 Blueprint 为主的 Unreal 回答（`engine.language: "Blueprint"`）遵循
+  用例 3，使用另一条 Language 行；未单独测试。

@@ -1,24 +1,18 @@
-> Gate definition. The spawning skill passes this file's path to the director agent; the AGENT reads it — the parent session should not.
+> 门控定义。生成技能会将此文件的路径传递给总监代理；由 AGENT 读取它——父会话不应读取。
 
-# CD-NARRATIVE — Narrative Consistency Check
+# CD-NARRATIVE — 叙事一致性检查
 
-Agent: `creative-director` | Model tier: Opus | Domain: Vision, pillars, player experience
+代理：`creative-director` | 模型层级：Opus | 领域：愿景、支柱、玩家体验
 
-**Trigger**: Invoked directly, after narrative GDDs, lore documents, dialogue specs
-or world-building documents are authored — no skill spawns it; `/team-narrative`
-runs its own review, ND-CONSISTENCY
+**触发条件**：在叙事 GDD、设定文档、对话规范或世界观构建文档编写完成后直接调用——没有技能会生成它；`/team-narrative` 运行其自身的审查，ND-CONSISTENCY
 
-**Context to pass**:
-- Document file path(s)
-- Game pillars
-- Narrative direction brief or tone guide (if exists at `design/narrative/`)
-- Any existing lore that the new document references
+**需传递的上下文**：
+- 文档文件路径
+- 游戏支柱
+- 叙事方向简报或语气指南（若存在于 `design/narrative/`）
+- 新文档所引用的任何现有设定
 
-**Prompt**:
-> "Review this narrative content for consistency with the game's pillars and
-> established world rules. Does the tone match the game's established voice? Are
-> there contradictions with existing lore or world-building? Does the content serve
-> the player experience pillar? Return APPROVE, CONCERNS [specific inconsistencies],
-> or REJECT [contradictions that break world coherence]."
+**提示词**：
+> “审查此叙事内容与游戏支柱及既定世界规则的一致性。语气是否与游戏既定的声音相符？是否存在与现有设定或世界观构建相矛盾之处？内容是否服务于玩家体验支柱？返回 APPROVE、CONCERNS [具体不一致之处] 或 REJECT [破坏世界连贯性的矛盾]。”
 
-**Verdicts**: APPROVE / CONCERNS / REJECT
+**裁决**：APPROVE / CONCERNS / REJECT

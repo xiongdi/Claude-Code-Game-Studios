@@ -1,8 +1,8 @@
-### Certification: Steamworks
-- [ ] Steamworks SDK integrated and tested
-- [ ] Store page complete (capsule art, trailer, description, system requirements)
-- [ ] Depot build uploaded and installs cleanly from a fresh account
-- [ ] Achievements functional
-- [ ] Cloud saves functional
-- [ ] Steam Deck compatibility verified (if targeting)
-- [ ] Steam common content rules reviewed
+### 认证：Steamworks
+- [ ] Steamworks SDK 已集成并测试
+- [ ] 商店页面已完成（胶囊图、预告片、描述、系统要求）
+- [ ] Depot 构建已上传，并可从全新账户干净安装
+- [ ] 成就功能正常
+- [ ] 云存档功能正常
+- [ ] Steam Deck 兼容性已验证（如果以此为目标）
+- [ ] 已审阅 Steam 通用内容规则

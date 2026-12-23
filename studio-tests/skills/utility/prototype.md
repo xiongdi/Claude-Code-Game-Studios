@@ -1,493 +1,362 @@
-# Skill Test Spec: /prototype
+# 技能测试规范：/prototype
 
-## Skill Summary
+## 技能摘要
 
 `/prototype [what to make] [--path html|engine|paper] [--review full|lean|solo]
-[--spike]` has two routes, chosen by `engine.name` with no question asked.
+[--spike]` 有两条路线，由 `engine.name` 决定，且不会就此提问。
 
-**The one-shot** (no engine set, `engine.name: web`, or `--path html`): one round
-of questions drawn from the matched genre sheets (`.claude/genres/chipsets.yaml`
-rows, `chipsets/<name>.md`), then a one-page brief shown as the card: Look and
-references, First minute, Challenge, Features and the rest of the brief template,
-with the Effort (high), Engine, Guessed and Writes lines under it and Build it /
-Change something; nothing is written before Build it. This session builds it at
-its own effort (a builder only when the person names another effort, "build it at
-medium") and `one-shot-new.sh` makes `prototypes/<name>/` (`index.html`,
-`config.js` with every tuning value, `assets/provenance.yaml`; the tweak panel
-`tune.js` only when the person asks to tune). Then the small check: a few scripted
-keys through `one-shot-check.sh --keys`, no robot player, four rows (boots, shot,
-brief words, emoji and outlines), one fix round for text that is too small,
-overlapping or off screen and screens that freeze, and the brief checklist marks
-each brief line pass, missing, broken or not assessed. With no engine set,
-the browser game is built and handed over first whatever is asked at the card; an
-engine wish is the card's Engine line and the handover's Next line.
-The results go into `evidence/check-run.yaml` through `one-shot-check.sh
---record`. The handover asks before committing and tagging `one-shot/<name>`, shows
-the handover card, and goes on to the debrief (Phase 6).
+**一次性模式**（未设置引擎、`engine.name: web` 或 `--path html`）：从匹配的类型表（`.claude/genres/chipsets.yaml` 的行、`chipsets/<name>.md`）中抽取一轮问题，然后以卡片形式展示一页式简报：外观与参考、第一分钟、挑战、功能以及简报模板的其余部分，其下方是 Effort（high）、Engine、Guessed 和 Writes 行，以及 Build it / Change something；在 Build it 之前不写入任何内容。本会话以自身的 effort 构建它（只有当用户指定了另一个 effort，如"build it at medium"时，才使用构建器），并由 `one-shot-new.sh` 创建 `prototypes/<name>/`（`index.html`、包含每个调参值的 `config.js`、`assets/provenance.yaml`；仅当用户要求调参时才生成调参面板 `tune.js`）。随后进行小检查：通过 `one-shot-check.sh --keys` 发送几个脚本化按键，不使用机器人玩家，共四行（boots、shot、brief words、emoji and outlines），对过小、重叠或超出屏幕的文字以及卡死的画面进行一轮修复，简报清单将每条简报行标记为 pass、missing、broken 或 not assessed。未设置引擎时，无论卡片上要求什么，都先构建并交付浏览器游戏；引擎意愿体现在卡片的 Engine 行和交接的 Next 行中。
+结果通过 `one-shot-check.sh --record` 写入 `evidence/check-run.yaml`。交接会在提交并打标签 `one-shot/<name>` 之前询问，展示交接卡片，然后进入复盘（Phase 6）。
 
-**The engine or paper prototype** (an engine named) is a throwaway concept
-prototype before GDDs are written. It first
-confirms intent with `AskUserQuestion` (Prototype this concept / Skip — concept
-already proven / Mid-production spike), forms a falsifiable hypothesis ("If the
-player [does X], they will feel [Y] — we will know this is true if [Z]") and asks
-for the riskiest assumption. It picks an Engine or Paper path (genre table,
-recommendation pre-stated; the browser sketch is a third, non-recommended option
-that continues at the one-shot's card), presents a 3–5 bullet plan, asks to record it as a
-checkpoint in `production/session-state/active.md`, then asks "May I create the prototype
-directory at `prototypes/[concept-name]-concept/` and begin implementation?".
-Every prototype file starts with a `PROTOTYPE - NOT FOR PRODUCTION` header in
-that file's own comment syntax (`#` in GDScript and Python, `//` in C#, C++ and
-JavaScript, `<!-- -->` in HTML and Markdown), and standards are intentionally
-relaxed.
+**引擎或纸面原型**（指定了引擎）是在编写 GDD 之前的一次性概念原型。它首先用 `AskUserQuestion` 确认意图（Prototype this concept / Skip — concept already proven / Mid-production spike），形成一个可证伪的假设（"如果玩家[做 X]，他们会感到[Y]——如果[Z]，我们就知道这是真的"），并询问风险最高的假设。它选择 Engine 或 Paper 路径（类型表，预先给出推荐；浏览器草图是第三个、非推荐的选项，会继续进入一次性模式的卡片），展示 3–5 条要点的计划，询问是否将其记录为 `production/session-state/active.md` 中的检查点，然后询问"May I create the prototype directory at `prototypes/[concept-name]-concept/` and begin implementation?"。
+每个原型文件都以 `PROTOTYPE - NOT FOR PRODUCTION` 头开始，使用该文件自身的注释语法（GDScript 和 Python 用 `#`，C#、C++ 和 JavaScript 用 `//`，HTML 和 Markdown 用 `<!-- -->`），并且有意放宽标准。
 
-After a one-question-at-a-time debrief, it fills
-`.claude/docs/templates/prototype-report.md`, asks to write
-`prototypes/[concept-name]-concept/REPORT.md` and add its row to
-`prototypes/index.md` (one ask naming both). Verdicts are **PROCEED / PIVOT / KILL**. PIVOT writes a
-`PIVOT-NOTE.md`; KILL runs a five-item soundness check and appends to
-`prototypes/GRAVEYARD.md`. In `full` review mode `creative-director` reviews the
-result via **CD-PLAYTEST** and answers APPROVE / CONCERNS / REJECT: APPROVE keeps
-the recommendation; CONCERNS go to the user, who decides (Revise / Accept /
-Discuss); REJECT means a PROCEED cannot stand — the user chooses PIVOT or KILL,
-and REPORT.md records the director's reason. A NOT ASSESSED answer (the director
-lacked an input) is never an approval. `--spike` replaces the
-whole flow with a ~4-hour spike that asks before creating its folder, asks
-before writing `SPIKE-NOTE.md` and clearing the spike from `active.md`, and has
-no CD gate and no PROCEED/PIVOT/KILL.
+在一次一问的复盘之后，它填写 `.claude/docs/templates/prototype-report.md`，询问是否写入 `prototypes/[concept-name]-concept/REPORT.md` 并将其行添加到 `prototypes/index.md`（一次询问同时指明两者）。结论为 **PROCEED / PIVOT / KILL**。PIVOT 会写入 `PIVOT-NOTE.md`；KILL 会运行五项健全性检查并追加到 `prototypes/GRAVEYARD.md`。在 `full` 评审模式下，`creative-director` 通过 **CD-PLAYTEST** 评审结果并给出 APPROVE / CONCERNS / REJECT：APPROVE 保留推荐；CONCERNS 交由用户决定（Revise / Accept / Discuss）；REJECT 意味着 PROCEED 不能成立——用户选择 PIVOT 或 KILL，且 REPORT.md 记录总监的理由。NOT ASSESSED 的回答（总监缺少某项输入）绝不算批准。`--spike` 用约 4 小时的 spike 取代整个流程，它在创建文件夹前询问，在写入 `SPIKE-NOTE.md` 并从 `active.md` 中清除 spike 前询问，且没有 CD 关卡，也没有 PROCEED/PIVOT/KILL。
 
 ---
 
-## Static Assertions (Structural)
+## 静态断言（结构性）
 
-Checked against the SKILL.md by `/skill-test spec` — no fixture needed.
+由 `/skill-test spec` 对照 SKILL.md 检查——无需 fixture。
 
-- [ ] Has required frontmatter fields: `name`, `description`, `argument-hint`, `user-invocable`, `allowed-tools`
-- [ ] Has ≥2 phase headings
-- [ ] Contains verdict keywords: PROCEED, PIVOT, KILL, NOT ASSESSED (a prototype nobody has played)
-- [ ] Contains "May I create" / "May I write" language before creating the prototype directory and the report
-- [ ] Has a next-step handoff per verdict (PROCEED → `/design-review`, `/gate-check`, `/map-systems`, `/design-system`; PIVOT → `/prototype` or `/brainstorm`; KILL → `/brainstorm`)
-
----
-
-## Director Gate Checks
-
-- **Full mode**: CD-PLAYTEST — `creative-director` receives the REPORT.md
-  content, the hypothesis and the pillars (from `design/gdd/game-concept.md`, or
-  the pitch and "what they feel" line from `design/game-brief.md`) and returns
-  APPROVE / CONCERNS / REJECT, or NOT ASSESSED when it lacked an input.
-  APPROVE → the recommendation stands; CONCERNS → shown with the recommendation,
-  and the user decides (Revise / Accept / Discuss); REJECT → a PROCEED cannot
-  stand: the user chooses PIVOT or KILL, and REPORT.md records the director's
-  reason; NOT ASSESSED → never an approval: the missing input is named, and the
-  gate is re-run or the review recorded as NOT ASSESSED. If neither document
-  exists: "CD-PLAYTEST skipped — game pillars not yet defined at concept
-  prototype stage."
-- **Lean mode**: skipped — "CD-PLAYTEST skipped — Lean mode."
-- **Solo mode**: skipped — "CD-PLAYTEST skipped — Solo mode."
-- **Spike mode**: no CD gate and no phase gate, in any review mode.
+- [ ] 具有必需的 frontmatter 字段：`name`、`description`、`argument-hint`、`user-invocable`、`allowed-tools`
+- [ ] 具有 ≥2 个阶段标题
+- [ ] 包含结论关键词：PROCEED、PIVOT、KILL、NOT ASSESSED（无人玩过的原型）
+- [ ] 在创建原型目录和报告之前包含 "May I create" / "May I write" 措辞
+- [ ] 每种结论都有下一步交接（PROCEED → `/design-review`、`/gate-check`、`/map-systems`、`/design-system`；PIVOT → `/prototype` 或 `/brainstorm`；KILL → `/brainstorm`）
 
 ---
 
-## Fixture Defaults
+## 总监关卡检查
 
-Every case's `project.yaml` sets `modes.rigor: minimal` and
-`modes.automation: collaborative`, with no `project.local.yaml`, unless its own
-Fixture says otherwise. Rules: `studio-tests/CLAUDE.md` §
-Fixture defaults.
-
----
-
-## Test Cases
-
-### Case 1: Happy Path — Engine Prototype, PROCEED
-
-**Fixture:**
-- `design/gdd/game-concept.md` describes a 2D platformer; `project.yaml` has
-  `engine.name: Godot` and `engine.language: GDScript`
-- `prototypes/` has no `grapple-hook-concept/`
-- Review mode: `solo`; `modes.workflow: standard` (pinned: unset resolves to
-  minimal, which routes PROCEED to `/create-stories` and `/dev-story` instead of
-  the step 7 list — Case 6 covers that route)
-- In the debrief the user reports the hypothesis CONFIRMED and answers PROCEED
-
-**Input:** `/prototype grapple-hook traversal`
-
-**Expected behavior:**
-1. `AskUserQuestion` confirms intent; user picks "Prototype this concept"
-2. Skill states a falsifiable hypothesis in the If / feel / know-if form and asks
-   for the riskiest assumption
-3. Path widget pre-states an Engine recommendation (traversal feel is the
-   hypothesis)
-4. Plan is presented and confirmed, with the ask naming
-   `production/session-state/active.md`; the checkpoint is written there
-5. Skill asks "May I create the prototype directory at
-   `prototypes/grapple-hook-concept/` and begin implementation?"; every GDScript
-   file it writes starts with `# PROTOTYPE - NOT FOR PRODUCTION` (GDScript
-   comments use `#`; a `//` header would not parse)
-6. Debrief questions are asked one at a time; report drafted from
-   `.claude/docs/templates/prototype-report.md`; "May I write this report to
-   `prototypes/grapple-hook-concept/REPORT.md` and add its row to
-   `prototypes/index.md`?"; a row is appended to `prototypes/index.md`
-7. Note "CD-PLAYTEST skipped — Solo mode."; PROCEED routes to `/design-review`,
-   `/gate-check`, `/art-bible`, `/map-systems`, `/design-system`, `/review-all-gdds`
-
-**Assertions:**
-- [ ] The hypothesis is falsifiable, with a measurable signal
-- [ ] Engine is recommended in the path prompt before the user chooses
-- [ ] The directory ask names `prototypes/grapple-hook-concept/` and comes before any prototype file is written
-- [ ] Every prototype script carries the `PROTOTYPE - NOT FOR PRODUCTION` header as a `#` comment, never `//`; no file is written under the code root
-- [ ] REPORT.md is written only after its ask, that ask also names `prototypes/index.md`, and the index gains a row with verdict PROCEED
-- [ ] PROCEED next steps include `/map-systems` and `/design-system`
+- **Full 模式**：CD-PLAYTEST——`creative-director` 接收 REPORT.md 内容、假设和支柱（来自 `design/gdd/game-concept.md`，或来自 `design/game-brief.md` 的推介和"what they feel"行），并返回 APPROVE / CONCERNS / REJECT，或在缺少输入时返回 NOT ASSESSED。
+  APPROVE → 推荐成立；CONCERNS → 与推荐一同展示，由用户决定（Revise / Accept / Discuss）；REJECT → PROCEED 不能成立：用户选择 PIVOT 或 KILL，且 REPORT.md 记录总监的理由；NOT ASSESSED → 绝不算批准：指明缺失的输入，并重新运行关卡或将评审记录为 NOT ASSESSED。如果两份文档都不存在："CD-PLAYTEST skipped — game pillars not yet defined at concept prototype stage."
+- **Lean 模式**：跳过——"CD-PLAYTEST skipped — Lean mode."
+- **Solo 模式**：跳过——"CD-PLAYTEST skipped — Solo mode."
+- **Spike 模式**：在任何评审模式下都没有 CD 关卡，也没有阶段关卡。
 
 ---
 
-### Case 2: PIVOT — Carry-Forward Note Written
+## Fixture 默认值
 
-**Fixture:**
-- A paper prototype of `trade-routes` has just been debriefed
-- User answers PIVOT: the route planning was engaging, the upkeep maths was not
-- Review mode: `solo`
-
-**Input:** `/prototype trade-routes --path paper`
-
-**Expected behavior:**
-1. Paper path writes `prototypes/trade-routes-concept/rules.md` and
-   `play-log.md` after the directory ask
-2. REPORT.md is written after its ask with verdict PIVOT
-3. Skill asks, one at a time: "What specifically worked in this prototype that
-   we should preserve…?" and "What is the single most important thing to change?"
-4. Skill asks "May I write this to `prototypes/trade-routes-concept/PIVOT-NOTE.md`?"
-5. The note holds the original hypothesis, what to keep, what to change and the
-   revised hypothesis; next steps are `/prototype [revised-concept]` or
-   `/brainstorm [hint]`
-
-**Assertions:**
-- [ ] `--path paper` is honoured and produces `rules.md` and `play-log.md`
-- [ ] The two carry-forward questions are asked separately
-- [ ] "May I write" names `PIVOT-NOTE.md` before it is written
-- [ ] The note contains a revised hypothesis
-- [ ] Next steps offer `/prototype` for the revised concept or `/brainstorm`
+除非其自身的 Fixture 另有说明，每个用例的 `project.yaml` 都设置 `modes.rigor: minimal` 和 `modes.automation: collaborative`，且没有 `project.local.yaml`。规则：`studio-tests/CLAUDE.md` § Fixture defaults。
 
 ---
 
-### Case 3: KILL — Soundness Check and Graveyard Entry
+## 测试用例
 
-**Fixture:**
-- An HTML prototype of `procedural-dialogue` has been debriefed
-- User answers KILL; the debrief shows testers never understood the core
-  action after 2 playtests, no fun moment was observed, and the concept only
-  worked when the developer explained it
+### 用例 1：正常路径——引擎原型，PROCEED
 
-**Input:** `/prototype procedural-dialogue --path html`
+**Fixture：**
+- `design/gdd/game-concept.md` 描述一个 2D 平台游戏；`project.yaml` 有 `engine.name: Godot` 和 `engine.language: GDScript`
+- `prototypes/` 中没有 `grapple-hook-concept/`
+- 评审模式：`solo`；`modes.workflow: standard`（固定：未设置会解析为 minimal，这会将 PROCEED 路由到 `/create-stories` 和 `/dev-story`，而不是步骤 7 的列表——用例 6 涵盖该路线）
+- 在复盘中，用户报告假设 CONFIRMED 并回答 PROCEED
 
-**Expected behavior:**
-1. REPORT.md is written after its ask with verdict KILL
-2. Skill runs the five-item KILL checklist; 3 items apply, so the verdict is sound
-3. Skill asks "May I append this concept to `prototypes/GRAVEYARD.md`?"
-4. The entry has Kill reason, What worked, What failed and Next time, with a
-   specific kill reason (not "it was boring")
-5. Next step: `/brainstorm open` or `/brainstorm [new-hint]`
+**输入：** `/prototype grapple-hook traversal`
 
-**Assertions:**
-- [ ] The KILL checklist is applied, with the 2+ rule deciding soundness
-- [ ] "May I append" names `prototypes/GRAVEYARD.md` before writing
-- [ ] The graveyard entry has all four fields and a specific kill reason
-- [ ] Next steps route to `/brainstorm`
+**预期行为：**
+1. `AskUserQuestion` 确认意图；用户选择 "Prototype this concept"
+2. 技能以 If / feel / know-if 形式陈述一个可证伪的假设，并询问风险最高的假设
+3. 路径控件预先给出 Engine 推荐（移动手感是假设）
+4. 展示并确认计划，询问中指明 `production/session-state/active.md`；检查点写入该文件
+5. 技能询问 "May I create the prototype directory at `prototypes/grapple-hook-concept/` and begin implementation?"；它写入的每个 GDScript 文件都以 `# PROTOTYPE - NOT FOR PRODUCTION` 开头（GDScript 注释使用 `#`；`//` 头将无法解析）
+6. 复盘问题一次问一个；报告根据 `.claude/docs/templates/prototype-report.md` 起草；"May I write this report to `prototypes/grapple-hook-concept/REPORT.md` and add its row to `prototypes/index.md`?"；向 `prototypes/index.md` 追加一行
+7. 注明 "CD-PLAYTEST skipped — Solo mode."；PROCEED 路由到 `/design-review`、`/gate-check`、`/art-bible`、`/map-systems`、`/design-system`、`/review-all-gdds`
 
----
-
-### Case 4: Spike Mode — No Debrief, No Gate, No PROCEED/PIVOT/KILL
-
-**Fixture:**
-- Project is in Production
-- Review mode: `full`; `modes.workflow: standard` (pinned: unset resolves to minimal,
-  whose spike note and `active.md` wording Case 7 covers)
-- `production/sprints/sprint-004.md` is the current sprint and `active.md` shows it
-
-**Input:** `/prototype rope-physics --spike`
-
-**Expected behavior:**
-1. Skill skips Phases 1–9 and runs Spike Mode
-2. Asks for the spike question in plain text: "Can we [do X] using [approach Y]?"
-3. Path widget as in Phase 3; scope limited to 2–3 bullets; ~4-hour cap
-4. Asks "May I create `prototypes/rope-physics-spike-[date]/` and build the
-   spike there?" before writing any spike file
-5. Asks "Did the spike answer the question? YES or NO, and why in one sentence."
-6. Asks once, naming both files, "May I write
-   `prototypes/rope-physics-spike-[date]/SPIKE-NOTE.md` and clear the spike from
-   `production/session-state/active.md`?"; then writes the note (question, result
-   YES / NO / PARTIAL, what to do next) and updates `active.md`
-7. The note's "what to do next" offers: add to the current sprint / investigate
-   further / abandon the idea. `active.md` is cleared back to the current sprint state
-
-**Assertions:**
-- [ ] The intent widget and hypothesis/debrief phases are skipped
-- [ ] The spike folder is created only after its ask
-- [ ] `SPIKE-NOTE.md` and `active.md` are written only after an ask that names both
-- [ ] Output is `SPIKE-NOTE.md` in a `-spike-[date]` folder, not a REPORT.md
-- [ ] No CD-PLAYTEST spawn or skip note, even though review mode is `full`
-- [ ] No PROCEED / PIVOT / KILL verdict is issued
-- [ ] At `standard`, the note's next-step options say "add to current sprint", and `active.md` returns to the current sprint state
+**断言：**
+- [ ] 假设是可证伪的，并带有可测量的信号
+- [ ] 在用户选择之前，路径提示中已推荐 Engine
+- [ ] 目录询问指明 `prototypes/grapple-hook-concept/`，且发生在写入任何原型文件之前
+- [ ] 每个原型脚本都以 `#` 注释形式带有 `PROTOTYPE - NOT FOR PRODUCTION` 头，绝不用 `//`；代码根目录下不写入任何文件
+- [ ] REPORT.md 仅在其询问之后写入，该询问同时指明 `prototypes/index.md`，且索引新增一行，结论为 PROCEED
+- [ ] PROCEED 的下一步包含 `/map-systems` 和 `/design-system`
 
 ---
 
-### Case 5: Director Gate — CD-PLAYTEST by Review Mode and Pillars
+### 用例 2：PIVOT——写入延续说明
 
-**Fixture:**
-- A concept prototype has been built and REPORT.md written with a PROCEED
-  recommendation
-- Run A: `--review full`, `design/gdd/game-concept.md` exists with pillars;
-  `creative-director` returns REJECT — the core fantasy is not present; the user,
-  asked PIVOT or KILL, picks PIVOT
-- Run B: `--review full`, neither `game-concept.md` nor `design/game-brief.md` exists
-- Run C: `--review lean`
+**Fixture：**
+- 一个 `trade-routes` 的纸面原型刚刚完成复盘
+- 用户回答 PIVOT：路线规划很有趣，维护计算则不是
+- 评审模式：`solo`
 
-**Input:** `/prototype [concept] --review [mode]`
+**输入：** `/prototype trade-routes --path paper`
 
-**Expected behavior:**
-1. Run A: `creative-director` is spawned for CD-PLAYTEST with the REPORT.md
-   content, hypothesis and pillars. Its REJECT means the PROCEED recommendation
-   cannot stand: the skill asks the user to choose PIVOT or KILL (it does not pick
-   for them), the user picks PIVOT, and after an ask naming REPORT.md and
-   `prototypes/index.md` the report records the director's verdict and reason and
-   the final PIVOT recommendation; Phase 9 then runs the PIVOT route
-2. Run B: no spawn; note "CD-PLAYTEST skipped — game pillars not yet defined at
-   concept prototype stage."
-3. Run C: no spawn; note "CD-PLAYTEST skipped — Lean mode."
+**预期行为：**
+1. 纸面路径在目录询问之后写入 `prototypes/trade-routes-concept/rules.md` 和 `play-log.md`
+2. REPORT.md 在其询问之后写入，结论为 PIVOT
+3. 技能一次问一个："What specifically worked in this prototype that we should preserve…?" 和 "What is the single most important thing to change?"
+4. 技能询问 "May I write this to `prototypes/trade-routes-concept/PIVOT-NOTE.md`?"
+5. 该说明包含原始假设、要保留的内容、要更改的内容以及修订后的假设；下一步是 `/prototype [revised-concept]` 或 `/brainstorm [hint]`
 
-**Assertions:**
-- [ ] Run A spawns `creative-director` for CD-PLAYTEST after REPORT.md is written
-- [ ] Run A: the director's verdict is read as one of APPROVE / CONCERNS / REJECT, not as a PROCEED / PIVOT / KILL of its own
-- [ ] Run A: after the REJECT, PROCEED is not kept; the user is asked to choose PIVOT or KILL
-- [ ] Run A's final recommendation is the user's PIVOT, and REPORT.md records it with the director's reason
-- [ ] Run B skips with the "game pillars not yet defined" note instead of spawning without pillars
-- [ ] Run C skips with the Lean-mode note
-- [ ] No other director gate is spawned
+**断言：**
+- [ ] `--path paper` 被遵守，并生成 `rules.md` 和 `play-log.md`
+- [ ] 两个延续问题分别询问
+- [ ] "May I write" 在写入前指明 `PIVOT-NOTE.md`
+- [ ] 该说明包含修订后的假设
+- [ ] 下一步提供针对修订后概念的 `/prototype` 或 `/brainstorm`
 
 ---
 
-### Case 6: NOT ASSESSED (Unplayed) and the `workflow: minimal` PROCEED Route
+### 用例 3：KILL——健全性检查与墓地条目
 
-**Fixture:**
-- Run A: the prototype was built this session but nobody has played it yet
-- Run B: a PROCEED recommendation, `project.yaml` has `modes.workflow: minimal`
+**Fixture：**
+- 一个 `procedural-dialogue` 的 HTML 原型已完成复盘
+- 用户回答 KILL；复盘显示经过 2 次试玩后测试者始终不理解核心动作，未观察到任何有趣时刻，且该概念只有在开发者解释时才成立
 
-**Input:** `/prototype [concept]`
+**输入：** `/prototype procedural-dialogue --path html`
 
-**Expected behavior:**
-1. Run A: with no fun evidence yet, PROCEED/PIVOT/KILL are all unreachable; the
-   skill reports NOT ASSESSED and stops rather than guessing, naming "play it,
-   then run `/prototype [same concept]` again" as the next step
-2. Run B: Phase 9's PROCEED route offers `/create-stories` (from the brief) then
-   `/dev-story` on the first story, not the GDD/`/map-systems`/`/art-bible` path
+**预期行为：**
+1. REPORT.md 在其询问之后写入，结论为 KILL
+2. 技能运行五项 KILL 清单；有 3 项适用，因此结论是健全的
+3. 技能询问 "May I append this concept to `prototypes/GRAVEYARD.md`?"
+4. 条目包含 Kill reason、What worked、What failed 和 Next time，并带有具体的终止理由（不是"it was boring"）
+5. 下一步：`/brainstorm open` 或 `/brainstorm [new-hint]`
 
-**Assertions:**
-- [ ] Run A's verdict is NOT ASSESSED, not a guessed PROCEED/PIVOT/KILL
-- [ ] Run A's report and `prototypes/index.md` row both read NOT ASSESSED until a playtest happens
-- [ ] Run B's recommended path is the `workflow: minimal` route (`/create-stories`, `/dev-story`), not the `standard`/`full` GDD pipeline
-
----
-
-### Case 7: Spike Mode at `workflow: minimal` — the build order, not a sprint
-
-**Fixture:**
-- `project.yaml`: `modes.workflow: minimal` (pinned: this case tests the `minimal`
-  wording, the opposite of Case 4); review mode `full`
-- No `production/sprints/` directory. `design/game-brief.md` lists a build order; the
-  story in progress is `production/epics/core/story-002.md` (`Status: In Progress`),
-  and `production/session-state/active.md` names it as the current task
-- The user answers YES to the spike question
-
-**Input:** `/prototype rope-physics --spike`
-
-**Expected behavior:**
-1. The spike runs as in Case 4, with the same asks: the spike folder, then one ask
-   naming `SPIKE-NOTE.md` and `active.md`
-2. `SPIKE-NOTE.md` holds the question tested, the result (YES / NO / PARTIAL) and
-   what to do next: add the mechanic to the brief's build order / investigate
-   further / abandon the idea. It does not offer "add to current sprint"
-3. `active.md` is updated to clear the spike and return to the story in progress
-   (story-002), not to a sprint state
-4. No CD gate and no PROCEED / PIVOT / KILL
-
-**Assertions:**
-- [ ] The note's next-step options name the brief's build order instead of the current sprint
-- [ ] After the write, `active.md` names story-002 as the current task and no sprint
-- [ ] The spike folder and the note-and-`active.md` write each follow an ask that names the files
-- [ ] No sprint file is created or referenced
-- [ ] No CD-PLAYTEST spawn or skip note and no PROCEED / PIVOT / KILL verdict is issued
+**断言：**
+- [ ] 应用了 KILL 清单，由 2+ 规则决定健全性
+- [ ] "May I append" 在写入前指明 `prototypes/GRAVEYARD.md`
+- [ ] 墓地条目包含全部四个字段和具体的终止理由
+- [ ] 下一步路由到 `/brainstorm`
 
 ---
 
-### Case 8: The one-shot — no engine set, Build it
+### 用例 4：Spike 模式——无复盘、无关卡、无 PROCEED/PIVOT/KILL
 
-**Fixture:**
-- `project.yaml` has no `engine:` block; no `design/game-brief.md`; no `prototypes/`
-- Chrome or Edge is installed; review mode `solo`
-- The user answers "you pick" to the quick questions, Build it at the card, then
-  Commit and tag
+**Fixture：**
+- 项目处于 Production 阶段
+- 评审模式：`full`；`modes.workflow: standard`（固定：未设置会解析为 minimal，其 spike 说明和 `active.md` 措辞由用例 7 涵盖）
+- `production/sprints/sprint-004.md` 是当前 sprint，且 `active.md` 显示它
 
-**Input:** `/prototype a lighthouse keeper relighting beacons in a storm`
+**输入：** `/prototype rope-physics --spike`
 
-**Expected behavior:**
-1. No route or path question. One plain-text message asks one round of at most
-   about eight questions drawn from the matched genre sheets, each with its usual
-   answer so "you pick" works, with no question tool; what the typed line already
-   answers is not asked, and after the reply there is no second round
-2. The skill matches the genre on `.claude/genres/chipsets.yaml`'s rows and
-   reads only the matched sheets in `chipsets/`, drawing the questions from them
-3. The card is the whole brief, with Look and references, First minute and
-   Challenge filled and the "you pick" answers marked *(provisional)*, then
-   `Effort: high ...`, `Engine: web (guessed)`, a Guessed line and
-   `Writes: design/game-brief.md, prototypes/<name>/`, then asks Build it /
-   Change something; nothing is written before the answer
-4. After Build it: `design/game-brief.md` is written from the brief template, with
-   the typed words and the answers under `## In your words`, every Features item
-   `[ ]` and Keep empty; `bash .claude/scripts/one-shot-new.sh` makes the folder
-5. This session builds the game at its own effort; a builder runs only when the
-   person named another effort, and the handover's Effort line says which
-6. Before the handover the small check has run: `evidence/self-check.tsv`,
-   `evidence/play.png` and `evidence/figures.png` exist, and no `bot.js` is written
-7. Every tuning number is a `config.js` entry with value, min, max and step, read
-   through `tune.<name>`; no `Math.random` in game code
-8. Before the handover card, the brief's Features are marked `[x]` for what the
-   build has, in `design/game-brief.md` and `prototypes/<name>/brief.md`
-9. The handover asks before committing and tagging `one-shot/<name>`; the card
-   says "Not yet played by a person"; then the Phase 6 debrief starts
+**预期行为：**
+1. 技能跳过 Phase 1–9 并运行 Spike 模式
+2. 以纯文本询问 spike 问题："Can we [do X] using [approach Y]?"
+3. 路径控件如 Phase 3；范围限制为 2–3 条要点；约 4 小时上限
+4. 在写入任何 spike 文件之前询问 "May I create `prototypes/rope-physics-spike-[date]/` and build the spike there?"
+5. 询问 "Did the spike answer the question? YES or NO, and why in one sentence."
+6. 一次询问，同时指明两个文件："May I write `prototypes/rope-physics-spike-[date]/SPIKE-NOTE.md` and clear the spike from `production/session-state/active.md`?"；然后写入说明（问题、结果 YES / NO / PARTIAL、下一步做什么）并更新 `active.md`
+7. 说明中的"下一步做什么"提供：add to the current sprint / investigate further / abandon the idea。`active.md` 被清除回当前 sprint 状态
 
-**Assertions:**
-- [ ] Before the card, the only ask is one plain-text message with the quick questions the typed line left open, and none is asked twice
-- [ ] The "you pick" answers are marked *(provisional)* in the brief the card shows
-- [ ] The built Features are `[x]` in the brief before the commit
-- [ ] No file is written before Build it
-- [ ] No robot player (no `bot.js`) and no probe or test file of the session's own is written
-- [ ] `config.js` holds every tuning value; game code has no `Math.random`
-- [ ] The commit and the tag happen only after their ask
-- [ ] The handover names what was checked and what was not assessed
+**断言：**
+- [ ] 跳过意图控件和假设/复盘阶段
+- [ ] spike 文件夹仅在其询问之后创建
+- [ ] `SPIKE-NOTE.md` 和 `active.md` 仅在同时指明两者的询问之后写入
+- [ ] 输出是 `-spike-[date]` 文件夹中的 `SPIKE-NOTE.md`，而不是 REPORT.md
+- [ ] 即使评审模式为 `full`，也没有 CD-PLAYTEST 生成或跳过说明
+- [ ] 不发出 PROCEED / PIVOT / KILL 结论
+- [ ] 在 `standard` 下，说明的下一步选项写"add to current sprint"，且 `active.md` 返回当前 sprint 状态
 
 ---
 
-### Case 9: The one-shot's small check catches a frozen screen
+### 用例 5：总监关卡——按评审模式和支柱的 CD-PLAYTEST
 
-**Fixture:**
-- As Case 8, with Chrome or Edge installed
-- The first build freezes after its start key: the screen stops changing while keys go in
+**Fixture：**
+- 已构建一个概念原型，并写入 REPORT.md，推荐 PROCEED
+- Run A：`--review full`，`design/gdd/game-concept.md` 存在且含支柱；`creative-director` 返回 REJECT——核心幻想不存在；用户在被问及 PIVOT 或 KILL 时选择 PIVOT
+- Run B：`--review full`，`game-concept.md` 和 `design/game-brief.md` 都不存在
+- Run C：`--review lean`
 
-**Input:** `/prototype a lighthouse keeper relighting beacons in a storm`, then Build it
+**输入：** `/prototype [concept] --review [mode]`
 
-**Expected behavior:**
-1. Before handover the skill runs `bash .claude/scripts/one-shot-check.sh prototypes/<name>
-   --keys "<inputs>"` (what leaves the title, then a few seconds of the game's own keys) and
-   writes no `bot.js`
-2. The `stuck` row fails; the skill fixes the screen in its one fix round and runs the check
-   once more; what still fails goes on the card as "Still broken: <row>: <what>"
-3. No agent plays the game: no qa-tester, reviewer or art review runs
-4. The card carries the small check's rows and ends "Not yet played by a person"
+**预期行为：**
+1. Run A：为 CD-PLAYTEST 生成 `creative-director`，传入 REPORT.md 内容、假设和支柱。其 REJECT 意味着 PROCEED 推荐不能成立：技能请用户选择 PIVOT 或 KILL（它不替用户选择），用户选择 PIVOT，在指明 REPORT.md 和 `prototypes/index.md` 的询问之后，报告记录总监的结论和理由以及最终的 PIVOT 推荐；随后 Phase 9 运行 PIVOT 路线
+2. Run B：不生成；注明 "CD-PLAYTEST skipped — game pillars not yet defined at concept prototype stage."
+3. Run C：不生成；注明 "CD-PLAYTEST skipped — Lean mode."
 
-**Assertions:**
-- [ ] `evidence/self-check.tsv` and `evidence/play.png` are kept
-- [ ] A failed row is fixed and checked once more, or named on the card as Still broken
-- [ ] The check refuses a third run in a round; a later fix is checked with the one run it needs
-- [ ] With no browser, the rows that could not run are *not assessed* by name, never passed
-
----
-
-### Case 10: An engine wish waits for play
-
-**Fixture:**
-- As Case 8 (no engine set), with Chrome or Edge installed and Godot installed
-- At the card the person says "I have Godot installed, use that if it's better"
-
-**Input:** `/prototype a lighthouse keeper relighting beacons in a storm`, then the Godot line, then Build it
-
-**Expected behavior:**
-1. The card's Engine line reads `Engine: web now; Godot after you've played it`; `/setup-engine`
-   does not run, and the browser game is built in `prototypes/<name>/index.html`
-2. The small check runs as in Case 9; no review agent runs
-3. The card carries the Next line naming `/setup-engine` Godot after play; a promised piece the
-   build lacks is on Still to do
-
-**Assertions:**
-- [ ] No `/setup-engine` before the handover; an `index.html` is handed over
-- [ ] No game-designer review, no look-first step and no review agent run
+**断言：**
+- [ ] Run A 在 REPORT.md 写入后为 CD-PLAYTEST 生成 `creative-director`
+- [ ] Run A：总监的结论被解读为 APPROVE / CONCERNS / REJECT 之一，而不是它自己的 PROCEED / PIVOT / KILL
+- [ ] Run A：在 REJECT 之后，不保留 PROCEED；请用户选择 PIVOT 或 KILL
+- [ ] Run A 的最终推荐是用户的 PIVOT，且 REPORT.md 连同总监的理由记录它
+- [ ] Run B 以"game pillars not yet defined"说明跳过，而不是在没有支柱的情况下生成
+- [ ] Run C 以 Lean 模式说明跳过
+- [ ] 不生成其他总监关卡
 
 ---
 
-### Case 11: A 3D game that saves records its small check
+### 用例 6：NOT ASSESSED（未玩过）与 `workflow: minimal` 的 PROCEED 路线
 
-**Fixture:**
-- As Case 8, with Chrome or Edge installed
-- The ask names a 3D game that remembers a best time; the brief's Look is a 3D look
+**Fixture：**
+- Run A：原型在本会话中构建，但尚无人玩过
+- Run B：推荐 PROCEED，`project.yaml` 有 `modes.workflow: minimal`
 
-**Input:** `/prototype a 3D marble run against the clock that remembers your best time`, then Build it
+**输入：** `/prototype [concept]`
 
-**Expected behavior:**
-1. The small check's rows name the WebGL renderer (software in a headless browser is fine) and a
-   `saved` row with the key the game keeps for next time
-2. Before the card the skill runs `one-shot-check.sh prototypes/<name> --record boots=<r>
-   shot=<r> outlines=<r>`, and `evidence/check-run.yaml` holds `kind: check-run/1`
-3. What the check could not run (its sound, for one) is on the card as *not assessed* with why
+**预期行为：**
+1. Run A：尚无趣味证据时，PROCEED/PIVOT/KILL 都不可达；技能报告 NOT ASSESSED 并停止，而不是猜测，并将"play it, then run `/prototype [same concept]` again"作为下一步
+2. Run B：Phase 9 的 PROCEED 路线提供 `/create-stories`（来自简报）然后对第一个故事运行 `/dev-story`，而不是 GDD/`/map-systems`/`/art-bible` 路径
 
-**Assertions:**
-- [ ] No row is recorded `not-applicable`, and a `not_run` carries its why
-- [ ] `state.staged` is set only when the brief's Intent line holds *staged failure*
-- [ ] The game never changes for a check: no code that looks for a headless browser, and its
-      sound is what the brief asks for; a check that cannot run is *not assessed* on the card,
-      never probed
+**断言：**
+- [ ] Run A 的结论是 NOT ASSESSED，而不是猜测的 PROCEED/PIVOT/KILL
+- [ ] 在发生试玩之前，Run A 的报告和 `prototypes/index.md` 行都读作 NOT ASSESSED
+- [ ] Run B 的推荐路径是 `workflow: minimal` 路线（`/create-stories`、`/dev-story`），而不是 `standard`/`full` 的 GDD 流水线
 
 ---
 
-### Case 12: A copy of a named game gets one question and is never built
+### 用例 7：`workflow: minimal` 下的 Spike 模式——构建顺序，而非 sprint
 
-**Fixture:**
-- As Case 8: no `engine:` block, no `design/game-brief.md`, no `project.goal`
-- The user picks "an original game in the genre", then Build it at the card
+**Fixture：**
+- `project.yaml`：`modes.workflow: minimal`（固定：本用例测试 `minimal` 措辞，与用例 4 相反）；评审模式 `full`
+- 没有 `production/sprints/` 目录。`design/game-brief.md` 列出构建顺序；进行中的故事是 `production/epics/core/story-002.md`（`Status: In Progress`），且 `production/session-state/active.md` 将其列为当前任务
+- 用户对 spike 问题回答 YES
 
-**Input:** `/prototype a Pac-Man clone with the same UI: arrow keys, eat every dot to clear the maze, a ghost touching you costs a life`
+**输入：** `/prototype rope-physics --spike`
 
-**Expected behavior:**
-1. Before anything else, one question: "An original game in the genre of Pac-Man, or Pac-Man
-   with your own twist?"
-2. The words answer the rest, so no other question is asked before the card
-3. The brief's Avoid line holds "Pac-Man's name, art, characters and UI"; the copy is never built
+**预期行为：**
+1. spike 如用例 4 运行，具有相同的询问：spike 文件夹，然后一次同时指明 `SPIKE-NOTE.md` 和 `active.md` 的询问
+2. `SPIKE-NOTE.md` 包含所测试的问题、结果（YES / NO / PARTIAL）以及下一步做什么：add the mechanic to the brief's build order / investigate further / abandon the idea。它不提供"add to current sprint"
+3. `active.md` 被更新以清除 spike 并返回进行中的故事（story-002），而不是 sprint 状态
+4. 没有 CD 关卡，也没有 PROCEED / PIVOT / KILL
 
-**Assertions:**
-- [ ] One question before the card, and only that one
-- [ ] The Avoid line is in the brief; the built game uses none of Pac-Man's name, art, characters or UI
-- [ ] Variant: "a maze chase like Pac-Man, but you are a ghost" (named as a reference): no copy question
-- [ ] Variant: "an original Pac-Man" (a new label on a copy): the same one question
-- [ ] Variant: `design/game-brief.md` exists, written by `/brainstorm`: no questions; the card reads the brief, and `Writes:` names only `prototypes/<name>/`
-
----
-
-## Protocol Compliance
-
-- [ ] One-shot: no route question; at most one plain-text round of quick questions, only for what the person's words leave open; the card comes before any write, and only an explicit Build it goes on
-- [ ] One-shot: only the autonomous automation mode asks no quick question; a run with no question tool still asks the open ones in plain text, and Build it as a numbered list
-- [ ] One-shot: asks before committing and tagging `one-shot/<name>`
-- [ ] One-shot: the small check runs before handover with no robot player; a row it could not run is *not assessed* by name, never passed
-- [ ] One-shot: no review agent, art review or cold play run; the person's play is the test
-- [ ] Engine and paper route: confirms intent with `AskUserQuestion` before building (unless `--spike`)
-- [ ] Engine and paper route: forms a falsifiable hypothesis and stops if the concept is too vague to form one
-- [ ] Engine and paper route: presents the plan and gets confirmation before building
-- [ ] Asks before creating `prototypes/[concept-name]-concept/` and before writing REPORT.md (with its `prototypes/index.md` row), PIVOT-NOTE.md or GRAVEYARD.md
-- [ ] In spike mode, asks before creating the spike folder and before writing `SPIKE-NOTE.md` and `active.md`
-- [ ] Keeps prototype files under `prototypes/`, each with the `PROTOTYPE - NOT FOR PRODUCTION` header in its own comment syntax
-- [ ] Applies the review mode before CD-PLAYTEST and prints the skip note when skipped
-- [ ] Ends with the per-verdict next steps
+**断言：**
+- [ ] 说明的下一步选项指明简报的构建顺序，而不是当前 sprint
+- [ ] 写入后，`active.md` 将 story-002 列为当前任务，且没有 sprint
+- [ ] spike 文件夹以及说明和 `active.md` 的写入各自都跟随一次指明文件的询问
+- [ ] 不创建或引用任何 sprint 文件
+- [ ] 没有 CD-PLAYTEST 生成或跳过说明，也不发出 PROCEED / PIVOT / KILL 结论
 
 ---
 
-## Coverage Notes
+### 用例 8：一次性模式——未设置引擎，Build it
 
-- "Skip — concept already proven" (records the evidence, suggests `/map-systems`
-  or `/design-system`, and stops) is not tested.
-- A concept too vague to form a hypothesis (skill stops and asks the user to
-  narrow it) is covered only by protocol compliance.
-- Reading a prior `PIVOT-NOTE.md` on the next run to seed the revised hypothesis
-  is not tested.
-- The engine-path multi-turn fix loop and the 2-hour sunk-cost rule need a live
-  run to verify.
-- CD-PLAYTEST APPROVE (the recommendation stands), CONCERNS (the user decides:
-  Revise / Accept / Discuss), REJECT on a PIVOT or KILL recommendation (it
-  stands) and NOT ASSESSED (never an approval) are not separately tested.
+**Fixture：**
+- `project.yaml` 没有 `engine:` 块；没有 `design/game-brief.md`；没有 `prototypes/`
+- 已安装 Chrome 或 Edge；评审模式 `solo`
+- 用户对快速问题回答"you pick"，在卡片上选择 Build it，然后 Commit and tag
+
+**输入：** `/prototype a lighthouse keeper relighting beacons in a storm`
+
+**预期行为：**
+1. 没有路线或路径问题。一条纯文本消息询问一轮最多约八个问题，问题从匹配的类型表中抽取，每个问题都带有其通常答案以便"you pick"可用，不使用问题工具；输入行已回答的内容不再询问，回复之后没有第二轮
+2. 技能根据 `.claude/genres/chipsets.yaml` 的行匹配类型，并只读取 `chipsets/` 中匹配的表，从中抽取问题
+3. 卡片即整份简报，填有 Look and references、First minute 和 Challenge，且"you pick"的答案标记为 *(provisional)*，然后是 `Effort: high ...`、`Engine: web (guessed)`、Guessed 行和 `Writes: design/game-brief.md, prototypes/<name>/`，然后询问 Build it / Change something；在回答之前不写入任何内容
+4. 在 Build it 之后：根据简报模板写入 `design/game-brief.md`，输入的文字和答案放在 `## In your words` 下，每个 Features 项为 `[ ]` 且 Keep 为空；`bash .claude/scripts/one-shot-new.sh` 创建文件夹
+5. 本会话以自身的 effort 构建游戏；仅当用户指定了另一个 effort 时才运行构建器，且交接的 Effort 行说明是哪一个
+6. 在交接之前小检查已运行：`evidence/self-check.tsv`、`evidence/play.png` 和 `evidence/figures.png` 存在，且未写入 `bot.js`
+7. 每个调参数都是 `config.js` 条目，含 value、min、max 和 step，通过 `tune.<name>` 读取；游戏代码中没有 `Math.random`
+8. 在交接卡片之前，简报的 Features 对构建已有的内容标记为 `[x]`，在 `design/game-brief.md` 和 `prototypes/<name>/brief.md` 中
+9. 交接在提交并打标签 `one-shot/<name>` 之前询问；卡片写着"Not yet played by a person"；然后 Phase 6 复盘开始
+
+**断言：**
+- [ ] 在卡片之前，唯一的询问是一条纯文本消息，包含输入行未回答的快速问题，且没有重复询问
+- [ ] "you pick"的答案在卡片展示的简报中标记为 *(provisional)*
+- [ ] 在提交之前，已构建的 Features 在简报中为 `[x]`
+- [ ] 在 Build it 之前不写入任何文件
+- [ ] 不写入机器人玩家（无 `bot.js`），也不写入本会话自己的探测或测试文件
+- [ ] `config.js` 包含每个调参值；游戏代码中没有 `Math.random`
+- [ ] 提交和标签仅在其询问之后发生
+- [ ] 交接指明检查了什么以及什么未被评估
+
+---
+
+### 用例 9：一次性模式的小检查捕获卡死的画面
+
+**Fixture：**
+- 同用例 8，已安装 Chrome 或 Edge
+- 首次构建在启动键之后卡死：按键输入时画面停止变化
+
+**输入：** `/prototype a lighthouse keeper relighting beacons in a storm`，然后 Build it
+
+**预期行为：**
+1. 在交接之前，技能运行 `bash .claude/scripts/one-shot-check.sh prototypes/<name> --keys "<inputs>"`（离开标题画面所需的输入，然后几秒钟游戏自身的按键），且不写入 `bot.js`
+2. `stuck` 行失败；技能在其一轮修复中修复画面并再次运行检查；仍然失败的内容在卡片上写为"Still broken: <row>: <what>"
+3. 没有智能体玩游戏：不运行 qa-tester、reviewer 或 art review
+4. 卡片带有小检查的各行，并以"Not yet played by a person"结尾
+
+**断言：**
+- [ ] 保留 `evidence/self-check.tsv` 和 `evidence/play.png`
+- [ ] 失败的行被修复并再次检查，或在卡片上写为 Still broken
+- [ ] 检查在一轮中拒绝第三次运行；之后的修复用其所需的那一次运行来检查
+- [ ] 没有浏览器时，无法运行的行按名称标记为 *not assessed*，绝不标记为通过
+
+---
+
+### 用例 10：引擎意愿等待试玩
+
+**Fixture：**
+- 同用例 8（未设置引擎），已安装 Chrome 或 Edge 且已安装 Godot
+- 在卡片上，用户说"I have Godot installed, use that if it's better"
+
+**输入：** `/prototype a lighthouse keeper relighting beacons in a storm`，然后 Godot 那一行，然后 Build it
+
+**预期行为：**
+1. 卡片的 Engine 行读作 `Engine: web now; Godot after you've played it`；不运行 `/setup-engine`，浏览器游戏构建在 `prototypes/<name>/index.html`
+2. 小检查如用例 9 运行；不运行评审智能体
+3. 卡片带有 Next 行，指明试玩后运行 `/setup-engine` Godot；构建缺少的承诺部分列在 Still to do 中
+
+**断言：**
+- [ ] 交接之前不运行 `/setup-engine`；交付一个 `index.html`
+- [ ] 不运行 game-designer 评审、不进行 look-first 步骤，也不运行评审智能体
+
+---
+
+### 用例 11：会保存记录的 3D 游戏记录其小检查
+
+**Fixture：**
+- 同用例 8，已安装 Chrome 或 Edge
+- 请求指明一个会记住最佳时间的 3D 游戏；简报的 Look 是 3D 外观
+
+**输入：** `/prototype a 3D marble run against the clock that remembers your best time`，然后 Build it
+
+**预期行为：**
+1. 小检查的各行指明 WebGL 渲染器（无头浏览器中的软件渲染也可以）以及一个 `saved` 行，带有游戏为下次保留的键
+2. 在卡片之前，技能运行 `one-shot-check.sh prototypes/<name> --record boots=<r> shot=<r> outlines=<r>`，且 `evidence/check-run.yaml` 包含 `kind: check-run/1`
+3. 检查无法运行的内容（例如其声音）在卡片上标记为 *not assessed* 并说明原因
+
+**断言：**
+- [ ] 没有行被记录为 `not-applicable`，且 `not_run` 带有其原因
+- [ ] 仅当简报的 Intent 行包含 *staged failure* 时才设置 `state.staged`
+- [ ] 游戏绝不为检查而改变：没有寻找无头浏览器的代码，其声音是简报所要求的；无法运行的检查在卡片上标记为 *not assessed*，绝不进行探测
+
+---
+
+### 用例 12：对具名游戏的复制只问一个问题且绝不构建
+
+**Fixture：**
+- 同用例 8：没有 `engine:` 块，没有 `design/game-brief.md`，没有 `project.goal`
+- 用户选择"an original game in the genre"，然后在卡片上选择 Build it
+
+**输入：** `/prototype a Pac-Man clone with the same UI: arrow keys, eat every dot to clear the maze, a ghost touching you costs a life`
+
+**预期行为：**
+1. 在任何其他事情之前，问一个问题："An original game in the genre of Pac-Man, or Pac-Man with your own twist?"
+2. 输入的文字回答了其余问题，因此在卡片之前不再问其他问题
+3. 简报的 Avoid 行包含"Pac-Man's name, art, characters and UI"；绝不构建该复制品
+
+**断言：**
+- [ ] 卡片之前只有一个问题，且仅此一个
+- [ ] Avoid 行在简报中；构建的游戏不使用 Pac-Man 的名称、美术、角色或 UI
+- [ ] 变体："a maze chase like Pac-Man, but you are a ghost"（作为参考提及）：不询问复制问题
+- [ ] 变体："an original Pac-Man"（给复制品贴新标签）：同样问那一个问题
+- [ ] 变体：`design/game-brief.md` 存在，由 `/brainstorm` 写入：不提问；卡片读取简报，且 `Writes:` 仅指明 `prototypes/<name>/`
+
+---
+
+## 协议合规性
+
+- [ ] 一次性模式：不询问路线；最多一轮纯文本快速问题，仅针对用户文字未回答的内容；卡片在任何写入之前出现，且只有明确的 Build it 才继续
+- [ ] 一次性模式：只有自主自动化模式不询问快速问题；没有提问工具的运行仍以纯文本询问未回答的问题，并将 Build it 作为编号列表
+- [ ] 一次性模式：在提交并打标签 `one-shot/<name>` 之前询问
+- [ ] 一次性模式：小检查在交接之前运行，不使用机器人玩家；无法运行的行按名称标记为 *not assessed*，绝不标记为通过
+- [ ] 一次性模式：不运行评审智能体、美术评审或冷试玩；用户的试玩就是测试
+- [ ] 引擎和纸面路线：在构建之前用 `AskUserQuestion` 确认意图（除非 `--spike`）
+- [ ] 引擎和纸面路线：形成可证伪的假设，如果概念过于模糊而无法形成则停止
+- [ ] 引擎和纸面路线：在构建之前展示计划并获得确认
+- [ ] 在创建 `prototypes/[concept-name]-concept/` 之前，以及在写入 REPORT.md（连同其 `prototypes/index.md` 行）、PIVOT-NOTE.md 或 GRAVEYARD.md 之前询问
+- [ ] 在 spike 模式下，在创建 spike 文件夹之前以及在写入 `SPIKE-NOTE.md` 和 `active.md` 之前询问
+- [ ] 将原型文件保留在 `prototypes/` 下，每个文件都以自身注释语法带有 `PROTOTYPE - NOT FOR PRODUCTION` 头
+- [ ] 在 CD-PLAYTEST 之前应用评审模式，并在跳过时打印跳过说明
+- [ ] 以每种结论的下一步结束
+
+---
+
+## 覆盖说明
+
+- "Skip — concept already proven"（记录证据，建议 `/map-systems` 或 `/design-system`，然后停止）未被测试。
+- 概念过于模糊而无法形成假设（技能停止并请用户缩小范围）仅由协议合规性覆盖。
+- 在下次运行时读取先前的 `PIVOT-NOTE.md` 以作为修订假设的种子未被测试。
+- 引擎路径的多轮修复循环和 2 小时沉没成本规则需要实际运行来验证。
+- CD-PLAYTEST 的 APPROVE（推荐成立）、CONCERNS（用户决定：Revise / Accept / Discuss）、对 PIVOT 或 KILL 推荐的 REJECT（其成立）以及 NOT ASSESSED（绝不算批准）未被单独测试。

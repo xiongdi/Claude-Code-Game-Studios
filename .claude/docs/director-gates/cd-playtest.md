@@ -1,24 +1,17 @@
-> Gate definition. The spawning skill passes this file's path to the director agent; the AGENT reads it — the parent session should not.
+> 门禁定义。生成技能会将此文件的路径传递给创意总监代理；由该代理读取此文件——父会话不应读取。
 
-# CD-PLAYTEST — Player Experience Validation
+# CD-PLAYTEST — 玩家体验验证
 
-Agent: `creative-director` | Model tier: Opus | Domain: Vision, pillars, player experience
+代理：`creative-director` | 模型层级：Opus | 领域：愿景、支柱、玩家体验
 
-**Trigger**: After playtest reports are generated (`/playtest-report`), or after
-any session that produces player feedback
+**触发条件**：在生成试玩报告（`/playtest-report`）之后，或在任何产生玩家反馈的会话之后
 
-**Context to pass**:
-- Playtest report — its file path, or its content inline when the calling skill
-  reviews before saving (`/playtest-report` does)
-- Game pillars and core fantasy statement
-- The specific hypothesis being tested
+**需传递的上下文**：
+- 试玩报告——其文件路径，或在调用技能于保存前审阅时以内联方式提供其内容（`/playtest-report` 即如此）
+- 游戏支柱与核心幻想陈述
+- 正在测试的具体假设
 
-**Prompt**:
-> "Review this playtest report against the game's design pillars and core fantasy.
-> Is the player experience matching the intended fantasy? Are there systematic issues
-> that represent pillar drift — mechanics that feel fine in isolation but undermine
-> the intended experience? Return APPROVE (core fantasy is landing), CONCERNS [gaps
-> between intended and actual experience], or REJECT [core fantasy is not present —
-> redesign needed before further playtesting]."
+**提示词**：
+> “对照游戏的设计支柱与核心幻想审阅这份试玩报告。玩家体验是否与预期的幻想相符？是否存在代表支柱漂移的系统性问题——即那些单独来看感觉尚可、却削弱了预期体验的机制？返回 APPROVE（核心幻想已达成）、CONCERNS [预期体验与实际体验之间的差距]，或 REJECT [核心幻想未体现——需要重新设计后再进行进一步试玩]。”
 
-**Verdicts**: APPROVE / CONCERNS / REJECT
+**判定结果**：APPROVE / CONCERNS / REJECT

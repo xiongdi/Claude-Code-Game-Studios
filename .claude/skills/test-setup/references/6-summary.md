@@ -1,11 +1,10 @@
-# /test-setup — Phase 6: Post-Setup Summary
+# /test-setup — 阶段 6：设置后总结
 
-> Part of `/test-setup`. `SKILL.md` names when to read this file; the settings it
-> resolved and the rules under its later headings still apply here.
+> 属于 `/test-setup` 的一部分。`SKILL.md` 说明了何时读取此文件；它解析出的设置以及其后续标题下的规则在此仍然适用。
 
-## Phase 6: Post-Setup Summary
+## 阶段 6：设置后总结
 
-After writing all files, report:
+写入所有文件后，报告：
 
 ```
 Test infrastructure created for [engine].

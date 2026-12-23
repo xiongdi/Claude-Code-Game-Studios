@@ -1,26 +1,15 @@
-# /prototype — One-shot 2: The build
+# /prototype — 一次性 2：构建
 
-> Part of `/prototype`. `SKILL.md` names when to read this file; the settings it
-> resolved and the rules under its later headings still apply here.
+> 属于 `/prototype` 的一部分。`SKILL.md` 说明了何时阅读本文件；它解析出的设置以及其后续标题下的规则在此仍然适用。
 
-A good brief built at high effort makes the deepest games; the same brief at medium makes thinner ones. The build follows the brief and the rules below, nothing else from Claude Code Game Studios: the genre sheet has done its work in the brief.
+一份在高投入下构建的优秀简报能做出最深入的游戏；同样的简报在中等投入下做出的游戏则更单薄。构建只遵循简报和下面的规则，不遵循 Claude Code Game Studios 的其他任何内容：类型表已在简报中完成了它的工作。
 
-**In this file:** 1 Who builds · 2 The rules · 3 Build it · 4 Day-one screens · 5 The small
-check · 6 The report
+**本文件内容：** 1 谁来构建 · 2 规则 · 3 构建它 · 4 首日界面 · 5 小检查 · 6 报告
 
-## 1. Who builds
+## 1. 谁来构建
 
-1. Run `bash .claude/scripts/one-shot-new.sh <name> --question "<the brief's Question>" --title
-   "<the title>"`. It makes `prototypes/<name>/` from the lean starter and copies the brief
-   there. When the brief lives in `prototypes/<name>/brief.md` alone (One-shot 1, section 1),
-   write it there now as the card showed it, over any copy the script made of
-   `design/game-brief.md`, which is the other game's. An `exists` row means the folder is
-   already there: ask One-shot 1 section 6's question (carry on with that game, or a new one
-   beside it). Any other failure: say what it printed and stop.
-2. **This session builds the game,** from section 2 on, at its own effort. A builder is started
-   only when the brief's Effort line names a level the person picked ("build it at medium") and
-   the Agent tool has an `effort` input: `subagent_type` general-purpose, `effort` that level, no
-   model, in the foreground, and this whole prompt, filled in:
+1. 运行 `bash .claude/scripts/one-shot-new.sh <name> --question "<the brief's Question>" --title "<the title>"`。它从精简起始模板创建 `prototypes/<name>/`，并把简报复制到那里。当简报仅存在于 `prototypes/<name>/brief.md` 时（一次性 1，第 1 节），现在按卡片所示把它写在那里，覆盖脚本从 `design/game-brief.md` 复制的任何副本，因为那是另一个游戏的。出现 `exists` 行意味着文件夹已经存在：询问一次性 1 第 6 节的问题（继续那个游戏，或在旁边新建一个）。任何其他失败：说出它打印的内容并停止。
+2. **本次会话构建游戏，** 从第 2 节开始，以它自身的投入。只有当简报的 Effort 行指定了用户选择的级别（"build it at medium"）且 Agent 工具具有 `effort` 输入时，才启动构建者：`subagent_type` 为 general-purpose，`effort` 为该级别，不指定模型，在前台运行，并使用填好的整个提示词：
 
    ```text
    Build the browser game in prototypes/<name>/ from its brief, prototypes/<name>/brief.md.
@@ -28,129 +17,65 @@ check · 6 The report
    end and follow it. Images the brief names: <its references/ files, or none>.
    ```
 
-   An Agent tool with no `effort` input means `CLAUDE_CODE_EFFORT_LEVEL` fixes every agent's
-   effort: build it here.
-3. Say one line as it starts, with the time it started (the `time` row `one-shot-new.sh`
-   printed) and no estimate: "Building at this session's effort since <time>", "Building at
-   <effort> effort on a builder since <time>", or "Building at the effort
-   CLAUDE_CODE_EFFORT_LEVEL sets since <time>".
+   Agent 工具没有 `effort` 输入意味着 `CLAUDE_CODE_EFFORT_LEVEL` 固定了每个 agent 的投入：在这里构建它。
+3. 开始时说一行，包含开始时间（`one-shot-new.sh` 打印的 `time` 行），不给估计："Building at this session's effort since <time>"、"Building at <effort> effort on a builder since <time>"，或 "Building at the effort CLAUDE_CODE_EFFORT_LEVEL sets since <time>"。
 
-   **Asked how long, or what we are waiting for,** while a build or a change is being made: run
-   `date +%H:%M` first and count the minutes since it started (this `time` row, or the clock
-   noted when the change started). Never guess the time. Say how long it has run and what is
-   left: "Running 32 minutes (since 14:05); it is in its last check." During a build, what is left comes from the game's
-   `evidence/` folder, read and never run: no `self-check.tsv` yet means it is still building;
-   `self-check.tsv` means the small check; `checklist.tsv` means the last step, checking the
-   brief line by line. During a change those files are the first build's and say nothing: what
-   is left is the One-shot 4 step this session is on (making it, its light check, then the
-   accept question).
-4. The handover's Effort line is the true one: `this session's`, `<effort> (set on the
-   builder)`, or `set by CLAUDE_CODE_EFFORT_LEVEL`. Never a level nobody set.
-5. The report (section 6) is the handover's material: a builder's comes back to this session,
-   and built here, the lines go straight on the card. Check that
-   `prototypes/<name>/evidence/check-run.yaml` is there; without it, the handover says "Not
-   checked: the build recorded no check". Go on to One-shot 3.
+   **在构建或更改进行中被问及要多久，或我们在等什么时：** 先运行 `date +%H:%M`，并计算自开始以来的分钟数（这个 `time` 行，或更改开始时记下的时钟）。绝不要猜测时间。说出它已运行多久以及还剩什么："Running 32 minutes (since 14:05); it is in its last check." 在构建期间，还剩什么来自游戏的 `evidence/` 文件夹，只读不运行：还没有 `self-check.tsv` 意味着它仍在构建；有 `self-check.tsv` 意味着小检查；有 `checklist.tsv` 意味着最后一步，逐行检查简报。在更改期间，那些文件属于第一次构建，说明不了什么：还剩什么就是本次会话所处的一次性 4 步骤（制作它、它的轻量检查，然后是接受问题）。
+4. 交接的 Effort 行是真实的：`this session's`、`<effort> (set on the builder)`，或 `set by CLAUDE_CODE_EFFORT_LEVEL`。绝不要写没人设置过的级别。
+5. 报告（第 6 节）是交接的材料：构建者的报告回到本次会话，而在本地构建的，这些行直接写在卡片上。检查 `prototypes/<name>/evidence/check-run.yaml` 是否存在；没有它，交接就说 "Not checked: the build recorded no check"。继续到一次性 3。
 
-## 2. The rules
+## 2. 规则
 
-You are building one browser game from its brief. Four hard rules:
+你正在根据简报构建一个浏览器游戏。四条硬性规则：
 
-1. **No emoji art.** Every figure, prop, tile, icon and HUD piece is drawn in code in the
-   brief's Look, never an emoji or a font symbol (unless the brief asks for emoji by name),
-   never a plain rectangle or circle standing in for a figure. Every enemy kind and unit has
-   its own silhouette, never one shape recoloured or resized.
-2. **No copying a game.** A named game and the genre's best games give values (a timing, a
-   range, a count, what makes a moment work), never one game's signature: its mechanic as that
-   game does it, its scene, screen layout, figures, names or minigame. A new name or an
-   "original" label does not change this rule. Before building the hook, write one line to
-   `evidence/nearest-game.txt`: "Nearest game: <name>; this one differs in <what>". Nothing to
-   say there is a copy: change the hook's form first.
-3. **Keep the brief's words.** Every look, view and reference word in In your words ("2.5D",
-   "flat vector", "like Manor Lords") is built as named and listed in
-   `evidence/brief-words.tsv` (section 5). One you cannot build is a miss with its reason, never
-   a silent swap.
-4. **Playable and not trivially easy.** It boots and plays from the start to a win or a loss,
-   and the brief's Challenge is built, with its numbers from the genre's starting values.
+1. **不用 emoji 美术。** 每个角色、道具、图块、图标和 HUD 部件都在代码中按简报的 Look 绘制，绝不用 emoji 或字体符号（除非简报按名称要求 emoji），绝不用普通矩形或圆形代替角色。每种敌人和单位都有自己独特的轮廓，绝不用一个形状改色或缩放。
+2. **不复制游戏。** 具名游戏和该类型的最佳游戏提供数值（一个时机、一个范围、一个数量、什么让一个时刻奏效），绝不提供某个游戏的标志性内容：它按那个游戏的方式实现的机制、它的场景、屏幕布局、角色、名称或小游戏。新名字或"原创"标签不改变这条规则。在构建钩子之前，向 `evidence/nearest-game.txt` 写一行："Nearest game: <name>; this one differs in <what>"。那里没什么可说的就是复制：先改变钩子的形式。
+3. **保留简报的用词。** In your words 中的每个外观、视角和参考词（"2.5D"、"flat vector"、"like Manor Lords"）都按名称构建，并列在 `evidence/brief-words.tsv` 中（第 5 节）。无法构建的算作未达成并附上原因，绝不悄悄替换。
+4. **可玩且不是轻而易举。** 它启动并能从开始玩到胜利或失败，且简报的 Challenge 被构建，其数值来自该类型的起始值。
 
-And how to build:
+以及如何构建：
 
-- **The brief is the game.** Avoid first, then In your words, then the rest of the brief. Out of
-  scope stays out. Look and references, First minute and Challenge are built as they read.
-- **Always a game, never a plan.** Build it and run it yourself. A game you could not run is
-  never reported as done: the report says so by name.
-- **Every tuning value goes in `config.js`** from the first line of code, with `value`, `min`,
-  `max` and `step`, read through `tune.<name>` each time it is needed: the sliders and the Keep
-  check read them. Game logic runs on the step, never on a timer or the real clock.
-- **Keep the starter's check hooks:** the fixed step, the clock hook, `window.game` (`scene`,
-  `state`, `press`, `hold`, `step`) and the scene names `play` and `figures`: the small check
-  plays through them.
-- **3D:** run `bash .claude/scripts/vendor-three.sh prototypes/<name> [add-on ...]` with a
-  10-minute timeout, then follow its `mode` row (`bundled`: a `<script src="vendor/three.js">`
-  above config.js; `served`: an import map, and the report gives the `serve` command). Under the
-  starter's `CHEAP` (every check asks for it): no antialias, pixel ratio 0.5, no shadows, no
-  post effects. Never tune the game for a slow headless shot.
-- **A slow check may run in the background** while you work on something else in the same
-  turn. Collect each one before your report; never end your turn waiting on one: a notice that
-  never comes ends the build with nothing handed over.
-- **No waste.** Every minute goes into the game. Check it with the commands in the small check,
-  as written there, about 5 minutes in all; never read the scripts to learn them. Write no robot
-  player, simulator, probe or test harness of your own, and play nothing headless yourself. What
-  the small check cannot show, the card names as not checked, and the person's play covers it.
-- **A browser the sandbox stopped:** a `not_assessed` row with "no headless shell to try" and
-  `socket() failed: Operation not permitted` is Claude Code's sandbox: install the shell once,
-  outside it (`npx playwright install chromium-headless-shell`), and run the step again. Refused
-  or failed: go on, and the report names what could not run.
+- **简报就是游戏。** 先 Avoid，再 In your words，然后简报的其余部分。Out of scope 保持在外。Look 和参考、First minute 和 Challenge 按它们所写构建。
+- **始终是游戏，绝不是计划。** 构建它并自己运行它。无法运行的游戏绝不报告为完成：报告按名称说明这一点。
+- **每个调优数值从第一行代码起就放进 `config.js`，** 带有 `value`、`min`、`max` 和 `step`，每次需要时通过 `tune.<name>` 读取：滑块和 Keep 检查读取它们。游戏逻辑按步运行，绝不按计时器或真实时钟运行。
+- **保留起始模板的检查钩子：** 固定步长、时钟钩子、`window.game`（`scene`、`state`、`press`、`hold`、`step`）以及场景名 `play` 和 `figures`：小检查通过它们进行游玩。
+- **3D：** 以 10 分钟超时运行 `bash .claude/scripts/vendor-three.sh prototypes/<name> [add-on ...]`，然后遵循它的 `mode` 行（`bundled`：在 config.js 上方放一个 `<script src="vendor/three.js">`；`served`：一个 import map，报告给出 `serve` 命令）。在起始模板的 `CHEAP` 下（每个检查都要求它）：无抗锯齿、像素比 0.5、无阴影、无后期效果。绝不要为慢速无头截图调优游戏。
+- **慢速检查可以在后台运行，** 同时你在同一轮中做别的事。在报告前收集每一个；绝不要以等待一个检查结束你的回合：一个永远不会到来的通知会让构建结束而什么都没交接。
+- **不浪费。** 每一分钟都投入游戏。按小检查中写明的命令检查它，总共约 5 分钟；绝不要为了了解它们而阅读脚本。不要写自己的机器人玩家、模拟器、探针或测试框架，也不要自己无头地玩任何东西。小检查无法展示的，卡片按名称列为未检查，由用户的游玩来覆盖。
+- **被沙箱阻止的浏览器：** 带有 "no headless shell to try" 和 `socket() failed: Operation not permitted` 的 `not_assessed` 行是 Claude Code 的沙箱：在沙箱外安装一次 shell（`npx playwright install chromium-headless-shell`），然后再次运行该步骤。被拒绝或失败：继续，报告按名称说明无法运行的内容。
 
-## 3. Build it
+## 3. 构建它
 
-- **The slice:** Build order step 1 with the goal and the way to lose: a start, a ramp and an
-  end. Thin is the common failure: one verb and nothing that builds is not done. The brief's
-  Features are the parts; the genre's staples on it are built, not skipped.
-- **Your systems,** when the brief has them: each `in the slice` system built for real, each
-  `thin stand-in` there, working and wired to the rest at its simplest, and each `later` one
-  left out like Out of scope.
-- **The first minute** plays as the brief's First minute says, taught by doing.
-- **The challenge** arrives when the brief's Challenge says, and ramps. Its numbers start from
-  the genre's starting values in `config.js`; the person's notes after play move them, never a
-  script.
-- **The look:** the brief's Look and references, its view and camera as named. The `figures`
-  scene draws every enemy kind and unit side by side, each with its name under it. An image the
-  prompt names is a reference: it guides the build and is never copied in, except a file that a
-  line in the `notes.md` beside it marks `use`, which goes into `assets/` with `origin: you`.
-- **Sound** through Web Audio, when the brief gives it.
-- **Two to four players on one machine,** when the brief asks: split screen, a shared view or a
-  hot seat, written for this game.
+- **切片：** 构建顺序第 1 步，包含目标和失败方式：一个开始、一个爬升和一个结束。单薄是常见的失败：一个动词且没有任何可构建的东西不算完成。简报的 Features 是各个部分；其上的类型必备内容被构建，而不是跳过。
+- **你的系统，** 当简报有它们时：每个 `in the slice` 系统真正构建，每个 `thin stand-in` 在那里，以最简单的方式工作并连接到其余部分，每个 `later` 像 Out of scope 一样排除在外。
+- **第一分钟** 按简报的 First minute 所述进行，通过做来教。
+- **挑战** 在简报的 Challenge 所述时到来，并逐步升级。其数值从 `config.js` 中该类型的起始值开始；用户游玩后的笔记移动它们，绝不是脚本。
+- **外观：** 简报的 Look 和参考，其视角和相机按名称。`figures` 场景并排绘制每种敌人和单位，每个下方有其名称。提示词中命名的图像是参考：它指导构建，绝不复制进来，除非其旁边 `notes.md` 中的一行标记为 `use` 的文件，它进入 `assets/` 并带有 `origin: you`。
+- **声音** 通过 Web Audio，当简报给出它时。
+- **一台机器上两到四名玩家，** 当简报要求时：分屏、共享视图或热座，为本游戏编写。
 
-## 4. Day-one screens
+## 4. 首日界面
 
-From the brief's Goal & fail state and its Intent line, decide: the goal, failure (hard, soft or
-none), what carries over between sessions, and what a restart clears.
+根据简报的 Goal & fail state 及其 Intent 行，决定：目标、失败（硬、软或无）、会话之间保留什么，以及重新开始清除什么。
 
-| Screen | Build it when |
+| 界面 | 何时构建 |
 |---|---|
-| Start: the title and the controls | Always |
-| Pause | The game runs in real time |
-| Game over and restart | Failure is hard |
-| A restart or reset, and no game over | Failure is soft or none, or *no goal to reach* |
-| Results | The game has an end |
-| Mute | The game makes sound |
+| 开始：标题和控制 | 始终 |
+| 暂停 | 游戏实时运行 |
+| 游戏结束和重新开始 | 失败是硬的 |
+| 重新开始或重置，且无游戏结束 | 失败是软的或无，或*没有要达成的目标* |
+| 结果 | 游戏有结束 |
+| 静音 | 游戏发出声音 |
 
-Controls are shown on screen, with standard defaults: nothing inverted unless the brief asks.
-A staged failure (the game "crashes" on purpose) recovers, and its screen says it is part of the
-game.
+控制显示在屏幕上，使用标准默认值：除非简报要求，否则不反转。一个编排的失败（游戏故意"崩溃"）会恢复，其界面说明它是游戏的一部分。
 
-## 5. The small check
+## 5. 小检查
 
-Follow `references/one-shot-2c-self-check.md` (beside this file). A few cheap fixed checks,
-about 5 minutes: it opens with no errors, one screenshot of play looked at, a few scripted keys
-show it responds, the brief's words are built and nothing is drawn with emoji; one fix round,
-then the brief checklist from the shots and the code. The run is this one line:
-`bash .claude/scripts/one-shot-check.sh prototypes/<name> --keys "Enter ArrowRight:1.5 Space wait:1"`,
-with what leaves the title and a few seconds of the game's own keys.
+遵循 `references/one-shot-2c-self-check.md`（与本文件相邻）。几个廉价固定检查，约 5 分钟：它无错误打开，查看一张游玩截图，几个脚本按键显示它响应，简报的用词被构建且没有用 emoji 绘制任何东西；一轮修复，然后根据截图和代码的简报清单。运行就是这一行：`bash .claude/scripts/one-shot-check.sh prototypes/<name> --keys "Enter ArrowRight:1.5 Space wait:1"`，包含离开标题的按键和几秒钟游戏自身的按键。
 
-## 6. The report
+## 6. 报告
 
-End with these lines, for the handover:
+以这些行结束，用于交接：
 
 ```text
 How to play: <controls>
@@ -164,4 +89,4 @@ Guessed: <what you decided that the brief did not say: taste, feel, the hook's n
 Shot: <the play screenshot's path>
 ```
 
-Leave out Fixed, Not as you said, Still broken and Guessed when they are empty.
+当 Fixed、Not as you said、Still broken 和 Guessed 为空时省略它们。

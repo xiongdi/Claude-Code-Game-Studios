@@ -1,69 +1,46 @@
-# Chipset: creature-collector
+# 芯片组：生物收集
 
-Our research has no creature-collector row: catching, the party and the type loop are the genre's
-staples, and their lines carry the RPG and turn-based entries that fit.
+我们的研究没有生物收集这一行：捕捉、队伍和属性循环是该类型的核心要素，它们的条目承载了与之契合的 RPG 和回合制条目。
 
-**Camera:** `topdown` for the world, `static` for battles.
+**镜头：** 世界使用 `topdown`，战斗使用 `static`。
 
-## Card defaults
+## 卡片默认项
 
-- **pick-a-starter**: You choose one of three starter creatures before the first step. Why: the
-  first choice makes the team yours. Break it when: the first creature is part of the story, or
-  caught in the opening scene.
-- **weaken-to-catch**: A wild creature is caught by weakening it and then throwing a capture ball,
-  and a weaker creature is easier to catch. Why: the catch is earned in the fight, at a risk the
-  player chooses. Break it when: creatures join by being befriended, fed or helped, with no fight.
-- **soft-loss**: Losing a battle sends you back to the last healing spot with the whole team healed
-  and nothing lost. Why: the player keeps exploring instead of grinding back. Break it when: the
-  person asks for hard stakes, a fainted creature gone for good.
+- **pick-a-starter**：在迈出第一步之前，你从三只初始生物中选择一只。原因：第一次选择让队伍成为你自己的。何时打破：第一只生物是故事的一部分，或在开场场景中被捕获。
+- **weaken-to-catch**：野生生物通过先削弱它、再投掷捕捉球来捕获，而越弱的生物越容易捕获。原因：捕获是在战斗中赢得的，风险由玩家自己选择。何时打破：生物通过被结交、喂养或帮助而加入，无需战斗。
+- **soft-loss**：输掉一场战斗会把你送回上一个治疗点，整支队伍被治愈，没有任何损失。原因：玩家继续探索，而不是回头刷级。何时打破：对方要求高风险的赌注，倒下的生物永久消失。
 
-## Feel
+## 手感
 
-- **type-loop**: Every creature and move has a type, a few types beat each other in a loop, and the
-  battle says when a hit is strong or weak. Why: a battle is something to read, not only a race of
-  numbers. Break it when: nothing fights, a racing or care game where creatures differ in other
-  ways.
-- **quick-battles**: Four moves on fixed keys, the enemy's turn played fast, and battles that start
-  and end in seconds. Why: the hundredth battle is as quick as the first. Break it when: battles are
-  real time, steered by hand.
-- **catch-moment**: The capture ball wobbles before it holds or breaks free, and a catch ends on a
-  jingle and the creature's name. Why: the catch is the genre's high point, so it gets a beat of
-  suspense and a reward. Break it when: creatures join with no catch, befriended or bought.
+- **type-loop**：每只生物和每个招式都有属性，少数属性之间形成循环克制，战斗会提示一次攻击是强还是弱。原因：战斗是需要解读的东西，而不只是数字的竞赛。何时打破：没有战斗，或是竞速或养成游戏，其中生物在其他方面有所不同。
+- **quick-battles**：固定按键上的四个招式，敌人的回合快速播放，战斗在几秒内开始并结束。原因：第一百场战斗和第一场一样快。何时打破：战斗是实时的，由手动操控。
+- **catch-moment**：捕捉球在收服或挣脱之前会晃动，捕获以一段叮当声和生物的名字结束。原因：捕获是该类型的高潮，因此它获得一拍悬念和一份奖励。何时打破：生物无需捕获即可加入，通过结交或购买。
 
-## Feel variants
+## 手感变体
 
-- **snappy**: Snappy: quick menus, fast animations, the next battle seconds away.
-- **cozy**: Cozy: a slower pace, creatures that react to you between battles, nothing rushed.
+- **snappy**：轻快：菜单快捷、动画迅速，下一场战斗就在几秒之后。
+- **cozy**：舒适：节奏更慢，生物在战斗之间会对你做出反应，一切都不匆忙。
 
-## Choices that shape the pitch
+## 塑造提案的选择
 
-- **Battles:** turn-based, one creature each, moves from a menu (default) · real-time battles you
-  steer by hand · a team of three that fights on its own from rules you set.
-- **Stakes:** soft, back to the healer with nothing lost (default) · lose some money · a fainted
-  creature is gone for good, a self-imposed hard mode.
-- **Progression:** creatures level up and learn moves (default) · creatures change form at a
-  level · the team grows only by catching.
-- **What the player sees:** a top-down world and a separate battle screen (default) · one 3D
-  world where battles happen in place, `orbit`.
-- **Goal:** beat the first trainer at the end of the route (default) · catch every creature in
-  one area · help the creatures, with no battles (cozy).
-- **Feeling:** the player feels attached to their team by winning with a creature they caught
-  themselves, because they weakened it and caught it in a fight they chose.
+- **战斗：** 回合制，双方各一只生物，从菜单中选择招式（默认）· 由手动操控的实时战斗 · 一支三只的队伍，根据你设定的规则自行战斗。
+- **赌注：** 温和，回到治疗者处且毫无损失（默认）· 损失一些金钱 · 倒下的生物永久消失，一种自我施加的困难模式。
+- **成长：** 生物升级并学习招式（默认）· 生物在某个等级改变形态 · 队伍只能通过捕获来壮大。
+- **玩家看到的内容：** 俯视世界和独立的战斗画面（默认）· 一个 3D 世界，战斗在原地发生，`orbit`。
+- **目标：** 击败路线尽头的第一位训练师（默认）· 捕获一个区域内的所有生物 · 帮助生物，没有战斗（舒适）。
+- **感受：** 玩家因为用自己捕获的生物获胜而对自己的队伍产生依恋，因为他们削弱了它，并在自己选择的战斗中捕获了它。
 
-## Later, never in a one-shot
+## 后续内容，绝不在一次性制作中
 
-- Evolution trees → grow it
-- Breeding → add it as a feature
-- Trading and battles with other players → needs a server: not built yet
-- A map of towns and a ladder of trainers → grow it
-- Shops and items → change it after play
-- A story → grow it
-- Rare variants and protection from long unlucky streaks → change it after play
-- Raising and caring for creatures between battles → add it as a feature
+- 进化树 → 逐步扩展
+- 繁殖 → 作为一项功能添加
+- 与其他玩家的交易和对战 → 需要服务器：尚未构建
+- 城镇地图和训练师阶梯 → 逐步扩展
+- 商店和物品 → 在游玩后修改
+- 故事 → 逐步扩展
+- 稀有变体和防止长时间倒霉连败的保护 → 在游玩后修改
+- 在战斗之间养育和照料生物 → 作为一项功能添加
 
-## In a mashup
+## 在混搭中
 
-The collection leads catching and the party. Turn-based battle leads combat rules and shows the
-enemy's next move where the pitch wants planning. An adventure or RPG half leads the world and
-progression. A racing half leads the race and the collection gives the racers. A farming or cozy
-half leads the daily rhythm and creatures help with the work.
+收集主导捕捉和队伍。回合制战斗主导战斗规则，并在提案需要规划时显示敌人的下一步行动。冒险或 RPG 的一半主导世界和成长。竞速的一半主导比赛，收集则为赛车手提供生物。农场或舒适的一半主导日常节奏，生物协助工作。

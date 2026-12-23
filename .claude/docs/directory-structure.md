@@ -1,51 +1,46 @@
-# Directory Structure
+# 目录结构
 
 ```text
 /
-├── CLAUDE.md                    # Master configuration
-├── project.yaml                 # Machine-readable project config — engine, modes, stage (source of truth)
-├── .claude/                     # Agent definitions, skills, hooks, rules, docs
-├── <code root>/                 # Game source code — THE PATH IS ENGINE-SPECIFIC, see below
-├── assets/                      # Game assets (art, audio, vfx, shaders, data)
-├── design/                      # Game design documents (gdd, narrative, levels, balance)
-├── docs/                        # Technical documentation (architecture, api, postmortems)
-│   └── engine-reference/        # Curated engine API snapshots (version-pinned)
-├── tests/                       # Game test suites (unit, integration, performance, playtest)
-├── tools/                       # Build and pipeline tools (ci, build, asset-pipeline)
-├── prototypes/                  # One-shot games, throwaway prototypes (outside the code root)
-├── production/                  # Production management (sprints, milestones, releases)
-│   ├── session-state/           # Ephemeral session state (active.md — gitignored)
-│   └── session-logs/            # Session audit trail (gitignored)
-└── studio-tests/                # QA for the skills/agents themselves — /skill-test, /skill-improve
+├── CLAUDE.md                    # 主配置
+├── project.yaml                 # 机器可读的项目配置——引擎、模式、阶段（唯一事实来源）
+├── .claude/                     # 智能体定义、技能、钩子、规则、文档
+├── <code root>/                 # 游戏源代码——该路径因引擎而异，见下文
+├── assets/                      # 游戏资源（美术、音频、特效、着色器、数据）
+├── design/                      # 游戏设计文档（gdd、叙事、关卡、平衡性）
+├── docs/                        # 技术文档（架构、api、复盘）
+│   └── engine-reference/        # 精选的引擎 API 快照（锁定版本）
+├── tests/                       # 游戏测试套件（单元、集成、性能、试玩）
+├── tools/                       # 构建与流水线工具（ci、build、asset-pipeline）
+├── prototypes/                  # 一次性游戏、丢弃式原型（位于代码根之外）
+├── production/                  # 生产管理（冲刺、里程碑、发布）
+│   ├── session-state/           # 临时会话状态（active.md——已被 gitignore）
+│   └── session-logs/            # 会话审计记录（已被 gitignore）
+└── studio-tests/                # 针对技能/智能体本身的 QA——/skill-test、/skill-improve
 ```
 
-## The code root is engine-specific
+## 代码根因引擎而异
 
-**Two of the four supported engines will not build a project whose code sits in
-`src/`.** This is not a style preference — it is a hard constraint of the engine's
-own toolchain:
+**四个受支持引擎中有两个无法构建代码位于 `src/` 的项目。** 这不是风格偏好——而是引擎自身工具链的硬性约束：
 
-| `engine.name` | Code root | Why it cannot be `src/` |
+| `engine.name` | 代码根 | 为什么不能是 `src/` |
 |---|---|---|
-| **Godot** | `src/` | No constraint — Godot loads from `res://` anywhere under the project root. |
-| **Unity** | `Assets/` | Unity compiles **only** `Assets/` and `Packages/`. Code outside them is invisible to the compiler. |
-| **Unreal** | `Source/<Module>/` | UnrealBuildTool discovers modules under `Source/`; content lives in `Content/`. A module elsewhere is not built. |
-| **Web** | `src/` | No constraint — Vite builds what `index.html` imports. |
+| **Godot** | `src/` | 无约束——Godot 可从项目根下任意位置的 `res://` 加载。 |
+| **Unity** | `Assets/` | Unity **仅**编译 `Assets/` 和 `Packages/`。位于其外的代码对编译器不可见。 |
+| **Unreal** | `Source/<Module>/` | UnrealBuildTool 在 `Source/` 下发现模块；内容位于 `Content/`。位于其他位置的模块不会被构建。 |
+| **Web** | `src/` | 无约束——Vite 构建 `index.html` 所导入的内容。 |
 
-**Resolve the code root from `engine.name` before writing any source file.** A
-path shown as `src/…` alone is a Godot example: read it as *"the code root"* and
-substitute the row above. `src/` is the table's Godot row, not a universal path.
+**在编写任何源文件之前，先根据 `engine.name` 解析代码根。** 仅显示为 `src/…` 的路径是 Godot 示例：应将其读作*“代码根”*，并替换为上表中的对应行。`src/` 是表中的 Godot 行，而非通用路径。
 
-**Tests follow the same rule** — the same compilers decide what they see:
+**测试遵循同样的规则**——同样的编译器决定它们能看到什么：
 
-| `engine.name` | Test root | Anywhere else |
+| `engine.name` | 测试根 | 其他任何位置 |
 |---|---|---|
-| **Godot** | `tests/unit/`, `tests/integration/` | — |
-| **Unity** | `Assets/Tests/EditMode/`, `Assets/Tests/PlayMode/` | not compiled: "0 tests, Passed" |
-| **Unreal** | `Source/<Module>/Private/Tests/` | not built: "No automation tests matched" |
-| **Web** | `tests/unit/` (Vitest), `tests/integration/` (Playwright) | — |
+| **Godot** | `tests/unit/`、`tests/integration/` | — |
+| **Unity** | `Assets/Tests/EditMode/`、`Assets/Tests/PlayMode/` | 不会被编译：“0 tests, Passed” |
+| **Unreal** | `Source/<Module>/Private/Tests/` | 不会被构建：“No automation tests matched” |
+| **Web** | `tests/unit/`（Vitest）、`tests/integration/`（Playwright） | — |
 
-The rows are the engine table, `.claude/engines/engines.tsv`; `engine.code_root`
-and `engine.test_root` override them.
+这些行即引擎表 `.claude/engines/engines.tsv`；`engine.code_root` 和 `engine.test_root` 会覆盖它们。
 
-Read `tests/unit/[system]/` (or `integration/`) anywhere as the test root plus `[System]/`.
+任何位置的 `tests/unit/[system]/`（或 `integration/`）都应读作测试根加上 `[System]/`。

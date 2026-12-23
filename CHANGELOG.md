@@ -1,1634 +1,411 @@
-# Changelog
+# 更新日志
 
-What's new in Claude Code Game Studios, written for the people using it.
+Claude Code Game Studios 的新变化，为使用它的人而写。
 
-See [UPGRADING.md](UPGRADING.md) for step-by-step upgrade instructions, and
-[docs/migration-guide-v1.1.md](docs/migration-guide-v1.1.md) if you have an
-existing project on the older config files.
+有关分步升级说明，请参阅 [UPGRADING.md](UPGRADING.md)；如果你有一个使用旧配置文件的现有项目，请参阅 [docs/migration-guide-v1.1.md](docs/migration-guide-v1.1.md)。
 
 ---
 
 ## [1.3.0] — 2026-11-09
 
-**"Make me a game" is the main road: `/prototype` asks a few questions, writes a
-one-page brief, builds a browser game from it, checks it against the brief,
-and fixes what the check finds before you get it.** After you play it, you
-change it by asking, and when you like it you grow it into a real web project
-and build on it one feature at a time. Web is an engine, and the agents, the
-`team-*` pipelines and the design-document ladder are now called studio mode.
-A minor release. [UPGRADING.md](UPGRADING.md#v120--v130) lists the new
-folders, the `settings.json` changes and the three renamed skill specs.
+**“给我做个游戏”是主路：`/prototype` 问几个问题，写一份一页纸的简报，据此构建一个浏览器游戏，对照简报检查它，并在交给你之前修复检查发现的问题。** 玩过之后，你通过提出要求来修改它；当你喜欢它时，把它成长为一个真正的 Web 项目，并一次一个功能地在其上构建。Web 是一种引擎，而代理、`team-*` 流水线和设计文档阶梯现在被称为工作室模式。这是一个次要版本。[UPGRADING.md](UPGRADING.md#v120--v130) 列出了新文件夹、`settings.json` 的变更以及三个重命名的技能规范。
 
-**What is shown, and what is not yet.** The first build is the tested part: in
-a blind comparison the brief written from Claude Code Game Studios' questions was picked over a
-hand-written brief for all three game ideas tried, and all six games built from
-the two kinds of brief were ones the tester would build on. Growing was shown
-on one game, a one-shot grown through six stories into a game the tester would
-keep building. The engine route and deepening one system in a design document
-are built but not yet shown in a test like these.
+**已展示的内容，以及尚未展示的内容。** 首次构建是经过测试的部分：在一次盲测对比中，根据 Claude Code Game Studios 的问题写出的简报在尝试过的全部三个游戏创意上都胜过手写的简报，而根据两种简报构建的全部六个游戏都是测试者愿意继续在其上构建的。成长过程在一个游戏上展示过：一个一次性游戏通过六个故事成长为一个测试者愿意继续构建的游戏。引擎路线以及在设计文档中深化一个系统已经构建，但尚未在类似这样的测试中展示。
 
-### Make me a game
+### 给我做个游戏
 
-**`/prototype` asks a few questions, writes a one-page brief, and builds a
-first playable game you'd build on.** Say "make me a game" with your idea. It
-asks one round of questions picked from the genre (with the usual answer shown,
-so "you pick" works), and writes `design/game-brief.md` with how it looks, its
-first minute and its challenge. You say Build it. The game is built from the
-brief in your session, as a browser game in `prototypes/<name>/` that opens
-with a double-click: no emoji art, no copy of another game, your words kept,
-and not trivially easy. A short scripted check runs before you get it. Then you change it
-by asking, add a tweak panel when you want to tune it yourself, share it, or
-grow it into a real project.
+**`/prototype` 问几个问题，写一份一页纸的简报，并构建一个你愿意在其上继续构建的首个可玩游戏。** 带着你的想法说“给我做个游戏”。它会根据类型挑选一轮问题（并显示通常的答案，所以“你来选”也行），并写出 `design/game-brief.md`，其中包含它的外观、第一分钟和挑战。你说“构建它”。游戏在你的会话中根据简报构建，作为 `prototypes/<name>/` 中的浏览器游戏，双击即可打开：不使用 emoji 美术，不复制其他游戏，保留你的原话，并且不会过于简单。在你拿到它之前会运行一个简短的脚本化检查。然后你通过提出要求来修改它，在你想要自己调参时添加一个调参面板，分享它，或把它成长为一个真正的项目。
 
-- **The questions.** One round of at most about eight, from the genre's sheet:
-  the choices that shape the game, how it should feel, how it looks, how hard
-  it is, the goal, and whether you want a slice of the game or a quick test of
-  one mechanic (a quick test goes to `/prototype --spike`). A vague idea ("a
-  racing game") gets two or three one-line pitches first; "none of these" gets
-  new ones, and what you said against the old ones is kept as an Avoid line.
-  Two genres in one idea are combined system by system, and the brief says
-  which genre leads each. Online play, VR, a phone or a console gets one plain
-  line on what is built instead. Asked for a copy of a named game, it asks one
-  question (an original game in that genre, or that game with your own twist)
-  and never builds the copy.
-- **The brief** (`.claude/docs/templates/game-brief.md`) has new sections:
-  In your words (kept exactly as you typed it), Look and references, First
-  minute, Challenge, Your systems (each system you named, marked in the slice,
-  a thin stand-in or later), Keep, Avoid and Out of scope. Each field it filled for
-  you is marked guessed, inferred or provisional. A brief written by an older
-  release still works: its missing sections are asked for or filled.
-- **Your references.** Images, screenshots and sounds you drop into a
-  `references/` folder at the project root, with a line each in
-  `references/notes.md` (take, avoid, or use), shape the look; an image you
-  paste is saved there on Build it. A project without the folder is unchanged.
-- **The build** runs in your session, with no extra reports or tests. A builder agent runs it only when you name another
-  effort ("build it at medium"). Every tuning value goes into `config.js`, so you
-  can tune it with sliders. Asked how long it has been building, it reads the
-  clock rather than guessing.
-- **A short check runs before you get it.** The first build writes no
-  robot player and never tunes the difficulty by a script: your play is the
-  check. A few scripted key presses in a headless browser show the game opens
-  with no errors and responds, one screenshot of play is looked at against the
-  brief, and four rows check it boots, keeps your words and draws every figure
-  with no emoji. Text that is too small, overlapping or off screen and screens
-  that freeze are fixed in one round; anything left is listed as still broken. The brief
-  checklist marks every line of the brief pass, missing, broken or not
-  assessed, from the screenshots and the game's code. The handover card shows all of it, what is
-  still broken, what was guessed and the true effort, and ends "Not yet played
-  by a person".
-- **Commit and tag.** The first build is offered a commit and the tag
-  `one-shot/<name>`, the point every later change can go back to.
-- **Change it after play.** Each change you ask for is checked against the
-  brief's Keep, Avoid and Out of scope lines first. A big ask is made all at
-  once, and is split into rounds you play in between only when you ask. A change does what you asked: a bigger rework only when you ask for
-  one. Tuning goes into `config.js`. Before you
-  accept, a light check runs, not the full check again: a few
-  scripted key presses play the game once and it screenshots what the change
-  touched (changed text or screens again in a small window); a balance change
-  is checked by your next play. Each change you accept is one commit, "iteration N:
-  <what>". "Go back to iteration 2" or to the first build is a checkpoint too. A Keep line can pin a
-  value (`pins: <key> <value>`) that the check compares with `config.js`. Hating
-  it after play offers fix, pivot or kill on that game. A change, love it or
-  hate it said in a new session still reaches `/prototype`.
-- **Too easy gets a new rule.** "Too easy" or "every part is the same" after play
-  adds at least one rule that raises the pressure or gives a new choice (a threat
-  that escalates, a chase, a new hazard or tool) before any number moves. The
-  brief's Out of scope lists only what you can do later (grow it, add it as a
-  feature, change it after play, needs a server), not what is untested.
-- **The tweak panel** is added when you ask to tune: `tune.js` opens on the
-  backquote key, or `?tune` in the address, with a slider for each value in
-  `config.js`. Save copies a short block; pasted back to `/prototype`, it is
-  written into `config.js` with a feel-log line for each value by
-  `one-shot-tune.sh`. It works on a page opened from your computer or
-  localhost.
-- **Share it.** Asked to share or export a one-shot, `/prototype` runs
-  `one-shot-share.sh`, which makes `prototypes/<name>/dist/` without the tweak
-  panel and the working files. `.claude/docs/share-link.md` says how to put a
-  game on a hidden itch.io page or a web link, and `itch-zip.sh` zips a grown
-  game's build for itch.io and checks it against itch.io's limits.
-- **Bring your own game in.** `/prototype --from <path>` (or `/start`, when it
-  finds a game) copies a browser game you already have into
-  `prototypes/<name>/` byte for byte, commits it, tags it `baseline/<name>`,
-  screenshots it untouched and writes its brief from what it shows, so it can be
-  changed and grown like a one-shot. The original is only read.
-  `/reverse-document brief` writes a brief from any game's code, with its built
-  features marked done.
+- **问题。** 一轮最多约八个问题，来自该类型的问卷：塑造游戏的选择、它应该有什么感觉、它看起来如何、它有多难、目标，以及你想要游戏的一个切片还是对一个机制的快速测试（快速测试走 `/prototype --spike`）。一个模糊的想法（“一个赛车游戏”）会先得到两三个一句话的提案；“这些都不是”会得到新的提案，而你对旧提案所说的内容会保留为一条 Avoid 行。一个想法中的两个类型会逐系统组合，简报会说明每个系统由哪个类型主导。在线游玩、VR、手机或主机只会得到一行关于实际构建内容的平实说明。如果要求复制某个具名游戏，它会问一个问题（该类型的一个原创游戏，或那个游戏加上你自己的变化），并且绝不会构建复制品。
+- **简报**（`.claude/docs/templates/game-brief.md`）有新的章节：In your words（完全按你输入的内容保留）、Look and references、First minute、Challenge、Your systems（你命名的每个系统，标记为在切片中、一个薄替身或稍后）、Keep、Avoid 和 Out of scope。它为你填写的每个字段都会标记为 guessed、inferred 或 provisional。由旧版本写出的简报仍然可用：它缺失的章节会被询问或补全。
+- **你的参考。** 你放入项目根目录 `references/` 文件夹的图片、截图和声音，并在 `references/notes.md` 中为每个写一行（take、avoid 或 use），它们会塑造外观；你粘贴的图片会在“构建它”时保存到那里。没有该文件夹的项目保持不变。
+- **构建**在你的会话中运行，没有额外的报告或测试。只有当你指定另一个工作量（“以中等工作量构建它”）时，构建代理才会运行它。每个调参值都进入 `config.js`，所以你可以用滑块调参。当被问及它已经构建了多久时，它会读取时钟而不是猜测。
+- **在你拿到它之前会运行一个简短的检查。** 首次构建不写机器人玩家，也从不通过脚本调整难度：你的游玩就是检查。在无头浏览器中的几次脚本化按键显示游戏打开时没有错误并能响应，一张游玩截图会对照简报进行检查，四行检查它能否启动、是否保留你的原话，以及是否在不使用 emoji 的情况下绘制每个图形。太小、重叠或超出屏幕的文字以及冻结的屏幕会在一轮内修复；任何遗留问题都会列为仍然损坏。简报检查清单会根据截图和游戏代码，将简报的每一行标记为通过、缺失、损坏或未评估。交接卡片会显示所有这些内容、仍然损坏的部分、被猜测的部分以及真实工作量，并以“尚未由人游玩”结尾。
+- **提交和打标签。** 首次构建会获得一次提交和标签 `one-shot/<name>`，这是之后每次更改都可以回到的点。
+- **游玩后修改它。** 你要求的每次更改都会先对照简报的 Keep、Avoid 和 Out of scope 行进行检查。一个大的要求会一次性完成，只有当你要求时才会拆分成你可以在其间游玩的轮次。更改只做你所要求的：只有当你要求时才进行更大的重做。调参进入 `config.js`。在你接受之前，会运行一个轻量检查，而不是再次运行完整检查：几次脚本化按键游玩游戏一次，并截图更改所触及的内容（更改的文字或屏幕会在一个小窗口中再次截图）；平衡性更改由你的下一次游玩来检查。你接受的每次更改是一次提交，“iteration N: <what>”。“回到第 2 次迭代”或回到首次构建也是一个检查点。Keep 行可以固定一个值（`pins: <key> <value>`），检查会将其与 `config.js` 比较。游玩后讨厌它会提供对该游戏的修复、转向或终止选项。在新会话中表达的更改、喜爱或讨厌仍然会到达 `/prototype`。
+- **太简单会得到一条新规则。** 游玩后说“太简单”或“每个部分都一样”，会在任何数字变动之前至少添加一条提高压力或提供新选择的规则（一个升级的威胁、一场追逐、一个新的危险或工具）。简报的 Out of scope 只列出你稍后可以做的事情（成长它、将其作为功能添加、游玩后修改它、需要服务器），而不是未测试的内容。
+- **调参面板**在你要求调参时添加：`tune.js` 通过反引号键或地址中的 `?tune` 打开，`config.js` 中的每个值都有一个滑块。保存会复制一个短块；粘贴回 `/prototype` 后，它会由 `one-shot-tune.sh` 写入 `config.js`，并为每个值写一行手感日志。它适用于从你的计算机或 localhost 打开的页面。
+- **分享它。** 当被要求分享或导出一个一次性游戏时，`/prototype` 会运行 `one-shot-share.sh`，它生成 `prototypes/<name>/dist/`，不包含调参面板和工作文件。`.claude/docs/share-link.md` 说明了如何将游戏放到隐藏的 itch.io 页面或 Web 链接上，而 `itch-zip.sh` 会为 itch.io 打包一个成长后游戏的构建，并对照 itch.io 的限制进行检查。
+- **带入你自己的游戏。** `/prototype --from <path>`（或 `/start`，当它找到一个游戏时）会把你已有的浏览器游戏逐字节复制到 `prototypes/<name>/`，提交它，打上 `baseline/<name>` 标签，原样截图，并根据它显示的内容写出简报，这样它可以像一次性游戏一样被修改和成长。原始文件只被读取。`/reverse-document brief` 会根据任何游戏的代码写出简报，并将其已构建的功能标记为完成。
 
-### Grow it
+### 成长它
 
-- **On PROCEED, a one-shot can grow into a web project** at the project root:
-  Vite and TypeScript, its values in data files, a rule under test, the four
-  commands (`npm run dev`, `build`, `test`, `smoke`), and a same-seed run that
-  proves it still plays the same. One question asks keep iterating or grow it.
-  Each step is its own commit and the result is tagged `grown/<name>`; the
-  one-shot's folder is copied from and never changed. It needs Node.js and
-  downloads the web tools from npm.
-- **After the grow, one feature a sitting.** Say the next feature in your own words:
-  `/prototype` builds it, runs the smoke script and the same-seed run, and asks to keep it
-  as a commit. Stories, epics and gates only when you ask for them, or in studio mode.
-- **Stories, when you ask for them.** `/create-stories` builds the skeleton first from the
-  brief's Your systems list. When every Feature is built, it asks what to add
-  and adds it to the brief with your yes, instead of writing no stories.
-  `/dev-story` plays the same-seed run and the game's own smoke script after
-  every story and shows any change before the story can close. `/story-done`
-  lists the AI's own calls beyond the design for you to keep or change, ticks
-  the story's Features line in the brief, sets its row in `EPIC.md` and asks to
-  commit the story's own files. `/next-step` names `/design-system` first when
-  the next story deepens a system with no design document, and names studio
-  mode once, as a suggestion, when a grown game passes about nine stories or
-  Features.
-- **`/cut`, a new skill,** proposes cuts and a polish list to finish the game
-  from its brief and what is built, and you pick each cut. A game to sell,
-  for early access or for a publisher also gets a target date and a feature
-  freeze. Its helpers are `cut-read.sh` and `cut-apply.sh`.
+- **在 PROCEED 时，一次性游戏可以成长为一个 Web 项目**，位于项目根目录：Vite 和 TypeScript，其值放在数据文件中，一条规则处于测试之下，四个命令（`npm run dev`、`build`、`test`、`smoke`），以及一次同种子运行，证明它仍然以相同方式游玩。一个问题会询问继续迭代还是成长它。每一步都是自己的提交，结果打上 `grown/<name>` 标签；一次性游戏的文件夹只被复制，从不更改。它需要 Node.js，并从 npm 下载 Web 工具。
+- **成长之后，每次一个功能。** 用你自己的话说明下一个功能：`/prototype` 构建它，运行冒烟脚本和同种子运行，并询问是否将其保留为一次提交。只有当你要求时，或在工作室模式下，才会有故事、史诗和关卡。
+- **故事，当你要求时。** `/create-stories` 首先根据简报的 Your systems 列表构建骨架。当每个 Feature 都构建完成时，它会询问要添加什么，并在你同意后将其添加到简报中，而不是不写任何故事。`/dev-story` 在每个故事之后运行同种子运行和游戏自己的冒烟脚本，并在故事可以关闭之前显示任何变化。`/story-done` 列出 AI 在设计之外做出的决定供你保留或更改，勾选简报中故事的 Features 行，设置其在 `EPIC.md` 中的行，并询问是否提交故事自己的文件。当下一个故事深化一个没有设计文档的系统时，`/next-step` 首先指定 `/design-system`；当一个成长后的游戏通过约九个故事或 Feature 时，它会作为建议指定一次工作室模式。
+- **`/cut`，一个新技能，** 根据简报和已构建的内容提出削减和一份打磨清单以完成游戏，由你挑选每个削减。一个用于销售、抢先体验或发行商的游戏还会得到一个目标日期和功能冻结。它的辅助脚本是 `cut-read.sh` 和 `cut-apply.sh`。
 
-### Added
+### 新增
 
-- **Genre sheets.** `.claude/genres/` holds what `/prototype` asks and builds
-  from: `chipsets.yaml` and a sheet for each of 69 genres in `chipsets/`, each
-  with the choices that shape a game, its feel lines, its card defaults and what
-  comes later. `mashups.md` says how two genres combine, `art-direction.md` how
-  a look is written and offered, `online-and-devices.md` what is built for an
-  online, VR, phone or console ask, and `sources.md` lists the public sources
-  the sheets cite. No user content: the folder is the framework's.
-- **Web is an engine.** `engine.name: Web` is a value, and every place that
-  switches on the engine reads one table, `.claude/engines/engines.tsv` (each
-  engine's code, test and asset folders and default commands), explained in
-  `.claude/engines/README.md`. `/setup-engine` offers web first to a new
-  project that names no engine, and asks one question, the starter: nothing
-  extra, three.js, Phaser or PixiJS. An existing web project is recorded as it
-  is, with none of its files changed. The web scaffold has build, single-file
-  build, Vitest and Playwright commands, and `docs/engine-reference/web/` has
-  pinned versions, toolchain changes and pages for three.js, Phaser 4 and
-  PixiJS 8. An existing project keeps its engine.
-- **`engine.code_root` and `engine.test_root`** (optional, `project.yaml` only)
-  name the project's own code and test folders when they are not the engine's
-  usual ones; `.` is the project root, for a flat web game. A value that cannot
-  be used makes every code check report NOT ASSESSED with the reason (at
-  session start, in the commit check's SKIPPED line, in `project-state.sh`'s
-  `invalid` row, and as `code-markers.sh` exit 3), and never falls back to the
-  engine's folder.
-- **`project.goal`**: jam, learn, hobby, portfolio, sell, early_access,
-  publisher, mobile or other. `/start` guesses it from what you say, shows it
-  on its card and writes it only on Save them; `config-set.sh` refuses other
-  values. The one-shot card shows it, and `/cut` reads it. A project without it
-  is unchanged.
-- **Read-only framework scripts run without asking, all session.** Claude Code
-  applies a skill's `allowed-tools` only in the turn that starts it, so a
-  skill's own scripts asked again after its first question. `settings.json` adds
-  28 allow rules: the scripts and subcommands that only read and print
-  (`Bash(bash .claude/scripts/<name>.sh *)`) and `yaml-helper.sh`'s seven read
-  functions. Scripts that write or run your code keep their skill's own grant,
-  and the deny list is unchanged.
-- **19 new helper scripts** in `.claude/scripts/`: the one-shot's
-  (`one-shot-new.sh`, `one-shot-check.sh`, `one-shot-run.sh` with
-  `one-shot-driver.js`, `one-shot-tune.sh`, `one-shot-share.sh`,
-  `one-shot-grow.sh`, `page-shot.sh`, `references-save.sh`, `vendor-three.sh`),
-  the door's (`door-in.sh`, `game-read.sh`), the web engine's
-  (`web-detect.sh`, `web-scaffold.sh`, `engine-row.awk`, `json-flat.awk`),
-  `/cut`'s two and `itch-zip.sh`. Each prints observations, not verdicts, and
-  each shell script among them has `--help`. They need only bash and awk, except: the screenshots and
-  played runs need Chrome, Edge or Chromium (without one, the checks say not
-  assessed), `one-shot-driver.js` runs in that browser, `vendor-three.sh` and
-  the grow need Node.js and npm, and `itch-zip.sh` needs `zip` or Python.
-  `references-save.sh` reads Claude Code's session log, so elsewhere it
-  reports not assessed and the card asks for the file.
-- **The one-shot's starter**, `.claude/docs/templates/one-shot-lean/`
-  (`index.html` and `config.js`, with the tweak panel's `tune.js` beside them,
-  copied in only when you ask to tune).
+- **类型问卷。** `.claude/genres/` 保存 `/prototype` 询问和构建所依据的内容：`chipsets.yaml` 以及 `chipsets/` 中 69 个类型各自的问卷，每个都包含塑造游戏的选择、其手感行、其卡片默认值以及稍后出现的内容。`mashups.md` 说明两个类型如何组合，`art-direction.md` 说明外观如何被书写和提供，`online-and-devices.md` 说明为在线、VR、手机或主机请求构建什么，而 `sources.md` 列出了问卷引用的公开来源。没有用户内容：该文件夹属于框架。
+- **Web 是一种引擎。** `engine.name: Web` 是一个值，每个根据引擎切换的地方都读取一张表 `.claude/engines/engines.tsv`（每个引擎的代码、测试和资源文件夹以及默认命令），在 `.claude/engines/README.md` 中有说明。`/setup-engine` 会首先向未指定引擎的新项目提供 Web，并问一个问题，即起始模板：什么都不加、three.js、Phaser 或 PixiJS。现有的 Web 项目按原样记录，不更改其任何文件。Web 脚手架有构建、单文件构建、Vitest 和 Playwright 命令，`docs/engine-reference/web/` 有固定版本、工具链变更以及 three.js、Phaser 4 和 PixiJS 8 的页面。现有项目保留其引擎。
+- **`engine.code_root` 和 `engine.test_root`**（可选，仅 `project.yaml`）在项目的代码和测试文件夹不是引擎的常规文件夹时命名它们；`.` 是项目根目录，用于扁平的 Web 游戏。一个无法使用的值会使每个代码检查报告 NOT ASSESSED 并给出原因（在会话开始时、在提交检查的 SKIPPED 行中、在 `project-state.sh` 的 `invalid` 行中，以及作为 `code-markers.sh` 退出码 3），并且绝不会回退到引擎的文件夹。
+- **`project.goal`**：jam、learn、hobby、portfolio、sell、early_access、publisher、mobile 或 other。`/start` 根据你所说的内容猜测它，在其卡片上显示它，并且只在“保存它们”时写入；`config-set.sh` 拒绝其他值。一次性游戏卡片会显示它，`/cut` 会读取它。没有它的项目保持不变。
+- **只读框架脚本在整个会话中无需询问即可运行。** Claude Code 只在启动技能的回合中应用技能的 `allowed-tools`，所以技能自己的脚本在其第一个问题之后会再次被询问。`settings.json` 添加了 28 条允许规则：只读取和打印的脚本和子命令（`Bash(bash .claude/scripts/<name>.sh *)`）以及 `yaml-helper.sh` 的七个读取函数。写入或运行你的代码的脚本保留其技能自己的授权，而拒绝列表保持不变。
+- **`.claude/scripts/` 中的 19 个新辅助脚本**：一次性游戏的（`one-shot-new.sh`、`one-shot-check.sh`、带 `one-shot-driver.js` 的 `one-shot-run.sh`、`one-shot-tune.sh`、`one-shot-share.sh`、`one-shot-grow.sh`、`page-shot.sh`、`references-save.sh`、`vendor-three.sh`）、入口的（`door-in.sh`、`game-read.sh`）、Web 引擎的（`web-detect.sh`、`web-scaffold.sh`、`engine-row.awk`、`json-flat.awk`）、`/cut` 的两个以及 `itch-zip.sh`。每个都打印观察结果，而不是裁决，并且其中每个 shell 脚本都有 `--help`。它们只需要 bash 和 awk，除了：截图和游玩运行需要 Chrome、Edge 或 Chromium（没有的话，检查会说未评估），`one-shot-driver.js` 在该浏览器中运行，`vendor-three.sh` 和成长需要 Node.js 和 npm，而 `itch-zip.sh` 需要 `zip` 或 Python。`references-save.sh` 读取 Claude Code 的会话日志，所以在其他地方它会报告未评估，卡片会要求提供该文件。
+- **一次性游戏的起始模板**，`.claude/docs/templates/one-shot-lean/`（`index.html` 和 `config.js`，旁边是调参面板的 `tune.js`，只有当你要求调参时才复制进来）。
 
-### Changed
+### 变更
 
-- **`/start` and `/next-step` lead with making a game,** changing it after play
-  and growing it; the agents, the `team-*` pipelines and the design-document
-  ladder are presented as studio mode, with when it fits. "Make me a game" is
-  `/start`'s first answer, and its idea route can build the game there and
-  then. A project with design documents and nothing to play is offered a
-  playable built from its concept doc first, and with no engine set,
-  `/prototype` comes before `/setup-engine`. `/brainstorm` hands a picked
-  concept straight to `/prototype`. `/start`'s card gains a Change something
-  answer.
-- **`/prototype` with an engine set** offers the browser sketch as one option at
-  its path question, not recommended; the engine and paper prototypes are
-  otherwise as before. A one-shot made before an engine was set is never offered
-  a move to it.
-- **Three skills renamed:** `/help` is `/next-step`, `/settings` is
-  `/project-settings`, `/changelog` is `/write-changelog`, because the old names
-  clash with commands other AI tools keep for themselves. The old names still
-  work: each says the new name once and runs the new skill with its own model
-  and grants. `release-manager` now preloads `write-changelog`. A
-  `skillOverrides` entry or permission rule naming an old skill needs the new
-  name.
-- **Four skills do their specialists' work themselves.** `/design-system`
-  drafts every section in the conversation under each specialist's lens
-  (`references/lens-*.md`) instead of starting eight agents; `/art-bible` does
-  the same except Sections 1-4 and 9, which still go to `art-director`, whose
-  drafts there scored better; `/architecture-review` takes the engine specialist's look
-  itself; `/code-review` keeps one engine helper and checks testability itself.
-  Their modes, headings and verdict words are unchanged, and the agent files
-  stay.
-- **Every hook command in `settings.json` has a new form,** so a Windows
-  machine without Git Bash skips the hooks instead of refusing every Read,
-  Write, Edit and shell call: session start prints a warning to install Git for
-  Windows, and the read, write and commit checks are off until then. On bash
-  the hooks run exactly as before. Session start's timeout is 20 seconds (was
-  10). The commit, push, asset and skill-change hooks leave sooner on a call
-  that is not theirs.
-- **`CLAUDE.md` imports no engine reference until an engine is set.**
-  `/setup-engine`, the grow's record step and `/project-settings engine.name`
-  write the import line, and session start warns when an engine is set and
-  nothing is imported.
-- **`notify.sh`** prints its line before it starts PowerShell, and detaches it.
-- **`model-tiers.md`** names the models the pins resolve to today: Sonnet 5.5
-  and Haiku 5.5.
-- **Wording in agents and skills,** with no change in behaviour: rules say
-  their reason instead of shouting, skills name their own reference files so
-  each loads only when needed, and plain words in the skills 1.3.0 touched.
+- **`/start` 和 `/next-step` 以制作游戏、游玩后修改它和成长它为首要内容；** 代理、`team-*` 流水线和设计文档阶梯被呈现为工作室模式，并说明何时适合。 “给我做个游戏”是 `/start` 的第一个答案，其想法路线可以在那里直接构建游戏。一个有设计文档但没有可玩内容的项目会首先被提供一个根据其概念文档构建的可玩版本，而在未设置引擎时，`/prototype` 排在 `/setup-engine` 之前。`/brainstorm` 将选定的概念直接交给 `/prototype`。`/start` 的卡片增加了一个“修改某些东西”的答案。
+- **设置了引擎的 `/prototype`** 在其路径问题中将浏览器草图作为一个选项提供，但不推荐；引擎和纸面原型在其他方面与之前相同。在设置引擎之前制作的一次性游戏绝不会被提供迁移到引擎的选项。
+- **三个技能重命名：** `/help` 是 `/next-step`，`/settings` 是 `/project-settings`，`/changelog` 是 `/write-changelog`，因为旧名称与其他 AI 工具为自己保留的命令冲突。旧名称仍然有效：每个都会说一次新名称，并以自己的模型和授权运行新技能。`release-manager` 现在预加载 `write-changelog`。命名旧技能的 `skillOverrides` 条目或权限规则需要新名称。
+- **四个技能自己完成其专家的工作。** `/design-system` 在对话中根据每个专家的视角（`references/lens-*.md`）起草每个章节，而不是启动八个代理；`/art-bible` 做同样的事，除了第 1-4 节和第 9 节，它们仍然交给 `art-director`，其在那里的草稿得分更高；`/architecture-review` 自己采取引擎专家的视角；`/code-review` 保留一个引擎辅助脚本并自己检查可测试性。它们的模式、标题和裁决词保持不变，代理文件保留。
+- **`settings.json` 中的每个钩子命令都有新形式，** 所以没有 Git Bash 的 Windows 机器会跳过钩子，而不是拒绝每次 Read、Write、Edit 和 shell 调用：会话开始会打印一条警告，提示安装 Git for Windows，而读取、写入和提交检查在那之前是关闭的。在 bash 上，钩子完全像以前一样运行。会话开始的超时是 20 秒（原为 10）。提交、推送、资源和技能更改钩子在不是它们的调用上会更早离开。
+- **`CLAUDE.md` 在设置引擎之前不导入任何引擎参考。** `/setup-engine`、成长的记录步骤和 `/project-settings engine.name` 写入导入行，而会话开始在设置了引擎但没有导入任何内容时发出警告。
+- **`notify.sh`** 在启动 PowerShell 之前打印其行，并将其分离。
+- **`model-tiers.md`** 命名了这些固定项今天解析到的模型：Sonnet 5.5 和 Haiku 5.5。
+- **代理和技能中的措辞，** 行为没有变化：规则说明其理由而不是大喊，技能命名自己的参考文件，以便每个只在需要时加载，以及 1.3.0 触及的技能中使用平实的词语。
 
-### Fixed
+### 修复
 
-- **Rotating the session state can no longer lose its notes.** When the dated
-  log file could not be written (a folder in its place, or a file where
-  `production/session-logs/` goes), `rotate-session-state.sh` still replaced
-  `active.md`, and the only copy of the narrative was gone. The log is now
-  written to a temporary file, checked, and moved into place before
-  `active.md` changes; otherwise the script stops and says `active.md` is
-  unchanged (#158, reported by @rudycelekli — thanks for the report).
-- **`git commit -m "message" -a` is checked on a machine without Python.**
-  The commit check missed an `-a` or `--all` after a quoted message, so every
-  changed data file went in unchecked. It now finds them, and still ignores an
-  `-a` inside the message or in a later command (#155, reported by
-  @rudycelekli — thanks for the report).
-- **The Godot reference says Vulkan is the Windows default and Compositor is a
-  resource.** It said Direct3D 12 became the default in 4.6 and told agents to
-  add Compositor as a child node; Compositor is assigned to the `compositor`
-  property of a WorldEnvironment or Camera3D, and the rendering sample now does
-  that (#143, reported by @mamonbleau — thanks for the report).
-- **Five skills that change a file in place list `Edit` in `allowed-tools`:**
-  `/team-qa`, `/review-all-gdds`, `/write-changelog`, `/localize` and
-  `/skill-test` granted only Write, so the step stopped on a permission prompt
-  or became a whole-file rewrite (#156, reported by @rudycelekli — thanks for
-  the report).
-- **`/create-stories` on a project with no engine set** wrote Godot 4.7 in a
-  story's Engine field. It now says no engine is set and points to
-  `/setup-engine`, and writes an unset code or test folder as unset.
-- **`/create-stories` says "Test: waived at qa.level minimal"** for a Logic or
-  Integration story at that level, as `/dev-story` does, not "Test required".
-- **The next story command is printed for you to type.** `/create-stories`
-  and `/story-done` offered "Start implementing: /dev-story" as an option,
-  which could only end in "you have to type it".
-- **`/dev-story`'s programmer brief sends new gameplay values to the data
-  file,** not literals in the code.
-- **On a grown game, `/story-done` counts what the run's screenshot plainly
-  shows,** and a behaviour check you have not played yet can wait: "I'll check it when I
-  play" marks it DEFERRED for a playtest instead of holding the verdict.
+- **轮换会话状态不再可能丢失其笔记。** 当带日期的日志文件无法写入时（其位置是一个文件夹，或 `production/session-logs/` 的位置是一个文件），`rotate-session-state.sh` 仍然替换了 `active.md`，而叙述的唯一副本就消失了。现在日志会写入一个临时文件，经过检查，并在 `active.md` 更改之前移动到位置；否则脚本会停止并说明 `active.md` 未更改（#158，由 @rudycelekli 报告——感谢报告）。
+- **`git commit -m "message" -a` 在没有 Python 的机器上会被检查。** 提交检查漏掉了引号消息之后的 `-a` 或 `--all`，所以每个更改的数据文件都未经检查地进入。它现在能找到它们，并且仍然忽略消息内部或后续命令中的 `-a`（#155，由 @rudycelekli 报告——感谢报告）。
+- **Godot 参考说 Vulkan 是 Windows 的默认值，而 Compositor 是一种资源。** 它说 Direct3D 12 在 4.6 中成为默认值，并告诉代理将 Compositor 添加为子节点；Compositor 被分配给 WorldEnvironment 或 Camera3D 的 `compositor` 属性，渲染示例现在就是这样做的（#143，由 @mamonbleau 报告——感谢报告）。
+- **五个就地更改文件的技能在 `allowed-tools` 中列出 `Edit`：** `/team-qa`、`/review-all-gdds`、`/write-changelog`、`/localize` 和 `/skill-test` 只授予了 Write，所以该步骤会停在权限提示上，或变成整个文件的重写（#156，由 @rudycelekli 报告——感谢报告）。
+- **在未设置引擎的项目上运行 `/create-stories`** 会在故事的 Engine 字段中写入 Godot 4.7。它现在会说未设置引擎并指向 `/setup-engine`，并将未设置的代码或测试文件夹写为未设置。
+- **`/create-stories` 在该级别对 Logic 或 Integration 故事说“Test: waived at qa.level minimal”，** 与 `/dev-story` 一样，而不是“Test required”。
+- **下一个故事命令会打印出来供你输入。** `/create-stories` 和 `/story-done` 将“开始实现：/dev-story”作为一个选项提供，而这只能以“你必须输入它”结束。
+- **`/dev-story` 的程序员简报将新的游戏玩法值发送到数据文件，** 而不是代码中的字面量。
+- **在成长后的游戏上，`/story-done` 会计算运行截图清楚显示的内容，** 而你尚未游玩的行为检查可以等待：“我会在游玩时检查它”会将其标记为 DEFERRED 以供游玩测试，而不是阻止裁决。
 
 ---
 
 ## [1.2.0] — 2026-10-19
 
-**The story skills are rebuilt around shared helper scripts, a read guard stops
-whole-file reads of large design docs, the engine references move to Godot 4.7
-and Unreal Engine 5.8, and no skill pre-approves every shell command any more.**
-A minor release. [UPGRADING.md](UPGRADING.md#v113--v120) lists the
-`settings.json` merges, the new files and the renamed `studio-tests/` folder.
+**故事技能围绕共享辅助脚本重建，读取守卫阻止对大型设计文档的整文件读取，引擎参考移至 Godot 4.7 和 Unreal Engine 5.8，并且不再有技能预先批准每个 shell 命令。** 这是一个次要版本。[UPGRADING.md](UPGRADING.md#v113--v120) 列出了 `settings.json` 的合并、新文件以及重命名的 `studio-tests/` 文件夹。
 
-### Added
+### 新增
 
-- **Session start says when a newer release is out**, in one line with the
-  release page and how to stop the notice; nothing is downloaded or changed.
-  The hook only reads a per-user cache outside your project. A background job
-  refreshes it by asking GitHub for the latest release at most once a day, so
-  session start never waits and nothing about your project is sent. Turn it off
-  with `/settings --local updates.check=false`, or for the team with
-  `updates.check: false` in `project.yaml`; it is always off when `CI` is set.
-- **A read guard for large design docs.** The new `validate-read.sh` hook
-  refuses a whole-file read of a doc over 40 KB under `design/`,
-  `docs/architecture/` or `production/session-state/` and answers with its
-  headings by line, so the retry reads one section; a ranged read always
-  passes. Coordination rule 6 and most skills that read a GDD, ADR or the art
-  bible now read by section. `features.read_guard: off` (or `false`) turns it off and
-  `features.read_guard_kb` sets the size (#136, #140, suggested by @mamonbleau).
-- **Evidence knows when its code changed.** `/dev-story` writes `stamp.txt`
-  beside a story's retained screenshots, recording the files they prove.
-  `/story-done` and `/test-evidence-review` name each of those files changed
-  since ("re-capture it"), or say "no stamp" for older evidence. They report it
-  and never block on it (#135, proposed by @jiangshoujie).
-- **Stories list their files.** The new story template,
-  `.claude/docs/templates/story.md`, has a `## Files` section: `/create-stories`
-  lists the planned files, `/dev-story` replaces them with the files it changed,
-  and `/story-done` checks scope against the list. Its scope check used to look
-  for a list no story had, so it could not run.
-- **Helper scripts answer what skills worked out by hand.** New scripts in
-  `.claude/scripts/` read story facts, ADR status, a Markdown section to its next
-  heading, the project's stage, the session checkpoint and config writes. The
-  rebuilt skills and `/settings` use them, so the same question gets the same
-  answer each time and a long section is never cut off by a fixed-size grep.
-  More ship alongside them for you to run: bug counts, code markers,
-  sprint arithmetic, tech-debt scores, flaky-test rates, asset checks, content
-  counts, test runs and test scaffolding. Each prints observations, not
-  verdicts, and has `--help`. All but `agent-check.sh` and
-  `compat-inventory.sh`, which need Python 3, need only bash and awk. `resolve_config` also
-  answers six more questions for skill authors (`gate_level`, `engine_values`,
-  `specialists`, `review_gate`, `input_methods`, `perf_budgets`).
-- **Registry checks.** `registry.sh` lists, looks up and validates the three
-  registries and hands out the next ID as the highest ever used plus one, so a
-  retired ID is never reused. It reads the unquoted `status: superseded_by:`
-  lines 1.1.3's `/architecture-decision` wrote, and names each one to quote. The new `validate-registry.sh` hook warns when a
-  write to the entity or TR-ID registry would delete or renumber an entry or set
-  a status the header does not list, and the skills that write a registry
-  validate it afterwards.
-- **Write rules that warn, never block.** `validate-write.sh` flags a write
-  that would replace a file skills never overwrite (an existing `EPIC.md`,
-  `project.godot`, an engine reference doc), set a config value outside its
-  list, cross the prototype boundary or break a localization freeze.
-  `validate-agent-artifact.sh` tells you when a subagent stops without writing
-  the file its brief named.
-- **`/sprint-plan` checks the sprint goal can be shown.** It lists what showing
-  the goal needs (the scene it runs in, the setting that starts it, anything a
-  picked story names but none builds) and reports any gap in a new Goal
-  Prerequisites section and in Risks, without blocking (based on an idea in #76
-  by @FreedomPortal).
-- **Rules for engine scene and asset files**, which a bad hand edit can corrupt.
-  The new path-scoped `.claude/rules/scene-files.md` covers `.tscn`, `.tres`,
-  `.unity`, `.prefab` and `Assets/**/*.asset`: use the editor where you can,
-  never invent a Godot `uid://`, never hand-edit Unity YAML while an Editor is
-  reachable. `settings.json` denies `Edit(**/*.uasset)` and `Edit(**/*.umap)`,
-  which covers writes too.
-- **Agents never file upstream.** Coordination rule 7: no agent files, opens or
-  comments on an issue or pull request in an engine, plugin or vendor
-  repository, even when asked. It writes a draft for you to submit, and
-  `/bug-report` says it drafts only.
-- **`/skill-test static` checks agents and Claude Code-only features**:
-  descriptions close enough to pick the wrong agent, an agent told to ask the
-  user, settings Claude Code ignores, and each place a skill, agent, hook or
-  setting depends on something only Claude Code provides. These never change a
-  verdict. `/skill-test` and `/skill-improve` now say what a pass proves: they
-  read files and never run the skill.
-- **New templates** in `.claude/docs/templates/` for layouts the skills write,
-  from bug reports and certification checklists to `/help` output and
-  `sprint-status.yaml`. `/create-stories` writes from `story.md`; the other
-  skills do not use the new layouts yet. The GDD template is now exactly the
-  skeleton `/design-system` writes, its guidance moved to
-  `guidance/game-design-document-guide.md`.
+- **会话开始会说明有新版本发布，** 一行包含发布页面以及如何停止通知；不会下载或更改任何内容。该钩子只读取项目外部的每用户缓存。一个后台任务通过最多每天一次向 GitHub 询问最新版本来刷新它，所以会话开始从不等待，也不会发送任何关于你项目的内容。用 `/settings --local updates.check=false` 关闭它，或在 `project.yaml` 中用 `updates.check: false` 为团队关闭；当设置了 `CI` 时它总是关闭的。
+- **大型设计文档的读取守卫。** 新的 `validate-read.sh` 钩子拒绝对 `design/`、`docs/architecture/` 或 `production/session-state/` 下超过 40 KB 的文档进行整文件读取，并以带行号的标题作答，以便重试时读取一个章节；范围读取总是通过。协调规则 6 和大多数读取 GDD、ADR 或美术圣经的技能现在按章节读取。`features.read_guard: off`（或 `false`）关闭它，`features.read_guard_kb` 设置大小（#136、#140，由 @mamonbleau 建议）。
+- **证据知道其代码何时更改。** `/dev-story` 在故事保留的截图旁边写入 `stamp.txt`，记录它们证明的文件。`/story-done` 和 `/test-evidence-review` 会指出其中每个自那以后更改的文件（“重新截图它”），或对较旧的证据说“没有戳记”。它们报告它，从不因此阻止（#135，由 @jiangshoujie 提出）。
+- **故事列出它们的文件。** 新的故事模板 `.claude/docs/templates/story.md` 有一个 `## Files` 章节：`/create-stories` 列出计划中的文件，`/dev-story` 用它更改的文件替换它们，而 `/story-done` 对照该列表检查范围。它的范围检查过去会寻找一个没有故事拥有的列表，所以它无法运行。
+- **辅助脚本回答技能过去手工计算的内容。** `.claude/scripts/` 中的新脚本读取故事事实、ADR 状态、一个 Markdown 章节直到下一个标题、项目的阶段、会话检查点和配置写入。重建的技能和 `/settings` 使用它们，所以同一个问题每次得到相同的答案，而长章节绝不会被固定大小的 grep 截断。还有更多随它们一起提供供你运行：缺陷计数、代码标记、冲刺算术、技术债务分数、不稳定测试率、资源检查、内容计数、测试运行和测试脚手架。每个都打印观察结果，而不是裁决，并且有 `--help`。除了需要 Python 3 的 `agent-check.sh` 和 `compat-inventory.sh` 之外，它们只需要 bash 和 awk。`resolve_config` 还为技能作者回答另外六个问题（`gate_level`、`engine_values`、`specialists`、`review_gate`、`input_methods`、`perf_budgets`）。
+- **注册表检查。** `registry.sh` 列出、查找和验证三个注册表，并将下一个 ID 作为有史以来使用的最高值加一发放，所以退役的 ID 绝不会被重用。它读取 1.1.3 的 `/architecture-decision` 写出的未加引号的 `status: superseded_by:` 行，并指出每个需要加引号的行。新的 `validate-registry.sh` 钩子在对实体或 TR-ID 注册表的写入会删除或重新编号条目，或设置标题未列出的状态时发出警告，而写入注册表的技能之后会验证它。
+- **发出警告但从不阻止的写入规则。** `validate-write.sh` 标记会替换技能从不覆盖的文件（现有的 `EPIC.md`、`project.godot`、引擎参考文档）、设置其列表之外的配置值、越过原型边界或破坏本地化冻结的写入。`validate-agent-artifact.sh` 会在子代理停止而没有写入其简报命名的文件时告诉你。
+- **`/sprint-plan` 检查冲刺目标能否被展示。** 它列出展示目标所需的内容（它运行的场景、启动它的设置、被选中的故事命名但无人构建的任何内容），并在新的 Goal Prerequisites 章节和 Risks 中报告任何缺口，而不阻止（基于 #76 中 @FreedomPortal 的一个想法）。
+- **引擎场景和资源文件的规则，** 糟糕的手工编辑可能损坏它们。新的路径范围 `.claude/rules/scene-files.md` 涵盖 `.tscn`、`.tres`、`.unity`、`.prefab` 和 `Assets/**/*.asset`：尽可能使用编辑器，绝不发明 Godot `uid://`，在编辑器可达时绝不手工编辑 Unity YAML。`settings.json` 拒绝 `Edit(**/*.uasset)` 和 `Edit(**/*.umap)`，这也涵盖写入。
+- **代理绝不向上游提交。** 协调规则 7：没有代理会在引擎、插件或供应商仓库中提交、开启或评论 issue 或 pull request，即使被要求。它会写一份草稿供你提交，而 `/bug-report` 说明它只起草。
+- **`/skill-test static` 检查代理和仅 Claude Code 的功能**：描述过于接近以至于会选错代理、被要求询问用户的代理、Claude Code 忽略的设置，以及技能、代理、钩子或设置依赖仅 Claude Code 提供的内容的每个地方。这些从不改变裁决。`/skill-test` 和 `/skill-improve` 现在说明通过证明了什么：它们读取文件，从不运行技能。
+- **`.claude/docs/templates/` 中的新模板** 用于技能写入的布局，从缺陷报告和认证检查清单到 `/help` 输出和 `sprint-status.yaml`。`/create-stories` 从 `story.md` 写入；其他技能尚未使用新布局。GDD 模板现在正是 `/design-system` 写出的骨架，其指导移至 `guidance/game-design-document-guide.md`。
 
-### Changed
+### 变更
 
-- **Six skills rebuilt to Anthropic's skill-authoring guidance.**
-  `/create-stories`, `/story-readiness`, `/create-epics`, `/dev-story`,
-  `/story-done` and `/start` are shorter: the main path in `SKILL.md`, rare
-  branches in `references/` (`/start` is a single `SKILL.md`), fixed steps in
-  the helper scripts. `/dev-story` and
-  `/story-done` replace 1.1.3's numbered phase files with fewer, named ones, and
-  `/brainstorm` loads its full concept flow only at `standard` and `full`.
-  - `/start` works out the rigor from what you describe and shows it with the
-    stage on one card with a single Save them / Don't save question.
-  - `/create-stories` reports each governing ADR's status before drafting and
-    blocks a story whose ADR depends on one not yet Accepted; `/create-epics`
-    marks a requirement whose only ADR is Proposed, so that block still holds.
-  - `/dev-story` hands every code story's changed files to the engine
-    specialist, and its brief rules out one-off helpers, handling for errors
-    that cannot happen, and values special-cased so a test passes.
-  - `/story-done`'s report carries a **Reviewed by** line that is never blank:
-    `lead-programmer`, `/code-review (you said you ran it; not verified here)`
-    or `self, no independent review` (#135).
-- **Engine references move to Godot 4.7 and Unreal Engine 5.8.** The Godot
-  docs cover 4.7 (latest patch 4.7.2): AreaLight3D, HDR output, the Asset
-  Store, VirtualJoystick, Jolt changes and typed-return overrides. Unreal 5.8
-  (latest hotfix 5.8.3) is recorded across the breaking changes, deprecated
-  APIs, modules and plugins. Unity stays on 6.3 LTS, the newest LTS, and lists 6.4 to
-  6.6 and the 6.7 beta as newer releases with unconfirmed APIs. Timelines carry
-  vendor-sourced dates; Unreal's pooling sample and GAS tag calls are corrected.
-  Where the 5.8 editor disagrees with Epic's release notes, the Unreal reference
-  says so: MegaLights' tooltip still calls it Experimental and says it needs
-  hardware ray tracing and skips directional lights, and the Iris plugin still
-  carries a Beta flag.
-  Staying on Godot 4.6 or Unreal 5.7? Keep your current engine folder.
-- **CI templates.** `/test-setup` writes `actions/checkout@v7` and
-  `actions/upload-artifact@v7` (a self-hosted runner needs 2.327.1 or newer)
-  and names Godot 4.7.2 and gdUnit4 6.2. On Godot 4.7, `/setup-engine` runs a
-  new project's first import again when it exits 139, a crash on exit after
-  the import has finished.
-- **Worktrees start from your current commit and get your local config.**
-  `settings.json` sets `worktree.baseRef: "head"`, so a worktree (the
-  prototyper's, an isolated subagent's, `claude --worktree`) starts from your
-  commit, not the remote's default branch. The new `.worktreeinclude` copies
-  `project.local.yaml`, `CLAUDE.local.md` and `.claude/settings.local.json` into
-  it, and `.gitignore` ignores `.claude/worktrees/`. The prototyper names its
-  worktree and branch, lists uncommitted files it cannot see and asks you to
-  commit the ones it needs, pulls Git LFS files when the project uses LFS, and
-  says which checks it could not run.
-- **Hooks that did nothing stop running.** `post-compact.sh` is removed: Claude
-  Code discards its output, and `session-start.sh` already restores context.
-  The Stop hook runs in the background, so it no longer holds up a turn, and
-  `notify.sh` fires for permission and idle prompts only.
-- **Agents end their turn with the question.** The 49 agents were told to "wait
-  for yes", which an agent started by a skill cannot do; they now end the turn
-  with the draft and the question for the caller to put to you. `/balance-check`,
-  `/tech-debt` and `/bug-report` do the same when run as a subagent.
-- **`/settings` refuses a bare `testing.strict` other than `true` or `false`**
-  instead of writing it, and suggests the nearest known key and asks before
-  writing an unknown one (#135).
-- **`/prototype` is capped at one day everywhere**; `/team-release` may start
-  `/release-checklist`; `/launch-checklist` runs only when you type it.
-- **The skill and agent spec folder is now `studio-tests/`**, renamed from
-  `CCGS Skill Testing Framework/`. Every skill spec pins the settings its cases
-  assume, and `/settings` has a spec. UPGRADING says how to move your own specs;
-  `/skill-test` and `/skill-improve` say so while the old folder is still there.
-- **`/create-stories` proposes an estimate.** Each story gets a size (`S`, `M`
-  or `L`) that you can change before the stories are written. `/story-readiness`
-  still fails a story with no estimate at `standard` and `full`, and a new story
-  now has one.
-- **`yaml-helper.sh` answers six read-only lookups directly**, run from the
-  project root (`bash .claude/hooks/yaml-helper.sh resolve_setting <key>` and
-  five more); `/settings` and `/perf-profile` use them.
-- **`.gitattributes` keeps awk programs and `.worktreeinclude` LF** on every
-  checkout, `core.autocrlf=true` on Windows included.
+- **六个技能按照 Anthropic 的技能编写指南重建。** `/create-stories`、`/story-readiness`、`/create-epics`、`/dev-story`、`/story-done` 和 `/start` 更短：主路径在 `SKILL.md` 中，罕见分支在 `references/` 中（`/start` 是单个 `SKILL.md`），固定步骤在辅助脚本中。`/dev-story` 和 `/story-done` 用更少、具名的文件替换了 1.1.3 的编号阶段文件，而 `/brainstorm` 只在 `standard` 和 `full` 时加载其完整概念流程。
+  - `/start` 根据你描述的内容计算出严格程度，并将其与阶段一起显示在一张卡片上，只有一个“保存它们 / 不保存”的问题。
+  - `/create-stories` 在起草前报告每个管辖 ADR 的状态，并阻止其 ADR 依赖于尚未 Accepted 的 ADR 的故事；`/create-epics` 标记其唯一 ADR 为 Proposed 的需求，所以该阻止仍然成立。
+  - `/dev-story` 将每个代码故事更改的文件交给引擎专家，其简报排除一次性辅助函数、对不可能发生的错误的处理，以及为使测试通过而特殊处理的值。
+  - `/story-done` 的报告带有一行从不空白的 **Reviewed by** 行：`lead-programmer`、`/code-review (you said you ran it; not verified here)` 或 `self, no independent review`（#135）。
+- **引擎参考移至 Godot 4.7 和 Unreal Engine 5.8。** Godot 文档涵盖 4.7（最新补丁 4.7.2）：AreaLight3D、HDR 输出、Asset Store、VirtualJoystick、Jolt 变更和类型化返回覆盖。Unreal 5.8（最新热修复 5.8.3）记录在破坏性变更、弃用 API、模块和插件中。Unity 保持在 6.3 LTS，即最新的 LTS，并将 6.4 到 6.6 以及 6.7 beta 列为具有未确认 API 的较新版本。时间线带有供应商来源的日期；Unreal 的对象池示例和 GAS 标签调用已更正。当 5.8 编辑器与 Epic 的发布说明不一致时，Unreal 参考会说明：MegaLights 的工具提示仍称其为 Experimental，并说它需要硬件光线追踪且跳过方向光，而 Iris 插件仍带有 Beta 标志。仍在使用 Godot 4.6 或 Unreal 5.7？保留你当前的引擎文件夹。
+- **CI 模板。** `/test-setup` 写入 `actions/checkout@v7` 和 `actions/upload-artifact@v7`（自托管运行器需要 2.327.1 或更新版本），并命名 Godot 4.7.2 和 gdUnit4 6.2。在 Godot 4.7 上，当新项目的首次导入以 139 退出时，`/setup-engine` 会再次运行它，这是导入完成后退出时的崩溃。
+- **工作树从你当前的提交开始并获得你的本地配置。** `settings.json` 设置 `worktree.baseRef: "head"`，所以工作树（原型制作器的、隔离子代理的、`claude --worktree`）从你的提交开始，而不是远程的默认分支。新的 `.worktreeinclude` 将 `project.local.yaml`、`CLAUDE.local.md` 和 `.claude/settings.local.json` 复制到其中，而 `.gitignore` 忽略 `.claude/worktrees/`。原型制作器命名其工作树和分支，列出它看不到的未提交文件，并要求你提交它需要的文件，在项目使用 LFS 时拉取 Git LFS 文件，并说明它无法运行哪些检查。
+- **什么也不做的钩子停止运行。** `post-compact.sh` 被移除：Claude Code 丢弃其输出，而 `session-start.sh` 已经恢复上下文。Stop 钩子在后台运行，所以它不再拖住一个回合，而 `notify.sh` 只对权限和空闲提示触发。
+- **代理以问题结束其回合。** 49 个代理被告诉要“等待是”，而由技能启动的代理无法这样做；它们现在以草稿和问题结束回合，供调用者向你提出。`/balance-check`、`/tech-debt` 和 `/bug-report` 作为子代理运行时也这样做。
+- **`/settings` 拒绝除 `true` 或 `false` 之外的裸 `testing.strict`** 而不是写入它，并建议最接近的已知键，在写入未知键之前询问（#135）。
+- **`/prototype` 在所有地方都被限制为一天**；`/team-release` 可以启动 `/release-checklist`；`/launch-checklist` 只在你输入时运行。
+- **技能和代理规范文件夹现在是 `studio-tests/`**，从 `CCGS Skill Testing Framework/` 重命名。每个技能规范固定其用例假设的设置，而 `/settings` 有一个规范。UPGRADING 说明了如何移动你自己的规范；`/skill-test` 和 `/skill-improve` 在旧文件夹仍然存在时会说明。
+- **`/create-stories` 提出一个估算。** 每个故事得到一个大小（`S`、`M` 或 `L`），你可以在故事写入之前更改。`/story-readiness` 在 `standard` 和 `full` 时仍然使没有估算的故事失败，而新故事现在有一个。
+- **`yaml-helper.sh` 直接回答六个只读查找**，从项目根目录运行（`bash .claude/hooks/yaml-helper.sh resolve_setting <key>` 以及另外五个）；`/settings` 和 `/perf-profile` 使用它们。
+- **`.gitattributes` 在每次检出时保持 awk 程序和 `.worktreeinclude` 为 LF**，包括 Windows 上的 `core.autocrlf=true`。
 
-### Fixed
+### 修复
 
-- **A repeated key in `project.yaml` is merged and named.** A second `modes:`
-  block wiped the first while the schema check passed. Blocks are now merged,
-  and session start, `/settings` and `resolve_config` name the repeated keys.
-- **A saved review is reused only when nothing it read has changed.**
-  `/architecture-review` reused its last report after an engine upgrade or a
-  TR registry, `architecture.md` or budget change. It now checks every file it
-  read, names a deleted GDD or ADR, and never stands on a narrower report.
-  `/design-review` logs its mode and tier.
-- **`/design-review` checks every place a registry value appears**, so a value
-  restated in a long GDD's tables (an enemy's health, a drop rate) that
-  contradicts the registry is a blocking item with its line number.
-- **`/story-readiness` asks for as many acceptance criteria as
-  `story_granularity` wrote** (coarse 3/2/1, balanced 2/2/1, fine 1), instead of
-  demanding three of a Logic story written at `fine` or `balanced`.
-- **Requirement IDs and ADRs.** `/create-architecture` keeps registered TR-IDs
-  and marks new ones provisional, so a re-run no longer renumbers what stories
-  cite. `/architecture-review` may now Edit, so its appends to
-  `tr-registry.yaml` stop rewriting the whole file. `/architecture-decision`
-  writes the ADR Layer row; without it every ADR counted as critical, turning
-  advisory items into blockers at `standard`. A superseded status is written
-  quoted, as YAML requires.
-- **The commit check** skips GDD copies in `design/gdd/` subfolders such as
-  `archive/` (#133), checks the copy the commit takes, and reads a PowerShell
-  `git add` path with backslashes. `gdd-structure-check.sh` names sections
-  holding only `[To be designed]` as placeholders.
-- **Session start.** A stray `.claude/.claude/` no longer makes hooks write
-  `.claude/production/`, and neither does a `CLAUDE_PROJECT_DIR` that points at
-  `.claude/` itself. The checkpoint preview says when it was written on
-  another branch. "Open bugs" counts only bugs that are not Closed or Verified
-  Fixed. The sparse-design-docs notice counts only the GDDs at the top of
-  `design/gdd/`, as the commit check does, and names the copies in subfolders
-  such as `archive/` that it skipped.
-- **Rotating `active.md` keeps the live checkpoint**; it used to move it into
-  the session log when the file came from the template.
-- **Missing prerequisites name the skill that makes them**: `/dev-story` and
-  `/story-done` with no story point to `/create-stories`, and `/create-epics`
-  stops without `architecture.md` at `standard` and `full`.
-- **`/adopt`'s "help me find them" option works**: it searches by heading,
-  shows where each doc belongs and asks before moving it with `git mv`. At
-  `workflow: minimal`, a project whose code already holds the game is sent to
-  `/reverse-document design [code root]`, not `/brainstorm`.
-- **`/estimate` measures the size and branching it asks for**, from Grep counts
-  reported as an approximation.
-- **A partial check says what it skipped.** A focused `/review-all-gdds` labels
-  its verdict ("consistency only") and does not count as a full review at the
-  Technical Setup gate; `/smoke-check quick` says coverage was not checked, and
-  the Polish and Release gates do not count it. The Pre-Production gate counts
-  an `/architecture-review` report only for what its mode checked: a
-  `single-gdd` or `consistency` report no longer passes the Foundation-gap and
-  engine-audit items, and a report from before 1.2.0, which has no `Mode:`
-  line, counts for none of them.
-- **A stage never advances past a check that could not run.** A gate with a
-  concern and an unrun required check returned CONCERNS, and accepting the
-  concerns moved the stage. `/gate-check` now offers no override until that
-  check runs, and its report names it.
-- **`/sprint-plan` asks before it writes the plan**, even after a "yes, go
-  ahead" to its QA-plan question, which it used to take as approval to write.
-- **Godot no longer imports `production/`.** In a Godot project the evidence
-  screenshots in `production/qa/evidence/`, and the `.wav` Movie Maker writes
-  beside them, were imported as game resources with `.import` files, and a
-  default export packed them into the game. The new `production/.gdignore`
-  makes Godot skip the folder.
-- **Playtest records count as test evidence.** `/story-done`,
-  `/test-evidence-review` and `/qa-plan` looked for them in
-  `production/session-logs/`, which is gitignored. They now read
-  `production/qa/playtests/`, where `/playtest-report` writes them.
-- **`/help` and `/gate-check` see when stories are missing.** Two `EPIC.md`
-  files counted as the two story files the Create Stories step needed, so the
-  step read as done before any story existed.
-- **ADR cycles name only the ADRs on the cycle.** `adr-dep-graph.sh` also
-  listed every ADR that depends on a cycle, so the advice was to cut a
-  legitimate dependency. It now also prints a build order and names a Depends On
-  row still holding the template text, instead of reading it as no dependency.
-- **`/architecture-review single-gdd` writes only that system.** Its "write all
-  three files" replaced the project-wide traceability index with one system's
-  rows and could propose retiring other systems' requirements. A review with no
-  ADRs now reports NOT ASSESSED instead of stopping without a report, and the
-  argument hint lists `rtm`.
-- **The architecture skills.** `/architecture-decision` reads the ADRs still to
-  write from `architecture.md`'s Required ADRs, and writes the first entry of an
-  empty registry section as valid YAML. `/create-architecture` says no system
-  goes in the Platform layer, which has no manifest rules.
-- **`/setup-engine` on a new Godot project** reports the gdUnit4 runner it names
-  in `commands.test` as expected until `/test-setup` installs it, instead of
-  asking you to resolve it. It no longer expects `/brainstorm` to recommend an
-  engine: `/brainstorm` records your preference and never recommends one.
-- **Review receipts written on Windows read correctly on Linux and macOS.** A
-  receipt with Windows line endings read every file as CHANGED there.
-- **Pointers to sections that no longer exist** in `/gate-check`,
-  `/setup-engine`, `/create-architecture` and `/create-stories` name the right
-  ones.
-- **A multi-line value in `project.yaml` is read as text.** The lines under a
-  `|` or `>` value were read as settings: a note holding `review_mode: full`
-  could change the review mode, and a `stage:` line in one was reported as an
-  invalid stage. Every reader, the stage writer and `/settings` now skip that
-  text; `/settings` will not overwrite a multi-line value.
+- **`project.yaml` 中重复的键会被合并并命名。** 第二个 `modes:` 块清除了第一个，而模式检查通过了。块现在被合并，会话开始、`/settings` 和 `resolve_config` 会命名重复的键。
+- **保存的审查只有在它读取的内容都没有更改时才会被重用。** `/architecture-review` 在引擎升级或 TR 注册表、`architecture.md` 或预算更改后重用了其上次报告。它现在检查它读取的每个文件，命名被删除的 GDD 或 ADR，并且绝不依赖更窄的报告。`/design-review` 记录其模式和层级。
+- **`/design-review` 检查注册表值出现的每个地方，** 所以在一个长 GDD 的表格中重述的值（敌人的生命值、掉落率）如果与注册表矛盾，就是一个带行号的阻止项。
+- **`/story-readiness` 要求与 `story_granularity` 所写的一样多的验收标准**（coarse 3/2/1、balanced 2/2/1、fine 1），而不是对以 `fine` 或 `balanced` 写的 Logic 故事要求三个。
+- **需求 ID 和 ADR。** `/create-architecture` 保留已注册的 TR-ID 并将新的标记为 provisional，所以重新运行不再重新编号故事引用的内容。`/architecture-review` 现在可以 Edit，所以它对 `tr-registry.yaml` 的追加不再重写整个文件。`/architecture-decision` 写入 ADR Layer 行；没有它，每个 ADR 都被计为关键，在 `standard` 时将建议项变成阻止项。被取代的状态按 YAML 要求加引号写入。
+- **提交检查** 跳过 `design/gdd/` 子文件夹（如 `archive/`）中的 GDD 副本（#133），检查提交所取的副本，并读取带反斜杠的 PowerShell `git add` 路径。`gdd-structure-check.sh` 将只包含 `[To be designed]` 的章节命名为占位符。
+- **会话开始。** 一个多余的 `.claude/.claude/` 不再使钩子写入 `.claude/production/`，指向 `.claude/` 本身的 `CLAUDE_PROJECT_DIR` 也不会。检查点预览会说明它是在另一个分支上写入的。“Open bugs”只计算未 Closed 或 Verified Fixed 的缺陷。稀疏设计文档通知只计算 `design/gdd/` 顶层的 GDD，与提交检查一样，并命名它跳过的子文件夹（如 `archive/`）中的副本。
+- **轮换 `active.md` 保留实时检查点**；当文件来自模板时，它过去会将其移入会话日志。
+- **缺失的先决条件命名创建它们的技能**：没有故事时，`/dev-story` 和 `/story-done` 指向 `/create-stories`，而 `/create-epics` 在 `standard` 和 `full` 时没有 `architecture.md` 就停止。
+- **`/adopt` 的“帮我找到它们”选项有效**：它按标题搜索，显示每个文档应属于哪里，并在用 `git mv` 移动它之前询问。在 `workflow: minimal` 时，代码已经包含游戏的项目会被发送到 `/reverse-document design [code root]`，而不是 `/brainstorm`。
+- **`/estimate` 测量它要求的大小和分支**，来自报告为近似值的 Grep 计数。
+- **部分检查说明它跳过了什么。** 聚焦的 `/review-all-gdds` 标记其裁决（“仅一致性”），在 Technical Setup 关卡不计为完整审查；`/smoke-check quick` 说明未检查覆盖率，而 Polish 和 Release 关卡不计它。Pre-Production 关卡只按其模式检查的内容计算 `/architecture-review` 报告：`single-gdd` 或 `consistency` 报告不再通过 Foundation-gap 和引擎审计项，而 1.2.0 之前没有 `Mode:` 行的报告对它们都不计算。
+- **阶段绝不会越过无法运行的检查。** 一个有顾虑且有一个未运行的必需检查的关卡返回 CONCERNS，而接受顾虑会移动阶段。`/gate-check` 现在在该检查运行之前不提供覆盖，其报告会命名它。
+- **`/sprint-plan` 在写入计划之前询问**，即使对其 QA 计划问题说了“是的，继续”，它过去会将其视为写入的批准。
+- **Godot 不再导入 `production/`。** 在 Godot 项目中，`production/qa/evidence/` 中的证据截图以及 Movie Maker 写在旁边的 `.wav` 被作为游戏资源导入并带有 `.import` 文件，而默认导出将它们打包进游戏。新的 `production/.gdignore` 使 Godot 跳过该文件夹。
+- **游玩测试记录计为测试证据。** `/story-done`、`/test-evidence-review` 和 `/qa-plan` 在 `production/session-logs/` 中寻找它们，而该文件夹被 gitignore。它们现在读取 `production/qa/playtests/`，即 `/playtest-report` 写入它们的地方。
+- **`/help` 和 `/gate-check` 能看到故事缺失。** 两个 `EPIC.md` 文件被计为 Create Stories 步骤需要的两个故事文件，所以该步骤在任何故事存在之前就被读为完成。
+- **ADR 循环只命名循环上的 ADR。** `adr-dep-graph.sh` 还列出了每个依赖于循环的 ADR，所以建议是切断一个合法的依赖。它现在还会打印构建顺序，并命名仍持有模板文本的 Depends On 行，而不是将其读为无依赖。
+- **`/architecture-review single-gdd` 只写入该系统。** 它的“写入全部三个文件”用单个系统的行替换了项目范围的可追溯性索引，并可能提议退役其他系统的需求。没有 ADR 的审查现在报告 NOT ASSESSED，而不是在没有报告的情况下停止，而参数提示列出了 `rtm`。
+- **架构技能。** `/architecture-decision` 从 `architecture.md` 的 Required ADRs 读取仍需写入的 ADR，并将空注册表章节的第一个条目写为有效的 YAML。`/create-architecture` 说明没有系统进入 Platform 层，该层没有清单规则。
+- **在新 Godot 项目上运行 `/setup-engine`** 会报告它在 `commands.test` 中命名的 gdUnit4 运行器在 `/test-setup` 安装它之前是预期的，而不是要求你解决它。它不再期望 `/brainstorm` 推荐引擎：`/brainstorm` 记录你的偏好，从不推荐一个。
+- **在 Windows 上写的审查回执在 Linux 和 macOS 上正确读取。** 带 Windows 行尾的回执在那里将每个文件读为 CHANGED。
+- **指向不再存在的章节的指针** 在 `/gate-check`、`/setup-engine`、`/create-architecture` 和 `/create-stories` 中命名正确的章节。
+- **`project.yaml` 中的多行值被读为文本。** `|` 或 `>` 值下面的行被读为设置：一个包含 `review_mode: full` 的注释可能更改审查模式，而其中的 `stage:` 行被报告为无效阶段。每个读取器、阶段写入器和 `/settings` 现在跳过该文本；`/settings` 不会覆盖多行值。
 
-### Security
+### 安全
 
-- **Skills pre-approve only the commands they run.** A bare `Bash` entry in
-  `allowed-tools` let 34 skills run any shell command without asking in the
-  default permission mode. Each now names the framework scripts and read-only
-  commands its text runs. Anything else, including your `commands.test`, asks
-  first: approve it once, or add `Bash(<your command> *)` to
-  `.claude/settings.local.json`. A skill you keep your own copy of needs the
-  shipped `allowed-tools:` line.
-- **Tagging, merging and deploying are flagged before they run.** The push check
-  also warns on `git tag`, `git merge`, `gh release`, `butler push` and
-  `steamcmd +run_app_build`, which `/hotfix` and `/team-release` ask about first.
-- **The same `.env` protection with fewer rules.** The three Bash `.env` deny
-  rules are gone: `Read(**/.env*)` and `Edit(**/.env*)` already cover Bash file
-  commands and redirects. `settings-local-template.md` no longer suggests
-  `Bash(git *)`, which approves `git push` too.
+- **技能只预先批准它们运行的命令。** `allowed-tools` 中的裸 `Bash` 条目让 34 个技能在默认权限模式下无需询问即可运行任何 shell 命令。每个现在命名其文本运行的框架脚本和只读命令。其他任何内容，包括你的 `commands.test`，都会先询问：批准一次，或将 `Bash(<your command> *)` 添加到 `.claude/settings.local.json`。你保留自己副本的技能需要随附的 `allowed-tools:` 行。
+- **打标签、合并和部署在运行前被标记。** 推送检查还会对 `git tag`、`git merge`、`gh release`、`butler push` 和 `steamcmd +run_app_build` 发出警告，`/hotfix` 和 `/team-release` 会先询问这些。
+- **相同的 `.env` 保护，更少的规则。** 三条 Bash `.env` 拒绝规则被移除：`Read(**/.env*)` 和 `Edit(**/.env*)` 已经涵盖 Bash 文件命令和重定向。`settings-local-template.md` 不再建议 `Bash(git *)`，它也会批准 `git push`。
 
 ---
 
 ## [1.1.3] — 2026-10-08
 
-**Long skills keep their later steps through a long session, a question nobody
-answered is never taken as an answer, and the shipped permissions approve
-less.** A fix release for 1.1.2.
+**长技能在长会话中保留其后续步骤，无人回答的问题绝不会被当作答案，而随附的权限批准更少。** 这是 1.1.2 的修复版本。
 
-### Fixed
+### 修复
 
-- **The 14 longest skills keep their later phases after a compaction.** Claude
-  Code re-attaches only the first part of an invoked skill after a compaction,
-  so the later phases of a long skill could drop out in the middle of a session.
-  `/adopt`, `/architecture-decision`, `/architecture-review`,
-  `/create-architecture`, `/design-system`, `/dev-story`, `/gate-check`,
-  `/prototype`, `/review-all-gdds`, `/setup-engine`, `/smoke-check`,
-  `/story-done`, `/test-setup` and `/ux-design` now keep each phase in its own
-  file in the skill's `references/` folder, read when the phase starts and
-  again after a compaction. The steps themselves are unchanged. The files are
-  named relative to the skill folder, so they are found wherever the skill is
-  installed, and every reference file over 100 lines opens with a list of what
-  it holds. `/skill-test` and `/skill-improve` read those files too, so they
-  judge a split skill whole and put a fix in the file that holds the text.
-- **A question that is skipped, dismissed or comes back empty is not an
-  answer**, in any mode: nothing is written, set or picked on it, and it is
-  asked again in plain text. Guided mode no longer contradicts itself: a new
-  file waits for "May I write?", and an update to an existing file goes ahead
-  after a short summary.
-- **Agents return their options as a short list for the skill to ask.** Fourteen
-  agents were told to use the question tool, which an agent started by a skill
-  does not have.
-- **Settings read from a subfolder use the project root.** Started in `src/`,
-  per-system overrides read as none, notes about invalid or locked values
-  disappeared, and the older `review-mode.txt` and `stage.txt` were never
-  found. `/settings` and `/perf-profile` also work from a subfolder now.
-- **Setting values.** A hand-edited local `platform.cert_tier` no longer
-  overrides the locked value, and an invalid `cert_tier` or `testing.strict`
-  value counts as unset rather than being used. On Windows the locked-key note
-  no longer ends each key with a stray carriage return, and an always-ask item
-  that contains a comma is no longer split in two.
-- **The commit check sees files a `git add` in the same command stages**
-  (`git add -A && git commit`), and no longer asks `systems-index.md`,
-  `game-concept.md` and the other non-system files in `design/gdd/` for GDD
-  sections (#133).
-- **The commit check works for a project in a subfolder of a larger
-  repository.** A game in `game/` of a bigger repo got no data, GDD or code
-  checks at commit; staged paths are now read from the project folder. **A JSON
-  data file stored with Git LFS** is checked through its working copy instead of
-  being blocked as invalid, and one with no working copy is named as skipped.
-- **`/smoke-check` no longer waits forever on Unreal.** The version check ran
-  `UnrealEditor-Cmd -version`, which opens the editor and never returns. It now
-  reads the engine's `Build.version` file.
-- **Registry lookups.** `/design-system` finds the entities other systems
-  reference it from; the requirement lookups in `/create-stories`, `/dev-story`
-  and `/story-done` no longer match `combat-ai` when asked for `combat`; the
-  documented superseded status is valid YAML; `/consistency-check` and
-  `/architecture-review` re-read their registry before writing to it. Your own
-  registry files are not changed.
-- **Next steps at `workflow: minimal`.** Thirteen skills offered only a sprint as
-  the next step; at minimal they now name the brief's build order.
-  `gameplay-programmer` no longer asks for an ADR there, and five templates name
-  `design/game-brief.md` beside the concept doc.
-- **`team-polish` and `team-ui` keep their core members at the `lean` review
-  mode.**
-- **`/scope-check`'s verdict bands no longer overlap** at exactly 10% and 25%.
-- **`/start` writes a single `modes:` block.** Its rigor and automation
-  questions could each add one. If your `project.yaml` has two `modes:` blocks,
-  merge them into one.
-- **Every skill opens with a title.** 39 skills had no top-level heading, and in
-  `/architecture-decision` the first one was the ADR template's placeholder
-  (#83, reported by @specterslient95-lgtm).
-- **A settings line that runs for more than two minutes** reaches the skill as a
-  task notice instead of the settings; `config-resolution.md` now says what that
-  notice means and where to read the settings instead.
-- **The three writes that need no "May I write?"** — agent memory, appends to
-  `active.md`, and an agent's new file at the path its skill named — are now
-  named in `CLAUDE.md`, which named none of them, and in the agent-memory rule,
-  which named one.
-- **Docs corrected**: the settings, workflow and protocol docs, the README, the
-  setup requirements and the 1.1.0 and 1.1.2 notes on what the default
-  permission mode covers, and three overstatements in `/story-done`, the
-  workflow guide and UPGRADING.
+- **14 个最长的技能在压缩后保留其后续阶段。** Claude Code 在压缩后只重新附加被调用技能的第一部分，所以长技能的后续阶段可能在会话中途掉出。`/adopt`、`/architecture-decision`、`/architecture-review`、`/create-architecture`、`/design-system`、`/dev-story`、`/gate-check`、`/prototype`、`/review-all-gdds`、`/setup-engine`、`/smoke-check`、`/story-done`、`/test-setup` 和 `/ux-design` 现在将每个阶段保存在技能 `references/` 文件夹中自己的文件里，在阶段开始时读取，并在压缩后再次读取。步骤本身不变。文件相对于技能文件夹命名，所以无论技能安装在哪里都能找到，而每个超过 100 行的参考文件都以它包含的内容列表开头。`/skill-test` 和 `/skill-improve` 也读取这些文件，所以它们整体判断一个拆分的技能，并将修复放在持有该文本的文件中。
+- **被跳过、被关闭或返回空的问题不是答案**，在任何模式下：不会对它写入、设置或选择任何内容，并且会用纯文本再次询问。引导模式不再自相矛盾：新文件等待“我可以写入吗？”，而对现有文件的更新在简短摘要后继续。
+- **代理将其选项作为短列表返回，供技能询问。** 十四个代理被告诉要使用问题工具，而由技能启动的代理没有该工具。
+- **从子文件夹读取的设置使用项目根目录。** 在 `src/` 中启动时，每系统覆盖被读为无，关于无效或锁定值的注释消失，而较旧的 `review-mode.txt` 和 `stage.txt` 从未被找到。`/settings` 和 `/perf-profile` 现在也能从子文件夹工作。
+- **设置值。** 手工编辑的本地 `platform.cert_tier` 不再覆盖锁定值，而无效的 `cert_tier` 或 `testing.strict` 值被计为未设置而不是被使用。在 Windows 上，锁定键注释不再以多余的回车结束每个键，而包含逗号的总是询问项不再被分成两半。
+- **提交检查能看到同一命令中 `git add` 暂存的文件**（`git add -A && git commit`），并且不再要求 `design/gdd/` 中的 `systems-index.md`、`game-concept.md` 和其他非系统文件具有 GDD 章节（#133）。
+- **提交检查适用于位于更大仓库子文件夹中的项目。** 位于更大仓库 `game/` 中的游戏在提交时没有得到数据、GDD 或代码检查；暂存路径现在从项目文件夹读取。**用 Git LFS 存储的 JSON 数据文件** 通过其工作副本检查，而不是被阻止为无效，而没有工作副本的文件被命名为跳过。
+- **`/smoke-check` 不再在 Unreal 上永远等待。** 版本检查运行 `UnrealEditor-Cmd -version`，它会打开编辑器且永不返回。它现在读取引擎的 `Build.version` 文件。
+- **注册表查找。** `/design-system` 找到其他系统引用它的实体；`/create-stories`、`/dev-story` 和 `/story-done` 中的需求查找在要求 `combat` 时不再匹配 `combat-ai`；文档化的被取代状态是有效的 YAML；`/consistency-check` 和 `/architecture-review` 在写入注册表之前重新读取它。你自己的注册表文件不被更改。
+- **`workflow: minimal` 时的下一步。** 十三个技能只提供冲刺作为下一步；在 minimal 时它们现在命名简报的构建顺序。`gameplay-programmer` 在那里不再要求 ADR，而五个模板在概念文档旁边命名 `design/game-brief.md`。
+- **`team-polish` 和 `team-ui` 在 `lean` 审查模式下保留其核心成员。**
+- **`/scope-check` 的裁决区间不再在恰好 10% 和 25% 处重叠。**
+- **`/start` 写入单个 `modes:` 块。** 它的严格程度和自动化问题可能各自添加一个。如果你的 `project.yaml` 有两个 `modes:` 块，将它们合并为一个。
+- **每个技能都以标题开头。** 39 个技能没有顶级标题，而在 `/architecture-decision` 中第一个是 ADR 模板的占位符（#83，由 @specterslient95-lgtm 报告）。
+- **运行超过两分钟的设置行** 会作为任务通知而不是设置到达技能；`config-resolution.md` 现在说明该通知意味着什么以及改为在哪里读取设置。
+- **三个不需要“我可以写入吗？”的写入**——代理记忆、对 `active.md` 的追加，以及代理在其技能命名的路径处的新文件——现在在 `CLAUDE.md` 中被命名，它过去一个都没命名，也在代理记忆规则中被命名，它过去命名了一个。
+- **文档已更正**：设置、工作流和协议文档、README、设置要求，以及 1.1.0 和 1.1.2 关于默认权限模式涵盖内容的说明，还有 `/story-done`、工作流指南和 UPGRADING 中的三处夸大。
 
-### Security
+### 安全
 
-- **The shipped allow rules no longer approve deleting a branch or writing files
-  without asking.** Four allow rules had no space before their `*`, so they
-  matched any text after the command name: `git branch -D` and `-m`, `git log`
-  and `git diff` with `--output=<file>`, and `python -m json.tool <in> <out>`
-  ran without a prompt, and in auto mode an allow rule also skips the
-  classifier. Those rules are removed; read-only git commands such as
-  `git status` and `git log` still run without a prompt. See
-  [UPGRADING.md](UPGRADING.md#v112--v113) if you merged `settings.json` or
-  copied these rules into `settings.local.json`.
-- **Start Claude Code at the project root.** It loads `.claude/settings.json`
-  only from the folder it starts in, so a session started in `src/` or `design/`
-  runs without the project's hooks, deny rules and ask-first mode. The README
-  says so, and Claude now warns when it was started somewhere else.
-- **`.env` files are denied to Edit.**
+- **随附的允许规则不再批准删除分支或无需询问地写入文件。** 四条允许规则在其 `*` 之前没有空格，所以它们匹配命令名之后的任何文本：`git branch -D` 和 `-m`、带 `--output=<file>` 的 `git log` 和 `git diff`，以及 `python -m json.tool <in> <out>` 无需提示即可运行，而在自动模式下允许规则也会跳过分类器。这些规则被移除；只读 git 命令如 `git status` 和 `git log` 仍然无需提示即可运行。如果你合并了 `settings.json` 或将这些规则复制到 `settings.local.json`，请参阅 [UPGRADING.md](UPGRADING.md#v112--v113)。
+- **在项目根目录启动 Claude Code。** 它只从启动所在的文件夹加载 `.claude/settings.json`，所以在 `src/` 或 `design/` 中启动的会话运行时没有项目的钩子、拒绝规则和先询问模式。README 说明了这一点，而 Claude 现在会在从其他地方启动时发出警告。
+- **`.env` 文件被拒绝 Edit。**
 
 ---
 
 ## [1.1.2] — 2026-09-29
 
-**The default path works end to end, Unity and Unreal get the same care as
-Godot, and the checks tell you what they found.** A fix release for bugs in
-1.1.1, each reproduced before it was fixed.
+**默认路径端到端工作，Unity 和 Unreal 得到与 Godot 相同的关照，而检查会告诉你它们发现了什么。** 这是 1.1.1 中缺陷的修复版本，每个缺陷在修复前都被重现。
 
-### The default path (`rigor: minimal`)
+### 默认路径（`rigor: minimal`）
 
-- **`/help`, `/story-done` and the status line follow the path you're on.**
-  Nothing at minimal runs `/gate-check`, so the stage never moves. `/help` read
-  that as the Concept phase and asked a project with a brief and three stories
-  for a concept doc, an art bible and a systems map. It now follows the minimal
-  route: engine → `design/game-brief.md` → stories → `/dev-story` ↔ `/story-done`.
-  `/story-done` names the next story instead of printing the sprint close-out,
-  and the status line shows `Minimal · 1/3 stories`.
-- **No more dead ends into sprints.** `/sprint-status` reports progress through
-  the brief's build order instead of refusing. `/create-stories`, `/dev-story`,
-  `/qa-plan`, `/smoke-check`, `/team-qa`, `/retrospective`,
-  `/test-evidence-review` and others offer a minimal route instead of "run
-  `/sprint-plan`". The production gate at minimal asks for the brief and stories,
-  not a sprint plan.
-- **The defaults are stated correctly.** About 25 places named the `standard`
-  values as the defaults. The default is `minimal`, which gives `coarse`
-  stories, `terse` docs and `solo` review. `/start` recommends `minimal` when
-  nothing points either way.
-- **Skills that read the concept doc also read the brief.** Ten skills and four
-  director gates warned "no game concept" or failed on a minimal project that
-  had a brief.
-- **`/story-done` still checks screenshots at `qa.level: minimal`.** Tests are
-  waived there; the Visual/UI screenshot is not, but the skip covered both. A UI
-  story now closes on its retained screenshot, and a Visual/Feel story on the
-  screenshot plus sign-off, as `coding-standards.md` says — every UI story used
-  to need an evidence doc and sign-off as well. The stories `/create-stories`
-  writes no longer say their visual evidence is waived at minimal.
-- **Your place is saved.** `/dev-story` and `/story-done` update the checkpoint
-  in `production/session-state/active.md`, which the next session shows you,
-  instead of appending notes nothing read. The checkpoint carries `/dev-story`'s
-  run result, which `/story-done` checks.
-- **The status line counts the right stories.** An explicit `workflow: minimal`
-  under another rigor showed Concept; "Not Done" counted as done; bold and
-  bulleted Status lines were skipped; and after a `cd` it looked for
-  `project.yaml` in the wrong folder. It also finds Python once per render rather
-  than once for every setting it reads.
-- **Every story status is handled.** `/help`, `/story-done` and `/sprint-status`
-  route `In Review` and `Not Started` stories, and `/sprint-status` says when
-  the build order is done. All three agree on the order: an `In Review` story
-  is closed first, then an `In Progress` one continues, then the next `Ready`
-  or `Not Started` story in the build order. The new
-  `.claude/scripts/story-status.sh` lists the stories in that order before
-  `/help` and `/sprint-status` run, and only `Complete` and `Done` stories
-  count as done. `/project-stage-detect` no longer asks a minimal project for a
-  sprint plan, and `/retrospective` no longer counts a story closed without
-  tests against you at `qa.level: minimal`. `/create-stories` adds to a finished build order
-  instead of starting again at `story-001`, and stops if there is no brief.
-  `/brainstorm` asks for the player goal and fail state that stories' acceptance
-  criteria come from, and the production gate says which of its quality checks
-  apply at minimal.
-- The guides (WORKFLOW-GUIDE, quick-start, skill-flow diagrams) describe the
-  minimal path, and the review-mode default: no director reviews at minimal.
+- **`/help`、`/story-done` 和状态行遵循你所在的路径。** 在 minimal 时没有任何东西运行 `/gate-check`，所以阶段从不移动。`/help` 将其读为 Concept 阶段，并要求一个有简报和三个故事的项目提供概念文档、美术圣经和系统地图。它现在遵循 minimal 路线：引擎 → `design/game-brief.md` → 故事 → `/dev-story` ↔ `/story-done`。`/story-done` 命名下一个故事，而不是打印冲刺收尾，而状态行显示 `Minimal · 1/3 stories`。
+- **不再有进入冲刺的死胡同。** `/sprint-status` 报告通过简报构建顺序的进度，而不是拒绝。`/create-stories`、`/dev-story`、`/qa-plan`、`/smoke-check`、`/team-qa`、`/retrospective`、`/test-evidence-review` 等提供 minimal 路线，而不是“运行 `/sprint-plan`”。minimal 时的生产关卡要求简报和故事，而不是冲刺计划。
+- **默认值被正确陈述。** 大约 25 处将 `standard` 值命名为默认值。默认是 `minimal`，它给出 `coarse` 故事、`terse` 文档和 `solo` 审查。当没有任何东西指向任何一方时，`/start` 推荐 `minimal`。
+- **读取概念文档的技能也读取简报。** 十个技能和四个总监关卡在有简报的 minimal 项目上警告“没有游戏概念”或失败。
+- **`/story-done` 在 `qa.level: minimal` 时仍然检查截图。** 测试在那里被豁免；Visual/UI 截图不是，但跳过涵盖了二者。UI 故事现在以其保留的截图关闭，而 Visual/Feel 故事以截图加签核关闭，如 `coding-standards.md` 所说——每个 UI 故事过去还需要一份证据文档和签核。`/create-stories` 写出的故事不再说其视觉证据在 minimal 时被豁免。
+- **你的位置被保存。** `/dev-story` 和 `/story-done` 更新 `production/session-state/active.md` 中的检查点，下一个会话会向你显示它，而不是追加无人读取的笔记。检查点携带 `/dev-story` 的运行结果，`/story-done` 会检查它。
+- **状态行计算正确的故事。** 在另一个严格程度下显式的 `workflow: minimal` 显示 Concept；“Not Done”被计为完成；粗体和项目符号的 Status 行被跳过；而在 `cd` 之后它在错误的文件夹中寻找 `project.yaml`。它还在每次渲染时找到一次 Python，而不是为它读取的每个设置找到一次。
+- **每个故事状态都被处理。** `/help`、`/story-done` 和 `/sprint-status` 路由 `In Review` 和 `Not Started` 故事，而 `/sprint-status` 在构建顺序完成时说明。三者对顺序一致：先关闭一个 `In Review` 故事，然后继续一个 `In Progress` 故事，然后按构建顺序处理下一个 `Ready` 或 `Not Started` 故事。新的 `.claude/scripts/story-status.sh` 在 `/help` 和 `/sprint-status` 运行之前按该顺序列出故事，而只有 `Complete` 和 `Done` 故事计为完成。`/project-stage-detect` 不再要求 minimal 项目提供冲刺计划，而 `/retrospective` 在 `qa.level: minimal` 时不再将没有测试就关闭的故事算作对你不利。`/create-stories` 添加到已完成的构建顺序，而不是从 `story-001` 重新开始，并且在没有简报时停止。`/brainstorm` 询问故事的验收标准所来自的玩家目标和失败状态，而生产关卡说明其哪些质量检查在 minimal 时适用。
+- 指南（WORKFLOW-GUIDE、快速入门、技能流程图）描述了 minimal 路径，以及审查模式默认值：minimal 时没有总监审查。
 
-### Engines
+### 引擎
 
-- **Godot tests run.** The test command `/setup-engine` wrote loaded a runner
-  gdUnit4 never shipped, so every run failed, passing or not. It is now
-  gdUnit4's own runner, with the flag that stops a script error from hanging the
-  run at a `debug>` prompt. A run that finds no tests is NOT ASSESSED, not a
-  pass. `/dev-story`'s parse check exited 0 on a parse error; it now loads each
-  changed script with `.claude/scripts/godot-parse-check.gd`, which also accepts
-  code that uses an autoload. `/smoke-check` imports the project before the
-  tests: on a fresh clone, with no class cache, gdUnit4's runner did not load
-  and the run exited 1 without a verdict.
-- **Unity tests compile.** They went under `tests/`, which Unity never compiles,
-  so a run reported "0 tests, Passed". They now go under `Assets/Tests/`. The
-  build command builds a player, and the smoke command no longer calls a
-  `SmokeCheck.Run` nothing creates. The commands name the editor by its full
-  path: bare `Unity` can be Unity's separate CLI, which fails with the exit code
-  of a failed test. A compile error is a FAIL, and the last run's results file
-  is no longer read as this run's. The project coherence check finds the editor
-  from `commands.test` and reads `6000.3` and `6.3` as the same Unity, so a
-  correctly set up project no longer reports its version as different.
-- **Unreal tests compile and are found.** The `qa-tester` template used a flag
-  that does not exist, and tests went in `Source/Tests/`, which is never built.
-  CI and `/smoke-check` build the editor target first: a fresh checkout has no
-  compiled game module, and the editor quit before running a test. The CI
-  template asks for a Windows self-hosted runner; it asked for any self-hosted
-  runner, so a repository with a Linux one could send the job there. Its steps
-  also run when the runner's folder has a space in it, which failed every step
-  before. The test
-  command prints its results — run from a shell, the editor printed nothing, so
-  "no tests matched" could not be told from a failure. Every Unreal command
-  names the editor by its full path and gives the project as an absolute path:
-  UE 5.7 does not find a relative `.uproject`, so the test, run and smoke
-  commands exited 1 before doing anything. A failing test and a run that
-  matched nothing both exit 255, so `/smoke-check` now reads the output to tell
-  them apart.
-- **`/smoke-check` runs your tests first**, and reports NOT ASSESSED when nothing
-  ran instead of passing. At `qa.level: minimal`, where tests are waived, a
-  project with no game tests is checked by its build, launch and critical paths
-  instead, so the Polish and Release gates can pass at the default rigor. The
-  build check runs `commands.smoke` (else `commands.build`) when set, and a
-  build nobody launched this session is NOT ASSESSED — it could pass with
-  nothing run.
-- **Godot commands name the editor.** `/setup-engine` wrote bare `godot` into
-  `commands.*` even where it says Godot is not on `PATH` (Windows, macOS); it now
-  writes the editor's full path, quoted, and records it as `engine.path`.
-  `/smoke-check` and `/dev-story`'s parse check find the editor from
-  `commands.test`, then `engine.path`, then `PATH`, and say when none is found.
-  A flag or path `/smoke-check` needs is added for that run and reported, never
-  written into `commands.test`. The project coherence check finds the Godot
-  editor the same way — it reported "no Godot binary" on a correct project —
-  and looks for Unity Hub's editors on macOS and Linux as well as Windows.
-  [UPGRADING.md](UPGRADING.md#v111--v112) says how to update a 1.1.x project.
-- **Engine skills read each engine's own output.** `/test-flakiness` looked for
-  `Result: Success`, which Unreal never prints, and read Unity results with a
-  JUnit pattern, so every test read as consistent; it now reads Unreal's
-  `Result={…}`, Unity's NUnit `<test-case>` results and gdUnit4's `reports/`
-  folder. `/test-helpers`' Godot signal asserts could never see a signal; they
-  now record it in a Dictionary. `/content-audit` scans `Assets/` on Unity, where
-  it found no content at all. The Godot and Unity references gain sourced
-  command-line sections (runner flags and exit codes); the Unity reference says
-  `RecordRenderGraph` is URP's and documents HDRP's `CustomPass`, and
-  `unity-shader-specialist` no longer applies the URP one to HDRP.
-  `godot-csharp-specialist` uses `[Export(PropertyHint.Range, …)]` — there is
-  no `[ExportRange]` — and `ue-gas-specialist` and the GAS reference name the
-  base-value clamp hooks. Unreal test names follow the root `commands.test`
-  filters on.
-- **Unity and Unreal get the rules and checks Godot gets.** The coding rules for
-  gameplay, engine, AI, network, UI, shader, data and test code now load in
-  `Assets/` and `Source/` projects. Broken data JSON in `Assets/**/Data/` and
-  `Content/**/Data/` is caught, PascalCase assets are no longer flagged, the
-  data-file rule applies to JSON only (not C# or C++ in a `Data/` folder), the
-  test rule names tests the way each engine's language does,
-  `/tech-debt`, `/launch-checklist` and `/release-checklist` stop reporting "no
-  `src/`", the status line reaches Production, and session start no longer reads
-  every texture looking for TODOs. The Unity and Unreal code rules load on code
-  files only, and the shader, gameplay and engine rules give examples for all
-  three engines. Skill examples, templates and the rules reference name each
-  engine's code folder instead of only Godot's `src/`, and the guide's
-  `/localize` and `/reverse-document` examples are ones that run.
-- **Test results mean what they say.** Each gdUnit4 exit code maps to a verdict —
-  101 (every test passed, a node leaked) is a warning, not a failure. The Godot
-  CI template runs the gdUnit4 in your repo instead of replacing it with the
-  latest release, and asks for a full Godot version. The Unity guidance covers
-  the package references and `Editor/` folders an assembly definition needs, the
-  `qa-tester` Unity template compiles, and test output is gitignored. The Godot
-  CI template asks for `checks: write`: without it the job failed on every new
-  repository, even with every test passing. If you protect `main`, require the
-  job's check, not `test-results`, which passes even when a test fails. The `qa-tester` Unreal template
-  compiles as filled in and gives each test its own class — two tests that
-  shared one failed to link — and the Godot one frees its subject.
-- **Engine reference corrections.** Godot's `@abstract` example gave an abstract
-  method a body, which does not parse; the 4.4 `Texture2D` → `Texture` note now
-  names the `Shader` default-texture methods it applies to, not the shading
-  language. Unreal's server RPC sample declares `WithValidation`, which its
-  `_Validate` function needs. The Unity Addressables migration example keeps its
-  handle and releases it. `godot-gdextension-specialist` had the compatibility
-  direction backwards: an extension built for an older Godot loads in a newer
-  one, not the reverse.
-- **Unreal on Linux and macOS.** The Unreal commands named only Windows paths.
-  `/setup-engine` now writes Linux commands on Linux (`RunUAT.sh`,
-  `Engine/Binaries/Linux/UnrealEditor`), and `/smoke-check`, `/dev-story` and
-  `/test-setup` build the editor target there with `Build.sh`; on macOS it writes
-  the build command and leaves test, run and smoke for you to set, because Epic documents no
-  command-line editor inside `UnrealEditor.app`. `/smoke-check` picks the
-  commands for the machine it runs on and reports NOT ASSESSED for Unreal tests
-  on macOS until `commands.test` is set. The sources are in
-  `docs/engine-reference/unreal/current-best-practices.md`.
+- **Godot 测试运行。** `/setup-engine` 写的测试命令加载了一个 gdUnit4 从未发布的运行器，所以每次运行都失败，无论通过与否。它现在是 gdUnit4 自己的运行器，带有阻止脚本错误在 `debug>` 提示处挂起运行的标志。找不到测试的运行是 NOT ASSESSED，而不是通过。`/dev-story` 的解析检查在解析错误时退出 0；它现在用 `.claude/scripts/godot-parse-check.gd` 加载每个更改的脚本，它也接受使用 autoload 的代码。`/smoke-check` 在测试之前导入项目：在全新克隆上，没有类缓存，gdUnit4 的运行器不加载，运行以 1 退出而没有裁决。
+- **Unity 测试编译。** 它们放在 `tests/` 下，Unity 从不编译该文件夹，所以运行报告“0 tests, Passed”。它们现在放在 `Assets/Tests/` 下。构建命令构建一个播放器，而冒烟命令不再调用无人创建的 `SmokeCheck.Run`。命令用完整路径命名编辑器：裸 `Unity` 可能是 Unity 的独立 CLI，它以失败测试的退出码失败。编译错误是 FAIL，而上一次运行的结果文件不再被读为本次运行的。项目一致性检查从 `commands.test` 找到编辑器，并将 `6000.3` 和 `6.3` 读为同一个 Unity，所以正确设置的项目不再报告其版本不同。
+- **Unreal 测试编译并被找到。** `qa-tester` 模板使用了一个不存在的标志，而测试放在 `Source/Tests/` 中，该文件夹从不被构建。CI 和 `/smoke-check` 首先构建编辑器目标：全新检出没有编译的游戏模块，而编辑器在运行测试之前退出。CI 模板要求 Windows 自托管运行器；它要求任何自托管运行器，所以有 Linux 运行器的仓库可能将作业发送到那里。它的步骤在运行器文件夹有空格时也会运行，这之前使每个步骤失败。测试命令打印其结果——从 shell 运行时，编辑器什么都不打印，所以“没有匹配的测试”无法与失败区分。每个 Unreal 命令用完整路径命名编辑器，并将项目作为绝对路径给出：UE 5.7 找不到相对 `.uproject`，所以测试、运行和冒烟命令在做任何事之前以 1 退出。失败的测试和没有匹配任何内容的运行都以 255 退出，所以 `/smoke-check` 现在读取输出以区分它们。
+- **`/smoke-check` 首先运行你的测试**，并在什么都没运行时报告 NOT ASSESSED 而不是通过。在 `qa.level: minimal` 时，测试被豁免，没有游戏测试的项目改为通过其构建、启动和关键路径检查，所以 Polish 和 Release 关卡可以在默认严格程度下通过。构建检查在设置时运行 `commands.smoke`（否则 `commands.build`），而本次会话中无人启动的构建是 NOT ASSESSED——它可能在什么都没运行的情况下通过。
+- **Godot 命令命名编辑器。** `/setup-engine` 将裸 `godot` 写入 `commands.*`，即使它说 Godot 不在 `PATH` 上（Windows、macOS）；它现在写入编辑器的完整路径，加引号，并将其记录为 `engine.path`。`/smoke-check` 和 `/dev-story` 的解析检查从 `commands.test`、然后 `engine.path`、然后 `PATH` 找到编辑器，并在找不到时说明。`/smoke-check` 需要的标志或路径会为该次运行添加并报告，绝不写入 `commands.test`。项目一致性检查以相同方式找到 Godot 编辑器——它在正确项目上报告“没有 Godot 二进制”——并在 macOS 和 Linux 以及 Windows 上寻找 Unity Hub 的编辑器。[UPGRADING.md](UPGRADING.md#v111--v112) 说明了如何更新 1.1.x 项目。
+- **引擎技能读取每个引擎自己的输出。** `/test-flakiness` 寻找 `Result: Success`，Unreal 从不打印它，并用 JUnit 模式读取 Unity 结果，所以每个测试都被读为一致；它现在读取 Unreal 的 `Result={…}`、Unity 的 NUnit `<test-case>` 结果和 gdUnit4 的 `reports/` 文件夹。`/test-helpers` 的 Godot 信号断言永远看不到信号；它们现在将其记录在 Dictionary 中。`/content-audit` 在 Unity 上扫描 `Assets/`，在那里它完全找不到内容。Godot 和 Unity 参考获得有来源的命令行章节（运行器标志和退出码）；Unity 参考说明 `RecordRenderGraph` 是 URP 的，并记录 HDRP 的 `CustomPass`，而 `unity-shader-specialist` 不再将 URP 的那个应用于 HDRP。`godot-csharp-specialist` 使用 `[Export(PropertyHint.Range, …)]`——没有 `[ExportRange]`——而 `ue-gas-specialist` 和 GAS 参考命名基础值钳制钩子。Unreal 测试名称遵循根 `commands.test` 过滤。
+- **Unity 和 Unreal 得到 Godot 得到的规则和检查。** 游戏玩法、引擎、AI、网络、UI、着色器、数据和测试代码的编码规则现在在 `Assets/` 和 `Source/` 项目中加载。`Assets/**/Data/` 和 `Content/**/Data/` 中损坏的数据 JSON 被捕获，PascalCase 资源不再被标记，数据文件规则只适用于 JSON（不适用于 `Data/` 文件夹中的 C# 或 C++），测试规则以每个引擎的语言方式命名测试，`/tech-debt`、`/launch-checklist` 和 `/release-checklist` 停止报告“没有 `src/`”，状态行到达 Production，而会话开始不再读取每个纹理寻找 TODO。Unity 和 Unreal 代码规则只在代码文件上加载，而着色器、游戏玩法和引擎规则为所有三个引擎给出示例。技能示例、模板和规则参考命名每个引擎的代码文件夹，而不是只有 Godot 的 `src/`，而指南的 `/localize` 和 `/reverse-document` 示例是可运行的。
+- **测试结果意味着它们所说的。** 每个 gdUnit4 退出码映射到一个裁决——101（每个测试通过，一个节点泄漏）是警告，不是失败。Godot CI 模板运行你仓库中的 gdUnit4，而不是用最新版本替换它，并要求完整的 Godot 版本。Unity 指导涵盖程序集定义需要的包引用和 `Editor/` 文件夹，`qa-tester` Unity 模板可编译，而测试输出被 gitignore。Godot CI 模板要求 `checks: write`：没有它，作业在每个新仓库上失败，即使每个测试都通过。如果你保护 `main`，要求作业的检查，而不是 `test-results`，后者即使测试失败也通过。`qa-tester` Unreal 模板按填写内容编译，并为每个测试给出自己的类——两个共享一个的测试无法链接——而 Godot 的模板释放其主体。
+- **引擎参考更正。** Godot 的 `@abstract` 示例给抽象方法一个主体，这无法解析；4.4 的 `Texture2D` → `Texture` 注释现在命名它适用的 `Shader` 默认纹理方法，而不是着色语言。Unreal 的服务器 RPC 示例声明 `WithValidation`，其 `_Validate` 函数需要它。Unity Addressables 迁移示例保留其句柄并释放它。`godot-gdextension-specialist` 的兼容方向反了：为较旧 Godot 构建的扩展在较新的中加载，而不是反过来。
+- **Linux 和 macOS 上的 Unreal。** Unreal 命令只命名 Windows 路径。`/setup-engine` 现在在 Linux 上写入 Linux 命令（`RunUAT.sh`、`Engine/Binaries/Linux/UnrealEditor`），而 `/smoke-check`、`/dev-story` 和 `/test-setup` 在那里用 `Build.sh` 构建编辑器目标；在 macOS 上它写入构建命令，并将测试、运行和冒烟留给你设置，因为 Epic 没有记录 `UnrealEditor.app` 内的命令行编辑器。`/smoke-check` 为其运行的机器选择命令，并在 macOS 上对 Unreal 测试报告 NOT ASSESSED，直到设置 `commands.test`。来源在 `docs/engine-reference/unreal/current-best-practices.md`。
 
-### Checks and hooks
+### 检查和钩子
 
-- **Warnings you can see.** The commit, push, asset and skill-edit checks printed
-  their warnings where neither you nor Claude saw them. They now show in your
-  terminal and reach Claude. They never approve anything on your behalf.
-- **The commit check covers chained commands.** `git add -A && git commit`,
-  `git -C . commit`, `git -C "a path with spaces" commit`, `if git commit`,
-  `{ git commit; }`, `/usr/bin/git`, `git.exe`, `env X=y git commit`, a commit
-  on a second line and commits through the PowerShell tool all skipped it, and
-  on macOS every chained form did. So did `bash -c "git commit"`, `sudo` and
-  `xargs git commit`, `git --git-dir .git commit`, and git named by a quoted or
-  Windows path (`& "C:\Program Files\Git\cmd\git.exe" commit`), and any
-  command with an emoji in it when `jq` is not installed. With data files
-  staged and no Python to check them —
-  including the Windows Store `python` placeholder, which the check used to
-  mistake for Python — it now blocks and says why. The asset check no longer
-  calls valid JSON invalid when that placeholder is first on `PATH`.
-- **Here-doc text isn't a command.** A commit message written through a here-doc
-  that mentions `git push` no longer triggers the push warning, and writing a
-  document through a here-doc that mentions `git commit` no longer runs the
-  commit check, which could block it. Other quoted text (`echo "git commit"`) is
-  still checked. A tab-indented `<<-EOF`, a CRLF here-doc and `/bin/bash <<EOF`
-  are now read correctly too.
-- **The commit check reads what you commit.** It validates the staged copy of
-  each data file, not the one on disk; checks the files `git commit <path>`
-  takes, whatever the pathspec (`.`, a folder, a glob, `:/`), and no longer
-  mistakes a `-F` message file for one; checks `.JSON` as well as `.json`; no
-  longer skips data files with non-ASCII names; and judges a UTF-8 BOM the same
-  way the asset check does. The push warning also fires on a refspec that
-  targets a protected branch (`HEAD:main`, `+main`, `refs/heads/main`). On a
-  command that does not mention git, the commit and push checks now exit at
-  once (~116 ms instead of ~350).
-- **Dangerous commands are denied in PowerShell too.** The deny rules for
-  force-push, `reset --hard`, `clean -f`, recursive delete and reading `.env`
-  covered only the Bash tool. They now cover the PowerShell tool, and
-  `git push origin main --force` as well as `git push --force` — and `rm -fr`,
-  `git clean -df`, a `+main` refspec, `git -C . push --force` and
-  `Remove-Item -r`, which were only prompted before.
-- **Session start keeps what matters on screen.** A long checkpoint is cut to
-  25 lines with a note, and warnings print before it, since hook output over
-  10,000 characters reaches Claude only as a 2,000-character preview. At
-  minimal it no longer tells you to run `/gate-check`, and it reads the stage
-  from `project.yaml`, which it had never done. It no longer warns of an engine reference mismatch on a
-  correct project whose `project.name` is one word: it read that line as the
-  engine.
-- **Counts print cleanly on macOS.** BSD `wc` pads its numbers, so session
-  start showed `Code health:        2 TODOs` and the compaction hook
-  `(      35 lines)`.
-- **A section review never skips an edited section.** The change check behind
-  `/design-review` and `/architecture-review` hashed with `git` or `sha1sum`
-  only. It now also uses `shasum`, which every Mac has; and with no hash tool at
-  all it reports every section as changed and says why on stderr, where it used
-  to report an edited section as unchanged.
-- The compaction hooks no longer claim their output reaches Claude; session
-  start is what restores your place after a compaction. The agent log no longer
-  records Claude Code's own internal agents (prompt suggestions, `/btw`) as
-  unknown agents.
-- **Fewer ways of calling git skip the commit check.** Quoted option
-  values (`git -c user.name="A B" commit`, `--git-dir=".git"`, `-C "$(pwd)"`),
-  `timeout` and `nice` in front of git, `-a` after the message (`-m "x" -a`,
-  `--all`) and a relative path after `cd` (`cd assets && git commit -m x
-  data/item.json`) each let a commit through unchecked. A `-C` directory the hook
-  cannot resolve (`"$CLAUDE_PROJECT_DIR"`, `~/x`) is now checked rather than
-  skipped; only a commit in a different repository is left alone. A commit
-  limited to named paths (`git commit -m x src/player.gd`) is no longer blocked
-  by an unrelated broken file staged for later, and a redirection (`2>&1`,
-  `> out.log`) is not read as a path. `Git` or `GIT` in any case, a quoted
-  `"git"`, `stdbuf`, `winpty` or `command -p` in front of it, and a commit on a
-  backslash-continued line are checked now too; a `git -C <other repo> commit`
-  earlier in a chain no longer lets a later commit of this repository through;
-  and text inside a PowerShell `@'…'@` here-string is not read as a command.
-- **The push warning names the branches you protect.** It warns on `main`,
-  `master` and `release/*` — a short-lived release branch is where a release is
-  stabilised — and no longer on `develop`, which trunk-based development
-  doesn't have. It checks every push in a chain, not only the first, and reads
-  a quoted branch name or refspec.
-- **Python 2 on `PATH` no longer fails valid data files**, and with no Python 3
-  the GDD section check says it did not run instead of passing silently.
-- **More spellings of dangerous commands are denied**: `rm` with `--recursive`
-  and `--force`, and force-push, `clean -f` and `reset --hard` with git options
-  before the subcommand. The `git` rules match anywhere after `git`, so a git
-  command whose text fits one is denied even when nothing dangerous runs — a
-  commit message that mentions one, or prose such as `git commit -m "push +
-  pull"`; reword the message. `git clean -fn` is denied too; write a dry run
-  as `git clean -n`.
-- **Smaller fixes.** The status line counts a story whose status reads `Done.`
-  or `Complete, verified` as done, as `/sprint-status` does. The skill-edit
-  reminder no longer fires for skills outside the project, such as your own
-  `~/.claude/skills/`. `/help` finds an engine set only in
-  `technical-preferences.md`. On Windows and macOS a Godot project with `src/`
-  and `assets/` gets its code root found — Godot's `assets/` was read as Unity's
-  `Assets/`. Session start shows `solo` as the review mode when there is no
-  `project.yaml`, which is what the skills use.
+- **你能看到的警告。** 提交、推送、资源和技能编辑检查在既非你也非 Claude 能看到的地方打印其警告。它们现在显示在你的终端中并到达 Claude。它们绝不代表你批准任何东西。
+- **提交检查涵盖链式命令。** `git add -A && git commit`、`git -C . commit`、`git -C "a path with spaces" commit`、`if git commit`、`{ git commit; }`、`/usr/bin/git`、`git.exe`、`env X=y git commit`、第二行的提交以及通过 PowerShell 工具的提交都跳过了它，而在 macOS 上每种链式形式都如此。`bash -c "git commit"`、`sudo` 和 `xargs git commit`、`git --git-dir .git commit`，以及由引号或 Windows 路径命名的 git（`& "C:\Program Files\Git\cmd\git.exe" commit`），还有未安装 `jq` 时任何包含 emoji 的命令也如此。在数据文件已暂存且没有 Python 检查它们时——包括 Windows Store 的 `python` 占位符，检查过去将其误认为 Python——它现在阻止并说明原因。当该占位符在 `PATH` 中排第一时，资源检查不再将有效 JSON 称为无效。
+- **Here-doc 文本不是命令。** 通过 here-doc 写的提交消息提到 `git push` 不再触发推送警告，而通过 here-doc 写的文档提到 `git commit` 不再运行提交检查，后者可能阻止它。其他引号文本（`echo "git commit"`）仍然被检查。制表符缩进的 `<<-EOF`、CRLF here-doc 和 `/bin/bash <<EOF` 现在也被正确读取。
+- **提交检查读取你提交的内容。** 它验证每个数据文件的暂存副本，而不是磁盘上的；检查 `git commit <path>` 取的文件，无论路径规范如何（`.`、一个文件夹、一个 glob、`:/`），并且不再将 `-F` 消息文件误认为一个；检查 `.JSON` 以及 `.json`；不再跳过具有非 ASCII 名称的数据文件；并以与资源检查相同的方式判断 UTF-8 BOM。推送警告也会在针对受保护分支的 refspec（`HEAD:main`、`+main`、`refs/heads/main`）上触发。在不提及 git 的命令上，提交和推送检查现在立即退出（约 116 ms 而不是约 350）。
+- **危险命令在 PowerShell 中也被拒绝。** 强制推送、`reset --hard`、`clean -f`、递归删除和读取 `.env` 的拒绝规则只涵盖 Bash 工具。它们现在涵盖 PowerShell 工具，以及 `git push origin main --force` 和 `git push --force`——还有 `rm -fr`、`git clean -df`、`+main` refspec、`git -C . push --force` 和 `Remove-Item -r`，这些之前只是被提示。
+- **会话开始在屏幕上保留重要内容。** 长检查点被截断为 25 行并附有注释，而警告在其之前打印，因为超过 10,000 字符的钩子输出只以 2,000 字符的预览到达 Claude。在 minimal 时它不再告诉你要运行 `/gate-check`，并且它从 `project.yaml` 读取阶段，它过去从未这样做。它不再在 `project.name` 是一个词的正确的项目上警告引擎参考不匹配：它将该行读为引擎。
+- **计数在 macOS 上干净地打印。** BSD `wc` 填充其数字，所以会话开始显示 `Code health:        2 TODOs`，而压缩钩子显示 `(      35 lines)`。
+- **章节审查绝不跳过被编辑的章节。** `/design-review` 和 `/architecture-review` 背后的更改检查只用 `git` 或 `sha1sum` 哈希。它现在也使用 `shasum`，每个 Mac 都有；而在完全没有哈希工具时，它报告每个章节都已更改并在 stderr 上说明原因，过去它会将被编辑的章节报告为未更改。
+- 压缩钩子不再声称其输出到达 Claude；会话开始是在压缩后恢复你位置的东西。代理日志不再将 Claude Code 自己的内部代理（提示建议、`/btw`）记录为未知代理。
+- **更少的 git 调用方式跳过提交检查。** 引号选项值（`git -c user.name="A B" commit`、`--git-dir=".git"`、`-C "$(pwd)"`）、git 前面的 `timeout` 和 `nice`、消息之后的 `-a`（`-m "x" -a`、`--all`）以及 `cd` 之后的相对路径（`cd assets && git commit -m x data/item.json`）各自让提交未经检查地通过。钩子无法解析的 `-C` 目录（`"$CLAUDE_PROJECT_DIR"`、`~/x`）现在被检查而不是跳过；只有不同仓库中的提交被放过。限于命名路径的提交（`git commit -m x src/player.gd`）不再被为稍后暂存的不相关损坏文件阻止，而重定向（`2>&1`、`> out.log`）不被读为路径。任何大小写的 `Git` 或 `GIT`、引号的 `"git"`、其前面的 `stdbuf`、`winpty` 或 `command -p`，以及反斜杠续行上的提交现在也被检查；链中较早的 `git -C <other repo> commit` 不再让本仓库的后续提交通过；而 PowerShell `@'…'@` here-string 内的文本不被读为命令。
+- **推送警告命名你保护的分支。** 它对 `main`、`master` 和 `release/*` 发出警告——短命的发布分支是稳定发布的地方——而不再对 `develop` 发出警告，基于主干的开发没有它。它检查链中的每次推送，而不仅是第一次，并读取引号分支名或 refspec。
+- **`PATH` 上的 Python 2 不再使有效数据文件失败**，而没有 Python 3 时 GDD 章节检查说它没有运行，而不是静默通过。
+- **更多危险命令的拼写被拒绝**：带 `--recursive` 和 `--force` 的 `rm`，以及子命令之前带 git 选项的强制推送、`clean -f` 和 `reset --hard`。`git` 规则匹配 `git` 之后的任何地方，所以文本符合其中一条的 git 命令即使没有运行任何危险内容也会被拒绝——提到其中一条的提交消息，或诸如 `git commit -m "push + pull"` 的散文；改写消息。`git clean -fn` 也被拒绝；将试运行写为 `git clean -n`。
+- **更小的修复。** 状态行将状态读为 `Done.` 或 `Complete, verified` 的故事计为完成，与 `/sprint-status` 一样。技能编辑提醒不再对项目外的技能触发，例如你自己的 `~/.claude/skills/`。`/help` 只在 `technical-preferences.md` 中找到设置的引擎。在 Windows 和 macOS 上，有 `src/` 和 `assets/` 的 Godot 项目能找到其代码根——Godot 的 `assets/` 被读为 Unity 的 `Assets/`。当没有 `project.yaml` 时，会话开始显示 `solo` 作为审查模式，这正是技能使用的。
 
-### Skills and docs
+### 技能和文档
 
-- **Skills read the whole argument.** `/scope-check inventory crafting system`
-  checked `inventory`, and `/gate-check --review full` took `--review` as the
-  phase. Seven skills read only the first word; they read all of it now.
-- **`/design-review --depth` works again** — it was renamed `--review` in 1.1.0
-  and old calls were silently ignored.
-- **The brief has a Reference game line** — the shipped game yours is closest
-  to, and the part of it your MVP keeps. `/brainstorm` asks for it.
-- **`/start` spots a clone still wired to this repo** and suggests renaming
-  `origin`, so your pushes and pull requests go to your game — on every path,
-  a returning user's included, and not for your own fork.
-- **Skills pre-approve only the commands they run.** `/help`, `/scope-check`,
-  `/asset-audit`, `/project-stage-detect` and `/reverse-document` allowed any
-  shell command while active; each now names its commands. `/prototype` and
-  `/vertical-slice` no longer claim a worktree isolation skills cannot have, and
-  `/design-review` says which flag wins when given both `--depth` and `--review`.
-  `/help` accepts the quoted form of its one script, which it was denied about
-  half the time, and that script no longer fails when `MSYS_NO_PATHCONV` is set.
-- **Skill model pins are documented as they behave.** A skill you type as
-  `/skill-name` runs on the model it declares, except that auto mode ignores a
-  Haiku pin. A skill Claude starts on its own runs on your session's model. So
-  `/gate-check`, `/architecture-review` and `/review-all-gdds`, which declare
-  Opus, cost more when typed in a Sonnet session. The docs had said pins were
-  never applied.
-- **Agent models are documented as they run**, with the one-line setting that
-  fixes a pinned agent overflowing a large-context session
-  ([#67](https://github.com/Donchitos/Claude-Code-Game-Studios/issues/67)).
-- **Agent specs can be run, and they match the agents.** `/skill-test spec` and
-  `/skill-test category` looked only in `.claude/skills/`, so every agent spec
-  in the testing framework was refused as not found; both now take an agent
-  name. The specs stated models no agent declares (36 of 49 — the three
-  directors and `lead-programmer` named the right tier, but as a full model
-  ID) and checked `allowed-tools:`, a skill field agents don't have. Each now
-  asserts its agent's own `model:` and `tools:`.
-  Tiers are written as the aliases `model:` takes — `opus`, `sonnet`, `haiku`,
-  `inherit` — never as model IDs, so a new model release leaves them correct;
-  the agent roster and gate index no longer repeat them
-  ([#131](https://github.com/Donchitos/Claude-Code-Game-Studios/issues/131)).
-- **`devops-engineer` and `community-manager` run on Sonnet.** They were the
-  only agents pinned to Haiku, the tier `model-tiers.md` keeps for read-only
-  lookups and formatting. One builds your CI pipelines and the other writes what
-  your players read — the judgement `/patch-notes` is on Sonnet for.
-- **Every behavioral spec describes the skill or agent as it is.** A full
-  `/skill-test spec` run failed all 121 specs in the testing framework. Most
-  had been written against older versions and expected verdict words, paths and
-  features the skills and agents don't have — `/help`'s spec expected "HELP
-  COMPLETE", a word the skill has never used. Each spec is rewritten against
-  its current skill or agent, and each case still tests a specific behavior.
-  `/skill-test` now judges an agent by what it actually sees: its own file,
-  `CLAUDE.md` and the files it imports, the gate definition for a gate case, and
-  any skills it preloads. A rule every agent receives, such as escalating a
-  conflict to the shared parent, is no longer reported missing from each one.
-- **Directors answer each gate in its own words.** The four directors were told
-  to answer every gate APPROVE / CONCERNS / REJECT (the producer REALISTIC /
-  CONCERNS / UNREALISTIC), but eight gates define their own — `PR-MILESTONE` is ON
-  TRACK / AT RISK / OFF TRACK, `TD-FEASIBILITY` VIABLE / CONCERNS / HIGH RISK,
-  `PR-SCOPE` REALISTIC / OPTIMISTIC / UNREALISTIC, `AD-CONCEPT-VISUAL` CONCEPTS /
-  STRONG / CONCERNS,
-  every phase gate READY / CONCERNS / NOT READY — and the skills act on those words, so
-  `/milestone-review` could never see OFF TRACK and refuse a GO. Each director
-  now reads the verdict words from the gate's definition file. `/map-systems`
-  and `/brainstorm` handle PR-SCOPE's OPTIMISTIC, which they had never expected.
-- **Agents preload only skills they can run.** `game-designer` and
-  `creative-director` preloaded `/design-review` and `/brainstorm`, which need
-  tools those agents don't have, and `producer` preloaded the skills that spawn
-  it for a gate. Those preloads are gone.
-- **Unity and Unreal agents check their engine reference** before suggesting an
-  API, as the Godot agents already did, and every engine agent asks which
-  editor is installed when the pin says `NOT DETERMINED`. `godot-specialist` no
-  longer tells itself to use WebSearch, a tool it doesn't have.
-- **Agents that don't write code no longer follow a programmer's workflow.**
-  `qa-lead`, `sound-designer`, `writer`, `performance-analyst`,
-  `community-manager`, `release-manager`, `analytics-engineer` and
-  `localization-lead` asked "static utility class or scene node?" and offered to
-  write tests; each now drafts, proposes and asks before writing.
-- **`security-engineer` rates findings on `/security-audit`'s scale** — CRITICAL
-  / HIGH / MEDIUM / LOW, HIGH counting as CRITICAL in multiplayer — when you ask
-  it directly, not only inside the audit.
-- **Agents name each other where their work meets**: `network-programmer` and
-  `security-engineer`, `writer` and `world-builder`, `art-director` and
-  `audio-director`, `ux-designer` and `accessibility-specialist`, and others.
-  `live-ops-designer` leaves prices to `economy-designer`, as `/team-live-ops`
-  already did; agents with a built-in budget (latency, bandwidth) use the
-  project's figure when it gives one.
-- **`devops-engineer` follows trunk-based development.** It prescribed GitFlow —
-  a long-lived `develop` branch with feature branches cut from it — while
-  CLAUDE.md sets trunk-based. It now describes the trunk flow `/team-release`
-  and `/hotfix` now use too: short-lived branches off `main`, releases tagged
-  on `main`, a release branch only to stabilise one. `release-manager` and
-  `/hotfix` merge fixes back to `main` rather than a "development branch", and
-  two hook samples in `hooks-reference/` no longer assume `develop`.
-- **Director memory stays in the project.** `creative-director`, `producer` and
-  `technical-director` kept their memory in your home folder, shared by every
-  project on the machine. Like the other 14 agents, they now keep it in the
-  project's gitignored `.claude/agent-memory/`. Notes already in the home folder
-  are not moved — [UPGRADING.md](UPGRADING.md#v111--v112) says how to keep them.
-- **Python 3 and Bash are listed as required** — every skill reads
-  `project.yaml` through Python, and every hook runs in Bash. Install steps lead
-  with Claude Code's native installer, and the VS Code extension's own
-  permission setting is named; counts, links and examples that had drifted are
-  corrected.
-- **Engine commands say how to run on a Mac.** `/smoke-check` wraps each
-  engine run in `timeout`, which macOS does not have; it now names `gtimeout`
-  (Homebrew `coreutils`) and a `perl` form that needs nothing installed.
-  `/setup-engine` says no engine is on `PATH` on macOS either, and names the
-  Godot binary inside its app bundle, so `commands.*` gets a path that runs.
-- **The reference docs match Claude Code 2.1.282**: hook schemas (the 10,000-
-  character output cap, SessionStart's `fork` source, every exit-2 event), the
-  effects map, context windows, director-gate model tiers, and
-  the bundled review command (`/review`).
-- **A Proposed ADR blocks a story again.** In 1.1.0 `/dev-story` stopped reading
-  an ADR's status, so a story built on an unaccepted decision went ahead. It
-  now stops and tells you to accept the ADR with `/architecture-decision
-  accept`. `/create-stories` reads the status it marks stories Blocked on, and
-  stops when the epic you name doesn't exist; `/story-readiness` reports a
-  Proposed or missing ADR as BLOCKED at every `workflow` tier, as `/dev-story`
-  stops on it. Accepting an ADR keeps its `## Date`: rewriting it made every
-  story drafted against the Proposed ADR look out of date to `/dev-story`.
-- **`/architecture-review` writes the traceability index where the gate reads
-  it**, `docs/architecture/requirements-traceability.md`. It had named no path,
-  so the Pre-Production gate could not find the file outside `rtm` mode.
-- **One evidence rule, everywhere.** `/test-evidence-review`, `/qa-plan`, the
-  evidence template and the effects map now agree with `/story-done`: a UI
-  story closes on its retained screenshots, a Visual/Feel story on screenshots
-  and sign-off, and no `qa.level` waives either. `/test-evidence-review` checks
-  the evidence path the story names before guessing, looks in each engine's test
-  folder, and no longer asks UI stories for three sign-offs and a walkthrough.
-  `/test-setup` creates `production/qa/evidence/`, and `/smoke-check` counts
-  only files your engine's test runner can run.
-- **One bug severity scale.** `/bug-report` filed S2-Major, S3-Minor and
-  S4-Trivial, which `/bug-triage` doesn't read, and `/hotfix` called a bug with
-  a workaround S2, which triage calls S3. `/bug-report`, `/hotfix`, `qa-lead`,
-  the release and launch checklists and the incident template now use S1
-  Critical / S2 High / S3 Medium / S4 Low. `/bug-report` numbers a new bug one
-  past the highest existing ID, and `/team-qa` files bugs the same way —
-  `BUG-0001.md`, where it wrote `BUG-001-[slug].md` — so `/bug-report verify`
-  and `close` find any bug by its number, older ones included.
-- **Director reviews go to the director the gate names, and only in the modes
-  that run them.** `/art-bible` sent its review to `creative-director` instead
-  of `art-director`, and `/create-architecture` reviewed its own architecture
-  in every mode instead of spawning `technical-director`. A rejected
-  architecture can no longer be accepted. `/create-control-manifest` and
-  `/propagate-design-change` read the review mode they branch on;
-  `/architecture-decision` names the reviewers it actually spawns; and
-  `/team-narrative` runs its narrative consistency review in every review mode
-  when `narrative-director` is on the team, and says so when it is not.
-- **`/gate-check` can pass at `standard`.** It required "all four directors"
-  READY after narrowing the panel, and on entering Systems Design it
-  recommended `/create-architecture` instead of `/map-systems`. `/map-systems`
-  no longer skips its verdict and session save when a review is skipped.
-- **Every verdict has a word for "could not check".** `/release-checklist`,
-  `/regression-suite`, `/consistency-check` (with an empty registry, a name
-  the registry doesn't have, or no GDDs in scope),
-  `/content-audit`, `/story-readiness` and `/tech-debt` (with no register)
-  report NOT ASSESSED instead of passing, and `/prototype` recommends NOT
-  ASSESSED for a prototype nobody has played. In `/team-qa` an open S1 or S2 bug
-  means NOT APPROVED even when other evidence is missing; it read as NOT
-  ASSESSED. `/security-audit`'s
-  FIX CRITICALS FIRST is now **FIX BEFORE SHIPPING** — open HIGH findings, no
-  CRITICAL — with a rule for choosing each verdict. `/qa-plan`, `/bug-triage`,
-  `/perf-profile` and `/story-done` (for a deferred criterion) always end with
-  a verdict, and `/code-review`, `/asset-audit` and `/review-all-gdds` use one
-  verdict scale each.
-- **Team skills spawn every agent they use.** Each `team.size` set in
-  `/team-audio`, `/team-level`, `/team-release` and `/team-live-ops` now
-  includes the agents its own steps call, which were otherwise never spawned.
-  `/team-narrative` drafts in `production/narrative/` and asks once before
-  writing the finals to `design/narrative/`. `/team-combat` says when no engine
-  is set, and `/team-level` and `/team-ui` show usage when given no argument.
-  At `team.size: studio`, the "adversarial review pass" in `/team-combat`,
-  `/team-ui` and `/team-polish` is now defined — that phase's reviewers are told
-  to find how the work breaks, and the report says the pass ran — and extras
-  that no step defined were removed from `/team-audio`, `/team-polish`,
-  `/team-narrative` and `/team-live-ops`.
-  `/team-narrative` at `small` adds its lore and localization agents only at
-  `review_mode: full`.
-- **Skills ask before they write, and write what they say.** `/dev-story`,
-  `/sprint-plan`, `/patch-notes`, `/localize` and `/adopt` wrote files without
-  asking, or wrote files the question didn't name. `/create-architecture` writes
-  once, at the end. `/perf-profile` can save the report it offers, `/tech-debt`
-  no longer appends a debt item that's already in the register, and
-  `/consistency-check` no longer offers to save a report it has no path for.
-- **`/skill-improve` no longer discards your uncommitted edits.** It reverted a
-  rejected change with `git checkout`, dropping every edit to the skill since
-  your last commit; it now restores the copy it saved.
-- **Test helpers compile on Unity and Unreal.** `/test-helpers` put them under
-  `tests/helpers/`, which neither engine builds; they now go in each engine's
-  test folder, and the Godot scene helper no longer extends a test suite.
-  `/test-flakiness` names quarantine mechanisms from each test framework's own
-  documentation, and says Unreal's is not covered.
-- **Templates match what the skills write.** The reverse-documentation GDD
-  template has all eight standard sections. The art bible template had a
-  different set of sections from the nine `/art-bible` writes; it now has those
-  nine, and `/art-bible` creates the file from it. `/ux-design`'s HUD spec has
-  the sections `/ux-review` checks, so a HUD spec can now be approved, plus the
-  Information Hierarchy and Acceptance Criteria its template always had; a UX
-  spec gains the input-method checklist and the Platform Target line
-  `/ux-review` asks for. Templates and skills use the same section names, and
-  `/art-bible` and `/ux-design` list an existing document's sections by them.
-- **`/create-epics` works at `minimal`**, building epics from the brief instead
-  of stopping for GDDs. `/setup-engine` asks whether an Unreal project's
-  gameplay lives mostly in C++ or in Blueprints, and other skills fix smaller dead ends: `/onboard`
-  without a role, `/playtest-report` without an argument, a failed smoke test
-  in `/hotfix`, and `/retrospective` pointing at the read-only `/sprint-status`.
-- **Directors can say they could not judge.** A director gate can now answer
-  NOT ASSESSED, naming the input it did not get, instead of picking a
-  confident word; every skill that spawns one treats it as "not approved" and
-  says what was missing. "Revise flagged items" now means the specialist
-  re-drafts the section and you approve it again before it is written.
-- **`/sprint-plan` no longer sets your review mode.** On the first `new` sprint
-  of a project it asked for a review depth and wrote it into `project.yaml` and
-  `production/review-mode.txt`, overriding `modes.rigor` for good. It now uses
-  the resolved mode; `/settings` changes it when you mean to. It also numbers the
-  new sprint after the last one and carries unfinished stories over.
-- **Checks that could pass on nothing now say so.** `/asset-audit` said
-  COMPLIANT with zero assets scanned — and on every Unreal project, whose assets
-  live in `Content/`; `/balance-check` said HEALTHY with no targets to compare;
-  `/code-review` said APPROVED when the engine review never ran. Each now
-  reports NOT ASSESSED, as do `/launch-checklist`, `/team-polish`,
-  `/localize qa` and `/project-stage-detect` where they could not check.
-  `/security-audit`'s FIX BEFORE SHIPPING now outranks NOT ASSESSED, so an open
-  HIGH finding is never hidden behind a category it could not scan.
-- **The release gate checks security and localisation.** `/gate-check release`
-  reads the newest `/security-audit` (at `standard` and `full`, an open CRITICAL
-  or HIGH blocks it) and each locale's `/localize qa` result (required at
-  `full`), and names the bug severities that block per tier (S1–S3 at `full`,
-  S1 below). It is a readiness gate, run before shipping: the release checklist,
-  changelog, security audit and localization checks now sit in the Polish phase
-  in `/help` and the workflow guide, and `/team-release` expects the stage to
-  read `Release` already.
-- **Releases and hotfixes are trunk-based everywhere.** `/team-release` tags
-  `main` and cuts a release branch only to stabilise one; `/hotfix` starts from
-  the release tag and merges back to `main`. `/team-release` has
-  `release-manager` write the patch notes — `community-manager` has no shell to
-  run `/patch-notes` — and `community-manager` writes the announcement from them.
-- **The guides name the right gate.** The workflow guide named every phase gate
-  one phase late and showed a `/gate-check concept` that does not exist;
-  `/design-system`, `/map-systems` and the systems-index template sent you to the
-  wrong gate once your GDDs were done. `/gate-check`'s argument is the phase
-  you are entering, everywhere.
-- **More asking before writing.** `/start` asks before writing `project.yaml`;
-  `/dev-story` asks before marking a story In Progress; `/team-combat` writes the
-  GDD itself after asking; nine design agents ask before creating a skeleton
-  file; `/create-architecture` no longer overwrites an existing architecture
-  document, and its focus runs now save their section.
-- **The default path, more of it.** `/help` reads your checkpoint at `minimal`,
-  so it recommends `/story-done` after `/dev-story` instead of `/dev-story`
-  again; `/quick-design` works on a system with no GDD from the brief and the
-  story; `/qa-plan`, `/story-readiness`, `/dev-story` and `/team-qa` no longer
-  waive a UI story's screenshot at `qa.level: minimal`.
-- **Agents.** `accessibility-specialist` drafts findings instead of following a
-  programmer's workflow; `security-engineer` reports in `/security-audit`'s
-  format; `godot-specialist`, `unity-specialist` and `unreal-specialist` say
-  when a request is for another engine;
-  and dozens of agents state rules their specs expected but their files left
-  implied. A `.gdextension` example commented with `#` swallowed its
-  `[libraries]` section — ConfigFile comments start with `;`.
-- **Verdicts and records that could mislead.** `/security-audit` let a
-  category it could not scan replace FIX BEFORE SHIPPING with NOT ASSESSED; a
-  known HIGH now decides. It also says when `security-engineer` was not
-  spawned. `/team-qa` no longer records a manual-QA result the tester did not give, and its qa-lead drafts the
-  sign-off for you to approve instead of writing it first. `/bug-report verify`
-  says CANNOT VERIFY when the related test did not run, and never puts an email
-  address in a bug. `/consistency-check` at `standard` compares only the
-  required sections. `/create-architecture` runs its director review after a
-  one-section update too. `/dev-story` and `/create-stories` read an ADR's
-  status in one step even with a blank line under each heading. The shipped
-  `.gitignore` no longer drops gdUnit4's test runner (`addons/gdUnit4/bin/`),
-  and `/team-narrative` reads the project's canon before any agent drafts.
-- **Team skills ask before agents write code.** `/team-combat`, `/team-audio`,
-  `/team-ui` and `/team-polish` let their agents write code, shaders and audio
-  files as if they were drafts, without asking; each agent now lists the files
-  it will create or change, and the skill asks once for the set.
-  `security-engineer` rates its own findings in `/security-audit`, and a
-  category the audit could not scan is never reported as reviewed. In
-  `/gate-check`, answering "no" to a manual check fails that item instead of
-  leaving it unchecked. `/skill-test`'s category mode says which verdict it
-  gives when, `/patch-notes` maps its categories onto your template's sections,
-  and `/create-control-manifest` names the source of each naming and budget rule.
-- **Handoffs name every step the next gate reads.** `/create-architecture`'s
-  handoff now lists `/architecture-review`, which `/gate-check pre-production`
-  requires, and `/create-control-manifest`. `/team-combat` sizes its design
-  document by `modes.workflow`, as `/design-system` does — all eight sections
-  only at `full`, optional at `minimal` — and starts it from the GDD template,
-  `## Summary` included. `/brainstorm` asks before changing a scope the producer
-  calls unrealistic, and a blocked agent's report names what was missing and
-  where it was expected. `/create-architecture` asks you to approve its API
-  boundaries like every other section, `/review-all-gdds` reports how many of
-  the GDDs present it reviewed and names any it could not read, `/team-live-ops`
-  no longer starts economy design before you approve the theme and says what to
-  do when an ethics flag blocks the plan, and `/team-release` keeps its 48-hour
-  watch in the post-release phase.
-- **`/gate-check` passes a project that is ready.** Directors were told "none"
-  for work a later phase does — the architecture before Pre-Production, the
-  sprint plan before Production — and read it as missing; it is now passed as
-  "not expected before [phase]". The four phase-gate reviews judge readiness for
-  the phase being entered, against that gate's required artifacts at your tier.
-  On CONCERNS you can advance by accepting the listed risks, which the gate
-  report records under Accepted Risks; a FAIL or NOT ASSESSED never moves the
-  stage. At `workflow: minimal` the production gate no longer asks for a
-  Vertical Slice — two checks on the current build replace it (the core loop is
-  fun, it runs end to end) — and the technical-setup gate passes with its "not
-  applicable" note. An unplayed Vertical Slice reads NOT ASSESSED, not FAIL,
-  and at `lean` and `solo` a skipped art-bible sign-off is not counted missing.
-  The release gate no longer asks for a localisation QA report for the source
-  language, reads the newest full-scope security audit so a narrower later one
-  can't clear an open HIGH, and names only `/release-checklist` as the release
-  checklist. `technical-director` and `creative-director` ask before writing a
-  decision down, as `producer` did.
-- **A release waits for the release gate.** `/team-release` could tag and deploy
-  while the project was still in Polish, recommending `/gate-check release`
-  afterwards. It now stops before spawning anyone unless the stage reads
-  `Release`; proceeding anyway takes an explicit override, written into the
-  go/no-go record. Its QA step uses the release gate's bug thresholds (S1; S1–S3
-  at `workflow: full`), and its agents each write their own sign-off file — two
-  wrote to one and could overwrite each other. `/release-checklist` read open
-  bugs from the milestone file, which lists none; it reads `production/qa/bugs/`
-  and says NOT ASSESSED when there are no bug records. `/launch-checklist` never
-  asked about what only a person can confirm (on-call, EULA, press keys), so it
-  could only end NOT ASSESSED; it now asks once per section (yes / no / not yet
-  / N/A), so READY and CONDITIONAL are reachable, and no longer creates
-  `production/releases/` before you approve the write. `/day-one-patch` asks once
-  before `lead-programmer` changes code and runs tests with `commands.test`.
-  `/hotfix` defines S1 as `/bug-triage` does and records `Tests: NOT RUN` when
-  `commands.test` is unset. `/localize` requires a QA PASS or PASS WITH
-  CONDITIONS for each translated locale at `workflow: full` only (recommended at
-  `standard`), as the gate does.
-  `release-manager` runs `/patch-notes` itself, `community-manager` follows your
-  project's voice guide over its defaults, and `devops-engineer` no longer asks
-  game-code architecture questions.
-- **QA works at every `qa.level`.** `/team-qa` at `minimal` covers a Logic story
-  with no test by walking its acceptance criteria, where every sign-off ended NOT
-  ASSESSED; it reads the bugs already on file before QA starts, so an open S1 or
-  S2 is known up front, handles a smoke report that says NOT ASSESSED, and finds
-  `sprint-003.md` for `/team-qa sprint-3`. `/test-evidence-review` follows
-  `qa.level` (a missing test is WAIVED at `minimal`) and takes each story type's
-  gate level from `testing.strict`. `/bug-report verify` runs your
-  `commands.test`, and can verify a bug no test covers by asking whether you
-  played the reproduction steps; `close` shows the closure record and asks before
-  changing the bug file — it wrote first. `qa-tester` writes bugs in
-  `/bug-report`'s format, so `/bug-triage` and `/milestone-review` count them.
-  `/bug-triage` with no bug files ends with a verdict, and `/milestone-review`
-  calls an overridden OFF TRACK a CONDITIONAL GO.
-- **Stories, ADRs and sprints agree.** `/dev-story` wrote `in_progress` to
-  `sprint-status.yaml`, which nothing else reads; it now writes `in-progress`, and
-  after an unfinished run the checkpoint says to resume `/dev-story` instead of
-  "Next step: /story-done". At `workflow: full` a story with `ADR: N/A` no longer
-  stops `/dev-story`; a Deprecated or Superseded ADR now blocks a story, naming
-  its successor. `/architecture-decision accept` finds the blocked stories it
-  should unblock — it searched for a status form `/create-stories` never
-  writes. `/story-done` picks the next story from the same list as `/help`, and
-  asks you about behaviour criteria instead of reading them off the code.
-  `/code-review` could approve code whose ADR it could not read; that is now NOT
-  ASSESSED. `/scope-check` and `/sprint-status` read the three-digit sprint names
-  `/sprint-plan` writes, and `/propagate-design-change` says how it finds
-  Foundation-layer ADRs.
-- **Team skills say what they did.** `/team-polish` had `performance-analyst`
-  fix code its own agent file forbids it to write; its report is now the
-  optimisation list with an owner per item, `engine-programmer` (added to the
-  `small` and `studio` sets) and `tools-programmer` implement it after one ask
-  for the whole set, and at `individual` the list is handed to `/dev-story`. The
-  team skills said directors "still spawn at phase gates", which none did; a
-  phase gate is now a decision point the pipeline lists, in every automation
-  mode. `/team-audio`, `/team-level`, `/team-live-ops` and `/team-ui` name a
-  working file per agent where they said `[path]`. `/team-audio` keeps the sound
-  bible at `design/audio/sound-bible.md`, out of the GDD checks. `/team-combat`,
-  `/team-audio`, `/team-narrative` and `/team-ui` no longer end a plain COMPLETE
-  when a check could not run: the verdict names it (`COMPLETE — engine
-  validation NOT ASSESSED (…)`). An "ADR is Proposed" blocker points at
-  `/architecture-decision accept`.
-- **`/security-audit` reports keep their findings.** Reports are named by scope
-  (`security-audit-[date]-[scope].md`), so a same-day `quick` run no longer
-  overwrites the full audit. `security-engineer` gets a fixed brief that says
-  every finding is rated from its table — it could arrive with findings
-  already rated — and a category the audit had no source for (the usual case
-  on Unity and Unreal) is named with how to fix it. The credential scan also catches
-  `ApiKey`, `sk_live_…` and each engine's log call.
-- **Design skills finish on the path you're on.** `/art-bible` records a
-  skipped sign-off in the art bible's header (`SKIPPED [date] — [mode] mode`),
-  so the production gate finds it; asks you when `art-director` and
-  `technical-artist` disagree on an asset standard, as it already did for UX;
-  and at `workflow: minimal` hands off to `/create-stories` and `/dev-story`
-  instead of GDDs and architecture. `/prototype` names the minimal route and
-  reports NOT ASSESSED for a build nobody has played. `/adopt` audits the brief
-  against its template at `minimal` and says Concept has no gate to run.
-  `/tech-debt add` checks the register for a matching entry before appending.
-  `/ux-review` marks Pattern Library N/A for a HUD spec instead of NOT
-  ASSESSED, and the UX templates carry the `Template` line it picks its
-  checklist by. `/ux-design`, `ux-designer` and the accessibility template agree
-  on who sets the accessibility tier.
-- **`/skill-test` judges the same way in every mode.** Category mode ranked NOT
-  ASSESSED differently from static and spec mode, and dropped a skill missing
-  from the catalog from `category all`; unparseable frontmatter is now
-  NON-COMPLIANT, and agents are listed from `.claude/agents/`. The spec
-  templates use the headings the specs do.
-- **The skill-flow diagram shows each step in its phase.** Release preparation
-  (`/security-audit`, `/localize qa`, `/release-checklist`, `/changelog`,
-  `/patch-notes`) sits in Polish, before the release gate that checks it, and
-  the test framework and accessibility specs sit in Technical Setup, before the
-  gate that requires them at `full`. Five output paths now match what the skills write,
-  and the effects map names the skills that read `project.stage`,
-  `commands.test`, `testing.strict` and `qa.level`, and those that write the stage.
-- **Team skills say plainly that they run no director gate.** The `review_mode`
-  note in all nine still said `lean` runs the four director phase gates, though
-  no team pipeline has one.
-- **A team pipeline that skipped an agent ends BLOCKED.** Choosing "skip this
-  agent and note the gap" lets the other phases run, but the verdict names the
-  gap instead of reading COMPLETE.
-- **`/code-review` no longer reads as ranking `NO ADRS FOUND` above an
-  approval.** The ranking sentence belonged to NOT ASSESSED.
-- **Accepting an ADR unblocks only the stories waiting on it.** A story still on
-  a superseded ADR, which names the new one as its successor, stays Blocked. The
-  advice for that story now says to edit its ADR field — `/create-stories` never
-  rewrites an existing story — and the effects map lists `Deprecated` and
-  `Superseded` ADRs as blocking, as the skills do.
-- **Smaller gaps closed.** `/setup-engine` asks before writing a new engine
-  `VERSION.md`; `/release-checklist`'s report says how many files its
-  TODO/FIXME/HACK counts cover; `/team-combat` defines NEEDS WORK; `/team-live-ops`
-  waits for both parallel phases before writing content; `/map-systems` shows the
-  revised map after a rejected boundary review; `/review-all-gdds` flags both GDDs
-  of a contradiction and names a GDD that is present but empty on its `Not read:`
-  line; declining `/architecture-decision`'s retrofit writes nothing.
-- **Agents state what they used to leave implied.** performance-analyst escalates
-  code-quality trade-offs to technical-director; release-manager schedules from
-  the dates you give it; sound-designer specs list attenuation detail; the Godot
-  GDExtension specialist redirects GDScript and shader work and lists the rebuild
-  steps for an upgrade; the GDScript specialist wants profiler evidence before
-  moving code to GDExtension; network-programmer answers hosting questions with
-  the network-side contract only; technical-artist names particle-specific
-  reductions.
+- **技能读取整个参数。** `/scope-check inventory crafting system` 检查了 `inventory`，而 `/gate-check --review full` 将 `--review` 当作阶段。七个技能只读取第一个词；它们现在读取全部。
+- **`/design-review --depth` 再次有效**——它在 1.1.0 中重命名为 `--review`，旧调用被静默忽略。
+- **简报有一行 Reference game**——你的游戏最接近的随附游戏，以及你的 MVP 保留它的哪一部分。`/brainstorm` 询问它。
+- **`/start` 发现仍连接到本仓库的克隆** 并建议重命名 `origin`，这样你的推送和 pull request 会到达你的游戏——在每条路径上，包括回访用户，但不包括你自己的 fork。
+- **技能只预先批准它们运行的命令。** `/help`、`/scope-check`、`/asset-audit`、`/project-stage-detect` 和 `/reverse-document` 在活动时允许任何 shell 命令；每个现在命名其命令。`/prototype` 和 `/vertical-slice` 不再声称技能不可能有的工作树隔离，而 `/design-review` 说明同时给出 `--depth` 和 `--review` 时哪个标志胜出。`/help` 接受其一个脚本的引号形式，它过去约一半时间被拒绝，而该脚本在设置了 `MSYS_NO_PATHCONV` 时不再失败。
+- **技能模型固定项按其行为记录。** 你输入为 `/skill-name` 的技能在其声明的模型上运行，除了自动模式忽略 Haiku 固定项。Claude 自行启动的技能在你的会话模型上运行。所以声明 Opus 的 `/gate-check`、`/architecture-review` 和 `/review-all-gdds` 在 Sonnet 会话中输入时花费更多。文档过去说固定项从不应用。
+- **代理模型按其运行方式记录**，并有一行设置可修复固定代理溢出大上下文会话的问题（[#67](https://github.com/Donchitos/Claude-Code-Game-Studios/issues/67)）。
+- **代理规范可以运行，并且与代理匹配。** `/skill-test spec` 和 `/skill-test category` 只在 `.claude/skills/` 中查找，所以测试框架中的每个代理规范都被拒绝为未找到；两者现在接受代理名称。规范声明了没有代理声明的模型（49 个中的 36 个——三个总监和 `lead-programmer` 命名了正确的层级，但作为完整模型 ID），并检查了 `allowed-tools:`，这是代理没有的技能字段。每个现在断言其代理自己的 `model:` 和 `tools:`。层级写为 `model:` 接受的别名——`opus`、`sonnet`、`haiku`、`inherit`——绝不是模型 ID，所以新的模型发布使它们保持正确；代理名册和关卡索引不再重复它们（[#131](https://github.com/Donchitos/Claude-Code-Game-Studios/issues/131)）。
+- **`devops-engineer` 和 `community-manager` 在 Sonnet 上运行。** 它们是唯一固定到 Haiku 的代理，`model-tiers.md` 将该层级保留给只读查找和格式化。一个构建你的 CI 流水线，另一个写你的玩家阅读的内容——`/patch-notes` 在 Sonnet 上正是为了这种判断。
+- **每个行为规范按技能或代理的现状描述它。** 完整的 `/skill-test spec` 运行使测试框架中的所有 121 个规范失败。大多数是针对较旧版本写的，期望技能和代理没有的裁决词、路径和功能——`/help` 的规范期望“HELP COMPLETE”，该技能从未使用过这个词。每个规范都按其当前技能或代理重写，而每个用例仍然测试一个特定行为。`/skill-test` 现在按代理实际看到的内容判断它：它自己的文件、`CLAUDE.md` 及其导入的文件、关卡用例的关卡定义，以及它预加载的任何技能。每个代理都收到的规则，例如将冲突升级到共享父级，不再被报告为每个代理都缺失。
+- **总监用每个关卡自己的词语回答它。** 四个总监被告诉要对每个关卡回答 APPROVE / CONCERNS / REJECT（制作人是 REALISTIC / CONCERNS / UNREALISTIC），但八个关卡定义自己的——`PR-MILESTONE` 是 ON TRACK / AT RISK / OFF TRACK，`TD-FEASIBILITY` 是 VIABLE / CONCERNS / HIGH RISK，`PR-SCOPE` 是 REALISTIC / OPTIMISTIC / UNREALISTIC，`AD-CONCEPT-VISUAL` 是 CONCEPTS / STRONG / CONCERNS，每个阶段关卡是 READY / CONCERNS / NOT READY——而技能根据这些词行动，所以 `/milestone-review` 永远看不到 OFF TRACK 并拒绝 GO。每个总监现在从关卡的定义文件读取裁决词。`/map-systems` 和 `/brainstorm` 处理 PR-SCOPE 的 OPTIMISTIC，它们过去从未预期。
+- **代理只预加载它们能运行的技能。** `game-designer` 和 `creative-director` 预加载了 `/design-review` 和 `/brainstorm`，它们需要这些代理没有的工具，而 `producer` 预加载了为关卡启动它的技能。这些预加载被移除。
+- **Unity 和 Unreal 代理在建议 API 之前检查其引擎参考**，与 Godot 代理已经做的一样，而每个引擎代理在固定项说 `NOT DETERMINED` 时询问安装了哪个编辑器。`godot-specialist` 不再告诉自己要使用 WebSearch，一个它没有的工具。
+- **不写代码的代理不再遵循程序员的工作流。** `qa-lead`、`sound-designer`、`writer`、`performance-analyst`、`community-manager`、`release-manager`、`analytics-engineer` 和 `localization-lead` 问“静态工具类还是场景节点？”并提供写测试；每个现在起草、提议并在写入之前询问。
+- **`security-engineer` 按 `/security-audit` 的尺度评级发现**——CRITICAL / HIGH / MEDIUM / LOW，在多人游戏中 HIGH 计为 CRITICAL——当你直接询问它时，而不仅在审计内部。
+- **代理在其工作相遇处互相命名**：`network-programmer` 和 `security-engineer`、`writer` 和 `world-builder`、`art-director` 和 `audio-director`、`ux-designer` 和 `accessibility-specialist` 等。`live-ops-designer` 将价格留给 `economy-designer`，与 `/team-live-ops` 已经做的一样；有内置预算（延迟、带宽）的代理在项目给出数字时使用项目的数字。
+- **`devops-engineer` 遵循基于主干的开发。** 它规定了 GitFlow——一个长命的 `develop` 分支，功能分支从它切出——而 CLAUDE.md 设置基于主干。它现在描述 `/team-release` 和 `/hotfix` 现在也使用的干线流程：从 `main` 切出的短命分支，在 `main` 上打发布标签，发布分支只用于稳定一个发布。`release-manager` 和 `/hotfix` 将修复合并回 `main`，而不是“开发分支”，而 `hooks-reference/` 中的两个钩子示例不再假设 `develop`。
+- **总监记忆留在项目中。** `creative-director`、`producer` 和 `technical-director` 将记忆保存在你的主文件夹中，由机器上的每个项目共享。与其他 14 个代理一样，它们现在将其保存在项目被 gitignore 的 `.claude/agent-memory/` 中。已在主文件夹中的笔记不被移动——[UPGRADING.md](UPGRADING.md#v111--v112) 说明了如何保留它们。
+- **Python 3 和 Bash 被列为必需**——每个技能通过 Python 读取 `project.yaml`，而每个钩子在 Bash 中运行。安装步骤以 Claude Code 的原生安装程序开头，并命名 VS Code 扩展自己的权限设置；漂移的计数、链接和示例已更正。
+- **引擎命令说明如何在 Mac 上运行。** `/smoke-check` 将每个引擎运行包裹在 `timeout` 中，macOS 没有它；它现在命名 `gtimeout`（Homebrew `coreutils`）和一个不需要安装任何东西的 `perl` 形式。`/setup-engine` 说明在 macOS 上也没有引擎在 `PATH` 上，并命名其应用包内的 Godot 二进制，所以 `commands.*` 得到一个可运行的路径。
+- **参考文档匹配 Claude Code 2.1.282**：钩子模式（10,000 字符输出上限、SessionStart 的 `fork` 来源、每个退出码 2 的事件）、效果映射、上下文窗口、总监关卡模型层级，以及捆绑的审查命令（`/review`）。
+- **Proposed ADR 再次阻止故事。** 在 1.1.0 中 `/dev-story` 停止读取 ADR 的状态，所以基于未接受决策的故事继续了。它现在停止并告诉你要用 `/architecture-decision accept` 接受 ADR。`/create-stories` 读取它标记故事为 Blocked 的状态，并在你命名的史诗不存在时停止；`/story-readiness` 在每个 `workflow` 层级将 Proposed 或缺失的 ADR 报告为 BLOCKED，与 `/dev-story` 在其上停止一样。接受 ADR 保留其 `## Date`：重写它使每个针对 Proposed ADR 起草的故事对 `/dev-story` 看起来过时。
+- **`/architecture-review` 将可追溯性索引写在关卡读取它的地方**，`docs/architecture/requirements-traceability.md`。它过去没有命名路径，所以 Pre-Production 关卡在 `rtm` 模式之外找不到该文件。
+- **一条证据规则，处处适用。** `/test-evidence-review`、`/qa-plan`、证据模板和效果映射现在与 `/story-done` 一致：UI 故事以其保留的截图关闭，Visual/Feel 故事以截图和签核关闭，而任何 `qa.level` 都不豁免其中任何一个。`/test-evidence-review` 在猜测之前检查故事命名的证据路径，在每个引擎的测试文件夹中查找，并且不再要求 UI 故事提供三个签核和一次走查。`/test-setup` 创建 `production/qa/evidence/`，而 `/smoke-check` 只计算你的引擎测试运行器能运行的文件。
+- **一个缺陷严重程度尺度。** `/bug-report` 提交 S2-Major、S3-Minor 和 S4-Trivial，`/bug-triage` 不读取它们，而 `/hotfix` 将有变通方法的缺陷称为 S2，分诊称为 S3。`/bug-report`、`/hotfix`、`qa-lead`、发布和启动检查清单以及事件模板现在使用 S1 Critical / S2 High / S3 Medium / S4 Low。`/bug-report` 将新缺陷编号为现有最高 ID 加一，而 `/team-qa` 以相同方式提交缺陷——`BUG-0001.md`，它过去写 `BUG-001-[slug].md`——所以 `/bug-report verify` 和 `close` 按编号找到任何缺陷，包括较旧的。
+- **总监审查发送到关卡命名的总监，并且只在运行它们的模式中。** `/art-bible` 将其审查发送到 `creative-director` 而不是 `art-director`，而 `/create-architecture` 在每个模式中审查自己的架构，而不是启动 `technical-director`。被拒绝的架构不再能被接受。`/create-control-manifest` 和 `/propagate-design-change` 读取它们分支所依据的审查模式；`/architecture-decision` 命名它实际启动的审查者；而 `/team-narrative` 在 `narrative-director` 在团队中时在每个审查模式中运行其叙述一致性审查，并在不在时说明。
+- **`/gate-check` 可以在 `standard` 时通过。** 它在缩小面板后要求“所有四个总监”READY，而在进入 Systems Design 时它推荐 `/create-architecture` 而不是 `/map-systems`。`/map-systems` 在跳过审查时不再跳过其裁决和会话保存。
+- **每个裁决都有一个表示“无法检查”的词。** `/release-checklist`、`/regression-suite`、`/consistency-check`（注册表为空、注册表没有的名称，或范围内没有 GDD）、`/content-audit`、`/story-readiness` 和 `/tech-debt`（没有登记册）报告 NOT ASSESSED 而不是通过，而 `/prototype` 对无人游玩过的原型推荐 NOT ASSESSED。在 `/team-qa` 中，一个开放的 S1 或 S2 缺陷意味着 NOT APPROVED，即使其他证据缺失；它过去被读为 NOT ASSESSED。`/security-audit` 的 FIX CRITICALS FIRST 现在是 **FIX BEFORE SHIPPING**——开放的 HIGH 发现，没有 CRITICAL——并有一条选择每个裁决的规则。`/qa-plan`、`/bug-triage`、`/perf-profile` 和 `/story-done`（对于延迟的标准）总是以裁决结束，而 `/code-review`、`/asset-audit` 和 `/review-all-gdds` 各自使用一个裁决尺度。
+- **团队技能启动它们使用的每个代理。** `/team-audio`、`/team-level`、`/team-release` 和 `/team-live-ops` 中设置的每个 `team.size` 现在包括其自身步骤调用的代理，这些代理否则从未被启动。`/team-narrative` 在 `production/narrative/` 中起草，并在将最终稿写入 `design/narrative/` 之前询问一次。`/team-combat` 在未设置引擎时说明，而 `/team-level` 和 `/team-ui` 在没有参数时显示用法。在 `team.size: studio` 时，`/team-combat`、`/team-ui` 和 `/team-polish` 中的“对抗性审查轮”现在被定义——该阶段的审查者被告诉要找出工作如何被破坏，而报告说明该轮运行了——而没有步骤定义的额外项从 `/team-audio`、`/team-polish`、`/team-narrative` 和 `/team-live-ops` 中移除。`/team-narrative` 在 `small` 时只在 `review_mode: full` 时添加其传说和本地化代理。
+- **技能在写入之前询问，并写入它们所说的。** `/dev-story`、`/sprint-plan`、`/patch-notes`、`/localize` 和 `/adopt` 未经询问就写入文件，或写入问题未命名的文件。`/create-architecture` 在最后写入一次。`/perf-profile` 可以保存它提供的报告，`/tech-debt` 不再追加已在登记册中的债务项，而 `/consistency-check` 不再提供保存它没有路径的报告。
+- **`/skill-improve` 不再丢弃你未提交的编辑。** 它用 `git checkout` 还原被拒绝的更改，丢弃自你上次提交以来对技能的每次编辑；它现在恢复它保存的副本。
+- **测试辅助在 Unity 和 Unreal 上编译。** `/test-helpers` 将它们放在 `tests/helpers/` 下，两个引擎都不构建该文件夹；它们现在放在每个引擎的测试文件夹中，而 Godot 场景辅助不再扩展测试套件。`/test-flakiness` 命名每个测试框架自己文档中的隔离机制，并说明 Unreal 的未被涵盖。
+- **模板匹配技能写入的内容。** 反向文档 GDD 模板有全部八个标准章节。美术圣经模板的章节集与 `/art-bible` 写的九个不同；它现在有那九个，而 `/art-bible` 从它创建文件。`/ux-design` 的 HUD 规范有 `/ux-review` 检查的章节，所以 HUD 规范现在可以被批准，加上其模板一直有的 Information Hierarchy 和 Acceptance Criteria；UX 规范获得输入方法检查清单和 `/ux-review` 要求的 Platform Target 行。模板和技能使用相同的章节名，而 `/art-bible` 和 `/ux-design` 按它们列出现有文档的章节。
+- **`/create-epics` 在 `minimal` 时工作**，从简报构建史诗，而不是为 GDD 停止。`/setup-engine` 询问 Unreal 项目的游戏玩法主要是在 C++ 还是 Blueprints 中，而其他技能修复更小的死胡同：没有角色的 `/onboard`、没有参数的 `/playtest-report`、`/hotfix` 中失败的冒烟测试，以及 `/retrospective` 指向只读的 `/sprint-status`。
+- **总监可以说它们无法判断。** 总监关卡现在可以回答 NOT ASSESSED，命名它没有得到的输入，而不是选一个自信的词；每个启动它的技能将其视为“未批准”并说明缺失了什么。“修订标记项”现在意味着专家重新起草章节，而你在它写入之前再次批准它。
+- **`/sprint-plan` 不再设置你的审查模式。** 在项目的第一个 `new` 冲刺上，它要求审查深度并将其写入 `project.yaml` 和 `production/review-mode.txt`，永久覆盖 `modes.rigor`。它现在使用解析后的模式；`/settings` 在你想要时更改它。它还将新冲刺编号在上一个之后，并结转未完成的故事。
+- **可能在什么都没有的情况下通过的检查现在会说明。** `/asset-audit` 在扫描零个资源时说 COMPLIANT——而且在每个 Unreal 项目上，其资源位于 `Content/`；`/balance-check` 在没有目标可比较时说 HEALTHY；`/code-review` 在引擎审查从未运行时说 APPROVED。每个现在报告 NOT ASSESSED，`/launch-checklist`、`/team-polish`、`/localize qa` 和 `/project-stage-detect` 在无法检查的地方也如此。`/security-audit` 的 FIX BEFORE SHIPPING 现在优先于 NOT ASSESSED，所以开放的 HIGH 发现绝不会隐藏在一个它无法扫描的类别后面。
+- **发布关卡检查安全和本地化。** `/gate-check release` 读取最新的 `/security-audit`（在 `standard` 和 `full` 时，开放的 CRITICAL 或 HIGH 阻止它）以及每个语言环境的 `/localize qa` 结果（在 `full` 时必需），并命名每个层级阻止的缺陷严重程度（`full` 时 S1–S3，以下 S1）。它是一个就绪关卡，在发布前运行：发布检查清单、更新日志、安全审计和本地化检查现在在 `/help` 和工作流指南中位于 Polish 阶段，而 `/team-release` 期望阶段已经读为 `Release`。
+- **发布和热修复在所有地方都是基于主干的。** `/team-release` 在 `main` 上打标签，并只切一个发布分支来稳定一个发布；`/hotfix` 从发布标签开始并合并回 `main`。`/team-release` 让 `release-manager` 写补丁说明——`community-manager` 没有 shell 来运行 `/patch-notes`——而 `community-manager` 根据它们写公告。
+- **指南命名正确的关卡。** 工作流指南将每个阶段关卡命名晚了一个阶段，并显示了一个不存在的 `/gate-check concept`；`/design-system`、`/map-systems` 和系统索引模板在你的 GDD 完成后将你发送到错误的关卡。`/gate-check` 的参数在所有地方都是你正在进入的阶段。
+- **写入之前更多询问。** `/start` 在写入 `project.yaml` 之前询问；`/dev-story` 在将故事标记为 In Progress 之前询问；`/team-combat` 在询问后自己写 GDD；九个设计代理在创建骨架文件之前询问；`/create-architecture` 不再覆盖现有的架构文档，而其聚焦运行现在保存其章节。
+- **默认路径，更多内容。** `/help` 在 `minimal` 时读取你的检查点，所以它在 `/dev-story` 之后推荐 `/story-done`，而不是再次 `/dev-story`；`/quick-design` 在没有 GDD 的系统上根据简报和故事工作；`/qa-plan`、`/story-readiness`、`/dev-story` 和 `/team-qa` 在 `qa.level: minimal` 时不再豁免 UI 故事的截图。
+- **代理。** `accessibility-specialist` 起草发现，而不是遵循程序员的工作流；`security-engineer` 以 `/security-audit` 的格式报告；`godot-specialist`、`unity-specialist` 和 `unreal-specialist` 在请求针对另一个引擎时说明；而数十个代理陈述其规范期望但文件留为隐含的规则。一个用 `#` 注释的 `.gdextension` 示例吞掉了其 `[libraries]` 章节——ConfigFile 注释以 `;` 开头。
+- **可能误导的裁决和记录。** `/security-audit` 让一个它无法扫描的类别用 NOT ASSESSED 替换 FIX BEFORE SHIPPING；已知的 HIGH 现在决定。它还说明 `security-engineer` 何时未被启动。`/team-qa` 不再记录测试者未给出的手动 QA 结果，而其 qa-lead 起草签核供你批准，而不是先写入。`/bug-report verify` 在相关测试未运行时说 CANNOT VERIFY，并且绝不在缺陷中放入电子邮件地址。`/consistency-check` 在 `standard` 时只比较必需章节。`/create-architecture` 在单章节更新后也运行其总监审查。`/dev-story` 和 `/create-stories` 即使每个标题下有空行也在一步中读取 ADR 的状态。随附的 `.gitignore` 不再丢弃 gdUnit4 的测试运行器（`addons/gdUnit4/bin/`），而 `/team-narrative` 在任何代理起草之前读取项目的正典。
+- **团队技能在代理写代码之前询问。** `/team-combat`、`/team-audio`、`/team-ui` 和 `/team-polish` 让它们的代理像草稿一样写代码、着色器和音频文件，而不询问；每个代理现在列出它将创建或更改的文件，而技能为该集合询问一次。`security-engineer` 在 `/security-audit` 中评级自己的发现，而审计无法扫描的类别绝不被报告为已审查。在 `/gate-check` 中，对手动检查回答“否”会使该项失败，而不是留为未检查。`/skill-test` 的类别模式说明它何时给出哪个裁决，`/patch-notes` 将其类别映射到你的模板的章节，而 `/create-control-manifest` 命名每个命名和预算规则的来源。
+- **交接命名下一个关卡读取的每个步骤。** `/create-architecture` 的交接现在列出 `/architecture-review`，`/gate-check pre-production` 要求它，以及 `/create-control-manifest`。`/team-combat` 按 `modes.workflow` 确定其设计文档的大小，与 `/design-system` 一样——只在 `full` 时全部八个章节，在 `minimal` 时可选——并从 GDD 模板开始，包括 `## Summary`。`/brainstorm` 在更改制作人称为不现实的范围之前询问，而被阻止的代理的报告命名缺失了什么以及它预期在哪里。`/create-architecture` 要求你像每个其他章节一样批准其 API 边界，`/review-all-gdds` 报告它审查了现有 GDD 中的多少个并命名它无法读取的任何 GDD，`/team-live-ops` 在你批准主题之前不再开始经济设计，并说明当伦理标志阻止计划时该做什么，而 `/team-release` 在发布后阶段保留其 48 小时观察。
+- **`/gate-check` 通过一个就绪的项目。** 总监被告诉对后续阶段的工作说“无”——Pre-Production 之前的架构、Production 之前的冲刺计划——并将其读为缺失；它现在作为“在 [阶段] 之前不预期”传递。四个阶段关卡审查判断进入阶段的就绪性，对照该关卡在你层级要求的工件。在 CONCERNS 时，你可以通过接受列出的风险来推进，关卡报告将其记录在 Accepted Risks 下；FAIL 或 NOT ASSESSED 绝不移动阶段。在 `workflow: minimal` 时，生产关卡不再要求 Vertical Slice——对当前构建的两个检查替换它（核心循环有趣，它端到端运行）——而技术设置关卡以其“不适用”注释通过。未游玩的 Vertical Slice 读为 NOT ASSESSED，而不是 FAIL，而在 `lean` 和 `solo` 时跳过的美术圣经签核不计为缺失。发布关卡不再要求源语言的本地化 QA 报告，读取最新的全范围安全审计，所以之后更窄的审计不能清除开放的 HIGH，并只命名 `/release-checklist` 作为发布检查清单。`technical-director` 和 `creative-director` 在写下决策之前询问，与 `producer` 一样。
+- **发布等待发布关卡。** `/team-release` 可能在项目仍处于 Polish 时打标签和部署，之后推荐 `/gate-check release`。它现在在启动任何人之前停止，除非阶段读为 `Release`；无论如何继续需要显式覆盖，写入 go/no-go 记录。其 QA 步骤使用发布关卡的缺陷阈值（S1；在 `workflow: full` 时 S1–S3），而其代理各自写自己的签核文件——两个写到一个并可能互相覆盖。`/release-checklist` 从里程碑文件读取开放缺陷，该文件不列出任何；它读取 `production/qa/bugs/`，并在没有缺陷记录时说 NOT ASSESSED。`/launch-checklist` 从不询问只有人能确认的内容（值班、EULA、媒体密钥），所以它只能以 NOT ASSESSED 结束；它现在每个章节询问一次（是 / 否 / 尚未 / 不适用），所以 READY 和 CONDITIONAL 可达，并且在你批准写入之前不再创建 `production/releases/`。`/day-one-patch` 在 `lead-programmer` 更改代码之前询问一次，并用 `commands.test` 运行测试。`/hotfix` 按 `/bug-triage` 的方式定义 S1，并在 `commands.test` 未设置时记录 `Tests: NOT RUN`。`/localize` 只在 `workflow: full` 时要求每个翻译语言环境的 QA PASS 或 PASS WITH CONDITIONS（在 `standard` 时推荐），与关卡一样。`release-manager` 自己运行 `/patch-notes`，`community-manager` 遵循你项目的语气指南而不是其默认值，而 `devops-engineer` 不再问游戏代码架构问题。
+- **QA 在每个 `qa.level` 工作。** `/team-qa` 在 `minimal` 时通过走查其验收标准覆盖没有测试的 Logic 故事，那里每个签核都以 NOT ASSESSED 结束；它在 QA 开始之前读取已存档的缺陷，所以开放的 S1 或 S2 事先已知，处理说 NOT ASSESSED 的冒烟报告，并为 `/team-qa sprint-3` 找到 `sprint-003.md`。`/test-evidence-review` 遵循 `qa.level`（在 `minimal` 时缺失的测试是 WAIVED），并从 `testing.strict` 取每个故事类型的关卡级别。`/bug-report verify` 运行你的 `commands.test`，并可以通过询问你是否游玩了重现步骤来验证没有测试覆盖的缺陷；`close` 显示关闭记录并在更改缺陷文件之前询问——它过去先写入。`qa-tester` 以 `/bug-report` 的格式写缺陷，所以 `/bug-triage` 和 `/milestone-review` 计算它们。没有缺陷文件的 `/bug-triage` 以裁决结束，而 `/milestone-review` 将覆盖的 OFF TRACK 称为 CONDITIONAL GO。
+- **故事、ADR 和冲刺一致。** `/dev-story` 将 `in_progress` 写入 `sprint-status.yaml`，没有其他东西读取它；它现在写入 `in-progress`，而在未完成的运行之后，检查点说恢复 `/dev-story`，而不是“下一步：/story-done”。在 `workflow: full` 时，带 `ADR: N/A` 的故事不再阻止 `/dev-story`；Deprecated 或 Superseded ADR 现在阻止故事，命名其后继。`/architecture-decision accept` 找到它应该解除阻止的被阻止故事——它搜索 `/create-stories` 从不写入的状态形式。`/story-done` 从与 `/help` 相同的列表中选择下一个故事，并询问你行为标准，而不是从代码读取它们。`/code-review` 可能批准其 ADR 无法读取的代码；那现在是 NOT ASSESSED。`/scope-check` 和 `/sprint-status` 读取 `/sprint-plan` 写的三位数冲刺名称，而 `/propagate-design-change` 说明它如何找到 Foundation 层 ADR。
+- **团队技能说明它们做了什么。** `/team-polish` 让 `performance-analyst` 修复其自己的代理文件禁止它写的代码；其报告现在是优化列表，每项有一个所有者，`engine-programmer`（添加到 `small` 和 `studio` 集合）和 `tools-programmer` 在一次性询问整个集合后实现它，而在 `individual` 时列表交给 `/dev-story`。团队技能说总监“仍在阶段关卡启动”，但没有一个这样做；阶段关卡现在是流水线列出的决策点，在每个自动化模式中。`/team-audio`、`/team-level`、`/team-live-ops` 和 `/team-ui` 在它们说 `[path]` 的地方为每个代理命名一个工作文件。`/team-audio` 将声音圣经保存在 `design/audio/sound-bible.md`，在 GDD 检查之外。`/team-combat`、`/team-audio`、`/team-narrative` 和 `/team-ui` 在检查无法运行时不再以简单的 COMPLETE 结束：裁决命名它（`COMPLETE — engine validation NOT ASSESSED (…)`）。“ADR is Proposed”阻止项指向 `/architecture-decision accept`。
+- **`/security-audit` 报告保留其发现。** 报告按范围命名（`security-audit-[date]-[scope].md`），所以同一天的 `quick` 运行不再覆盖完整审计。`security-engineer` 得到一个固定简报，说明每个发现都从其表格评级——它可能带着已评级的发现到达——而审计没有来源的类别（Unity 和 Unreal 上的常见情况）被命名并说明如何修复。凭据扫描还捕获 `ApiKey`、`sk_live_…` 和每个引擎的日志调用。
+- **设计技能在你所在的路径上完成。** `/art-bible` 在美术圣经的标题中记录跳过的签核（`SKIPPED [date] — [mode] mode`），所以生产关卡找到它；在 `art-director` 和 `technical-artist` 对资源标准不一致时询问你，与它对 UX 已经做的一样；而在 `workflow: minimal` 时交给 `/create-stories` 和 `/dev-story`，而不是 GDD 和架构。`/prototype` 命名 minimal 路线，并对无人游玩过的构建报告 NOT ASSESSED。`/adopt` 在 `minimal` 时对照其模板审计简报，并说明 Concept 没有关卡可运行。`/tech-debt add` 在追加之前检查登记册是否有匹配条目。`/ux-review` 对 HUD 规范将 Pattern Library 标记为 N/A 而不是 NOT ASSESSED，而 UX 模板带有它选择检查清单所依据的 `Template` 行。`/ux-design`、`ux-designer` 和可访问性模板在谁设置可访问性层级上一致。
+- **`/skill-test` 在每个模式中以相同方式判断。** 类别模式对 NOT ASSESSED 的排名与静态和规范模式不同，并从 `category all` 中丢弃目录中缺失的技能；无法解析的 frontmatter 现在是 NON-COMPLIANT，而代理从 `.claude/agents/` 列出。规范模板使用规范使用的标题。
+- **技能流程图显示每个步骤在其阶段中。** 发布准备（`/security-audit`、`/localize qa`、`/release-checklist`、`/changelog`、`/patch-notes`）位于 Polish，在检查它的发布关卡之前，而测试框架和可访问性规范位于 Technical Setup，在 `full` 时要求它们的关卡之前。五个输出路径现在匹配技能写入的内容，而效果映射命名读取 `project.stage`、`commands.test`、`testing.strict` 和 `qa.level` 的技能，以及写入阶段的技能。
+- **团队技能明确说明它们不运行总监关卡。** 所有九个中的 `review_mode` 注释仍说 `lean` 运行四个总监阶段关卡，尽管没有团队流水线有。
+- **跳过代理的团队流水线以 BLOCKED 结束。** 选择“跳过此代理并记录缺口”让其他阶段运行，但裁决命名缺口，而不是读为 COMPLETE。
+- **`/code-review` 不再读为将 `NO ADRS FOUND` 排在批准之上。** 该排名句子属于 NOT ASSESSED。
+- **接受 ADR 只解除等待它的故事的阻止。** 仍在被取代 ADR 上的故事，该 ADR 命名新 ADR 为其后继，保持 Blocked。该故事的建议现在说编辑其 ADR 字段——`/create-stories` 从不重写现有故事——而效果映射将 `Deprecated` 和 `Superseded` ADR 列为阻止，与技能一样。
+- **更小的缺口已关闭。** `/setup-engine` 在写入新的引擎 `VERSION.md` 之前询问；`/release-checklist` 的报告说明其 TODO/FIXME/HACK 计数覆盖多少个文件；`/team-combat` 定义 NEEDS WORK；`/team-live-ops` 在写入内容之前等待两个并行阶段；`/map-systems` 在被拒绝的边界审查后显示修订后的地图；`/review-all-gdds` 标记矛盾的两个 GDD，并在其 `Not read:` 行命名存在但为空的 GDD；拒绝 `/architecture-decision` 的改造不写入任何内容。
+- **代理陈述它们过去留为隐含的内容。** performance-analyst 将代码质量权衡升级到 technical-director；release-manager 根据你给的日期安排；sound-designer 规范列出衰减细节；Godot GDExtension 专家重定向 GDScript 和着色器工作，并列出升级的重建步骤；GDScript 专家在将代码移到 GDExtension 之前要求分析器证据；network-programmer 只用网络侧契约回答托管问题；technical-artist 命名粒子特定的减少。
 
-Every engine command on Windows was run on Godot 4.6.1 (gdUnit4 6.1.3), Unity
-6000.3.23f1 and Unreal Engine 5.7 before it was written down, and the Godot and
-Unreal CI templates ran on GitHub Actions. The Unreal commands for Linux and
-macOS, the Unity CI template and the Unity assembly-definition guidance were
-checked against their documentation, not run. Checked on Claude
-Code 2.1.281 to 2.1.284, on Windows, Linux (bash 5 and 3.2) and macOS. **If you ran `/setup-engine` on 1.1.0 or 1.1.1**, your
-`project.yaml` still holds the old test and build commands —
-[UPGRADING.md](UPGRADING.md#v111--v112) lists what to change.
+Windows 上的每个引擎命令在写下之前都在 Godot 4.6.1（gdUnit4 6.1.3）、Unity 6000.3.23f1 和 Unreal Engine 5.7 上运行过，而 Godot 和 Unreal CI 模板在 GitHub Actions 上运行过。Linux 和 macOS 的 Unreal 命令、Unity CI 模板和 Unity 程序集定义指导是按其文档检查的，没有运行。在 Claude Code 2.1.281 到 2.1.284 上检查，在 Windows、Linux（bash 5 和 3.2）和 macOS 上。**如果你在 1.1.0 或 1.1.1 上运行了 `/setup-engine`**，你的 `project.yaml` 仍持有旧的测试和构建命令——[UPGRADING.md](UPGRADING.md#v111--v112) 列出了要更改的内容。
 
 ---
 
 ## [1.1.1] — 2026-09-24
 
-**Skills and agents work again outside auto mode.** A fix release for
-[#128](https://github.com/Donchitos/Claude-Code-Game-Studios/issues/128).
+**技能和代理在自动模式之外再次工作。** 这是针对 [#128](https://github.com/Donchitos/Claude-Code-Game-Studios/issues/128) 的修复版本。
 
-### Fixed
+### 修复
 
-- **Skills no longer abort before they start.** In 1.1.0, every skill that reads
-  your config began with a shell command Claude Code refuses to run unless it is
-  explicitly approved. In the permission mode Claude Code Game Studios ships with (`default`), 66 of
-  the 74 skills stopped before doing anything, from any subdirectory of your
-  project, and whenever Claude invoked a skill on its own — in auto mode too.
-  Each skill now runs the config lookup as one plain command and pre-approves
-  exactly that command in its own frontmatter. Nothing else is approved.
-- **`game-designer` and `creative-director` launch again.** Both preload skills,
-  so the aborting command stopped them at startup with `Shell command permission
-  check failed … Contains expansion`. They keep their preloaded skills and still
-  have no shell access.
-- **Skills find `project.yaml` from any folder.** A skill run in a session
-  started inside `src/` or `design/` now reads the project's `project.yaml`, not
-  nothing. Claude Code itself still loads the project's hooks, deny rules and
-  permission mode only when it is started at the project root.
-- **`/changelog` works in a repository with no commits yet.**
+- **技能不再在开始之前中止。** 在 1.1.0 中，每个读取你配置的技能都以一个 shell 命令开始，除非显式批准，Claude Code 拒绝运行它。在 Claude Code Game Studios 随附的权限模式（`default`）中，74 个技能中的 66 个在做任何事之前停止，从你项目的任何子目录，以及每当 Claude 自行调用技能时——在自动模式下也如此。每个技能现在将配置查找作为一条普通命令运行，并在其自己的 frontmatter 中预先批准恰好该命令。其他任何内容都不被批准。
+- **`game-designer` 和 `creative-director` 再次启动。** 两者都预加载技能，所以中止的命令在启动时阻止它们，并显示 `Shell command permission check failed … Contains expansion`。它们保留预加载的技能，仍然没有 shell 访问权限。
+- **技能从任何文件夹找到 `project.yaml`。** 在 `src/` 或 `design/` 内启动的会话中运行的技能现在读取项目的 `project.yaml`，而不是什么都不读。Claude Code 本身仍然只在项目根目录启动时加载项目的钩子、拒绝规则和权限模式。
+- **`/changelog` 在还没有提交的仓库中工作。**
 
-Checked on Claude Code 2.1.277 and 2.1.281, in every permission mode, from the
-project root and from subdirectories. See `.claude/docs/config-resolution.md`
-for the form every skill's config line must take, if you write your own.
+在 Claude Code 2.1.277 和 2.1.281 上检查，在每个权限模式中，从项目根目录和子目录。如果你写自己的，请参阅 `.claude/docs/config-resolution.md` 了解每个技能的配置行必须采取的形式。
 
 ---
 
 ## [1.1.0] — 2026-09-23
 
-**One config file, and a process weight you choose — one you can see and adjust,
-not a question you answer once at setup and forget.** A solo game jam and a
-studio production no longer have to carry the same overhead.
+**一个配置文件，以及一个你选择的流程权重——一个你能看到并调整的权重，而不是你在设置时回答一次就忘记的问题。** 一个单人游戏 jam 和一个工作室制作不再必须承担相同的开销。
 
-### Added
+### 新增
 
-- **Sessions start in ask-before-write mode.** Claude Code Game Studios sets Claude Code's
-  permission mode to `default` in the project settings, so a terminal session
-  started at the project root asks before writing, even if your own Claude Code
-  config runs in an auto-accept mode. It sets the starting mode only: resuming a
-  session, switching modes mid-session, the VS Code extension and the Desktop
-  app can still put you in another one. `.claude/docs/setup-requirements.md`
-  lists them, and how to change the starting mode.
+- **会话以先询问后写入模式开始。** Claude Code Game Studios 在项目设置中将 Claude Code 的权限模式设置为 `default`，所以在项目根目录启动的终端会话在写入之前询问，即使你自己的 Claude Code 配置在自动接受模式下运行。它只设置起始模式：恢复会话、会话中途切换模式、VS Code 扩展和 Desktop 应用仍然可以让你处于另一个模式。`.claude/docs/setup-requirements.md` 列出了它们，以及如何更改起始模式。
 
-- **`project.yaml` — one place for your project's configuration.** Engine,
-  naming conventions, specialists and process settings all live here. It
-  replaces three separate files that used to hold this between them.
+- **`project.yaml`——你项目配置的一个地方。** 引擎、命名约定、专家和流程设置都在这里。它替换了过去在它们之间持有这些内容的三个单独文件。
 
-- **`project.local.yaml` — your personal settings, not your team's.** Git
-  ignores it, so you can run leaner reviews or fewer confirmations on your own
-  machine without changing anything for anyone else.
+- **`project.local.yaml`——你的个人设置，不是你的团队的。** Git 忽略它，所以你可以在自己的机器上运行更精简的审查或更少的确认，而不为其他任何人更改任何东西。
 
-- **`modes.rigor` — one question instead of six.** Set `minimal`, `standard` or
-  `full` and it configures six underlying settings at once. You can still
-  override any single one; the rest stay where rigor put them.
-  - **`minimal`** — no design documents required, terse writing, light test
-    evidence. The fastest route from setup to running code.
-  - **`standard`** — 5 required design sections, balanced depth.
-  - **`full`** — all 8 design sections, thorough docs, full test evidence on
-    every story.
+- **`modes.rigor`——一个问题而不是六个。** 设置 `minimal`、`standard` 或 `full`，它会一次配置六个底层设置。你仍然可以覆盖任何单个设置；其余保持在 rigor 放置它们的地方。
+  - **`minimal`**——不要求设计文档，简洁写作，轻量测试证据。从设置到运行代码的最快路线。
+  - **`standard`**——5 个必需设计章节，平衡深度。
+  - **`full`**——全部 8 个设计章节，详尽文档，每个故事都有完整测试证据。
 
-- **Per-system exceptions.** One system can be held to a higher standard than
-  the rest of the project — your combat system can require the full treatment
-  while everything else stays light. Exceptions can only make requirements
-  stricter, never looser.
+- **每系统例外。** 一个系统可以比项目其余部分被要求更高的标准——你的战斗系统可以要求完整处理，而其他一切保持轻量。例外只能使要求更严格，绝不更宽松。
 
-- **A real jam path, not the full pipeline with switches turned off.**
-  `minimal` now rests on a one-page game brief with six fields, replacing the
-  30-section concept document, the systems breakdown and the per-system design
-  docs. Four steps to running code: pick your engine → write the brief →
-  `/create-stories` → `/dev-story`. On Godot, `/setup-engine` now also creates
-  the `project.godot` the engine needs to open what those steps produce — until
-  it did, the path delivered real source files with no project to load them, and
-  the claim above was not true. **Unity and Unreal projects must still be created
-  in their own editor first**; Claude Code Game Studios will not fabricate one, because it cannot
-  source what those files should contain.
+- **一个真正的 jam 路径，而不是关闭开关的完整流水线。** `minimal` 现在基于一份有六个字段的一页纸游戏简报，替换 30 章节的概念文档、系统分解和每系统设计文档。到运行代码的四步：选择你的引擎 → 写简报 → `/create-stories` → `/dev-story`。在 Godot 上，`/setup-engine` 现在还会创建引擎打开这些步骤产生的内容所需的 `project.godot`——在它这样做之前，该路径交付了真实的源文件，但没有项目来加载它们，而上面的说法并不真实。**Unity 和 Unreal 项目仍然必须首先在它们自己的编辑器中创建**；Claude Code Game Studios 不会伪造一个，因为它无法获取那些文件应包含的内容。
 
-- **`modes.review_mode`** — how many director agents review your work.
-  **On the `team-*` orchestrators, `full` and `lean` currently behave the same.**
-  Those nine skills only ever call phase-gate reviewers, and `lean` is defined as
-  "skip the director gates that aren't phase gates" — so it has nothing to skip.
-  `solo` does differ: it turns director gates off entirely. Elsewhere (design and
-  architecture review) all three levels differ as described.
-- **`modes.automation`** — how often you're asked to confirm before something
-  happens. In `autonomous` mode, decisions are written to a log instead of
-  interrupting you. You can always list categories that must ask regardless.
-  **Four skills ignore this setting on purpose and always ask:** `/setup-engine`,
-  `/gate-check`, `/hotfix` and `/day-one-patch` — engine choice is a one-time
-  irreversible decision, a gate verdict nobody reads defeats the gate, and the
-  two release skills need explicit sign-off. See
-  `.claude/docs/automation-modes.md` for the full list and reasons.
-- **`qa.level`** — how much test evidence is required before a story is done.
-- **`docs.density`** — how deeply written sections go.
-- **`team.size`** — which agents take part by default. Affects review depth
-  only; it never changes what a story has to deliver.
-- **`testing.strict` per test type** — a logic story can block on a failing
-  test while a visual story stays advisory.
+- **`modes.review_mode`**——有多少总监代理审查你的工作。**在 `team-*` 编排器上，`full` 和 `lean` 目前行为相同。** 那九个技能只调用阶段关卡审查者，而 `lean` 被定义为“跳过不是阶段关卡的总监关卡”——所以它没有可跳过的。`solo` 确实不同：它完全关闭总监关卡。在其他地方（设计和架构审查），三个层级都如所述不同。
+- **`modes.automation`**——在事情发生之前你被要求确认的频率。在 `autonomous` 模式下，决策被写入日志而不是打断你。你总是可以列出必须询问的类别。**四个技能故意忽略此设置并总是询问：** `/setup-engine`、`/gate-check`、`/hotfix` 和 `/day-one-patch`——引擎选择是一次性的不可逆决策，无人读取的关卡裁决使关卡失效，而两个发布技能需要显式签核。完整列表和原因见 `.claude/docs/automation-modes.md`。
+- **`qa.level`**——故事完成之前需要多少测试证据。
+- **`docs.density`**——书面章节的深度。
+- **`team.size`**——默认参与哪些代理。只影响审查深度；它从不改变故事必须交付的内容。
+- **`testing.strict` 按测试类型**——逻辑故事可以因失败的测试而阻止，而视觉故事保持建议性。
 
-- **`/settings`** — see your effective configuration, check one value, or
-  change it. `/settings --local` writes to your personal file. It warns you when
-  a change would be overridden by something else.
+- **`/settings`**——查看你的有效配置、检查一个值或更改它。`/settings --local` 写入你的个人文件。当更改会被其他东西覆盖时它会警告你。
 
-- **`/start` rework** — asks everything it needs up front and writes a complete
-  config in one pass, instead of scattering questions across later steps.
+- **`/start` 重做**——事先询问它需要的一切，并一次写入完整配置，而不是将问题分散到后续步骤。
 
-- **Migration tooling for existing projects.** A converter moves a v1.0 project
-  onto `project.yaml`. It previews by default, only deletes old files once it
-  has proved every value survived, and deletes nothing if anything is missing.
-  `/adopt` spots an older project and runs it for you, and you'll get a reminder
-  at session start if you have old config files and no `project.yaml`.
+- **现有项目的迁移工具。** 一个转换器将 v1.0 项目移到 `project.yaml`。它默认预览，只有在证明每个值都存活后才删除旧文件，如果任何东西缺失就什么都不删除。`/adopt` 发现较旧的项目并为你运行它，而如果你有旧配置文件且没有 `project.yaml`，会话开始时会得到提醒。
 
-- **Recommendations for how much process your project needs.** Describe the
-  game you're making and Claude Code Game Studios suggests a level, instead of asking you to guess
-  what "standard" means for a weekend jam versus a two-year production.
+- **关于你的项目需要多少流程的建议。** 描述你正在制作的游戏，Claude Code Game Studios 会建议一个级别，而不是要求你猜测“standard”对周末 jam 与两年制作意味着什么。
 
-### Changed
+### 变更
 
-- **Claude no longer starts the four risky commands by itself.** `/hotfix`,
-  `/day-one-patch`, `/dev-story` and `/story-done` now run only when you type
-  them. They bypass the sprint process, patch shipped builds, write game code
-  and close out stories — none of that should begin because a conversation
-  drifted near the topic. Everything else still gets suggested as before.
-- **Engine specialists can only hand work to their own sub-specialists.** The
-  Godot, Unity and Unreal specialists are now limited to the four
-  sub-specialists under each of them. Previously any of them could call any
-  agent in the studio. This was already the documented rule; now it is enforced
-  rather than trusted.
-- **Fifteen agents that never delegated no longer can.** They were carrying the
-  ability to spawn other agents and never using it.
+- **Claude 不再自行启动四个有风险的命令。** `/hotfix`、`/day-one-patch`、`/dev-story` 和 `/story-done` 现在只在你输入时运行。它们绕过冲刺流程、修补已发布的构建、写游戏代码并关闭故事——这些都不应该因为对话漂移到主题附近而开始。其他一切仍然像以前一样被建议。
+- **引擎专家只能将工作交给它们自己的子专家。** Godot、Unity 和 Unreal 专家现在被限制在各自下面的四个子专家。以前它们中的任何一个都可以调用工作室中的任何代理。这已经是文档化的规则；现在它被强制执行而不是被信任。
+- **十五个从不委托的代理不再能。** 它们携带了启动其他代理的能力，但从未使用。
 
-- **Light is now the default, not just the recommendation.** `modes.rigor`
-  defaults to `minimal` instead of `standard`, so a project that never opens
-  `/settings` gets the fast path: a one-page brief instead of a full design
-  pipeline, terse writing, light test evidence, no director review panels.
-  We changed this because we measured the old default. Built both ways, the
-  heavier tier cost several times more to reach working code, did not produce a
-  better result, and gave nothing back when someone else picked the project up.
-  It was not buying more; it was buying nothing we could detect. If your project
-  outgrows the light
-  path, `/help` and `/gate-check` will say so, and `/settings
-  modes.rigor=standard` is one command. Projects that already set `rigor`
-  explicitly are completely unaffected.
-- **Setup steers light by default.** `/start` now recommends the minimal,
-  guided path for new projects, so you land somewhere light and step up if you
-  need to.
-- **Setup asks about your game, not about the framework.** The question is
-  "what best describes what you're building?" — a game jam, a focused project,
-  something systems-heavy — rather than "how much process do you want?"
-- **Your process level is always visible.** The status line shows it next to
-  your project stage, e.g. `Concept · minimal`.
-- **Advice goes both ways.** `/help` can suggest tightening up as a project
-  grows, not just lightening up when you sound overwhelmed.
-- **Moving into Production offers a check-in** on whether the level you chose at
-  the start still fits. It's a suggestion — it never changes the verdict.
-- **`team.size: solo` is now `team.size: individual`**, so it isn't confused
-  with `review_mode: solo`, which means something different.
-- **Less of your session is spent on the framework itself.** Roughly 40% of the
-  per-turn overhead was removed, leaving more room for your actual game.
-- **Picking up after a `/clear` or `/compact` is more reliable.** Your session
-  checkpoint is now a defined part of your session notes rather than an
-  ever-growing file, so what comes back is the same every time and leaves far
-  more room for actual work. Older notes can be archived without losing
-  anything.
+- **轻量现在是默认值，而不仅是推荐。** `modes.rigor` 默认为 `minimal` 而不是 `standard`，所以从不打开 `/settings` 的项目得到快速路径：一页纸简报而不是完整设计流水线、简洁写作、轻量测试证据、没有总监审查面板。我们改变这一点是因为我们测量了旧默认值。以两种方式构建，较重的层级到达运行代码的花费多几倍，没有产生更好的结果，而当别人接手项目时也没有回报。它不是在买更多；它在买我们无法检测到的任何东西。如果你的项目超出轻量路径，`/help` 和 `/gate-check` 会说明，而 `/settings modes.rigor=standard` 是一条命令。已经显式设置 `rigor` 的项目完全不受影响。
+- **设置默认引导轻量。** `/start` 现在为新项目推荐 minimal、引导路径，所以你落在轻量的地方，并在需要时升级。
+- **设置询问你的游戏，而不是框架。** 问题是“什么最能描述你正在构建的东西？”——一个游戏 jam、一个聚焦的项目、某个系统繁重的东西——而不是“你想要多少流程？”
+- **你的流程级别总是可见。** 状态行在你的项目阶段旁边显示它，例如 `Concept · minimal`。
+- **建议是双向的。** `/help` 可以建议随着项目成长而收紧，而不仅是在你听起来不堪重负时放松。
+- **进入 Production 提供一次检查**，询问你在开始时选择的级别是否仍然适合。这是一个建议——它从不改变裁决。
+- **`team.size: solo` 现在是 `team.size: individual`**，所以它不会与 `review_mode: solo` 混淆，后者意味着不同的东西。
+- **你的会话中花在框架本身上的更少。** 每回合开销的大约 40% 被移除，为你的实际游戏留下更多空间。
+- **在 `/clear` 或 `/compact` 之后接手更可靠。** 你的会话检查点现在是会话笔记的一个定义部分，而不是一个不断增长的文件，所以返回的内容每次都相同，并为实际工作留下更多空间。较旧的笔记可以被归档而不丢失任何东西。
 
-### Fixed
+### 修复
 
-- **Unity and Unreal projects were silently skipping three commit and
-  session checks.** The hooks that look for hardcoded gameplay values,
-  unowned TODOs, undocumented gameplay systems and missing architecture
-  docs all searched `src/` — which is where Godot keeps code. Unity keeps
-  it in `Assets/` and Unreal in `Source/`, so on those engines the searches
-  matched nothing, every check quietly did nothing, and the result was
-  indistinguishable from a clean pass. They now resolve the code root from
-  your engine, and if they cannot work out where your code lives they say
-  so instead of reporting nothing found.
+- **Unity 和 Unreal 项目在静默跳过三个提交和会话检查。** 寻找硬编码游戏玩法值、无主 TODO、未记录的游戏玩法系统和缺失架构文档的钩子都搜索 `src/`——这是 Godot 保存代码的地方。Unity 将其保存在 `Assets/`，Unreal 在 `Source/`，所以在那些引擎上搜索没有匹配任何东西，每个检查都安静地什么也不做，而结果与干净的通过无法区分。它们现在从你的引擎解析代码根，如果它们无法确定你的代码在哪里，它们会说明，而不是报告没有找到任何东西。
 
-- **Godot C# projects can now hand C# work to the C# specialist.** The Godot
-  specialist listed only three of its four sub-specialists, leaving
-  `godot-csharp-specialist` unreachable — even though setup routes every `.cs`
-  file to it. If you chose C# or Both, your game code had no specialist path.
-- **The rules badge in the README said 11. There are 13.**
+- **Godot C# 项目现在可以将 C# 工作交给 C# 专家。** Godot 专家只列出了其四个子专家中的三个，使 `godot-csharp-specialist` 不可达——即使设置将每个 `.cs` 文件路由到它。如果你选择了 C# 或 Both，你的游戏代码没有专家路径。
+- **README 中的规则徽章说 11。有 13 个。**
 
-- **`/hotfix` now gets your approval before touching code.** It used to
-  implement the fix first and collect approvals afterwards.
-- **`/sprint-plan` no longer promises a review step that your settings skip.**
-  It now says which reviews run at which levels.
-- **`/story-done` can no longer close a story with failing acceptance criteria
-  in autonomous mode.** The safeguard existed but couldn't be reached.
-- **`/settings` no longer shows rigor-derived values as "locked"**, which read
-  as "you can't change this" when you can.
-- **`/design-system` no longer insists on 8 design sections** at levels that
-  require fewer.
-- **`/localize`** pointed at a command that doesn't exist.
-- **`/team-narrative`** ran two phases together with no checkpoint between them.
-- **Upgrade instructions no longer suggest a merge that conflicts on every
-  file** for projects that don't share history with the template.
-- **Upgrade instructions now tell you to check for your own customisations
-  first.** Replacing the framework overwrites your edits to any file it also
-  ships — agent definitions and hook registrations especially. The steps show
-  you how to find those before you start, and how to keep the ones you want.
-- **Re-running a review on unchanged work now offers to skip it** instead of
-  repeating the whole thing at full cost.
-- **Several documented settings quietly did nothing.** They looked correct and
-  matched nothing.
-- **Jam and prototype projects are no longer warned about design-document
-  sections they were never meant to write.** The check now respects the level
-  you picked.
-- **Two file checks were silently doing nothing on Windows.** They ran, found
-  nothing, and reported success. They now work.
-- **Passing a phase gate can actually advance your project stage.** `/gate-check`
-  reached the right verdict but couldn't record it.
-- **`/bug-report` can now run tests**, which it always said it would.
-- **Committing gameplay code no longer prints a wall of raw search output**
-  alongside the warning.
-- **The status line can show what you're working on** — the epic, feature and
-  task breadcrumb was described in the docs but never actually appeared.
-- **Fixed broken links** in the Unity reference documentation.
+- **`/hotfix` 现在在接触代码之前得到你的批准。** 它过去先实现修复，然后收集批准。
+- **`/sprint-plan` 不再承诺你的设置跳过的审查步骤。** 它现在说明哪些审查在哪些级别运行。
+- **`/story-done` 在自动模式下不再能关闭验收标准失败的故事。** 保障存在但无法到达。
+- **`/settings` 不再将 rigor 派生的值显示为“锁定”**，这读为“你不能更改这个”，而你可以。
+- **`/design-system` 在要求更少的级别不再坚持 8 个设计章节。**
+- **`/localize`** 指向一个不存在的命令。
+- **`/team-narrative`** 将两个阶段一起运行，它们之间没有检查点。
+- **升级说明不再为与模板不共享历史的项目建议在每个文件上冲突的合并。**
+- **升级说明现在告诉你要先检查你自己的自定义。** 替换框架会覆盖你对它也随附的任何文件的编辑——尤其是代理定义和钩子注册。步骤向你展示如何在开始之前找到它们，以及如何保留你想要的。
+- **对未更改的工作重新运行审查现在提供跳过它**，而不是以完整成本重复整个事情。
+- **几个文档化的设置安静地什么也不做。** 它们看起来正确，但没有匹配任何东西。
+- **Jam 和原型项目不再被警告它们从未打算写的设计文档章节。** 检查现在尊重你选择的级别。
+- **两个文件检查在 Windows 上安静地什么也不做。** 它们运行、什么也没找到并报告成功。它们现在工作。
+- **通过阶段关卡可以实际推进你的项目阶段。** `/gate-check` 到达正确的裁决但无法记录它。
+- **`/bug-report` 现在可以运行测试**，它一直说它会。
+- **提交游戏玩法代码不再在警告旁边打印一墙原始搜索输出。**
+- **状态行可以显示你正在做什么**——史诗、功能和任务的面包屑在文档中被描述，但从未实际出现。
+- **修复了 Unity 参考文档中的损坏链接。**
 
-### Removed
+### 移除
 
-- **The bundled example game and the sample session transcripts.** They
-  described a project that didn't match the current workflow. Both are
-  recoverable from git history if you want them.
+- **捆绑的示例游戏和示例会话记录。** 它们描述了一个与当前工作流不匹配的项目。如果你想要它们，两者都可以从 git 历史中恢复。
 
-### Deprecated
+### 弃用
 
-- `production/stage.txt`, `production/review-mode.txt` and
-  `.claude/docs/technical-preferences.md` are superseded by `project.yaml`.
-  **Nothing breaks if you keep them** — they're still read when `project.yaml`
-  doesn't have a value. Run the migration script with `--finalize` when you're
-  ready to retire the first two. The third is kept on purpose: it still holds
-  your Forbidden Patterns and Allowed Libraries, which have no `project.yaml`
-  equivalent yet.
+- `production/stage.txt`、`production/review-mode.txt` 和 `.claude/docs/technical-preferences.md` 被 `project.yaml` 取代。**保留它们不会破坏任何东西**——当 `project.yaml` 没有值时它们仍然被读取。当你准备好退役前两个时，用 `--finalize` 运行迁移脚本。第三个被故意保留：它仍然持有你的 Forbidden Patterns 和 Allowed Libraries，它们还没有 `project.yaml` 等价物。
 
-### Known limitations
+### 已知限制
 
-- **Windows is the verified platform.** Everything was checked on Windows.
-  macOS and Linux should work but haven't been confirmed.
-- **No Unity or Unreal project was compiled.** Configuration, routing and
-  documentation were verified for both engines, but nothing here builds or
-  launches a real project in either.
-- **Some engine reference details are marked unverified rather than guessed.**
-  Where a version number or API detail couldn't be confirmed from a real source,
-  it's flagged in place instead of filled in with something plausible. You'll
-  see the flag where it matters.
+- **Windows 是已验证的平台。** 一切都在 Windows 上检查过。macOS 和 Linux 应该工作但尚未确认。
+- **没有编译 Unity 或 Unreal 项目。** 两个引擎的配置、路由和文档都被验证，但这里没有任何东西在任一引擎中构建或启动真实项目。
+- **一些引擎参考细节被标记为未验证而不是猜测。** 当版本号或 API 细节无法从真实来源确认时，它被就地标记，而不是用看似合理的东西填充。你会在重要的地方看到该标记。
 
-### Settings that don't do anything yet
+### 还不做任何事情的设置
 
-These six are documented and accepted, but nothing reads them. **Setting one
-today has no effect.** `/settings` says so when you view or change one, so you
-won't configure something expecting a result:
+这六个被文档化并接受，但没有东西读取它们。**今天设置一个没有效果。** `/settings` 在你查看或更改一个时会说明，所以你不会配置某个东西并期望结果：
 
 `accessibility.target` · `cadence.sprint_length` · `cadence.milestone_length` ·
 `strict_gate_checks` · `project.kind` · `features.token_budget_warn_at`
 
 ---
 
-## Earlier releases
+## 更早的发布
 
-For v1.0 and earlier, see the version history in
-[UPGRADING.md](UPGRADING.md) — each release has its own "What Changed" section
-written at the time it shipped.
+对于 v1.0 及更早版本，请参阅 [UPGRADING.md](UPGRADING.md) 中的版本历史——每个发布都有其在发布时写的自己的“What Changed”章节。

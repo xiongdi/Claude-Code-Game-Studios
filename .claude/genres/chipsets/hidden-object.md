@@ -1,61 +1,42 @@
-# Chipset: hidden-object
+# 芯片组：隐藏物品
 
-There is no tested way to build large authored content yet: a one-shot uses a small hand-made scene and a short
-target list.
+目前还没有经过测试的方法来构建大型创作内容：一次性生成使用一个小型手工制作的场景和一个简短的目标列表。
 
-**Camera:** `static`, the scene and target strip fit the window.
+**相机：** `static`，场景和目标条适合窗口。
 
-## Card defaults
+## 卡片默认值
 
-- **targets-in-view**: Keep a strip of targets beside the cluttered scene so the player can see what
-  to seek. Why: the search has a clear purpose. Break it when: the scene is open exploration with no
-  required finds. [hiddenfolks-1]
-- **unhurried-search**: Let the player take their time and explore objects without a penalty for an
-  empty click. Why: curiosity keeps the scene pleasant to search. Break it when: a timed contest is
-  the stated challenge. [hiddenfolks-3]
+- **targets-in-view**：在杂乱的场景旁保留一条目标条，让玩家能看到要寻找什么。原因：搜索有明确的目的。何时打破：场景是开放式探索，没有必须找到的目标。[hiddenfolks-1]
+- **unhurried-search**：让玩家从容不迫地探索物体，点击空白处不会受到惩罚。原因：好奇心让场景的搜索过程保持愉快。何时打破：限时竞赛是明确的挑战。[hiddenfolks-3]
 
-## Feel
+## 感受
 
-- **hint-on-request**: Selecting a target gives a clue to help find it. Why: a stuck player can ask
-  for help while keeping control of the search. Break it when: the target's written clue is already
-  the main instruction. [hiddenfolks-2]
-- **scenery-answers**: Let flaps open and bushes part when the player explores them. Why: searching
-  changes the scene instead of only testing the pointer. Break it when: every target is visible from
-  the start, a pure observation puzzle. [hiddenfolks-4]
-- **quiet-and-busy**: Give different parts of the scene sparse or busy ambient sound. Why: the
-  player gets relief from constant noise while looking around. Break it when: the scene is silent by
-  design. [hiddenfolks-5]
+- **hint-on-request**：选中一个目标会给出帮助找到它的线索。原因：卡住的玩家可以请求帮助，同时保持对搜索的控制。何时打破：目标的文字线索已经是主要指令。[hiddenfolks-2]
+- **scenery-answers**：当玩家探索时，让翻盖打开、灌木分开。原因：搜索会改变场景，而不只是测试指针。何时打破：所有目标从一开始就可见，是纯粹的观察谜题。[hiddenfolks-4]
+- **quiet-and-busy**：为场景的不同部分提供稀疏或繁忙的环境音。原因：玩家在四处寻找时能从持续噪音中获得舒缓。何时打破：场景按设计就是无声的。[hiddenfolks-5]
 
-## Feel variants
+## 感受变体
 
-- **gentle**: Gentle discovery: unhurried looking, harmless exploration and clues on request.
-  [hiddenfolks-2], [hiddenfolks-3]
-- **playful**: Playful discovery: poke at the scenery and enjoy how it changes. [hiddenfolks-4]
+- **gentle**：温和的发现：从容的寻找、无害的探索和按需提供的线索。[hiddenfolks-2]、[hiddenfolks-3]
+- **playful**：俏皮的发现：戳一戳场景，享受它的变化。[hiddenfolks-4]
 
-## Choices that shape the pitch
+## 塑造提案的选择
 
-- **What to find:** pictured targets (default) · names in a list · short riddles describing
-  the targets.
-- **The search:** clutter with interactive hiding places (default) · a still picture · a
-  diorama whose viewpoint reveals differences.
-- **Stakes:** no search clock or penalty (default; [hiddenfolks-3]) · a timed score challenge.
-- **What the player sees:** a scene that fits the window, `static` (default) · a larger scene
-  explored by panning · a rotatable diorama, `orbit`.
-- **Feeling:** the player feels a small delight of discovery when a hint makes a hidden detail
-  stand out of the clutter ([hiddenfolks-2]).
+- **要找什么：** 图片目标（默认）· 列表中的名称 · 描述目标的简短谜语。
+- **搜索方式：** 带有可交互藏匿处的杂乱场景（默认）· 一张静止的图片 · 一个通过视角揭示差异的立体模型。
+- **风险：** 没有搜索计时器或惩罚（默认；[hiddenfolks-3]）· 限时计分挑战。
+- **玩家看到什么：** 适合窗口的场景，`static`（默认）· 通过平移探索的更大场景 · 可旋转的立体模型，`orbit`。
+- **感受：** 当线索让隐藏的细节从杂乱中凸显出来时，玩家会感到发现的小小喜悦（[hiddenfolks-2]）。
 
-## Later, never in a one-shot
+## 后续，绝不在一次性生成中
 
-- More scenes and larger illustrations → grow it
-- A story connecting the finds → grow it
-- Inventory puzzles that unlock new parts of a scene → add it as a feature
-- A rotatable diorama with finds hidden by depth → add it as a feature
-- Stronger hints after play shows where people get stuck → change it after play
-- A scene editor with shared puzzles → not tested yet: ask for it after play and the AI will try it untested
+- 更多场景和更大的插图 → 扩展它
+- 连接各个发现的故事 → 扩展它
+- 解锁场景新部分的物品栏谜题 → 作为功能添加
+- 通过深度隐藏发现的旋转立体模型 → 作为功能添加
+- 在游玩显示出人们卡住的地方后提供更强的提示 → 在游玩后更改
+- 带有共享谜题的场景编辑器 → 尚未测试：在游玩后提出要求，AI 将尝试未经测试的方案
 
-## In a mashup
+## 在混搭中
 
-The hidden-object half leads the target list and the search. A detective half leads what the
-found evidence proves. A point-and-click half leads inventory and locks. A word half turns
-target descriptions into riddles. A cozy half leads the pace and atmosphere while the search
-gives the player a reason to look closely.
+隐藏物品部分主导目标列表和搜索。侦探部分主导找到的证据能证明什么。点击式部分主导物品栏和锁。文字部分将目标描述变成谜语。温馨部分主导节奏和氛围，而搜索给玩家一个仔细观察的理由。

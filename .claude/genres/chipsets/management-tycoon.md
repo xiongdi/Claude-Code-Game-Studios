@@ -1,68 +1,45 @@
 # Chipset: management-tycoon
 
-**Camera:** `strategy`, an angled pan and zoom; `static` for one room that fits the window.
+**Camera:** `strategy`，带角度的平移和缩放；`static` 用于一个能放进窗口的房间。
 
-## Card defaults
+## 卡片默认值
 
-- **money-in-out**: Income and costs are both on screen, each with where it comes from. Why: the
-  player can tell why the money went down. Break it when: the money is hidden on purpose, a cozy
-  shop with no money worries.
-- **goals-near-far**: A goal for now, one for the day and one for the run are always on screen. Why:
-  there is always a next thing, and a natural place to stop. Break it when: it is a sandbox with no
-  goals the person asked for.
-- **day-summary**: Each day ends with a summary of what was earned and spent, and the game saves
-  there. Why: the day closes cleanly, and the next one starts with a plan. Break it when: time runs
-  without days, a factory that never stops.
+- **money-in-out**：收入和成本都在屏幕上，各自标明来源。原因：玩家能看出钱为什么减少了。何时打破：钱被故意隐藏，一个没有金钱烦恼的温馨小店。
+- **goals-near-far**：一个眼前的目标、一个当天的目标和一个整局的目标始终在屏幕上。原因：总有下一件事可做，也有一个自然的停止点。何时打破：这是一个沙盒，没有玩家要求的目标。
+- **day-summary**：每天结束时总结赚了多少、花了多少，游戏在此处保存。原因：一天干净利落地结束，下一天带着计划开始。何时打破：时间不以天为单位运行，一座永不停歇的工厂。
 
-## Feel
+## 手感
 
-- **placement-feedback**: Building snaps to a grid with a ghost preview and its price; placing it
-  lands with a snap and a sound, and it starts working at once. Why: every placement answers
-  straight away, so building is quick and a mistake is cheap. Break it when: nothing is placed, or
-  the layout is fixed and the game is the prices.
-- **money-ticks**: Money counts up as customers pay, each payment rising from the spot where it was
-  made. Why: the player sees their layout earning, coin by coin. Break it when: money moves only
-  between days, a spreadsheet game the person asked for.
-- **watch-them-work**: Customers and staff walk the floor where you can watch them, and queues and
-  idle spots show. Why: the player finds a problem by watching it. Break it when: the business is
-  run from menus and reports, a trading desk or a stock market.
-- **near-done-ding**: A goal close to done shows how close it is, and finishing it rings with a
-  small celebration. Why: the next goal pulls the player on, and reaching one feels earned. Break it
-  when: there are no goals, a sandbox the person asked for.
+- **placement-feedback**：建筑吸附到网格上，带有幽灵预览和价格；放置时伴随吸附感和音效，并立即开始运作。原因：每次放置都立刻得到回应，所以建造很快，犯错代价也低。何时打破：没有任何东西需要放置，或者布局是固定的，游戏玩的是价格。
+- **money-ticks**：顾客付款时钱数向上跳动，每笔付款从产生它的位置升起。原因：玩家看到自己的布局一枚硬币一枚硬币地赚钱。何时打破：钱只在两天之间变动，一个玩家要求的电子表格游戏。
+- **watch-them-work**：顾客和员工在你能看到的地面上走动，队列和空闲点会显示出来。原因：玩家通过观察来发现问题。何时打破：生意通过菜单和报告来经营，一个交易台或股票市场。
+- **near-done-ding**：接近完成的目标会显示还差多少，完成时会响起一个小庆祝。原因：下一个目标牵引着玩家前进，达成一个目标让人感到应得。何时打破：没有目标，一个玩家要求的沙盒。
 
-## Feel variants
+## 手感变体
 
-- **busy**: Busy and bustling: a crowd that keeps coming, quick fixes, a rush at peak hours.
-- **calm**: Calm and tidy: a slow trickle, time to arrange things just right, nothing urgent.
+- **busy**：繁忙而热闹：人群不断涌来，快速修复，高峰时段一阵忙乱。
+- **calm**：平静而整洁：缓慢的人流，有时间把东西摆得恰到好处，没有紧急的事。
 
-## Choices that shape the pitch
+## 塑造提案的选择
 
-- **What you run:** one place you lay out, a shop, park or hospital (default) · a production chain
-  of machines whose ratios are the puzzle · a town of services and roads.
-- **Stakes:** money runs out and the run ends, winnable at full pace (default) · a score at the end
-  of a few days, no way to fail · a sandbox with no money worries.
-- **Progression:** new buildings unlocked by goals (default) · expand to a new site and start again
-  stronger (prestige) · set scenarios with a target each.
-- **What the player sees:** angled pan and zoom, `strategy` (default) · one room, `static` · from
-  above, `topdown`.
-- **Feeling:** the player feels ongoing planning by fixing one bottleneck and spotting the next,
-  because each expansion puts pressure somewhere new and the floor shows where.
+- **你经营什么：** 一个由你布置的地方，一家商店、公园或医院（默认）· 一条由机器组成的生产链，其比例就是谜题 · 一座由服务和道路组成的城镇。
+- **风险：** 钱花光则本局结束，可以全速通关（默认）· 几天后给出一个分数，无法失败 · 一个没有金钱烦恼的沙盒。
+- **进度：** 通过目标解锁新建筑（默认）· 扩张到新地点并带着更强的实力重新开始（声望）· 设定带有各自目标的情景。
+- **玩家看到什么：** 带角度的平移和缩放，`strategy`（默认）· 一个房间，`static` · 俯视，`topdown`。
+- **感受：** 玩家通过修复一个瓶颈并发现下一个瓶颈来感受持续的规划，因为每次扩张都会在某处带来新的压力，而地面会显示出压力在哪里。
 
-## Later, never in a one-shot
+## 以后再做，绝不在一次性生成中做
 
-- Staff with their own needs and moods, inspectable one by one
-  → not tested yet: ask for it after play and the AI will try it untested
-- Research trees → grow it
-- Several currencies → add it as a feature
-- Marketing and rival businesses → not tested yet: ask for it after play and the AI will try it untested
-- Loans → change it after play
-- Several sites → grow it
-- A scenario editor → not tested yet: ask for it after play and the AI will try it untested
-- Long-run balance of money made and spent → grow it
+- 有自己需求和情绪的员工，可以逐个查看
+  → 尚未测试：玩过之后提出要求，AI 会尝试未经测试地实现它
+- 研究树 → 逐步扩展
+- 多种货币 → 作为一项功能添加
+- 营销和竞争对手企业 → 尚未测试：玩过之后提出要求，AI 会尝试未经测试地实现它
+- 贷款 → 玩过之后修改
+- 多个地点 → 逐步扩展
+- 情景编辑器 → 尚未测试：玩过之后提出要求，AI 会尝试未经测试地实现它
+- 长期来看赚取与花费的金钱平衡 → 逐步扩展
 
-## In a mashup
+## 在混搭中
 
-Management leads resource flow and the diagnostics that show it. A life sim leads the daily rhythm
-and relationships, and saves stay safe to stop after a day. A roguelite leads how a run ends and
-what carries over. Cozy building leads placement tolerance and decoration. An action half, a
-platformer between shop days, leads its own levels.
+经营玩法主导资源流动以及显示资源流动的诊断信息。生活模拟主导日常节奏和人际关系，并且保存点仍然安全，可以在一天结束后停下。Roguelite 主导一局如何结束以及什么会延续下去。温馨建造主导放置容差和装饰。动作部分——一个在商店营业日之间进行的平台跳跃游戏——主导它自己的关卡。

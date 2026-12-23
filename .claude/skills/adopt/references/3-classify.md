@@ -1,29 +1,23 @@
-# /adopt — Phase 3: Classify and Prioritise Gaps
+# /adopt — 阶段 3：对缺口进行分类并确定优先级
 
-> Part of `/adopt`. `SKILL.md` names when to read this file; the settings it
-> resolved and the rules under its later headings still apply here.
+> 属于 `/adopt` 的一部分。`SKILL.md` 指明了何时读取本文件；它所解析的设置以及其后续标题下的规则在此仍然适用。
 
-## Phase 3: Classify and Prioritise Gaps
+## 阶段 3：对缺口进行分类并确定优先级
 
-Organise every gap found across all audits into four severity tiers:
+将所有审计中发现的每个缺口归入四个严重程度层级：
 
-**BLOCKING** — Will cause template skills to silently produce wrong results *right now*.
-Examples: ADR missing Status field, systems-index parenthetical status values,
-engine not configured when ADRs exist.
+**BLOCKING（阻塞）** — 会*立即*导致模板技能在无提示的情况下产生错误结果。
+示例：ADR 缺少 Status 字段、systems-index 中括号内的状态值、存在 ADR 时引擎未配置。
 
-**HIGH** — Will cause stories to be generated with missing safety checks, or
-infrastructure bootstrapping will fail.
-Examples: ADRs missing Engine Compatibility, GDDs missing Acceptance Criteria
-(stories can't be generated from them), tr-registry.yaml missing.
+**HIGH（高）** — 会导致生成的故事缺少安全检查，或导致基础设施引导失败。
+示例：ADR 缺少 Engine Compatibility、GDD 缺少 Acceptance Criteria（无法据此生成故事）、缺少 tr-registry.yaml。
 
-**MEDIUM** — Degrades quality and pipeline tracking but does not break functionality.
-Examples: GDDs missing Tuning Knobs or Formulas sections, stories missing TR-IDs,
-sprint-status.yaml missing.
+**MEDIUM（中）** — 会降低质量和流水线跟踪能力，但不会破坏功能。
+示例：GDD 缺少 Tuning Knobs 或 Formulas 章节、故事缺少 TR-ID、缺少 sprint-status.yaml。
 
-**LOW** — Retroactive improvements that are nice-to-have but not urgent.
-Examples: Stories missing Manifest Version stamps, GDDs missing Open Questions section.
+**LOW（低）** — 属于锦上添花但并非紧急的追溯性改进。
+示例：故事缺少 Manifest Version 标记、GDD 缺少 Open Questions 章节。
 
-Count totals per tier. If zero BLOCKING and zero HIGH gaps: report that the project
-is template-compatible and only advisory improvements remain.
+统计每个层级的缺口总数。如果 BLOCKING 和 HIGH 缺口均为零：报告该项目与模板兼容，仅剩建议性改进。
 
 ---

@@ -1,66 +1,44 @@
 # Chipset: character-action
 
-**Camera:** `orbit`, with a lock-on that keeps the target in view; `fixed` for set angles in
-each room, `follow2d` for a side-on 2D one.
+**Camera:** `orbit`，带有一个锁定功能，使目标保持在视野内；`fixed` 用于每个房间的固定角度，`follow2d` 用于侧视的 2D 视角。
 
 ## Card defaults
 
-- **style-rank**: A style rank on screen rises with varied hits and falls when you repeat a move or
-  get hit, and each fight ends on a grade. Why: the player is pushed to fight well, not only to win.
-  Break it when: the fight is about surviving, not showing off, a grim duel.
-- **arena-waves**: Each fight closes you into an arena with a few waves of enemies, the last one the
-  hardest. Why: a fight has a shape, and the last wave tests everything learned in it. Break it
-  when: enemies roam an open world and a fight can start anywhere.
+- **style-rank**：屏幕上的风格评级会随着多样化的命中而上升，当你重复同一招式或受到攻击时会下降，每场战斗都以一个评级结束。原因：推动玩家打好，而不仅仅是打赢。何时打破：当战斗关乎生存而非炫技时，一场冷酷的决斗。
+- **arena-waves**：每场战斗都会把你封闭在一个竞技场中，面对几波敌人，最后一波最难。原因：一场战斗有其形态，最后一波考验在其中学到的一切。何时打破：当敌人在开放世界中游荡，战斗可以在任何地方开始时。
 
 ## Feel
 
-- **combo-strings**: Tapping attack strings a combo, a pause in the middle changes it, and a press
-  made early comes out the moment the last hit ends. Why: the player writes the combo with their
-  timing. Break it when: there is one attack, a game about a single perfect strike.
-- **dodge-cancel**: A dodge comes out of any attack's follow-through and is safe from its first
-  frame, and a dodge at the last moment slows time for a beat. Why: defence never waits for an
-  animation, and a close dodge pays. Break it when: attacks commit you on purpose, a heavy duel
-  where a swing cannot be stopped.
-- **launch-juggle**: An uppercut launches an enemy, a jump follows it, and hits in the air keep it
-  there. Why: the air is a second stage for the combo. Break it when: fights stay on the ground, a
-  martial-arts duel of guard and stance.
-- **soft-lock**: Attacks turn you toward the enemy you push toward and close a short gap, and one
-  key locks the camera onto it. Why: the hit goes where the player meant. Break it when: aiming each
-  swing by hand is the skill.
+- **combo-strings**：连按攻击会串起一套连招，中途停顿会改变连招，提前按下的按键会在最后一击结束的瞬间打出。原因：玩家用自己的时机书写连招。何时打破：只有一个攻击招式，一款关于单一完美一击的游戏。
+- **dodge-cancel**：闪避可以从任何攻击的收招中打出，并且从第一帧起就安全，在最后一刻闪避会让时间短暂变慢。原因：防御从不等待动画，而贴近的闪避会有回报。何时打破：攻击故意让你无法脱身，一场挥击无法被打断的沉重决斗。
+- **launch-juggle**：上勾拳会把敌人击飞，跳跃紧随其后，空中的命中会让敌人保持在空中。原因：空中是连招的第二舞台。何时打破：战斗留在地面上，一场关于格挡与架势的武术决斗。
+- **soft-lock**：攻击会让你转向你推向的敌人并缩短一小段距离，一个按键可将镜头锁定到该敌人上。原因：命中会落在玩家想要的地方。何时打破：手动瞄准每一次挥击才是技巧所在。
 
 ## Feel variants
 
-- **stylish**: Stylish and flashy: long combos, launches, a slowdown on every perfect dodge.
-- **duelist**: Duelist: fewer, tougher enemies, and a block at the moment of a hit breaks their
-  guard.
-- **mighty**: Mighty: a hero of great power who sends whole crowds flying.
+- **stylish**：华丽而炫目：长连招、击飞、每次完美闪避都会触发慢动作。
+- **duelist**：决斗者：敌人更少、更强，在命中瞬间格挡会击破他们的防御。
+- **mighty**：强大：一位力量巨大的英雄，能把整群敌人击飞。
 
 ## Choices that shape the pitch
 
-- **Defence:** dodges (default) · blocks at the last moment that break an enemy's guard, the
-  martial-arts way · health won back by hitting back after a hit.
-- **Structure:** a few arenas in a row, each graded (default) · one boss fight to master · endless
-  waves for a high score.
-- **Hero:** a sword fighter (default) · bare hands and martial arts · a superhero with powers.
-- **What the player sees:** behind the hero, `orbit` (default) · set angles, `fixed` · side-on,
-  `follow2d`.
-- **Feeling:** the player feels fearless aggression by dodging through a blow and straight into a
-  combo, because a close dodge pays and the style rank climbs.
+- **Defence：** 闪避（默认）· 在最后一刻格挡以击破敌人的防御，武术风格 · 受到攻击后反击来赢回生命值。
+- **Structure：** 连续几个竞技场，每个都有评级（默认）· 一场需要精通的 Boss 战 · 无尽波次以追求高分。
+- **Hero：** 剑士（默认）· 徒手与武术 · 拥有超能力的超级英雄。
+- **What the player sees：** 英雄身后，`orbit`（默认）· 固定角度，`fixed` · 侧视，`follow2d`。
+- **Feeling：** 玩家通过闪避穿过一击并直接进入连招来感受到无畏的侵略性，因为贴近的闪避会有回报，风格评级也会攀升。
 
 ## Later, never in a one-shot
 
-- Weapons switched in the middle of a combo → add it as a feature
-- Upgrades that add new moves → add it as a feature
-- Music that grows with the style rank → change it after play
-- Giant bosses with a camera of their own → change it after play
-- Finishers driven by pressing again and again → change it after play
-- Cutting objects along a line you choose → add it as a feature
-- Enemy groups that combine their attacks as a team → not tested yet: ask for it after play and the AI will try it untested
-- Cutscenes and dramatic camera moments → grow it
+- 在连招中途切换武器 → 作为功能添加
+- 添加新招式的升级 → 作为功能添加
+- 随风格评级增长的音乐 → 试玩后更改
+- 拥有自己镜头的巨型 Boss → 试玩后更改
+- 通过反复按键触发的终结技 → 试玩后更改
+- 沿你选择的线切割物体 → 作为功能添加
+- 作为团队协同攻击的敌人群体 → 尚未测试：试玩后提出要求，AI 会尝试未经测试的方案
+- 过场动画与戏剧性的镜头时刻 → 逐步扩展
 
 ## In a mashup
 
-Character action leads combos, dodges and the style rank. An RPG half leads levels and gear, and
-gear never replaces skill. A rhythm half leads timing, and attacks land on the beat. A roguelite
-half leads the run and what carries over. A platformer half leads the jumps between arenas, and a
-beat-em-up half leads crowds along a stage.
+Character action 主导连招、闪避和风格评级。RPG 的一半主导等级与装备，而装备从不取代技巧。节奏游戏的一半主导时机，攻击落在节拍上。Roguelite 的一半主导单局流程以及可继承的内容。平台游戏的一半主导竞技场之间的跳跃，而清版动作游戏的一半主导沿关卡推进的敌群。

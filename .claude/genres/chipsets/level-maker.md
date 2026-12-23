@@ -1,66 +1,44 @@
-# Chipset: level-maker
+# Chipset：关卡制作器
 
-**Camera:** `follow2d`, a side view for building and playing; `topdown` for a top-down maker;
-`orbit` for a small 3D build.
-**Online:** Levels are saved in this browser, played by their maker or passed to a friend at
-the same screen. Sharing levels between machines, browsing other people's levels, likes and
-building together online need a server: not built yet.
+**相机：** `follow2d`，用于搭建和游玩的侧视图；`topdown` 用于俯视视角的制作器；
+`orbit` 用于小型 3D 搭建。
+**在线：** 关卡保存在此浏览器中，由制作者游玩，或在同一屏幕上交给朋友游玩。在机器之间共享关卡、浏览他人的关卡、点赞以及在线共同搭建都需要服务器：尚未构建。
 
-## Card defaults
+## 卡片默认值
 
-- **ready-parts**: A small palette of ready parts, ground, a hazard, a coin, an enemy and the goal,
-  that snap to a grid and work the moment they are placed. Why: a novice makes a playable level in a
-  minute. Break it when: the person wants to make the parts too, their art and their rules.
-- **clear-to-save**: A level is saved, with a name, only after its maker plays it through to the
-  goal. Why: every saved level is proven winnable. Break it when: a toy with no goal, a scene to
-  play about in.
-- **sample-level**: The editor opens on a short level already made, to play first and then change.
-  Why: the first edit is a small change, not a blank grid. Break it when: the person asks for a
-  blank canvas.
+- **ready-parts**：一小套现成部件，包括地面、危险物、金币、敌人和终点，它们会吸附到网格上，放置后立即可用。原因：新手能在一分钟内做出可玩的关卡。何时打破：当用户也想自己制作部件，包括它们的画面和规则时。
+- **clear-to-save**：关卡只有在制作者将其玩到终点后，才会连同名称一起保存。原因：每个保存的关卡都被证明是可通关的。何时打破：没有终点的玩具，一个用来随意玩耍的场景。
+- **sample-level**：编辑器打开时已有一个做好的短关卡，可以先玩再修改。原因：第一次编辑只是一个小改动，而不是面对空白网格。何时打破：当用户要求空白画布时。
 
-## Feel
+## 手感
 
-- **play-from-here**: One key plays the level from the cursor or the start, and a death or a second
-  press drops you back into the editor at that spot. Why: the person tries an idea seconds after
-  placing it. Break it when: the editor makes a picture, not a level to play.
-- **undo-any-edit**: Every placement and erase can be undone with no limit, and erasing is a quick
-  drag. Why: building is trying, and nothing is lost by it. Break it when: placing parts is itself
-  the puzzle, a short set where each placement counts.
-- **pop-in-place**: Each part pops in with its own sound and a small bounce, and ground joins its
-  neighbours so a rough shape looks finished. Why: building feels like play, and the level looks
-  good from the first stroke. Break it when: the look is drawn by hand, tile by tile, on purpose.
+- **play-from-here**：按一个键即可从光标处或起点开始游玩关卡，死亡或再次按键会让你回到编辑器中的那个位置。原因：用户在放置后几秒钟就能尝试一个想法。何时打破：编辑器制作的是图片，而不是可玩的关卡。
+- **undo-any-edit**：每次放置和擦除都可以无限撤销，擦除只需快速拖动。原因：搭建就是尝试，不会因此丢失任何东西。何时打破：放置部件本身就是谜题，一个每次放置都很重要的短关卡集合。
+- **pop-in-place**：每个部件都会带着自己的音效和轻微弹跳弹出，地面会与相邻部分连接，因此粗糙的形状看起来也很完整。原因：搭建感觉像在玩耍，关卡从第一笔起就很好看。何时打破：外观是有意逐块手工绘制的。
 
-## Feel variants
+## 手感变体
 
-- **playful**: Playful and quick: big chunky parts, silly hazards, a level made and played in a
-  minute.
-- **tinkerer**: Tinkerer: parts wire together, a switch opens a door and a timer moves a platform,
-  so a level becomes a machine.
+- **playful**：俏皮而快速：大块厚实的部件、滑稽的危险物，一分钟内做出并游玩一个关卡。
+- **tinkerer**：修补匠：部件通过连线连接，开关打开门，计时器移动平台，因此关卡变成了一台机器。
 
-## Choices that shape the pitch
+## 塑造卖点的选择
 
-- **What you make:** side-view jump-and-run levels (default) · grid puzzles, each saved only once
-  solved · top-down mazes and dungeons · a small 3D build, `orbit`.
-- **Who plays:** you, then a friend at the same screen (default) · one builds and the other must
-  clear it, then swap · levels shared online (later).
-- **Start:** a short sample level to change (default) · a blank grid.
-- **Feeling:** the player feels creative ownership by playing a level they made a minute ago,
-  because the parts worked at once and the switch to play is instant.
+- **你制作什么：** 侧视图跳跃跑酷关卡（默认）· 网格谜题，每个谜题只有解开后才保存 · 俯视视角的迷宫和地牢 · 小型 3D 搭建，`orbit`。
+- **谁来玩：** 你自己，然后是在同一屏幕上的朋友（默认）· 一人搭建，另一人必须通关，然后交换 · 在线共享关卡（以后）。
+- **开始：** 一个可修改的短示例关卡（默认）· 空白网格。
+- **感受：** 玩家通过游玩自己一分钟前制作的关卡，感受到创作的归属感，因为部件立即可用，切换到游玩也是瞬间完成。
 
-## Later, never in a one-shot
+## 以后再做，绝不在一次性任务中做
 
-- Sharing levels online, with browsing, likes and play counts
-  → needs a server: not built yet
-- Building one level together on two machines → needs a server: not built yet
-- A full rules editor of events, conditions, camera and screens → add it as a feature
-- Mods that change the game's own data → not tested yet: ask for it after play and the AI will try it untested
-- Mod versions and downloads when joining a friend → needs a server: not built yet
-- Checkpoints in made levels, each start proven winnable → change it after play
-- Parts with their own art and sound, made in the editor → add it as a feature
+- 在线共享关卡，包括浏览、点赞和游玩次数
+  → 需要服务器：尚未构建
+- 在两台机器上共同搭建一个关卡 → 需要服务器：尚未构建
+- 完整的事件、条件、相机和屏幕规则编辑器 → 作为功能添加
+- 修改游戏自身数据的模组 → 尚未测试：游玩后提出要求，AI 会尝试未经测试的实现
+- 加入朋友时的模组版本和下载 → 需要服务器：尚未构建
+- 自制关卡中的检查点，每个起点都被证明可通关 → 游玩后再修改
+- 在编辑器中制作带有自己画面和音效的部件 → 作为功能添加
 
-## In a mashup
+## 在混搭中
 
-The maker leads the editor, the palette, saving and the proof that each level can be cleared. The
-game it makes leads play: a platformer half leads movement and the jump, a grid-puzzle half leads
-the rules and undo, a racing half leads the track and the laps. A sandbox half leads free building
-with no goal, and the clear-to-save check is dropped.
+制作器主导编辑器、调色板、保存以及每个关卡可通关的证明。它生成的游戏主导游玩：平台游戏的一半主导移动和跳跃，网格谜题的一半主导规则和撤销，竞速游戏的一半主导赛道和圈数。沙盒的一半主导没有目标的自由搭建，并且会去掉通关后保存的检查。

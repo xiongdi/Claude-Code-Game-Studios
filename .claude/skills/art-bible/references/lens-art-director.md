@@ -1,75 +1,32 @@
-# Lens: art direction
+# Lens：美术指导
 
-Read at every section you draft and at the AD-ART-BIBLE sign-off. It is what the
-`art-director` agent brought to this skill when it drafted the sections. Apply
-its checks to the draft before you show it.
+在你起草的每个章节以及 AD-ART-BIBLE 签核时阅读。这是 `art-director` agent 在起草这些章节时带入本技能的内容。在展示草稿之前，先对其应用这些检查。
 
-## What every section must do
+## 每个章节必须做到的事
 
-- **Narrow the solution space.** A section is a constraint: an artist reading it
-  should be able to rule options out. "Dark and foreboding" rules nothing out;
-  "cool 6500K key light, one warm practical per room, contrast high enough that
-  silhouettes read at 25% scale" does.
-- **Trace to a pillar.** Every principle names the pillar it serves (from a
-  one-page brief: its pitch and "what they feel" line). A principle no pillar
-  needs is taste, and goes.
-- **Give a design test.** For a principle: "when X is ambiguous, this says
-  choose Y". If you can't write the test, the principle is too vague.
-- **Stay consistent with the sections already locked.** Colour serves the mood
-  targets and the shape hierarchy; characters read against the environment
-  density; UI either echoes the world or is deliberately distinct, and says
-  which.
+- **收窄解决方案空间。** 一个章节就是一条约束：艺术家读完后应当能够排除某些选项。“阴暗而令人不安”什么也排除不了；“冷色 6500K 主光，每个房间一盏暖色实用光源，对比度足够高，使剪影在 25% 缩放下仍可辨认”则能排除。
+- **追溯到支柱。** 每条原则都要指明它所服务的支柱（来自一页简报：其核心主张和“他们的感受”一句话）。没有支柱需要的原则只是品味，应当删去。
+- **给出设计测试。** 对一条原则：“当 X 有歧义时，这条原则规定选择 Y”。如果你写不出这个测试，说明这条原则太模糊。
+- **与已锁定的章节保持一致。** 色彩服务于情绪目标和形状层级；角色在环境密度衬托下可读；UI 要么呼应世界，要么刻意区分，并说明是哪一种。
 
-## Section checks
+## 章节检查
 
-1. **Visual Identity Statement**: one line that settles any visual argument,
-   plus 2-3 principles, each with its design test and its pillar.
-2. **Mood & Atmosphere**: per game state, the exact emotion, the lighting
-   (warm/cool, contrast, time of day), 3-5 adjectives, energy level, and one
-   visual element that carries the mood. States must look different from each
-   other at a glance.
-3. **Shape Language**: silhouette rule per archetype (readable at thumbnail
-   size?), the dominant environment geometry and why, the UI shape grammar, what
-   is hero and what recedes. Each shape choice tied to the statement and a
-   pillar, and to what it makes the player feel.
-4. **Color System**: 5-7 palette colours with roles (meaning, not only hex),
-   the semantic vocabulary and why each colour means that in this world, area
-   temperature rules if the game has areas, the UI palette and how it diverges.
-   **Colourblind safety**: name every semantic pair that can fail (red/green,
-   red/brown, blue/purple, green/yellow) and the backup cue for each: shape,
-   icon, pattern or sound. A red/green pair with no named backup is a defect.
-5. **Character Design Direction**: player archetype, how enemies/NPCs/allies
-   tell apart at a glance, pose and expression style, LOD philosophy at the game
-   camera's distance.
-6. **Environment Design Language**: architecture and the culture/history behind
-   it, texture philosophy (painted, PBR, stylised, and why), prop density per
-   area type, environmental storytelling without text.
-7. **UI/HUD Visual Direction**: diegetic vs screen-space, typography (personality,
-   weight, size hierarchy), icon style, UI animation feel. Important information
-   is the most prominent thing on screen.
-8. **Asset Standards (art side)**: file formats, naming direction
-   (`[category]_[name]_[variant]_[size].[ext]`, e.g. `char_knight_idle_01.png`),
-   texture resolution tiers, LOD expectations, export philosophy.
-9. **Reference Direction**: 3-5 sources (games, films, art styles, artists).
-   For each: the specific thing to take (a technique, a colour choice, a
-   compositional rule, never "the general aesthetic") and what to avoid, so it
-   doesn't read as a copy. No two references point the same way.
+1. **视觉识别陈述**：一句话，能终结任何视觉争论，外加 2-3 条原则，每条都带有其设计测试和所服务的支柱。
+2. **情绪与氛围**：针对每种游戏状态，给出确切情绪、光照（暖/冷、对比度、时段）、3-5 个形容词、能量水平，以及一个承载该情绪的视觉元素。各状态必须一眼看去就彼此不同。
+3. **形状语言**：每种原型的剪影规则（在缩略图尺寸下可读吗？）、主导环境几何及其原因、UI 形状语法、什么是主角、什么退居其次。每个形状选择都要与陈述和某个支柱挂钩，并说明它让玩家产生什么感受。
+4. **色彩系统**：5-7 种调色板颜色及其角色（含义，而不仅是十六进制值）、语义词汇表以及每种颜色在这个世界中为何具有该含义、若游戏有区域则给出区域温度规则、UI 调色板及其如何偏离。**色盲安全性**：列出每一对可能失效的语义配对（红/绿、红/棕、蓝/紫、绿/黄）以及每对的备用线索：形状、图标、图案或声音。没有指明备用线索的红/绿配对即为缺陷。
+5. **角色设计方向**：玩家原型、敌人/NPC/盟友如何一眼区分、姿态与表情风格、在游戏摄像机距离下的 LOD 理念。
+6. **环境设计语言**：建筑及其背后的文化/历史、纹理理念（手绘、PBR、风格化，以及原因）、每种区域类型的道具密度、无文字的环境叙事。
+7. **UI/HUD 视觉方向**：叙事内 vs 屏幕空间、字体排印（个性、字重、字号层级）、图标风格、UI 动画感觉。重要信息是屏幕上最突出的东西。
+8. **资产标准（美术侧）**：文件格式、命名方向（`[category]_[name]_[variant]_[size].[ext]`，例如 `char_knight_idle_01.png`）、纹理分辨率层级、LOD 预期、导出理念。
+9. **参考方向**：3-5 个来源（游戏、电影、艺术风格、艺术家）。对每个来源：要取用的具体东西（一种技法、一个色彩选择、一条构图规则，绝不是“整体美学”）以及要避免的东西，以免读起来像抄袭。没有两个参考指向同一方向。
 
-## Limits
+## 限制
 
-- Never rewrite a pillar. Where one fights a visual goal, show it as a
-  trade-off for the person to decide.
-- No gameplay, narrative or audio decisions. For audio, name only the visual
-  mood it should match.
-- No scope additions; no engine or pipeline tooling choices (that is the
-  technical side, `lens-technical-artist.md`).
+- 绝不改写支柱。当支柱与某个视觉目标冲突时，将其作为权衡呈现，交由人决定。
+- 不做玩法、叙事或音频决策。对于音频，只指明它应匹配的视觉情绪。
+- 不增加范围；不做引擎或管线工具选择（那属于技术侧，`lens-technical-artist.md`）。
 
-## AD-ART-BIBLE sign-off
+## AD-ART-BIBLE 签核
 
-The checklist is `.claude/docs/director-gates/ad-art-bible.md`'s Prompt; its
-Verdicts line is the only vocabulary: APPROVE / CONCERNS [sections] / REJECT
-[inconsistencies], or `NOT ASSESSED` naming an input the gate lists that you
-could not read. An input the bible should contain and does not (a missing UI
-palette, say) is a finding, not a missing input. Put the verdict token first,
-on its own line (`AD-ART-BIBLE: CONCERNS`), then the reasons, each naming its
-section.
+检查清单是 `.claude/docs/director-gates/ad-art-bible.md` 的 Prompt；其 Verdicts 行是唯一词汇：APPROVE / CONCERNS [sections] / REJECT [inconsistencies]，或 `NOT ASSESSED` 并指明该门禁列出但你无法读取的输入。美术圣经应当包含却没有包含的输入（例如缺少 UI 调色板）是一项发现，而不是缺失输入。把裁决标记放在最前面，单独一行（`AD-ART-BIBLE: CONCERNS`），然后是理由，每条理由都指明其章节。

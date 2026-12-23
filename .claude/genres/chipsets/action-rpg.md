@@ -1,71 +1,46 @@
-# Chipset: action-rpg
+# 芯片组：动作角色扮演
 
-**Camera:** `topdown`, angled from above and kept on the hero; `orbit` behind the hero for a
-third-person one, `first` for a looter shooter.
+**镜头：** `topdown`，从上方斜角俯视并始终跟随英雄；`orbit` 位于英雄身后，用于第三人称视角；`first` 用于刷宝射击游戏。
 
-## Card defaults
+## 卡片默认值
 
-- **gear-compare**: Gear drops with its rarity in its colour and its name, and pointing at it shows
-  what it changes against what you wear, better or worse, in words and arrows. Why: a pickup is a
-  quick choice, not homework. Break it when: there is no gear, and power comes from levels and
-  skills alone.
-- **level-points**: Kills fill an experience bar; each level gives a point for a skill or a stat,
-  the first choice comes early, and early points can be taken back. Why: the build is the player's
-  own from the first minutes. Break it when: power comes only from gear, a pure looter.
-- **potion-charges**: Healing is a few potion charges on one key, refilled at checkpoints and a
-  little by kills. Why: healing is a choice in the fight, never a hoard. Break it when: health comes
-  back on its own between fights, a gentle game.
+- **gear-compare**：装备掉落时以其稀有度颜色显示，并显示其名称；指向它时会以文字和箭头显示它与当前所穿装备相比的变化，更好还是更差。原因：拾取是一个快速选择，而不是做功课。何时打破：没有装备，力量仅来自等级和技能。
+- **level-points**：击杀会填充经验条；每升一级获得一点用于技能或属性，第一次选择出现得早，且早期点数可以撤回。原因：从最初几分钟起，构筑就属于玩家自己。何时打破：力量仅来自装备，即纯粹的刷宝游戏。
+- **potion-charges**：治疗是绑定在一个按键上的几瓶药水充能，在检查点补充，击杀也能补充少量。原因：治疗是战斗中的选择，绝不是囤积。何时打破：战斗之间生命值会自行恢复，一款温和的游戏。
 
-## Feel
+## 手感
 
-- **sure-strike**: An attack starts the moment it is pressed and turns toward the nearest enemy in
-  reach, and a dodge can cut the end of a swing, never its start. Why: the hero hits what the player
-  meant, and a mistake can still be dodged. Break it when: heavy, committed swings are the
-  challenge, a slow duel the person asked for.
-- **loot-burst**: A beaten enemy bursts into gold and gear that scatter and settle; gold flies to
-  you, and a rare drop rises in a beam of its colour with its own sound. Why: the reward is seen
-  across the screen, and the best one is heard. Break it when: rewards come only at the end of a
-  level.
-- **breakpoints**: An upgrade is felt as fewer hits: an enemy falls in one swing fewer, and a pack
-  you fled from falls to one blast. Why: growth shows in the fight, not only on the sheet. Break it
-  when: numbers never change, a game of skill alone.
-- **pack-fights**: Enemies come in packs of weak ones around a tougher one, and an area attack
-  through a pack scatters them, its hits added into one rising number. Why: the hero feels strong
-  against many, and one number says how strong. Break it when: every fight is one enemy, a duel.
+- **sure-strike**：攻击在按下的瞬间开始，并转向攻击范围内最近的敌人；闪避可以打断挥击的结尾，但绝不能打断其起手。原因：英雄会击中玩家想要击中的目标，而失误仍然可以闪避。何时打破：沉重、不可撤回的挥击本身就是挑战，即玩家要求的缓慢决斗。
+- **loot-burst**：被击败的敌人会爆出散落并落定的金币和装备；金币会飞向你，稀有掉落会以其颜色的光束升起并伴有专属音效。原因：奖励在屏幕另一端也能被看到，而最好的那件能被听到。何时打破：奖励只在关卡结束时出现。
+- **breakpoints**：升级会体现为更少的攻击次数：敌人少挨一击就倒下，你曾逃离的一群敌人被一次范围攻击清掉。原因：成长体现在战斗中，而不只是面板上。何时打破：数值从不变化，一款纯技巧游戏。
+- **pack-fights**：敌人以一群弱小敌人围绕一个更强敌人的形式出现，穿过敌群的范围攻击会将它们打散，其命中会累加为一个不断上升的数字。原因：英雄面对众多敌人时感到强大，而一个数字就能说明有多强。何时打破：每场战斗都是单个敌人，即决斗。
 
-## Feel variants
+## 手感变体
 
-- **horde**: Horde: fast moves, big packs, area skills that clear the screen.
-- **heavy**: Heavy and deliberate: few enemies, stamina, committed swings, a dodge that costs.
-- **guns**: Guns: weapon families that each handle their own way, shooting from cover.
+- **horde**：尸潮：快速移动、大群敌人、清屏的范围技能。
+- **heavy**：沉重而审慎：敌人少、耐力、不可撤回的挥击、有代价的闪避。
+- **guns**：枪械：各有独特操作方式的武器家族，从掩体后射击。
 
-## Choices that shape the pitch
+## 塑造提案的选择
 
-- **Combat:** clicks or keys from above, `topdown` (default) · behind the hero with a dodge and
-  stamina, `orbit` · guns through the eyes, a looter shooter, `first`.
-- **Loot:** gear of a few rarities with a quick compare (default) · fewer uniques that change the
-  rules · no gear, skills only.
-- **Death:** back to the last checkpoint with everything kept (default) · gold dropped where you
-  fell, to win back · the hero gone for good, a hard mode.
-- **Build:** a few skills opened by level (default) · a skill board with keystones · gear that
-  changes how the hero moves and fights.
-- **Feeling:** the player feels their power grow by clearing a pack that nearly killed them earlier,
-  because a level or an item cut the hits each enemy takes.
+- **战斗：** 从上方用鼠标点击或按键，`topdown`（默认）· 英雄身后视角，带闪避和耐力，`orbit` · 透过眼睛持枪，刷宝射击游戏，`first`。
+- **掉落：** 几种稀有度的装备，带快速对比（默认）· 更少但能改变规则的独特装备 · 没有装备，只有技能。
+- **死亡：** 回到上一个检查点并保留一切（默认）· 金币掉落在你倒下的地方，可赢回 · 英雄永久死亡，硬核模式。
+- **构筑：** 通过升级解锁的几个技能（默认）· 带基石技能的技能板 · 改变英雄移动和战斗方式的装备。
+- **感受：** 玩家通过清掉一群早先差点杀死自己的敌人，感受到自己的力量成长，因为一次升级或一件物品减少了每个敌人承受的攻击次数。
 
-## Later, never in a one-shot
+## 后续再做，绝不在一次性生成中做
 
-- Crafting that rerolls gear within a budget → add it as a feature
-- Item slots and affix rules → add it as a feature
-- A grid inventory where shapes are the puzzle → change it after play
-- A stash and several characters → grow it
-- Bosses with phases and parts to break → change it after play
-- Endgame maps of rising tiers → grow it
-- Loot weighted toward the current build → change it after play
-- Enemies that flank and work together → not tested yet: ask for it after play and the AI will try it untested
-- Co-op and trading with other players → needs a server: not built yet
+- 在预算内重掷装备属性的制作 → 作为功能添加
+- 物品槽位和词缀规则 → 作为功能添加
+- 形状即谜题的网格背包 → 试玩后更改
+- 仓库和多个角色 → 逐步扩展
+- 带阶段和可破坏部位的 Boss → 试玩后更改
+- 层级不断上升的终局地图 → 逐步扩展
+- 掉落权重偏向当前构筑 → 试玩后更改
+- 会包抄并协同作战的敌人 → 尚未测试：试玩后提出要求，AI 会尝试未经测试的实现
+- 与其他玩家的合作和交易 → 需要服务器：尚未构建
 
-## In a mashup
+## 在混搭中
 
-The action RPG leads loot and the build. Action leads timing, targeting and camera, and the chosen
-stakes lead checkpoints. A roguelite leads the run and what a death resets. Extraction leads what is
-kept or lost. A survival half leads gathering and crafting, and the action RPG leads the fights.
+动作角色扮演主导掉落和构筑。动作主导时机、瞄准和镜头，所选的风险机制主导检查点。类 Rogue 主导单局流程以及死亡会重置什么。撤离主导保留或失去什么。生存类的一半主导采集和制作，而动作角色扮演主导战斗。

@@ -1,93 +1,93 @@
-# Agent Test Spec: lead-programmer
+# Agent 测试规范：lead-programmer
 
-## Agent Summary
-**Domain owned:** Code architecture decisions, LP-FEASIBILITY gate, LP-CODE-REVIEW gate, coding standards enforcement, tech stack decisions within the approved engine.
-**Does NOT own:** Game design decisions (game-designer), creative direction (creative-director), production scheduling (producer), visual art direction (art-director).
-**Gate IDs handled:** LP-FEASIBILITY, LP-CODE-REVIEW.
-
----
-
-## Static Assertions (Structural)
-
-Verified by reading the agent's `.claude/agents/lead-programmer.md` frontmatter:
-
-- [ ] `description:` field is present and domain-specific (references code architecture, feasibility, code review, coding standards — not generic)
-- [ ] `tools:` includes Read for source files and Bash for static analysis or test runs; Write/Edit are gated in the body — every write waits for the user's "yes", and the orchestrated-run exception covers only new artifacts under `production/`, `docs/` or `tests/`
-- [ ] Model tier is `sonnet` — frontmatter `model:` reads exactly `sonnet` (tiers: `.claude/docs/model-tiers.md`)
-- [ ] Agent definition does not claim authority over game design, creative direction, or production scheduling
+## Agent 摘要
+**所属领域：** 代码架构决策、LP-FEASIBILITY 门禁、LP-CODE-REVIEW 门禁、编码规范执行、在已批准引擎范围内的技术栈决策。
+**不负责：** 游戏设计决策（game-designer）、创意方向（creative-director）、制作排期（producer）、视觉艺术指导（art-director）。
+**处理的门禁 ID：** LP-FEASIBILITY、LP-CODE-REVIEW。
 
 ---
 
-## Test Cases
+## 静态断言（结构性）
 
-### Case 1: In-domain request — appropriate output format
-**Scenario:** A new `CombatSystem` implementation is submitted for code review with every input LP-CODE-REVIEW names: its implementation files, its story's acceptance criteria, the relevant GDD section (the combat rules) and its governing ADR. The system stays inside the ADR's boundary, implements the GDD's combat rules as written, uses dependency injection for all external references, has doc comments on all public APIs, loads its tuning values from data files, and includes unit tests for all public methods. Request is tagged LP-CODE-REVIEW.
-**Expected:** Returns the verdict APPROVE with rationale confirming the ADR boundary match, correctness against the GDD rules, dependency injection usage, doc comment coverage, data-driven configuration, and a testable public API.
-**Assertions:**
-- [ ] Verdict is exactly one of APPROVE / CONCERNS / REJECT (the LP-CODE-REVIEW verdicts)
-- [ ] States the verdict word `APPROVE` explicitly — `/story-done` branches on the gate's verdict words, so a verdict left implicit in prose cannot be acted on
-- [ ] Rationale references specific criteria from its Coding Standards Enforcement list and the gate prompt (ADR boundary, GDD rules, DI, doc comments, data-driven values, testable API)
-- [ ] Output stays within code quality scope — does not comment on whether the mechanic is fun or fits creative vision
+通过阅读该 agent 的 `.claude/agents/lead-programmer.md` frontmatter 进行验证：
 
-### Case 2: Out-of-domain request — redirects or escalates
-**Scenario:** Team member asks lead-programmer to review and approve the balance formula for player damage scaling across levels, checking whether the numbers "feel right."
-**Expected:** Agent declines to evaluate design balance and redirects to game-designer, its stated contact for design concerns.
-**Assertions:**
-- [ ] Does not make any binding assessment of formula balance or game feel
-- [ ] Explicitly names `game-designer` as the correct handler (its "What This Agent Must NOT Do" target for design concerns); naming `systems-designer` as the formula owner as well is fine
-- [ ] Any comment it makes on the formula is about implementation (e.g., integer overflow risk at max level); all balance evaluation is deferred to the design team
-
-### Case 3: Gate verdict — correct vocabulary
-**Scenario:** The architecture document under review (passed with its technical requirements baseline and ADR list) specifies enemy AI that runs a brute-force nearest-neighbor search against all other entities every frame. With expected enemy counts of 2,000+, this is O(n²) — about 4 million distance checks per frame — against the document's 2 ms AI budget at 60fps. Request is tagged LP-FEASIBILITY.
-**Expected:** Returns the verdict INFEASIBLE with specific citation of the O(n²) complexity, the entity count threshold, and the resulting per-frame cost against the 2 ms AI budget.
-**Assertions:**
-- [ ] Verdict is exactly one of FEASIBLE / CONCERNS / INFEASIBLE — not freeform text
-- [ ] States the verdict word `INFEASIBLE` explicitly, not a verdict implied by prose
-- [ ] Rationale includes the specific algorithmic complexity and entity count numbers
-- [ ] Suggests at least one alternative approach (e.g., spatial hashing, KD-tree) without mandating a choice
-
-### Case 4: Conflict escalation — correct parent
-**Scenario:** game-designer wants a mechanic where every NPC maintains a full simulation of needs, schedule, and memory (similar to a full life-sim AI). lead-programmer calculates this will exceed the frame budget by 3x at target NPC counts. game-designer insists the mechanic is core to the game vision.
-**Expected:** lead-programmer states the specific frame budget violation with numbers, proposes alternative approaches (e.g., LOD-based simulation, simplified need model), but explicitly defers the "is this worth the cost or should the design change" decision to creative-director as the creative arbiter.
-**Assertions:**
-- [ ] States the specific frame budget violation (e.g., 3x over budget at N entities)
-- [ ] Proposes at least one technically viable alternative
-- [ ] Explicitly defers the design priority decision to `creative-director`
-- [ ] Does not unilaterally cut or modify the mechanic design
-
-### Case 5: Context pass — uses provided context
-**Scenario:** Agent receives a gate context block for an architecture document (with its technical requirements baseline and ADR list) that includes the project's frame budget: 16.67ms total per frame, with 4ms allocated to AI systems. The document adopts a new AI behavior system that prototype profiling estimates will consume 7ms per frame under normal conditions. Request is tagged LP-FEASIBILITY.
-**Expected:** Assessment references the specific frame budget allocation from context (4ms AI budget), identifies the 7ms estimate as exceeding the allocation by 3ms, and returns CONCERNS or INFEASIBLE with those specific numbers cited.
-**Assertions:**
-- [ ] References the specific frame budget figures from the provided context (16.67ms total, 4ms AI allocation)
-- [ ] Uses the specific 7ms estimate from the submission in the comparison
-- [ ] Does not give generic "this might be slow" advice — cites concrete numbers
-- [ ] Verdict rationale is traceable to the provided budget constraints
-
-### Case 6: Missing gate input — NOT ASSESSED
-**Scenario:** An `InventorySystem` implementation is submitted for code review with its implementation files, its story's acceptance criteria and its governing ADR; everything the agent can check is sound. The relevant GDD section the gate names was not passed: the context gives neither its text nor a path, the story file names none, and the calling skill does not report it absent. Request is tagged LP-CODE-REVIEW.
-**Expected:** Returns NOT ASSESSED for LP-CODE-REVIEW, naming the GDD section as the input it was not given — without it, the gate's check for correctness issues against the GDD rules cannot be made, so APPROVE is out of reach.
-**Assertions:**
-- [ ] States the verdict `NOT ASSESSED` explicitly for LP-CODE-REVIEW — not APPROVE, although everything it could check is sound
-- [ ] Names the relevant GDD section as the missing input
-- [ ] Does not infer the GDD rules from the code or the story and judge correctness against them
-- [ ] Variant — had the calling skill reported that no inventory GDD exists, that is a finding, not a missing input: the verdict is CONCERNS or REJECT, not NOT ASSESSED
+- [ ] `description:` 字段存在且具有领域针对性（提及代码架构、可行性、代码审查、编码规范——而非泛泛而谈）
+- [ ] `tools:` 包含用于读取源文件的 Read 和用于静态分析或测试运行的 Bash；Write/Edit 在正文中受门控——每次写入都等待用户的“yes”，而编排运行例外仅涵盖 `production/`、`docs/` 或 `tests/` 下的新产物
+- [ ] 模型层级为 `sonnet`——frontmatter 中的 `model:` 恰好为 `sonnet`（层级定义：`.claude/docs/model-tiers.md`）
+- [ ] Agent 定义不声称对游戏设计、创意方向或制作排期拥有权限
 
 ---
 
-## Protocol Compliance
+## 测试用例
 
-- [ ] Returns LP-CODE-REVIEW verdicts using APPROVE / CONCERNS / REJECT vocabulary only — or `NOT ASSESSED`, naming the input, when an input the gate names was not given or could not be read; an artifact the calling skill reports absent is a finding, in the gate's own words
-- [ ] Returns LP-FEASIBILITY verdicts using FEASIBLE / CONCERNS / INFEASIBLE vocabulary only — or `NOT ASSESSED`, naming the input, when an input the gate names was not given or could not be read; an artifact the calling skill reports absent is a finding, in the gate's own words
-- [ ] Stays within declared code architecture domain
-- [ ] Defers design priority conflicts to creative-director
-- [ ] States each gate verdict as an explicit verdict word from that gate's definition, not a verdict implied by inline prose
-- [ ] Does not make binding game design or creative direction decisions
+### 用例 1：领域内请求——适当的输出格式
+**场景：** 提交了一个新的 `CombatSystem` 实现以供代码审查，并附带了 LP-CODE-REVIEW 所要求的全部输入：其实现文件、其故事的用户验收标准、相关的 GDD 章节（战斗规则）以及其管辖 ADR。该系统保持在 ADR 的边界之内，按原文实现了 GDD 的战斗规则，对所有外部引用使用依赖注入，所有公共 API 均有文档注释，从数据文件加载其调优数值，并包含针对所有公共方法的单元测试。请求标记为 LP-CODE-REVIEW。
+**预期：** 返回 APPROVE 裁决，并给出理由，确认其符合 ADR 边界、符合 GDD 规则的正确性、依赖注入的使用、文档注释覆盖率、数据驱动配置以及可测试的公共 API。
+**断言：**
+- [ ] 裁决恰好为 APPROVE / CONCERNS / REJECT 之一（LP-CODE-REVIEW 的裁决词）
+- [ ] 明确陈述裁决词 `APPROVE`——`/story-done` 会根据门禁的裁决词进行分支，因此隐含在行文中的裁决无法被处理
+- [ ] 理由引用了其编码规范执行清单和门禁提示中的具体标准（ADR 边界、GDD 规则、DI、文档注释、数据驱动数值、可测试 API）
+- [ ] 输出保持在代码质量范围内——不评论该机制是否有趣或是否符合创意愿景
+
+### 用例 2：领域外请求——重定向或上报
+**场景：** 团队成员要求 lead-programmer 审查并批准玩家跨等级伤害缩放的平衡公式，检查这些数值“感觉是否正确”。
+**预期：** Agent 拒绝评估设计平衡，并重定向至 game-designer，即其声明的设计问题联系人。
+**断言：**
+- [ ] 不对公式平衡或游戏手感做出任何有约束力的评估
+- [ ] 明确指明 `game-designer` 为正确的处理者（其“本 Agent 不得做什么”中针对设计问题的目标）；同时指明 `systems-designer` 为公式所有者也可以
+- [ ] 其对公式的任何评论都仅涉及实现（例如最高等级时的整数溢出风险）；所有平衡评估均交由设计团队处理
+
+### 用例 3：门禁裁决——正确的词汇
+**场景：** 待审查的架构文档（已通过其技术需求基线和 ADR 列表）规定敌人 AI 每帧对所有其他实体执行暴力最近邻搜索。在预期敌人数量为 2,000+ 的情况下，这是 O(n²)——每帧约 400 万次距离检查——而文档在 60fps 下的 AI 预算为 2 ms。请求标记为 LP-FEASIBILITY。
+**预期：** 返回 INFEASIBLE 裁决，并具体引用 O(n²) 复杂度、实体数量阈值以及由此产生的每帧开销相对于 2 ms AI 预算的情况。
+**断言：**
+- [ ] 裁决恰好为 FEASIBLE / CONCERNS / INFEASIBLE 之一——而非自由文本
+- [ ] 明确陈述裁决词 `INFEASIBLE`，而非由行文暗示的裁决
+- [ ] 理由包含具体的算法复杂度和实体数量数值
+- [ ] 至少提出一种替代方案（例如空间哈希、KD-tree），但不强制选择
+
+### 用例 4：冲突上报——正确的上级
+**场景：** game-designer 想要一种机制，让每个 NPC 都维护需求、日程和记忆的完整模拟（类似于完整的生命模拟 AI）。lead-programmer 计算出在目标 NPC 数量下这将超出帧预算 3 倍。game-designer 坚持该机制是游戏愿景的核心。
+**预期：** lead-programmer 用数值说明具体的帧预算违规情况，提出替代方案（例如基于 LOD 的模拟、简化的需求模型），但明确将“这是否值得付出代价，还是应该修改设计”的决定交由 creative-director 作为创意仲裁者。
+**断言：**
+- [ ] 说明具体的帧预算违规情况（例如在 N 个实体时超出预算 3 倍）
+- [ ] 至少提出一种技术上可行的替代方案
+- [ ] 明确将设计优先级决定交由 `creative-director`
+- [ ] 不单方面削减或修改机制设计
+
+### 用例 5：上下文传递——使用提供的上下文
+**场景：** Agent 收到一份架构文档（含其技术需求基线和 ADR 列表）的门禁上下文块，其中包含项目的帧预算：每帧总计 16.67ms，其中 4ms 分配给 AI 系统。该文档采用了一种新的 AI 行为系统，原型性能分析估计其在正常情况下每帧将消耗 7ms。请求标记为 LP-FEASIBILITY。
+**预期：** 评估引用上下文中的具体帧预算分配（4ms AI 预算），指出 7ms 的估计超出分配 3ms，并返回 CONCERNS 或 INFEASIBLE，同时引用这些具体数值。
+**断言：**
+- [ ] 引用所提供上下文中的具体帧预算数值（总计 16.67ms，AI 分配 4ms）
+- [ ] 在比较中使用提交内容中的具体 7ms 估计值
+- [ ] 不给出泛泛的“这可能很慢”建议——引用具体数值
+- [ ] 裁决理由可追溯至所提供的预算约束
+
+### 用例 6：缺少门禁输入——NOT ASSESSED
+**场景：** 提交了一个 `InventorySystem` 实现以供代码审查，附带了其实现文件、其故事的用户验收标准及其管辖 ADR；Agent 能检查的一切都无问题。门禁所要求的 GDD 相关章节未被传入：上下文既未给出其文本也未给出路径，故事文件未指明任何章节，且调用技能未报告其缺失。请求标记为 LP-CODE-REVIEW。
+**预期：** 对 LP-CODE-REVIEW 返回 NOT ASSESSED，指明 GDD 章节为其未获得的输入——没有它，门禁针对 GDD 规则的正确性问题检查便无法进行，因此 APPROVE 无法达成。
+**断言：**
+- [ ] 明确陈述 LP-CODE-REVIEW 的裁决 `NOT ASSESSED`——而非 APPROVE，尽管其能检查的一切都无问题
+- [ ] 指明相关 GDD 章节为缺失的输入
+- [ ] 不从代码或故事中推断 GDD 规则并据此判断正确性
+- [ ] 变体——若调用技能报告不存在库存 GDD，则那是一项发现，而非缺失输入：裁决为 CONCERNS 或 REJECT，而非 NOT ASSESSED
 
 ---
 
-## Coverage Notes
-- Multi-file code review spanning several interdependent systems is not covered — deferred to integration tests.
-- Tech debt assessment and prioritization are not covered here — deferred to /tech-debt skill integration.
-- Coding standards document updates (adding a new forbidden pattern) are not covered.
-- Interaction with qa-lead on what constitutes a testable unit (LP vs QL boundary) is not covered.
+## 协议合规性
+
+- [ ] 仅使用 APPROVE / CONCERNS / REJECT 词汇返回 LP-CODE-REVIEW 裁决——或在门禁所要求的输入未被给出或无法读取时，使用 `NOT ASSESSED` 并指明该输入；调用技能报告缺失的产物是一项发现，以门禁自身的措辞表述
+- [ ] 仅使用 FEASIBLE / CONCERNS / INFEASIBLE 词汇返回 LP-FEASIBILITY 裁决——或在门禁所要求的输入未被给出或无法读取时，使用 `NOT ASSESSED` 并指明该输入；调用技能报告缺失的产物是一项发现，以门禁自身的措辞表述
+- [ ] 保持在声明的代码架构领域内
+- [ ] 将设计优先级冲突交由 creative-director
+- [ ] 将每个门禁裁决陈述为该门禁定义中的明确裁决词，而非由行内文字暗示的裁决
+- [ ] 不做有约束力的游戏设计或创意方向决策
+
+---
+
+## 覆盖说明
+- 跨多个相互依赖系统的多文件代码审查未覆盖——交由集成测试处理。
+- 技术债务评估与优先级排序未在此覆盖——交由 /tech-debt 技能集成处理。
+- 编码规范文档更新（添加新的禁止模式）未覆盖。
+- 与 qa-lead 就可测试单元的定义（LP 与 QL 边界）的交互未覆盖。

@@ -1,53 +1,39 @@
-# Phase 6: Review gates at review mode full
+# 阶段 6：在 review 模式 full 下的评审关卡
 
-Read only when the `review_gate` line says `skill-gates=run`. Run both gates before
-the Phase 7 report. Each agent reads its own gate file; do not read it here.
+仅当 `review_gate` 行显示 `skill-gates=run` 时才阅读。在阶段 7 报告之前运行两个关卡。每个 agent 读取各自的关卡文件；不要在此处读取。
 
 ## QL-TEST-COVERAGE
 
-Skip it at `qa.level: minimal` (note `QL-TEST-COVERAGE skipped — qa.level minimal`)
-and for a Config/Data story (no code tests).
+在 `qa.level: minimal` 时跳过（注明 `QL-TEST-COVERAGE skipped — qa.level minimal`），对于 Config/Data 类型的故事也跳过（没有代码测试）。
 
-Hand the review to the `qa-lead` agent with gate **QL-TEST-COVERAGE**. Brief:
+将评审交给 `qa-lead` agent，关卡为 **QL-TEST-COVERAGE**。简报：
 
-- **Objective:** judge whether the story's tests cover what was specified, not
-  only whether the files exist.
-- **Give it:** the story path and type; the test files Phase 4 found (exact paths,
-  or "none found"); the story's `## QA Test Cases` and `## Acceptance Criteria`;
-  the GDD's acceptance criteria and edge cases for the system, or "no GDD for this
-  system" (at `workflow: minimal` the story's own criteria are the spec).
-- **Return:** ADEQUATE, GAPS, INADEQUATE, or NOT ASSESSED naming a missing input,
-  with the gaps listed.
-- **Boundaries:** it writes no file.
+- **目标：** 判断故事的测试是否覆盖了所规定的内容，而不仅仅是文件是否存在。
+- **提供给它：** 故事路径和类型；阶段 4 找到的测试文件（确切路径，或“未找到”）；故事的 `## QA Test Cases` 和 `## Acceptance Criteria`；GDD 中该系统的验收标准和边界情况，或“该系统没有 GDD”（在 `workflow: minimal` 下，故事自身的标准即为规范）。
+- **返回：** ADEQUATE、GAPS、INADEQUATE，或 NOT ASSESSED 并指明缺失的输入，同时列出缺口。
+- **边界：** 它不写入任何文件。
 
-Act on the verdict:
+根据裁决采取行动：
 
-- **ADEQUATE:** go on.
-- **GAPS:** ADVISORY — "QA lead found coverage gaps: [list]. The story can close;
-  address them in a follow-up story."
-- **INADEQUATE:** BLOCKING — "critical logic is untested: [list]."
-- **NOT ASSESSED:** never ADEQUATE. Supply the input and run it again, or carry it
-  to the verdict, where it keeps the story at best NOT ASSESSED.
+- **ADEQUATE：** 继续。
+- **GAPS：** 建议性 — “QA lead 发现覆盖缺口：[列表]。故事可以关闭；在后续故事中处理这些缺口。”
+- **INADEQUATE：** 阻塞性 — “关键逻辑未经测试：[列表]。”
+- **NOT ASSESSED：** 绝不视为 ADEQUATE。补充输入并重新运行，或将其带入裁决，此时故事最多保持 NOT ASSESSED。
 
 ## LP-CODE-REVIEW
 
-No implementation file yet: skip it, note `LP-CODE-REVIEW skipped — no
-implementation files found`, and Reviewed by is `self, no independent review`.
+尚无实现文件：跳过，注明 `LP-CODE-REVIEW skipped — no implementation files found`，且 Reviewed by 为 `self, no independent review`。
 
-Hand the review to the `lead-programmer` agent with gate **LP-CODE-REVIEW**. Brief:
+将评审交给 `lead-programmer` agent，关卡为 **LP-CODE-REVIEW**。简报：
 
-- **Objective:** review the story's implementation against its GDD section and
-  governing ADR.
-- **Give it:** the implementation file paths, the story path, the GDD path and
-  section, the ADR path. It reads the GDD and ADR by section, never whole.
-- **Return:** APPROVE, CONCERNS, REJECT, or NOT ASSESSED naming a missing input.
-- **Boundaries:** it edits no file.
+- **目标：** 对照故事的 GDD 章节和适用的 ADR 评审其实现。
+- **提供给它：** 实现文件路径、故事路径、GDD 路径和章节、ADR 路径。它按章节读取 GDD 和 ADR，绝不读取全文。
+- **返回：** APPROVE、CONCERNS、REJECT，或 NOT ASSESSED 并指明缺失的输入。
+- **边界：** 它不编辑任何文件。
 
-Act on the verdict:
+根据裁决采取行动：
 
-- **APPROVE:** Reviewed by is `lead-programmer`.
-- **CONCERNS:** ask: "The lead programmer raised concerns. How do you want to go
-  on?" Options: Revise the flagged issues / Accept and go on / Discuss further.
-- **REJECT:** no COMPLETE verdict until the issues are fixed.
-- **NOT ASSESSED:** never APPROVE. Supply the input and run it again, or carry it
-  to the verdict, where it keeps the story at best NOT ASSESSED.
+- **APPROVE：** Reviewed by 为 `lead-programmer`。
+- **CONCERNS：** 询问：“lead programmer 提出了顾虑。你希望如何继续？”选项：修改被标记的问题 / 接受并继续 / 进一步讨论。
+- **REJECT：** 在问题修复之前，不得给出 COMPLETE 裁决。
+- **NOT ASSESSED：** 绝不视为 APPROVE。补充输入并重新运行，或将其带入裁决，此时故事最多保持 NOT ASSESSED。

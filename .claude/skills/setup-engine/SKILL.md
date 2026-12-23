@@ -7,147 +7,136 @@ allowed-tools: Read, Glob, Grep, Write, Edit, WebSearch, WebFetch, Agent, AskUse
 model: sonnet
 ---
 
-# Engine Setup
+# 引擎设置
 
-When this skill is invoked:
+当此技能被调用时：
 
 !`bash "${CLAUDE_SKILL_DIR}/../../hooks/yaml-helper.sh" resolve_config --keys workflow`
 
-**Tier awareness.** The `workflow` tier resolved above governs which design
-artifact this skill expects and the finish path it recommends in §12:
-- **`minimal`** — the design artifact is the one-page `design/game-brief.md`
-  (no GDDs, systems decomposition, or per-system design at this tier).
-  `/setup-engine` runs *first* in the minimal path, so a missing brief here is
-  normal, not a gap. The finish path is the 4-step floor.
-- **`standard` / `full`** — the design artifact is `design/gdd/game-concept.md`
-  and the finish path is the full pipeline.
+**层级感知。** 上面解析出的 `workflow` 层级决定了此技能期望的设计产物，以及它在 §12 中推荐的完成路径：
+- **`minimal`** —— 设计产物是单页的 `design/game-brief.md`（此层级没有 GDD、系统分解或逐系统设计）。
+  在 minimal 路径中，`/setup-engine` 会*最先*运行，因此此处缺少 brief 是正常的，并非缺口。完成路径是 4 步底线流程。
+- **`standard` / `full`** —— 设计产物是 `design/gdd/game-concept.md`，完成路径是完整流水线。
 
-If the block did not render (shell preprocessing disabled), assume `minimal` (the default).
+如果该块未渲染（shell 预处理被禁用），则假定为 `minimal`（默认值）。
 
-Ask with the question tool. Without one, list the options numbered and end your turn
-to wait. A skipped or dismissed question is not an answer: ask again in plain text.
+使用提问工具提问。如果没有提问工具，则列出带编号的选项并结束本轮以等待回答。被跳过或关闭的提问不算回答：请用纯文本再次提问。
 
-## 1. Parse Arguments
+## 1. 解析参数
 
-Modes:
+模式：
 
-- **Full spec**: `/setup-engine godot 4.7` — engine and version provided
-- **Engine only**: `/setup-engine unity` — engine provided, version will be looked up
-- **Web**: `/setup-engine web` — a browser game with Vite and TypeScript, at the
-  versions the web scaffold pins, or an existing web project (a `package.json`),
-  recorded as it is. **Read `references/web.md` now and follow it**:
-  it replaces Sections 3, 6, 7 and 7.5 for Web and gives the values Sections 4, 5
-  and 5.5 write
-- **No args**: `/setup-engine` — guided mode: an existing project keeps its engine;
-  a new one is offered web first (Section 2)
-- **Refresh**: `/setup-engine refresh` — update reference docs (see Section 10)
-- **Upgrade**: `/setup-engine upgrade [old-version] [new-version]` — migrate to a new engine version (see Section 11)
+- **完整指定**：`/setup-engine godot 4.7` —— 已提供引擎和版本
+- **仅引擎**：`/setup-engine unity` —— 已提供引擎，版本将被查询
+- **Web**：`/setup-engine web` —— 使用 Vite 和 TypeScript 的浏览器游戏，版本为 web 脚手架所固定的版本；或现有的 web 项目（存在 `package.json`），按其现状记录。**现在阅读 `references/web.md` 并遵循它**：
+  它替代 Web 的第 3、6、7 和 7.5 节，并给出第 4、5 和 5.5 节要写入的值
+- **无参数**：`/setup-engine` —— 引导模式：现有项目保留其引擎；新项目优先提供 web（第 2 节）
+- **刷新**：`/setup-engine refresh` —— 更新参考文档（见第 10 节）
+- **升级**：`/setup-engine upgrade [old-version] [new-version]` —— 迁移到新的引擎版本（见第 11 节）
 
 ---
 
-## 2. Guided Mode (No Arguments)
+## 2. 引导模式（无参数）
 
-**Read `references/2-guided-mode.md` now and follow it** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
+**现在阅读 `references/2-guided-mode.md` 并遵循它** —— 此阶段的步骤在该文件中，而不在此处。如果对话在此阶段被压缩或恢复，请再次阅读它。
 
-## 3. Look Up Current Version
+## 3. 查询当前版本
 
-**Read `references/3-version.md` now and follow it** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
+**现在阅读 `references/3-version.md` 并遵循它** —— 此阶段的步骤在该文件中，而不在此处。如果对话在此阶段被压缩或恢复，请再次阅读它。
 
-## 4. Update CLAUDE.md Technology Stack
+## 4. 更新 CLAUDE.md 技术栈
 
-**Read `references/4-claude-md-stack.md` now and follow it** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
+**现在阅读 `references/4-claude-md-stack.md` 并遵循它** —— 此阶段的步骤在该文件中，而不在此处。如果对话在此阶段被压缩或恢复，请再次阅读它。
 
-## 5. Populate Technical Preferences
+## 5. 填充技术偏好
 
-**Read `references/5-technical-preferences.md` now and follow it** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
+**现在阅读 `references/5-technical-preferences.md` 并遵循它** —— 此阶段的步骤在该文件中，而不在此处。如果对话在此阶段被压缩或恢复，请再次阅读它。
 
-## 5.5 Populate `project.yaml` (Primary Config Store)
+## 5.5 填充 `project.yaml`（主配置存储）
 
-**Read `references/5.5-project-yaml.md` now and follow it** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
+**现在阅读 `references/5.5-project-yaml.md` 并遵循它** —— 此阶段的步骤在该文件中，而不在此处。如果对话在此阶段被压缩或恢复，请再次阅读它。
 
-## 6. Determine Knowledge Gap
+## 6. 确定知识缺口
 
-**Read `references/6-knowledge-gap.md` now and follow it** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
+**现在阅读 `references/6-knowledge-gap.md` 并遵循它** —— 此阶段的步骤在该文件中，而不在此处。如果对话在此阶段被压缩或恢复，请再次阅读它。
 
-## 7. Populate Engine Reference Docs
+## 7. 填充引擎参考文档
 
-**Read `references/7-reference-docs.md` now and follow it** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
+**现在阅读 `references/7-reference-docs.md` 并遵循它** —— 此阶段的步骤在该文件中，而不在此处。如果对话在此阶段被压缩或恢复，请再次阅读它。
 
-## 7.5 Scaffold the Engine Project
+## 7.5 搭建引擎项目脚手架
 
-**Read `references/7.5-scaffold.md` now and follow it** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
+**现在阅读 `references/7.5-scaffold.md` 并遵循它** —— 此阶段的步骤在该文件中，而不在此处。如果对话在此阶段被压缩或恢复，请再次阅读它。
 
-## 8. Verify the CLAUDE.md Import
+## 8. 验证 CLAUDE.md 导入
 
-**Read `references/8-verify.md` now and follow it** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
+**现在阅读 `references/8-verify.md` 并遵循它** —— 此阶段的步骤在该文件中，而不在此处。如果对话在此阶段被压缩或恢复，请再次阅读它。
 
-## 9. Update Agent Instructions
+## 9. 更新代理指令
 
-On Web there is no engine specialist agent: skip this section and say so
-(`references/web.md`, W7).
+在 Web 上没有引擎专家代理：跳过本节并说明这一点
+（`references/web.md`，W7）。
 
-Ask: "May I add a Version Awareness section to the engine specialist agent files?" before making any edits.
+在进行任何编辑之前询问："我可以向引擎专家代理文件添加一个版本感知（Version Awareness）章节吗？"
 
-For the chosen engine's specialist agents, verify they have a
-"Version Awareness" section. If not, add one following the pattern in
-the existing Godot specialist agents.
+对于所选引擎的专家代理，验证它们是否具有"Version Awareness"章节。如果没有，则按照现有 Godot 专家代理中的模式添加一个。
 
-The section should instruct the agent to:
-1. Read `docs/engine-reference/<engine>/VERSION.md`
-2. Check deprecated APIs before suggesting code
-3. Check breaking changes for relevant version transitions
-4. Search the web to verify uncertain APIs
+该章节应指示代理：
+1. 阅读 `docs/engine-reference/<engine>/VERSION.md`
+2. 在建议代码之前检查已弃用的 API
+3. 检查相关版本过渡中的破坏性变更
+4. 搜索网络以验证不确定的 API
 
 ---
 
-## 10. Refresh Subcommand
+## 10. 刷新子命令
 
-If invoked as `/setup-engine refresh`:
+如果以 `/setup-engine refresh` 调用：
 
-1. Read the existing `docs/engine-reference/<engine>/VERSION.md` to get
-   the current engine and version
-2. Search the web for:
-   - New engine releases since last verification
-   - Updated migration guides
-   - Newly deprecated APIs
-3. Update all reference docs with new findings
-4. Update "Last verified" dates on all modified files
-5. Report what changed
-
----
-
-## 11. Upgrade Subcommand
-
-**Read `references/11-upgrade.md` now and follow it** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
-
-## 12. Output Summary
-
-**Read `references/12-output-summary.md` now and follow it** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
-
-## Guardrails
-
-- Check the engine version (web search or the user's word): a guessed pin breaks APIs
-- `project.yaml` is the primary config store. Always dual-write engine
-  config to BOTH `project.yaml` (primary) and `technical-preferences.md` (legacy
-  mirror). If the two ever diverge, `project.yaml` is authoritative.
-- Ask before overwriting reference docs (they hold checked notes); append or update
-- If reference docs already exist for a different engine, ask before replacing
-- Always show the user what you're about to change before making CLAUDE.md edits
-- If a web search returns ambiguous results, show the user and let them decide
-- When the user chose **GDScript**: copy the GDScript CLAUDE.md template from **A1** in `references/godot-language-config.md` exactly. Do not add "C++ via GDExtension" to the Language field. GDScript projects may use GDExtension, but it is not a primary project language. The `godot-gdextension-specialist` in the routing table is available for when native extensions are needed — it does not make C++ a project language.
+1. 阅读现有的 `docs/engine-reference/<engine>/VERSION.md` 以获取
+   当前引擎和版本
+2. 搜索网络以查找：
+   - 自上次验证以来的新引擎发布
+   - 更新的迁移指南
+   - 新弃用的 API
+3. 用新发现更新所有参考文档
+4. 更新所有已修改文件上的"Last verified"日期
+5. 报告变更内容
 
 ---
 
-## Appendix A — Godot Language Configuration
+## 11. 升级子命令
 
-Moved out of this file so it costs nothing on non-Godot runs.
+**现在阅读 `references/11-upgrade.md` 并遵循它** —— 此阶段的步骤在该文件中，而不在此处。如果对话在此阶段被压缩或恢复，请再次阅读它。
 
-**When the chosen engine is Godot, read**
+## 12. 输出摘要
+
+**现在阅读 `references/12-output-summary.md` 并遵循它** —— 此阶段的步骤在该文件中，而不在此处。如果对话在此阶段被压缩或恢复，请再次阅读它。
+
+## 护栏
+
+- 检查引擎版本（网络搜索或用户所述）：猜测的固定版本会破坏 API
+- `project.yaml` 是主配置存储。始终将引擎配置双重写入
+  `project.yaml`（主）和 `technical-preferences.md`（旧版镜像）两者。
+  如果两者出现分歧，以 `project.yaml` 为准。
+- 在覆盖参考文档之前询问（它们包含已核实的笔记）；追加或更新
+- 如果已存在针对不同引擎的参考文档，在替换前询问
+- 在编辑 CLAUDE.md 之前，始终向用户展示你将要更改的内容
+- 如果网络搜索返回模糊结果，向用户展示并让他们决定
+- 当用户选择 **GDScript** 时：从 `references/godot-language-config.md` 中的 **A1** 原样复制 GDScript CLAUDE.md 模板。不要在 Language 字段中添加"C++ via GDExtension"。GDScript 项目可以使用 GDExtension，但它不是项目的主要语言。路由表中的 `godot-gdextension-specialist` 在需要原生扩展时可用 —— 这并不使 C++ 成为项目语言。
+
+---
+
+## 附录 A —— Godot 语言配置
+
+已从此文件移出，以便在非 Godot 运行时零成本。
+
+**当所选引擎为 Godot 时，阅读**
 `references/godot-language-config.md`
-and use the subsection for the chosen language:
+并使用所选语言对应的小节：
 
-- **A1** — CLAUDE.md Technology Stack templates (GDScript / C# / Both)
-- **A2** — naming conventions
-- **A3** — engine specialist routing and file-extension tables
+- **A1** —— CLAUDE.md 技术栈模板（GDScript / C# / Both）
+- **A2** —— 命名约定
+- **A3** —— 引擎专家路由和文件扩展名表
 
-**Load discipline.** On any engine other than Godot, **never load it** — nothing in Sections 4, 5 or 5.5 needs it, and reading it anyway spends the tokens the split exists to save. On Godot, read it once when you first reach Section 4 and keep using it for Sections 5 and 5.5; do not re-read it at each reference.
+**加载纪律。** 对于 Godot 以外的任何引擎，**绝不加载它** —— 第 4、5 或 5.5 节中没有任何内容需要它，而读取它反而会消耗拆分本意要节省的 token。在 Godot 上，首次到达第 4 节时阅读一次，并在第 5 和 5.5 节继续使用；不要在每个引用处重新阅读。

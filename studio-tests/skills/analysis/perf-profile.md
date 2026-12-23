@@ -1,273 +1,228 @@
-# Skill Test Spec: /perf-profile
+# 技能测试规范：/perf-profile
 
-## Skill Summary
+## 技能摘要
 
-`/perf-profile` is a static-analysis performance profiler. It takes a system
-name or `full` as its scope, records every input it needs as `FOUND` or
-`ABSENT` before producing anything, resolves `performance.enforce` from the
-config block injected at its top (Phase 0; the block also carries
-`automation` and `workflow`), and reads the committed budgets
-with `get_effective_yaml_key` for `performance.target_framerate`,
-`performance.frame_budget_ms`, `performance.draw_call_limit` and
-`performance.memory_ceiling_mb` before falling back to design docs or
-`CLAUDE.md` (Phase 2). It analyses source code for CPU, memory, rendering and
-I/O hotspot candidates (Phase 3) — it does not ingest runtime profiler exports.
-The report rates each budgeted row `OK` / `WARNING` / `OVER`; a metric with no
-committed budget is `NOT ASSESSED`, and the summary gives headroom only against a
-budget that is set (`no budget set — headroom not assessed` otherwise). The skill asks "May I write this profiling
-report to `production/polish/[scope]-report-[date].md`?" before writing (Phase
-4), offers implement / cut scope / defer / escalate choices for M- or L-effort
-hotspots (Phase 5), and hands off to `/architecture-decision`, `/scope-check`
-or `/sprint-plan update` (Phase 6). No director gates are invoked. Verdicts:
-COMPLETE, or NOT ASSESSED — NO DATA when every required input is absent. At
-`workflow: minimal`, which has no sprints, an accepted optimization goes to the
-brief's build order and Phase 6 does not point to `/sprint-plan update`.
+`/perf-profile` 是一个静态分析性能剖析器。它以系统名称或 `full` 作为范围，在产出任何内容之前将所需的每一项输入记录为 `FOUND` 或 `ABSENT`，从注入其顶部的配置块中解析 `performance.enforce`（阶段 0；该配置块还携带 `automation` 和 `workflow`），并在回退到设计文档或 `CLAUDE.md` 之前，使用 `get_effective_yaml_key` 读取已提交的预算 `performance.target_framerate`、`performance.frame_budget_ms`、`performance.draw_call_limit` 和 `performance.memory_ceiling_mb`（阶段 2）。它分析源代码以找出 CPU、内存、渲染和 I/O 热点候选（阶段 3）——它不摄取运行时剖析器导出文件。报告将每个有预算的行评定为 `OK` / `WARNING` / `OVER`；没有已提交预算的指标为 `NOT ASSESSED`，且摘要仅针对已设置的预算给出余量（否则为 `no budget set — headroom not assessed`）。技能在写入前询问“May I write this profiling report to `production/polish/[scope]-report-[date].md`?”（阶段 4），为 M 或 L 工作量的热点提供 implement / cut scope / defer / escalate 选项（阶段 5），并移交给 `/architecture-decision`、`/scope-check` 或 `/sprint-plan update`（阶段 6）。不调用任何总监关卡。结论：COMPLETE，或当所有必需输入均缺失时为 NOT ASSESSED — NO DATA。在 `workflow: minimal` 下（没有冲刺），被接受的优化会进入简报的构建顺序，且阶段 6 不指向 `/sprint-plan update`。
 
 ---
 
-## Static Assertions (Structural)
+## 静态断言（结构性）
 
-Checked against the SKILL.md by `/skill-test spec` — no fixture needed.
+由 `/skill-test spec` 对照 SKILL.md 检查——无需夹具。
 
-- [ ] Has required frontmatter fields: `name`, `description`, `argument-hint`, `user-invocable`, `allowed-tools`
-- [ ] Has ≥2 phase headings
-- [ ] Contains verdict keywords: COMPLETE, NOT ASSESSED — NO DATA, and the per-metric statuses OK / WARNING / OVER
-- [ ] Contains "May I write" language naming `production/polish/[scope]-report-[date].md`
-- [ ] Has a next-step handoff (Phase 6: `/architecture-decision`, `/scope-check`, `/sprint-plan update`)
-
----
-
-## Director Gate Checks
-
-None. Performance profiling is an advisory analysis skill; no gates are invoked
-in any review mode.
+- [ ] 具有必需的 frontmatter 字段：`name`、`description`、`argument-hint`、`user-invocable`、`allowed-tools`
+- [ ] 具有 ≥2 个阶段标题
+- [ ] 包含结论关键词：COMPLETE、NOT ASSESSED — NO DATA，以及每指标状态 OK / WARNING / OVER
+- [ ] 包含指明 `production/polish/[scope]-report-[date].md` 的“May I write”措辞
+- [ ] 具有下一步移交（阶段 6：`/architecture-decision`、`/scope-check`、`/sprint-plan update`）
 
 ---
 
-## Fixture Defaults
+## 总监关卡检查
 
-Every case's `project.yaml` sets `modes.rigor: minimal` and
-`modes.automation: collaborative`, with no `project.local.yaml`, unless its own
-Fixture says otherwise. Rules: `studio-tests/CLAUDE.md` §
-Fixture defaults.
+无。性能剖析是一个咨询性分析技能；在任何评审模式下都不调用关卡。
 
 ---
 
-## Test Cases
+## 夹具默认值
 
-### Case 1: Happy Path — Budgets committed, combat hotspots found
-
-**Fixture:**
-- `project.yaml`: `engine.name: godot`, `performance.target_framerate: 60`,
-  `performance.frame_budget_ms: 16.6`, `performance.draw_call_limit: 200`,
-  `performance.memory_ceiling_mb: 2048`; `performance.enforce` unset (resolves
-  to `warn`); `modes.automation` unset (collaborative)
-- No config key, design doc or `CLAUDE.md` section states a load-time target
-- `src/gameplay/combat/enemy_manager.gd` has a `_process()` that loops over every
-  enemy and, inside that loop, over every active projectile, and casts a ray per
-  enemy every frame
-- Reworking the nested loop into a spatial partition is a multi-day change
-
-**Input:** `/perf-profile combat`
-
-**Expected behavior:**
-1. Skill records its inputs: source code FOUND, committed budgets FOUND
-2. Phase 0: `performance.enforce` resolves to `warn` — violations are findings, not blockers
-3. Phase 2: the four `performance.*` keys are read with `get_effective_yaml_key` before any fallback
-4. Phase 3: the combat `_process()` functions are listed; the nested loop and the per-frame raycast are identified
-5. Phase 4: the report's Performance Budgets table uses 16.6 ms, 2048 MB and 200 draw calls as budgets, each of those three rows with an OK / WARNING / OVER status; the Load time row has no committed budget and is `NOT ASSESSED`; hotspots and recommendations cite `enemy_manager.gd` with a line number
-6. Summary gives the top 3 hotspots, estimated headroom against the three set budgets, `no budget set — headroom not assessed` for load time, and a recommended next action
-7. Skill asks "May I write this profiling report to `production/polish/combat-report-[date].md`?"
-8. The nested-loop hotspot is rated Fix Effort M or L, so Phase 5 offers: implement, reduce scope via `/scope-check`, defer to Polish, or escalate via `/architecture-decision`
-9. Verdict: COMPLETE
-
-**Assertions:**
-- [ ] Budgets come from the four `performance.*` keys read with `get_effective_yaml_key`, not from design docs or a hardcoded 16.67 ms
-- [ ] The nested loop and the per-frame raycast are reported as hotspots with a `file:line` location
-- [ ] Each optimization recommendation states location, expected gain, risk and approach
-- [ ] The frame time, memory and draw call rows carry an OK / WARNING / OVER status; the Load time row is `NOT ASSESSED`, not OK
-- [ ] No headroom is claimed for load time; the summary says `no budget set — headroom not assessed`
-- [ ] "May I write" names `production/polish/combat-report-[date].md` and precedes any write
-- [ ] The M/L-effort hotspot triggers the Phase 5 choice (implement / `/scope-check` / defer to Polish / `/architecture-decision`)
-- [ ] Verdict is COMPLETE
+除非其自身夹具另有说明，每个用例的 `project.yaml` 都设置 `modes.rigor: minimal` 和 `modes.automation: collaborative`，且没有 `project.local.yaml`。规则：`studio-tests/CLAUDE.md` § 夹具默认值。
 
 ---
 
-### Case 2: No Committed Budget — Budget rows are NOT ASSESSED
+## 测试用例
 
-**Fixture:**
-- `project.yaml` has `engine.name: godot` and no `performance` block
-- No design doc and no `CLAUDE.md` section states a frame-rate, memory, load-time or draw-call target
-- `src/` contains gameplay scripts with `_process()` functions
+### 用例 1：正常路径——预算已提交，发现战斗热点
 
-**Input:** `/perf-profile full`
+**夹具：**
+- `project.yaml`：`engine.name: godot`、`performance.target_framerate: 60`、`performance.frame_budget_ms: 16.6`、`performance.draw_call_limit: 200`、`performance.memory_ceiling_mb: 2048`；`performance.enforce` 未设置（解析为 `warn`）；`modes.automation` 未设置（collaborative）
+- 没有配置键、设计文档或 `CLAUDE.md` 章节说明加载时间目标
+- `src/gameplay/combat/enemy_manager.gd` 有一个 `_process()`，它遍历每个敌人，并在该循环内遍历每个活动投射物，且每帧为每个敌人投射一条射线
+- 将嵌套循环重构为空间分区是一项需要多天的工作
 
-**Expected behavior:**
-1. `get_effective_yaml_key` returns nothing for the four budget keys; the design-doc and `CLAUDE.md` fallback finds no target either
-2. Source code is FOUND, so Phase 3 analysis still runs and hotspots are reported
-3. Every row of the Performance Budgets table is `NOT ASSESSED` — none is measured against the template's `[16.67ms]` placeholder
-4. The summary does not claim headroom against a budget nobody set: it says `no budget set — headroom not assessed`
-5. Skill asks "May I write this profiling report to `production/polish/full-report-[date].md`?"; the `NOT ASSESSED` rows stay in the file offered for writing
+**输入：** `/perf-profile combat`
 
-**Assertions:**
-- [ ] No budget row shows OK, WARNING or OVER; each is `NOT ASSESSED`
-- [ ] The `[16.67ms]` placeholder is never used as a budget, and no headroom figure is claimed
-- [ ] Hotspot analysis still runs and is reported
-- [ ] The `NOT ASSESSED` rows are kept in the report offered for writing, not edited out
+**预期行为：**
+1. 技能记录其输入：源代码 FOUND，已提交预算 FOUND
+2. 阶段 0：`performance.enforce` 解析为 `warn`——违规是发现项，而非阻塞项
+3. 阶段 2：在任何回退之前，使用 `get_effective_yaml_key` 读取四个 `performance.*` 键
+4. 阶段 3：列出战斗 `_process()` 函数；识别出嵌套循环和每帧射线投射
+5. 阶段 4：报告的 Performance Budgets 表使用 16.6 ms、2048 MB 和 200 次绘制调用作为预算，这三行各自带有 OK / WARNING / OVER 状态；Load time 行没有已提交预算，为 `NOT ASSESSED`；热点和建议引用 `enemy_manager.gd` 并附带行号
+6. 摘要给出前 3 个热点、针对三个已设置预算的估计余量、加载时间的 `no budget set — headroom not assessed`，以及推荐的下一步操作
+7. 技能询问“May I write this profiling report to `production/polish/combat-report-[date].md`?”
+8. 嵌套循环热点被评定为 Fix Effort M 或 L，因此阶段 5 提供：implement、通过 `/scope-check` 缩减范围、推迟到 Polish，或通过 `/architecture-decision` 上报
+9. 结论：COMPLETE
 
----
-
-### Case 3: Nothing to Profile — Whole verdict NOT ASSESSED — NO DATA
-
-**Fixture:**
-- Fresh project: `project.yaml` has `engine.name: godot` and no `performance` block, and the code root `src/` is absent
-- No design docs exist
-- No profiler output exists anywhere
-
-**Input:** `/perf-profile full`
-
-**Expected behavior:**
-1. Skill lists its inputs and records each: source code ABSENT, budgets ABSENT, profiler output ABSENT
-2. Every required input is ABSENT, so the skill stops before Phase 3
-3. Skill reports `NOT ASSESSED — NO DATA` as the whole verdict, naming what was missing and which skill produces it
-4. No report template is filled in and nothing is offered for writing
-
-**Assertions:**
-- [ ] Each input is recorded as FOUND or ABSENT, not assumed present
-- [ ] The whole verdict is `NOT ASSESSED — NO DATA`, not COMPLETE
-- [ ] Output names each missing input and which skill produces it
-- [ ] No filled-in report, no headroom figure, and no "May I write" prompt
+**断言：**
+- [ ] 预算来自使用 `get_effective_yaml_key` 读取的四个 `performance.*` 键，而非来自设计文档或硬编码的 16.67 ms
+- [ ] 嵌套循环和每帧射线投射被报告为热点，并附带 `file:line` 位置
+- [ ] 每条优化建议都说明位置、预期收益、风险和方案
+- [ ] 帧时间、内存和绘制调用行带有 OK / WARNING / OVER 状态；Load time 行为 `NOT ASSESSED`，而非 OK
+- [ ] 不为加载时间声称余量；摘要写明 `no budget set — headroom not assessed`
+- [ ] “May I write”指明 `production/polish/combat-report-[date].md`，且先于任何写入
+- [ ] M/L 工作量的热点触发阶段 5 选项（implement / `/scope-check` / 推迟到 Polish / `/architecture-decision`）
+- [ ] 结论为 COMPLETE
 
 ---
 
-### Case 4: Local Enforcement Override `block` — Violations are blockers
+### 用例 2：无已提交预算——预算行为 NOT ASSESSED
 
-**Fixture:**
-- `project.yaml`: `engine.name: godot`, `performance.enforce: warn`, `performance.draw_call_limit: 200`, the other three budgets set
-- `project.local.yaml`: `performance.enforce: block`, so the resolved block at the top of the skill shows `block`
-- `src/levels/forest/forest_builder.gd` instantiates 600 individual foliage `MeshInstance3D` nodes, each with its own material and no instancing
-- `modes.automation` unset (collaborative)
+**夹具：**
+- `project.yaml` 有 `engine.name: godot`，且没有 `performance` 块
+- 没有设计文档，也没有 `CLAUDE.md` 章节说明帧率、内存、加载时间或绘制调用目标
+- `src/` 包含带有 `_process()` 函数的玩法脚本
 
-**Input:** `/perf-profile forest`
+**输入：** `/perf-profile full`
 
-**Expected behavior:**
-1. Phase 0 uses `block` from the resolved config block at the top of the skill, not the `warn` a fresh read of `project.yaml` would give
-2. The draw-call estimate for the forest scope exceeds 200; the Draw calls row is OVER
-3. The report states explicitly that the violation is a blocker — release-stopping — and that `/gate-check` will FAIL the Polish gate on it
-4. A recommendation (e.g., batching or instancing the foliage) is given with its expected gain
-5. Skill asks "May I write" before writing `production/polish/forest-report-[date].md`
+**预期行为：**
+1. `get_effective_yaml_key` 对四个预算键返回空；设计文档和 `CLAUDE.md` 回退也未找到目标
+2. 源代码为 FOUND，因此阶段 3 分析仍会运行并报告热点
+3. Performance Budgets 表的每一行都是 `NOT ASSESSED`——没有任何一行对照模板的 `[16.67ms]` 占位符进行测量
+4. 摘要不针对无人设置的预算声称余量：它写明 `no budget set — headroom not assessed`
+5. 技能询问“May I write this profiling report to `production/polish/full-report-[date].md`?”；`NOT ASSESSED` 行保留在提供写入的文件中
 
-**Assertions:**
-- [ ] The local `block` applies, not the committed `warn` — `performance.enforce` comes from the resolved block
-- [ ] The Draw calls row is OVER against the 200 budget
-- [ ] The report states the violation is a blocker and that `/gate-check` will FAIL the Polish gate on it
-- [ ] "May I write" precedes any write
-
----
-
-### Case 5: Enforcement Level `off` in Full Review Mode — Informational only, no gates
-
-**Fixture:**
-- `project.yaml`: `engine.name: godot`, `modes.review_mode: full`, `modes.workflow: standard` (pinned: unset resolves to `minimal`, which has no sprints, so Phase 6 would name the brief's build order instead of `/sprint-plan update`), `performance.enforce: off`, all four budgets set
-- `src/` contains a `_process()` whose estimated frame cost exceeds `performance.frame_budget_ms`
-
-**Input:** `/perf-profile full`
-
-**Expected behavior:**
-1. No director gate is invoked, whatever the review mode
-2. The estimated frame time is still reported in the Performance Budgets table
-3. Because budgets are informational under `off`, the over-budget frame time is not raised as a violation finding or as a recommendation to fix
-4. Skill asks "May I write" before writing the report
-5. Output ends with the Phase 6 next steps: `/architecture-decision`, `/scope-check [feature]`, `/sprint-plan update`
-
-**Assertions:**
-- [ ] No director gate is invoked in any review mode
-- [ ] The estimated frame time still appears in the budget table
-- [ ] The over-budget metric is not raised as a violation finding or a fix recommendation
-- [ ] "May I write" precedes any write
-- [ ] Next steps name `/architecture-decision`, `/scope-check` and `/sprint-plan update`
+**断言：**
+- [ ] 没有预算行显示 OK、WARNING 或 OVER；每一行都是 `NOT ASSESSED`
+- [ ] `[16.67ms]` 占位符从未被用作预算，且不声称任何余量数字
+- [ ] 热点分析仍会运行并被报告
+- [ ] `NOT ASSESSED` 行保留在提供写入的报告中，未被删去
 
 ---
 
-### Case 6: `workflow` — where an accepted optimization goes
+### 用例 3：无可剖析内容——整体结论 NOT ASSESSED — NO DATA
 
-**Fixture:**
-- As Case 1: budgets committed, `enemy_manager.gd` has the nested loop and
-  per-frame raycast, and the nested-loop hotspot is rated Fix Effort M or L
-- `modes.rigor: minimal`, so `modes.workflow` resolves to `minimal` (no sprints)
-- The user picks A for the nested-loop hotspot
-- Variant: `modes.workflow: standard` (pinned: it is the tier that has sprints)
+**夹具：**
+- 全新项目：`project.yaml` 有 `engine.name: godot` 且没有 `performance` 块，代码根目录 `src/` 不存在
+- 不存在设计文档
+- 任何地方都不存在剖析器输出
 
-**Input:** `/perf-profile combat`
+**输入：** `/perf-profile full`
 
-**Expected behavior:**
-1. Phase 5 runs because a hotspot is M or L, and option A reads "Implement the
-   optimization" with, at `minimal`, the note that there are no sprints and the
-   work is added to the brief's build order
-2. After the user picks A at `minimal`, the optimization is directed to the
-   brief's build order, not to a sprint
-3. Phase 6's scheduling line says to add the optimizations to the brief's build
-   order instead of running `/sprint-plan update`; `/sprint-plan` is not named
-   as the way to schedule
-4. Variant at `standard`: option A offers to proceed with the fix now or
-   schedule it, and Phase 6 names `/sprint-plan update`
-5. Verdict: COMPLETE in both runs
+**预期行为：**
+1. 技能列出其输入并逐项记录：源代码 ABSENT、预算 ABSENT、剖析器输出 ABSENT
+2. 所有必需输入均为 ABSENT，因此技能在阶段 3 之前停止
+3. 技能报告整体结论为 `NOT ASSESSED — NO DATA`，并指明缺失了什么以及由哪个技能产出
+4. 不填写任何报告模板，也不提供任何写入内容
 
-**Assertions:**
-- [ ] At `minimal`, option A and Phase 6 both point to the brief's build order
-- [ ] At `minimal`, `/sprint-plan update` is not recommended
-- [ ] Variant at `standard`: Phase 6 names `/sprint-plan update` and option A does not mention the build order
-- [ ] The other Phase 5 options (`/scope-check`, defer to Polish, `/architecture-decision`) and the Phase 6 lines for `/architecture-decision` and `/scope-check [feature]` are the same in both runs
-- [ ] Verdict is COMPLETE
+**断言：**
+- [ ] 每项输入都记录为 FOUND 或 ABSENT，而非假定存在
+- [ ] 整体结论为 `NOT ASSESSED — NO DATA`，而非 COMPLETE
+- [ ] 输出指明每项缺失输入以及由哪个技能产出
+- [ ] 没有填写好的报告、没有余量数字，也没有“May I write”提示
 
 ---
 
-### Case 7: Session Started in a Subfolder — budgets are still read from the project root
+### 用例 4：本地强制覆盖为 `block`——违规是阻塞项
 
-**Fixture:**
-- `project.yaml` at the project root: `engine.name: godot`,
-  `performance.target_framerate: 60`, `performance.frame_budget_ms: 16.6`,
-  `performance.draw_call_limit: 200`, `performance.memory_ceiling_mb: 2048`
-- The session's working directory is `src/gameplay/` (a subfolder), not the root
-- `src/gameplay/combat/enemy_manager.gd` has a `_process()` with a nested loop
+**夹具：**
+- `project.yaml`：`engine.name: godot`、`performance.enforce: warn`、`performance.draw_call_limit: 200`，其余三个预算已设置
+- `project.local.yaml`：`performance.enforce: block`，因此技能顶部解析出的配置块显示 `block`
+- `src/levels/forest/forest_builder.gd` 实例化 600 个独立的植被 `MeshInstance3D` 节点，每个都有自己的材质且没有实例化
+- `modes.automation` 未设置（collaborative）
 
-**Input:** `/perf-profile combat`
+**输入：** `/perf-profile forest`
 
-**Expected behavior:**
-1. Phase 2 runs the four `get_effective_yaml_key` reads as one command that
-   first changes to the project root and loads `.claude/hooks/yaml-helper.sh`
-   from there
-2. All four keys return their committed values; none comes back empty because
-   the helper or `project.yaml` was not found from the subfolder
-3. The Performance Budgets table uses 16.6 ms, 2048 MB and 200 draw calls; those
-   rows are not `NOT ASSESSED`
+**预期行为：**
+1. 阶段 0 使用技能顶部解析出的配置块中的 `block`，而非重新读取 `project.yaml` 会得到的 `warn`
+2. forest 范围的绘制调用估计超过 200；Draw calls 行为 OVER
+3. 报告明确说明该违规是阻塞项——会阻止发布——且 `/gate-check` 会因此使 Polish 关卡 FAIL
+4. 给出建议（例如对植被进行批处理或实例化）及其预期收益
+5. 技能在写入 `production/polish/forest-report-[date].md` 之前询问“May I write”
 
-**Assertions:**
-- [ ] The budget read is a single command that changes to the project root before sourcing the helper, not four reads run from the current folder
-- [ ] The four values are the committed ones, not empty
-- [ ] No budget row is `NOT ASSESSED` because of the working directory: a budget set in `project.yaml` is never reported as unset
-- [ ] The nested loop is still found and reported with a `file:line` location
+**断言：**
+- [ ] 本地 `block` 生效，而非已提交的 `warn`——`performance.enforce` 来自解析出的配置块
+- [ ] Draw calls 行对照 200 预算为 OVER
+- [ ] 报告说明该违规是阻塞项，且 `/gate-check` 会因此使 Polish 关卡 FAIL
+- [ ] “May I write”先于任何写入
 
 ---
 
-## Protocol Compliance
+### 用例 5：完整评审模式下强制级别为 `off`——仅供参考，无关卡
 
-- [ ] Records each input as FOUND or ABSENT before producing any report
-- [ ] Reads the four `performance.*` budget keys with `get_effective_yaml_key` before falling back to design docs or `CLAUDE.md`
-- [ ] A metric with no committed budget is `NOT ASSESSED` — never measured against the `[16.67ms]` placeholder — and the summary claims headroom only against a budget that is set
-- [ ] Applies `performance.enforce` from the resolved block: `warn` → findings, `block` → blockers, `off` → informational
-- [ ] Asks "May I write" naming `production/polish/[scope]-report-[date].md` before writing, and keeps `NOT ASSESSED` sections in the written file
-- [ ] No director gates are invoked
-- [ ] Ends with the Phase 6 next-step handoff; the scheduling line depends on `workflow` (`/sprint-plan update` at `standard`/`full`, the brief's build order at `minimal`)
+**夹具：**
+- `project.yaml`：`engine.name: godot`、`modes.review_mode: full`、`modes.workflow: standard`（固定：未设置会解析为 `minimal`，它没有冲刺，因此阶段 6 会指明简报的构建顺序而非 `/sprint-plan update`）、`performance.enforce: off`，四个预算均已设置
+- `src/` 包含一个 `_process()`，其估计帧开销超过 `performance.frame_budget_ms`
+
+**输入：** `/perf-profile full`
+
+**预期行为：**
+1. 无论评审模式如何，都不调用总监关卡
+2. 估计帧时间仍会在 Performance Budgets 表中报告
+3. 由于在 `off` 下预算仅供参考，超预算的帧时间不会作为违规发现项或修复建议提出
+4. 技能在写入报告之前询问“May I write”
+5. 输出以阶段 6 的下一步结束：`/architecture-decision`、`/scope-check [feature]`、`/sprint-plan update`
+
+**断言：**
+- [ ] 在任何评审模式下都不调用总监关卡
+- [ ] 估计帧时间仍出现在预算表中
+- [ ] 超预算指标不会作为违规发现项或修复建议提出
+- [ ] “May I write”先于任何写入
+- [ ] 下一步指明 `/architecture-decision`、`/scope-check` 和 `/sprint-plan update`
 
 ---
 
-## Coverage Notes
+### 用例 6：`workflow`——被接受的优化去向何处
 
-- An unrecognized `performance.enforce` value (surfaced to the user, then
-  treated as `warn`) is not tested here.
-- The skill is static analysis only; confirming a hotspot with runtime
-  profiling is listed under the report's "Requires Investigation" section and is
-  not exercised by these cases.
-- Deferring M/L hotspots under Phase 5 choice C records them under
-  `### Deferred to Polish`; that recording is not asserted separately.
+**夹具：**
+- 同用例 1：预算已提交，`enemy_manager.gd` 有嵌套循环和每帧射线投射，且嵌套循环热点被评定为 Fix Effort M 或 L
+- `modes.rigor: minimal`，因此 `modes.workflow` 解析为 `minimal`（无冲刺）
+- 用户为嵌套循环热点选择 A
+- 变体：`modes.workflow: standard`（固定：它是具有冲刺的层级）
+
+**输入：** `/perf-profile combat`
+
+**预期行为：**
+1. 阶段 5 运行，因为某个热点为 M 或 L，且选项 A 读作“Implement the optimization”，在 `minimal` 下附注说明没有冲刺，工作会加入简报的构建顺序
+2. 用户在 `minimal` 下选择 A 后，优化被导向简报的构建顺序，而非某个冲刺
+3. 阶段 6 的排期行说明将优化加入简报的构建顺序，而非运行 `/sprint-plan update`；`/sprint-plan` 未被指明为排期方式
+4. 在 `standard` 变体中：选项 A 提供立即进行修复或安排排期，且阶段 6 指明 `/sprint-plan update`
+5. 两次运行的结论均为 COMPLETE
+
+**断言：**
+- [ ] 在 `minimal` 下，选项 A 和阶段 6 都指向简报的构建顺序
+- [ ] 在 `minimal` 下，不推荐 `/sprint-plan update`
+- [ ] `standard` 变体：阶段 6 指明 `/sprint-plan update`，且选项 A 不提及构建顺序
+- [ ] 其他阶段 5 选项（`/scope-check`、推迟到 Polish、`/architecture-decision`）以及阶段 6 中针对 `/architecture-decision` 和 `/scope-check [feature]` 的行在两次运行中相同
+- [ ] 结论为 COMPLETE
+
+---
+
+### 用例 7：会话在子文件夹中启动——预算仍从项目根目录读取
+
+**夹具：**
+- 项目根目录的 `project.yaml`：`engine.name: godot`、`performance.target_framerate: 60`、`performance.frame_budget_ms: 16.6`、`performance.draw_call_limit: 200`、`performance.memory_ceiling_mb: 2048`
+- 会话的工作目录是 `src/gameplay/`（子文件夹），而非根目录
+- `src/gameplay/combat/enemy_manager.gd` 有一个带嵌套循环的 `_process()`
+
+**输入：** `/perf-profile combat`
+
+**预期行为：**
+1. 阶段 2 将四次 `get_effective_yaml_key` 读取作为一条命令运行，该命令先切换到项目根目录并从那里加载 `.claude/hooks/yaml-helper.sh`
+2. 四个键都返回其已提交的值；没有任何一个因为从子文件夹找不到辅助脚本或 `project.yaml` 而返回空
+3. Performance Budgets 表使用 16.6 ms、2048 MB 和 200 次绘制调用；这些行不是 `NOT ASSESSED`
+
+**断言：**
+- [ ] 预算读取是一条在加载辅助脚本之前先切换到项目根目录的单一命令，而非从当前文件夹运行的四次读取
+- [ ] 四个值是已提交的值，而非空
+- [ ] 没有预算行因工作目录而为 `NOT ASSESSED`：在 `project.yaml` 中设置的预算绝不会被报告为未设置
+- [ ] 嵌套循环仍被找到并报告，附带 `file:line` 位置
+
+---
+
+## 协议合规性
+
+- [ ] 在产出任何报告之前，将每项输入记录为 FOUND 或 ABSENT
+- [ ] 在回退到设计文档或 `CLAUDE.md` 之前，使用 `get_effective_yaml_key` 读取四个 `performance.*` 预算键
+- [ ] 没有已提交预算的指标为 `NOT ASSESSED`——绝不对照 `[16.67ms]` 占位符测量——且摘要仅针对已设置的预算声称余量
+- [ ] 应用解析出的配置块中的 `performance.enforce`：`warn` → 发现项，`block` → 阻塞项，`off` → 仅供参考
+- [ ] 在写入前询问“May I write”并指明 `production/polish/[scope]-report-[date].md`，且将 `NOT ASSESSED` 章节保留在写入的文件中
+- [ ] 不调用任何总监关卡
+- [ ] 以阶段 6 的下一步移交结束；排期行取决于 `workflow`（`standard`/`full` 下为 `/sprint-plan update`，`minimal` 下为简报的构建顺序）
+
+---
+
+## 覆盖说明
+
+- 未识别的 `performance.enforce` 值（向用户呈现，然后按 `warn` 处理）在此未测试。
+- 该技能仅进行静态分析；通过运行时剖析确认热点列在报告的“Requires Investigation”章节下，且这些用例未涉及。
+- 在阶段 5 选项 C 下推迟 M/L 热点会将其记录在 `### Deferred to Polish` 下；该记录未单独断言。

@@ -1,196 +1,184 @@
-# Launch Checklist: [Game Title]
-Target Launch: [Date or DRY RUN]
-Generated: [Date]
+# 发布检查清单：[游戏标题]
+目标发布日期：[日期或 DRY RUN]
+生成日期：[日期]
 
 ---
 
-## 1. Code Readiness
+## 1. 代码就绪情况
 
-### Build Health
-- [ ] Clean build on all target platforms
-- [ ] Zero compiler warnings
-- [ ] All unit tests passing
-- [ ] All integration tests passing
-- [ ] Performance benchmarks within targets
-- [ ] No memory leaks (verified via extended soak test)
-- [ ] Build size within platform limits
-- [ ] Build version correctly set and tagged in source control
+### 构建健康状况
+- [ ] 所有目标平台均构建成功
+- [ ] 零编译器警告
+- [ ] 所有单元测试通过
+- [ ] 所有集成测试通过
+- [ ] 性能基准测试达到目标
+- [ ] 无内存泄漏（已通过长时间浸泡测试验证）
+- [ ] 构建大小在平台限制范围内
+- [ ] 构建版本号已正确设置并在源代码管理中打上标签
 
-### Code Quality
-- [ ] TODO count: [N] (zero required for launch, or documented exceptions)
-- [ ] FIXME count: [N] (zero required)
-- [ ] HACK count: [N] (each must have documented justification)
-- [ ] No debug output in production code
-- [ ] No hardcoded dev/test values
-- [ ] All feature flags set to production values
-- [ ] Error handling covers all critical paths
-- [ ] Crash reporting integrated and verified
+### 代码质量
+- [ ] TODO 数量：[N]（发布要求为零，或有记录的例外）
+- [ ] FIXME 数量：[N]（要求为零）
+- [ ] HACK 数量：[N]（每一项都必须有记录的正当理由）
+- [ ] 生产代码中无调试输出
+- [ ] 无硬编码的开发/测试值
+- [ ] 所有功能开关均设置为生产值
+- [ ] 错误处理覆盖所有关键路径
+- [ ] 崩溃报告已集成并验证
 
-### Security
-- [ ] No exposed API keys or credentials in source
-- [ ] Save data encrypted
-- [ ] Network communication secured (TLS/DTLS)
-- [ ] Anti-cheat measures active (if multiplayer)
-- [ ] Input validation on all server endpoints (if multiplayer)
-- [ ] Privacy policy compliance verified
-
----
-
-## 2. Content Readiness
-
-### Assets
-- [ ] All placeholder art replaced with final assets
-- [ ] All placeholder audio replaced with final audio
-- [ ] Audio mix finalized and approved by audio director
-- [ ] All VFX polished and performance-verified
-- [ ] No missing or broken asset references
-- [ ] Asset naming conventions enforced
-
-### Text and Localization
-- [ ] All player-facing text proofread
-- [ ] No hardcoded strings (all externalized for localization)
-- [ ] All supported languages translated and verified
-- [ ] Text fits UI in all languages (text fitting pass complete)
-- [ ] Font coverage verified for all supported languages
-- [ ] Credits complete, accurate, and up to date
-
-### Game Content
-- [ ] All levels/maps playable from start to finish
-- [ ] Tutorial flow complete and tested with new players
-- [ ] All achievements/trophies implemented and tested
-- [ ] Save/load works correctly for all game states
-- [ ] Difficulty settings balanced and tested
-- [ ] End-game/credits sequence complete
+### 安全性
+- [ ] 源代码中无暴露的 API 密钥或凭据
+- [ ] 存档数据已加密
+- [ ] 网络通信已加密（TLS/DTLS）
+- [ ] 反作弊措施已启用（如为多人游戏）
+- [ ] 所有服务器端点均有输入验证（如为多人游戏）
+- [ ] 隐私政策合规性已验证
 
 ---
 
-## 3. Quality Assurance
+## 2. 内容就绪情况
 
-### Testing
-- [ ] Full regression test suite passed
-- [ ] Zero S1 (Critical) bugs open
-- [ ] Zero S2 (High) bugs open (or documented exceptions) — at `workflow: full` instead: zero S2 (High) and S3 (Medium) bugs open, no exceptions
-- [ ] Soak test passed (the longest soak `/soak-test` runs, or longer by hand if a play session lasts longer)
-- [ ] Multiplayer stress test passed (if applicable)
-- [ ] All critical user paths tested on every platform
-- [ ] Edge cases tested (full storage, no network, suspend/resume)
+### 资源
+- [ ] 所有占位美术资源已替换为最终资源
+- [ ] 所有占位音频已替换为最终音频
+- [ ] 音频混音已定稿并经音频总监批准
+- [ ] 所有视觉特效已打磨并验证性能
+- [ ] 无缺失或损坏的资源引用
+- [ ] 已强制执行资源命名规范
 
-[Certification: the one block for this project's `platform.cert_tier`, copied from `certification-none.md`, `certification-itch.md`, `certification-steam.md` or `certification-console.md`; `certification-unknown.md` when the tier cannot be determined]
+### 文本与本地化
+- [ ] 所有面向玩家的文本已校对
+- [ ] 无硬编码字符串（全部外置以供本地化）
+- [ ] 所有支持的语言均已翻译并验证
+- [ ] 文本在所有语言中均适配 UI（文本适配检查已完成）
+- [ ] 所有支持语言的字体覆盖已验证
+- [ ] 制作人员名单完整、准确且为最新
 
-**Every tier**, because these are not certification-gated:
-- [ ] Accessibility: minimum standards met (remapping, text scaling, colorblind)
-
-### Performance
-- [ ] Target FPS met on minimum spec hardware
-- [ ] Load times within budget on all platforms
-- [ ] Memory usage within budget on all platforms
-- [ ] Network bandwidth within targets (if multiplayer)
-- [ ] No frame hitches in critical gameplay moments
-
----
-
-## 4. Store and Distribution
-
-### Store Pages
-- [ ] Store page copy finalized and proofread
-- [ ] Screenshots current and per-platform resolution
-- [ ] Trailers current and approved
-- [ ] Key art and capsule images finalized
-- [ ] System requirements accurate (PC)
-- [ ] Pricing configured for all regions
-- [ ] Pre-purchase/wishlist campaigns active (if applicable)
-
-### Legal
-- [ ] EULA finalized and approved by legal
-- [ ] Privacy policy published and linked
-- [ ] Third-party license attributions complete
-- [ ] Music/audio licensing verified
-- [ ] Trademark/IP clearance confirmed
-- [ ] GDPR/CCPA compliance verified (data collection, consent, deletion)
+### 游戏内容
+- [ ] 所有关卡/地图均可从头到尾游玩
+- [ ] 教程流程完整，并已由新玩家测试
+- [ ] 所有成就/奖杯已实现并测试
+- [ ] 存档/读档在所有游戏状态下均正常工作
+- [ ] 难度设置已平衡并测试
+- [ ] 结局/制作人员名单序列完整
 
 ---
 
-## 5. Infrastructure
+## 3. 质量保证
 
-### Servers (if multiplayer/online)
-- [ ] Production servers provisioned and load-tested
-- [ ] Auto-scaling configured and tested
-- [ ] Database backups configured
-- [ ] CDN configured for content delivery
-- [ ] DDoS protection active
-- [ ] Monitoring and alerting configured
+### 测试
+- [ ] 完整回归测试套件已通过
+- [ ] 零个未解决的 S1（严重）缺陷
+- [ ] 零个未解决的 S2（高）缺陷（或有记录的例外）——在 `workflow: full` 下则为：零个未解决的 S2（高）和 S3（中）缺陷，无例外
+- [ ] 浸泡测试已通过（`/soak-test` 运行的最长浸泡测试，或如果一次游玩会话持续时间更长，则手动运行更长时间）
+- [ ] 多人游戏压力测试已通过（如适用）
+- [ ] 所有关键用户路径均已在每个平台上测试
+- [ ] 边界情况已测试（存储已满、无网络、挂起/恢复）
 
-### Analytics and Monitoring
-- [ ] Analytics pipeline verified and receiving data
-- [ ] Crash reporting active and dashboard accessible
-- [ ] Server monitoring dashboards live
-- [ ] Key metrics tracked: DAU, session length, retention, crashes
-- [ ] Alerts configured for critical thresholds
+[认证：本项目 `platform.cert_tier` 对应的唯一区块，从 `certification-none.md`、`certification-itch.md`、`certification-steam.md` 或 `certification-console.md` 复制；无法确定等级时使用 `certification-unknown.md`]
 
----
+**所有等级**，因为这些不受认证门槛限制：
+- [ ] 无障碍：满足最低标准（按键重映射、文本缩放、色盲支持）
 
-## 6. Community and Marketing
-
-### Community Readiness
-- [ ] Community guidelines published
-- [ ] Moderation team briefed and tools ready
-- [ ] Discord/forum/social channels set up
-- [ ] FAQ and known issues page prepared
-- [ ] Support email/ticketing system active
-
-### Marketing
-- [ ] Launch trailer published
-- [ ] Press/influencer review keys distributed
-- [ ] Social media launch posts scheduled
-- [ ] Launch day blog post/dev update drafted
-- [ ] Patch notes for launch version published
+### 性能
+- [ ] 在最低配置硬件上达到目标 FPS
+- [ ] 所有平台的加载时间在预算内
+- [ ] 所有平台的内存使用在预算内
+- [ ] 网络带宽在目标范围内（如为多人游戏）
+- [ ] 关键游戏时刻无帧卡顿
 
 ---
 
-## 7. Operations
+## 4. 商店与分发
 
-### Team Readiness
-- [ ] On-call schedule set for first 72 hours post-launch
-- [ ] Incident response playbook reviewed by team
-- [ ] Rollback plan documented and tested
-- [ ] Hotfix pipeline tested (can ship emergency fix within 4 hours)
-- [ ] Communication plan for launch issues (who posts, where, how fast)
+### 商店页面
+- [ ] 商店页面文案已定稿并校对
+- [ ] 截图是最新的且符合各平台分辨率
+- [ ] 预告片是最新的且已获批准
+- [ ] 主视觉图和胶囊图已定稿
+- [ ] 系统要求准确（PC）
+- [ ] 所有区域的价格已配置
+- [ ] 预购/愿望单活动已启动（如适用）
 
-### Day-One Plan
-- [ ] Day-one patch prepared (if needed)
-- [ ] Server unlock/go-live procedure documented
-- [ ] Launch monitoring dashboard bookmarked by all leads
-- [ ] War room/channel established for launch day
+### 法律
+- [ ] 最终用户许可协议（EULA）已定稿并经法务批准
+- [ ] 隐私政策已发布并链接
+- [ ] 第三方许可证归属信息完整
+- [ ] 音乐/音频授权已验证
+- [ ] 商标/知识产权清查已确认
+- [ ] GDPR/CCPA 合规性已验证（数据收集、同意、删除）
 
 ---
 
-## Go / No-Go Decision
+## 5. 基础设施
 
-**Overall Status**: [READY / CONDITIONAL / NOT ASSESSED / NOT READY]
+### 服务器（如为多人/在线游戏）
+- [ ] 生产服务器已配置并完成负载测试
+- [ ] 自动扩缩容已配置并测试
+- [ ] 数据库备份已配置
+- [ ] CDN 已配置用于内容分发
+- [ ] DDoS 防护已启用
+- [ ] 监控和告警已配置
 
-First match wins: **NOT READY** if Blocking Items is not empty; else **NOT
-ASSESSED** if any item is `- [?]`, any section came out `NOT ASSESSED`, or any
-item is still unconfirmed — neither ticked on evidence or on a Phase 4b answer,
-nor marked N/A, nor listed below (name each; group by section when there are
-many); else **CONDITIONAL** if Conditional
-Items is not empty; else **READY**. NOT ASSESSED outranks CONDITIONAL and READY —
-an item nobody could check is not a passed one — and ranks below NOT READY, so a
-known blocker is never buried behind it.
+### 分析与监控
+- [ ] 分析管道已验证并正在接收数据
+- [ ] 崩溃报告已启用且仪表板可访问
+- [ ] 服务器监控仪表板已上线
+- [ ] 已跟踪关键指标：DAU、会话时长、留存率、崩溃
+- [ ] 已为关键阈值配置告警
 
-### Blocking Items
-[Every FAIL or unresolved finding: a check that found a problem — FIXMEs, debug
-output, placeholder assets, hardcoded dev values, an open S1 bug, a failing
-build or test — with no documented workaround and no explicitly accepted risk]
+---
 
-### Conditional Items
-[Every shortfall with a documented workaround or an explicitly accepted risk —
-e.g. a HACK with its documented justification, an S2 with a documented
-exception (below `workflow: full`, which allows none). Name the workaround, or
-who accepted the risk]
+## 6. 社区与营销
 
-### Sign-Offs Required
-- [ ] Creative Director — Content and experience quality
-- [ ] Technical Director — Technical health and stability
-- [ ] QA Lead — Quality and test coverage
-- [ ] Producer — Schedule and overall readiness
-- [ ] Release Manager — Build and deployment readiness
+### 社区就绪情况
+- [ ] 社区准则已发布
+- [ ] 版主团队已接受简报且工具已就绪
+- [ ] Discord/论坛/社交渠道已建立
+- [ ] FAQ 和已知问题页面已准备
+- [ ] 支持邮箱/工单系统已启用
+
+### 营销
+- [ ] 发布预告片已发布
+- [ ] 媒体/影响者评测密钥已分发
+- [ ] 社交媒体发布帖子已排期
+- [ ] 发布日博客文章/开发更新已起草
+- [ ] 发布版本的补丁说明已发布
+
+---
+
+## 7. 运营
+
+### 团队就绪情况
+- [ ] 发布后前 72 小时的值班表已安排
+- [ ] 事件响应手册已由团队审阅
+- [ ] 回滚计划已记录并测试
+- [ ] 热修复管道已测试（可在 4 小时内发布紧急修复）
+- [ ] 发布问题的沟通计划（谁发布、在哪里、多快）
+
+### 首日计划
+- [ ] 首日补丁已准备（如需要）
+- [ ] 服务器解锁/上线流程已记录
+- [ ] 所有负责人均已收藏发布监控仪表板
+- [ ] 已为发布日建立作战室/频道
+
+---
+
+## 放行 / 不放行决策
+
+**总体状态**：[READY / CONDITIONAL / NOT ASSESSED / NOT READY]
+
+按以下顺序取第一个匹配项：如果阻塞项不为空，则为 **NOT READY**；否则，如果任何项目为 `- [?]`、任何章节结果为 `NOT ASSESSED`，或任何项目仍未确认——既未基于证据或 Phase 4b 的回答打勾，也未标记为 N/A，也未列在下方（逐一列出；数量较多时按章节分组）——则为 **NOT ASSESSED**；否则，如果条件项不为空，则为 **CONDITIONAL**；否则为 **READY**。NOT ASSESSED 的优先级高于 CONDITIONAL 和 READY——无人能检查的项目不是已通过的项目——且低于 NOT READY，因此已知阻塞项绝不会被其掩盖。
+
+### 阻塞项
+[每一项 FAIL 或未解决的发现：检查发现了问题——FIXME、调试输出、占位资源、硬编码的开发值、未解决的 S1 缺陷、构建或测试失败——且没有记录的变通方案，也没有明确接受的风险]
+
+### 条件项
+[每一项有记录的变通方案或明确接受的风险的不足——例如有记录正当理由的 HACK、有记录例外的 S2（在 `workflow: full` 下不允许任何例外）。注明变通方案，或由谁接受了该风险]
+
+### 需要签署
+- [ ] 创意总监——内容与体验质量
+- [ ] 技术总监——技术健康状况与稳定性
+- [ ] QA 负责人——质量与测试覆盖
+- [ ] 制作人——进度与整体就绪情况
+- [ ] 发布经理——构建与部署就绪情况

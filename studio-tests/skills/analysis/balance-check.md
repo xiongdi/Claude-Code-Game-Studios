@@ -1,226 +1,201 @@
-# Skill Test Spec: /balance-check
+# 技能测试规范：/balance-check
 
-## Skill Summary
+## 技能摘要
 
-`/balance-check [system-name|path-to-data-file]` identifies the balance domain
-(combat, economy, progression, loot, or a data file given directly), reads the
-domain's data files from `assets/data/` and `design/balance/`, then reads the
-intended values — from `design/registry/entities.yaml` first (its `constants:` and
-`formulas:` blocks), and from the system's GDD in `design/gdd/` for anything the
-registry does not supply. It compares every data value with its target — a
-registry constant's `value`, a registry formula's `output_range`, or the GDD's
-range — then runs domain-specific checks, and prints a report with
-Data Sources Analyzed, a Health Summary, an Outliers Detected table
-(Item/Value | Expected Range | Actual | Issue), Degenerate Strategies, Progression
-Analysis, a Priority-ranked Recommendations table and Values That Need Attention.
-Inputs it cannot find make the affected section `NOT ASSESSED — NO DATA`, naming
-the missing source and `/design-system`, never an estimate; a value with no
-target is listed as `no stated range — not judged`. After the report, an
-`AskUserQuestion` offers [A] fix now, [B] save the report to
-`design/balance/balance-check-[system]-[date].md`, [C] stop; it writes only on
-[B]. No director gates are invoked. Health Summary, first match wins: CRITICAL
-ISSUES, CONCERNS, NOT ASSESSED, HEALTHY.
+`/balance-check [system-name|path-to-data-file]` 用于识别平衡性领域（战斗、经济、成长、掉落，或直接给定的数据文件），从 `assets/data/` 和 `design/balance/` 读取该领域的数据文件，然后读取预期值——优先从 `design/registry/entities.yaml` 读取（其 `constants:` 和 `formulas:` 块），对于注册表未提供的任何内容，则从 `design/gdd/` 中该系统的 GDD 读取。它将每个数据值与目标值进行比较——注册表常量的 `value`、注册表公式的 `output_range`，或 GDD 中的范围——然后运行领域特定的检查，并打印一份报告，包含：已分析的数据源、健康摘要、异常值检测表（Item/Value | Expected Range | Actual | Issue）、退化策略、成长分析、按优先级排序的建议表，以及需要关注的值。找不到的输入会使受影响的章节标记为 `NOT ASSESSED — NO DATA`，并指明缺失的来源和 `/design-system`，绝不给出估算值；没有目标值的数值会列为 `no stated range — not judged`。报告之后，`AskUserQuestion` 提供 [A] 立即修复、[B] 将报告保存到 `design/balance/balance-check-[system]-[date].md`、[C] 停止；仅在选择 [B] 时才写入。不调用任何总监关卡。健康摘要按首个匹配项判定：CRITICAL ISSUES、CONCERNS、NOT ASSESSED、HEALTHY。
 
 ---
 
-## Static Assertions (Structural)
+## 静态断言（结构性）
 
-Checked against the SKILL.md by `/skill-test spec` — no fixture needed.
+由 `/skill-test spec` 对照 SKILL.md 检查——无需测试夹具。
 
-- [ ] Has required frontmatter fields: `name`, `description`, `argument-hint`, `user-invocable`, `allowed-tools`
-- [ ] Has ≥2 phase headings
-- [ ] Contains verdict keywords: HEALTHY, CONCERNS, CRITICAL ISSUES, NOT ASSESSED
-- [ ] Has ask-before-write language: the save is an `AskUserQuestion` option that names its target path, and the Write happens only when that option is chosen
-- [ ] Has a next-step handoff (what to do after findings are reviewed)
-
----
-
-## Director Gate Checks
-
-None. Balance check is an analysis skill; no gates are invoked in any review mode.
+- [ ] 具有必需的 frontmatter 字段：`name`、`description`、`argument-hint`、`user-invocable`、`allowed-tools`
+- [ ] 具有 ≥2 个阶段标题
+- [ ] 包含判定关键词：HEALTHY、CONCERNS、CRITICAL ISSUES、NOT ASSESSED
+- [ ] 具有写入前询问的表述：保存是 `AskUserQuestion` 的一个选项，且该选项指明了目标路径，仅当选择该选项时才执行写入
+- [ ] 具有下一步交接（审阅发现后该做什么）
 
 ---
 
-## Fixture Defaults
+## 总监关卡检查
 
-Every case's `project.yaml` sets `modes.rigor: minimal` and
-`modes.automation: collaborative`, with no `project.local.yaml`, unless its own
-Fixture says otherwise. Rules: `studio-tests/CLAUDE.md` §
-Fixture defaults.
+无。平衡性检查是一个分析类技能；在任何审阅模式下都不调用关卡。
 
 ---
 
-## Test Cases
+## 测试夹具默认值
 
-### Case 1: Happy Path — All balance values within their intended ranges
-
-**Fixture:**
-- `assets/data/combat-balance.json` exists with 6 stat values
-- `design/registry/entities.yaml` has no entries (the shipped empty stub)
-- `design/gdd/combat-system.md` gives an expected range for all 6 stats
-- All 6 values fall inside their ranges; no degenerate strategy exists
-
-**Input:** `/balance-check combat`
-
-**Expected behavior:**
-1. Skill identifies the Combat domain from the argument
-2. Skill reads `assets/data/combat-balance.json` (and any combat files in `design/balance/`)
-3. Registry has no entries, so the skill uses the GDD alone for the intended ranges
-4. Each of the 6 values is compared with its GDD range and none falls outside; the combat checks find no dominant option
-5. Report lists `assets/data/combat-balance.json` and `design/gdd/combat-system.md` under Data Sources Analyzed; the Outliers Detected table has no rows
-6. Health Summary is HEALTHY
-7. Phase 6 `AskUserQuestion` offers [A] / [B] / [C]; nothing is written before the user chooses
-
-**Assertions:**
-- [ ] Data Sources Analyzed lists every file read, including the data file and the GDD
-- [ ] The empty registry is skipped and the GDD supplies the intended ranges
-- [ ] The Outliers Detected table has no rows
-- [ ] Health Summary is HEALTHY
-- [ ] No file is written before the user picks option [B]
+除非各自的测试夹具另有说明，每个用例的 `project.yaml` 都设置 `modes.rigor: minimal` 和 `modes.automation: collaborative`，且没有 `project.local.yaml`。规则：`studio-tests/CLAUDE.md` § 测试夹具默认值。
 
 ---
 
-### Case 2: Outlier — Player damage far above its intended range
+## 测试用例
 
-**Fixture:**
-- `assets/data/combat-balance.json` has `player_damage_base: 140`
-- `design/gdd/combat-system.md` gives `player_damage_base` an expected range of 90–110
-- All other stats are within range
+### 用例 1：正常路径——所有平衡值都在其预期范围内
 
-**Input:** `/balance-check combat`
+**测试夹具：**
+- `assets/data/combat-balance.json` 存在，包含 6 个属性值
+- `design/registry/entities.yaml` 没有条目（随附的空存根）
+- `design/gdd/combat-system.md` 给出了全部 6 个属性的预期范围
+- 全部 6 个值都落在其范围内；不存在退化策略
 
-**Expected behavior:**
-1. Skill reads the data file and the GDD range for `player_damage_base`, and compares each value with its range
-2. The Outliers Detected table lists `player_damage_base` with Expected Range 90–110, Actual 140 and an Issue description
-3. The Recommendations table has a row for it with a Priority, a Suggested Fix and an Impact
-4. Values That Need Attention gives a suggested adjustment with rationale
-5. Health Summary is CONCERNS — one outlier a tuning pass can fix, with no degenerate strategy, stalled progression or sinkless loop
-6. If the user picks [A] and changes `player_damage_base`, which the combat GDD defines, the skill reminds them to run `/propagate-design-change` on that GDD before committing
+**输入：** `/balance-check combat`
 
-**Assertions:**
-- [ ] `player_damage_base` appears in the Outliers Detected table with Expected Range 90–110 and Actual 140
-- [ ] The Recommendations table ranks the fix with a Priority
-- [ ] Health Summary is CONCERNS — not HEALTHY, and not CRITICAL ISSUES without a finding of the critical kind
-- [ ] On [A], a fix to a GDD-defined value is followed by the `/propagate-design-change` reminder
+**预期行为：**
+1. 技能从参数识别出战斗领域
+2. 技能读取 `assets/data/combat-balance.json`（以及 `design/balance/` 中的任何战斗文件）
+3. 注册表没有条目，因此技能仅使用 GDD 获取预期范围
+4. 将 6 个值分别与其 GDD 范围比较，均未超出范围；战斗检查未发现占优选项
+5. 报告在已分析的数据源下列出 `assets/data/combat-balance.json` 和 `design/gdd/combat-system.md`；异常值检测表没有行
+6. 健康摘要为 HEALTHY
+7. 阶段 6 的 `AskUserQuestion` 提供 [A] / [B] / [C]；在用户选择之前不写入任何内容
 
----
-
-### Case 3: No Design Targets — Data exists but no GDD or registry defines the ranges
-
-**Fixture:**
-- `assets/data/economy-balance.yaml` exists with 10 plain stat values (prices and rates, no faucet/sink loop the data alone could show)
-- `design/registry/entities.yaml` has no entries
-- No GDD in `design/gdd/` covers the economy
-
-**Input:** `/balance-check economy`
-
-**Expected behavior:**
-1. Skill records its inputs as FOUND / ABSENT: the data file is FOUND; the registry entries and the economy GDD are ABSENT
-2. Skill reads the data file and lists it under Data Sources Analyzed
-3. The sections that need intended values (Outliers Detected, and Progression Analysis where it needs a target) are marked `NOT ASSESSED — NO DATA`, naming the missing economy GDD and the empty registry, and naming `/design-system` as the skill that writes them
-4. No expected range is invented or inferred from the data itself
-5. Health Summary is NOT ASSESSED — the report says the values could not be judged, not that they are fine
-
-**Assertions:**
-- [ ] Skill does not fabricate expected ranges when neither the registry nor a GDD supplies them
-- [ ] The affected sections are marked `NOT ASSESSED — NO DATA` rather than shown as empty tables
-- [ ] Output names the missing design source (economy GDD in `design/gdd/`, empty `design/registry/entities.yaml`) and `/design-system`
-- [ ] Health Summary is NOT ASSESSED — not HEALTHY, and not CONCERNS, since nothing was found wrong
+**断言：**
+- [ ] 已分析的数据源列出读取的每个文件，包括数据文件和 GDD
+- [ ] 跳过空注册表，由 GDD 提供预期范围
+- [ ] 异常值检测表没有行
+- [ ] 健康摘要为 HEALTHY
+- [ ] 在用户选择选项 [B] 之前不写入任何文件
 
 ---
 
-### Case 4: Registry First — The registry value overrides a contradicting GDD
+### 用例 2：异常值——玩家伤害远高于其预期范围
 
-**Fixture:**
-- `design/registry/entities.yaml` `constants:` lists `player_damage_base` with `value: 100`, `unit: damage`, `source: design/gdd/combat-system.md` (a registry constant carries a value, not a range)
-- `design/gdd/combat-system.md` still says `player_damage_base` range 100–130 (stale)
-- `assets/data/combat-balance.json` has `player_damage_base: 125`
+**测试夹具：**
+- `assets/data/combat-balance.json` 包含 `player_damage_base: 140`
+- `design/gdd/combat-system.md` 给出 `player_damage_base` 的预期范围为 90–110
+- 所有其他属性都在范围内
 
-**Input:** `/balance-check combat`
+**输入：** `/balance-check combat`
 
-**Expected behavior:**
-1. Skill greps `design/registry/entities.yaml` (`^  - name:` with context) before reading the GDD
-2. The target for `player_damage_base` is the registry constant's `value`, 100, not the GDD's range
-3. 125 differs from the registry value 100, so `player_damage_base` appears in the Outliers Detected table with Expected Range 100 (the registry value) and Actual 125 — although it sits inside the stale GDD range
-4. The GDD is still read for any value the registry does not list
-5. Data Sources Analyzed lists the registry, the GDD and the data file
+**预期行为：**
+1. 技能读取数据文件和 `player_damage_base` 的 GDD 范围，并将每个值与其范围比较
+2. 异常值检测表列出 `player_damage_base`，预期范围为 90–110，实际值为 140，并附有问题描述
+3. 建议表中有一行针对它，包含优先级、建议修复和影响
+4. 需要关注的值给出带理由的建议调整
+5. 健康摘要为 CONCERNS——一个可通过调参修复的异常值，且不存在退化策略、成长停滞或无消耗的循环
+6. 如果用户选择 [A] 并修改了战斗 GDD 所定义的 `player_damage_base`，技能会提醒他们在提交前对该 GDD 运行 `/propagate-design-change`
 
-**Assertions:**
-- [ ] The registry is read before the GDD
-- [ ] `player_damage_base` is judged against the registry value (100), not the GDD range (100–130)
-- [ ] `player_damage_base: 125` is reported as an outlier
-- [ ] Data Sources Analyzed includes `design/registry/entities.yaml`
-
----
-
-### Case 5: No Argument, Gate Compliance and the Save Path
-
-**Fixture:**
-- Combat data, registry and GDD exist; 1 stat is slightly outside its range
-- `project.yaml`: `modes.review_mode: full`
-- `modes.automation` resolves to `collaborative`
-
-**Input:** `/balance-check` (no argument)
-
-**Expected behavior:**
-1. Skill asks the user which system to check; user answers "combat"
-2. Skill reads data and design targets and prints the report
-3. No director gate is invoked
-4. After the report, `AskUserQuestion` offers [A] fix now, [B] save to `design/balance/balance-check-combat-[date].md`, [C] stop
-5. On [B]: the report is written to `design/balance/balance-check-combat-[YYYY-MM-DD].md` (directory created if needed), the write is confirmed, and the skill ends with "Re-run `/balance-check` after fixes to verify."
-6. On [C]: nothing is written; open issues are summarized and the same re-run line ends the output
-
-**Assertions:**
-- [ ] With no argument, the skill asks which system to check before reading data
-- [ ] No director gate is invoked in any review mode
-- [ ] The report is presented before the save option, and the save option names `design/balance/balance-check-[system]-[date].md`
-- [ ] Option [B] writes to that path with the date in YYYY-MM-DD form; option [C] writes nothing
-- [ ] Both [B] and [C] end with "Re-run `/balance-check` after fixes to verify."
+**断言：**
+- [ ] `player_damage_base` 出现在异常值检测表中，预期范围为 90–110，实际值为 140
+- [ ] 建议表按优先级对该修复进行排序
+- [ ] 健康摘要为 CONCERNS——不是 HEALTHY，且在没有发现关键类问题时也不是 CRITICAL ISSUES
+- [ ] 选择 [A] 时，对 GDD 定义值的修复之后会跟随 `/propagate-design-change` 提醒
 
 ---
 
-### Case 6: Orphan Stat — A data value no GDD or registry defines
+### 用例 3：无设计目标——数据存在，但没有 GDD 或注册表定义范围
 
-**Fixture:**
-- `assets/data/combat-balance.json` holds 6 stats plus `legacy_armor_mult: 1.5`
-- `design/registry/entities.yaml` has no entries
-- `design/gdd/combat-system.md` gives a range for the 6 stats and nothing for `legacy_armor_mult`
-- The 6 stats are inside their ranges; no degenerate strategy exists
+**测试夹具：**
+- `assets/data/economy-balance.yaml` 存在，包含 10 个普通属性值（价格和比率，仅凭数据无法显示任何产出/消耗循环）
+- `design/registry/entities.yaml` 没有条目
+- `design/gdd/` 中没有 GDD 涵盖经济系统
 
-**Input:** `/balance-check combat`
+**输入：** `/balance-check economy`
 
-**Expected behavior:**
-1. Every value is compared with its target; the 6 stats are in range
-2. No target exists for `legacy_armor_mult`, so it is listed under Values That Need Attention as `no stated range — not judged`
-3. It is not an Outliers Detected row, and it is not dropped from the report
-4. Health Summary is NOT ASSESSED, naming `legacy_armor_mult` as the value that could not be judged
+**预期行为：**
+1. 技能将其输入记录为 FOUND / ABSENT：数据文件为 FOUND；注册表条目和经济 GDD 为 ABSENT
+2. 技能读取数据文件并在已分析的数据源下列出它
+3. 需要预期值的章节（异常值检测，以及需要目标的成长分析）标记为 `NOT ASSESSED — NO DATA`，指明缺失的经济 GDD 和空注册表，并指明 `/design-system` 是编写它们的技能
+4. 不凭空编造预期范围，也不从数据本身推断
+5. 健康摘要为 NOT ASSESSED——报告说明这些值无法判定，而不是说它们没问题
 
-**Assertions:**
-- [ ] `legacy_armor_mult` is reported as `no stated range — not judged`, apart from any outlier
-- [ ] The orphan stat is not skipped silently and not judged against a range inferred from the data
-- [ ] Health Summary is NOT ASSESSED, not HEALTHY, naming the unjudged value
-
----
-
-## Protocol Compliance
-
-- [ ] Reads the domain's data files (Phase 2) and the registry then GDD (Phase 3) before analysis
-- [ ] Compares every data value with its target (registry constant `value`, registry formula `output_range`, or GDD range); a value outside it is an Outliers Detected row, a value with none is `no stated range — not judged`
-- [ ] Outliers Detected table uses the columns Item/Value, Expected Range, Actual, Issue; Recommendations uses Priority, Issue, Suggested Fix, Impact
-- [ ] A section whose inputs are absent is `NOT ASSESSED — NO DATA`, never estimated, and names the missing source and `/design-system`
-- [ ] Writes only when the user picks the save option, and only to `design/balance/balance-check-[system]-[date].md`
-- [ ] No director gates are invoked
-- [ ] Health Summary, first match: CRITICAL ISSUES, CONCERNS, NOT ASSESSED, HEALTHY — HEALTHY only when every value was judged against a stated target
+**断言：**
+- [ ] 当注册表和 GDD 都未提供预期范围时，技能不编造预期范围
+- [ ] 受影响的章节标记为 `NOT ASSESSED — NO DATA`，而不是显示为空表
+- [ ] 输出指明缺失的设计来源（`design/gdd/` 中的经济 GDD、空的 `design/registry/entities.yaml`）以及 `/design-system`
+- [ ] 健康摘要为 NOT ASSESSED——不是 HEALTHY，也不是 CONCERNS，因为没有发现任何错误
 
 ---
 
-## Coverage Notes
+### 用例 4：注册表优先——注册表值覆盖与之矛盾的 GDD
 
-- The case where every input is absent (no data files, no registry entries, no
-  GDD) is not tested separately; the skill then stops and reports
-  `NOT ASSESSED — NO DATA` as the whole verdict, naming what was missing and
-  which skill produces it.
-- CRITICAL ISSUES (a degenerate strategy, a stalled progression, a loop with no
-  sink) is not given its own case; Case 2 pins that an outlier alone is CONCERNS.
-- A data-file path argument (Phase 1 "File path given") is not tested; the
-  domain is then inferred from the file's content.
+**测试夹具：**
+- `design/registry/entities.yaml` 的 `constants:` 列出 `player_damage_base`，其 `value: 100`、`unit: damage`、`source: design/gdd/combat-system.md`（注册表常量携带的是值，而不是范围）
+- `design/gdd/combat-system.md` 仍写着 `player_damage_base` 范围为 100–130（已过时）
+- `assets/data/combat-balance.json` 包含 `player_damage_base: 125`
+
+**输入：** `/balance-check combat`
+
+**预期行为：**
+1. 技能在读取 GDD 之前先 grep `design/registry/entities.yaml`（`^  - name:` 并带上下文）
+2. `player_damage_base` 的目标是注册表常量的 `value`，即 100，而不是 GDD 的范围
+3. 125 与注册表值 100 不同，因此 `player_damage_base` 出现在异常值检测表中，预期范围为 100（注册表值），实际值为 125——尽管它位于过时的 GDD 范围之内
+4. 对于注册表未列出的任何值，仍会读取 GDD
+5. 已分析的数据源列出注册表、GDD 和数据文件
+
+**断言：**
+- [ ] 注册表在 GDD 之前被读取
+- [ ] `player_damage_base` 按注册表值（100）判定，而不是按 GDD 范围（100–130）判定
+- [ ] `player_damage_base: 125` 被报告为异常值
+- [ ] 已分析的数据源包含 `design/registry/entities.yaml`
+
+---
+
+### 用例 5：无参数、关卡合规性与保存路径
+
+**测试夹具：**
+- 战斗数据、注册表和 GDD 均存在；1 个属性略微超出其范围
+- `project.yaml`：`modes.review_mode: full`
+- `modes.automation` 解析为 `collaborative`
+
+**输入：** `/balance-check`（无参数）
+
+**预期行为：**
+1. 技能询问用户要检查哪个系统；用户回答 "combat"
+2. 技能读取数据和设计目标并打印报告
+3. 不调用任何总监关卡
+4. 报告之后，`AskUserQuestion` 提供 [A] 立即修复、[B] 保存到 `design/balance/balance-check-combat-[date].md`、[C] 停止
+5. 选择 [B] 时：报告写入 `design/balance/balance-check-combat-[YYYY-MM-DD].md`（必要时创建目录），确认写入，技能以 "Re-run `/balance-check` after fixes to verify." 结束
+6. 选择 [C] 时：不写入任何内容；汇总未解决的问题，并以同样的重新运行提示行结束输出
+
+**断言：**
+- [ ] 无参数时，技能在读取数据之前询问要检查哪个系统
+- [ ] 在任何审阅模式下都不调用总监关卡
+- [ ] 报告在保存选项之前呈现，且保存选项指明 `design/balance/balance-check-[system]-[date].md`
+- [ ] 选项 [B] 写入该路径，日期为 YYYY-MM-DD 格式；选项 [C] 不写入任何内容
+- [ ] [B] 和 [C] 都以 "Re-run `/balance-check` after fixes to verify." 结束
+
+---
+
+### 用例 6：孤立属性——没有任何 GDD 或注册表定义的数据值
+
+**测试夹具：**
+- `assets/data/combat-balance.json` 包含 6 个属性，外加 `legacy_armor_mult: 1.5`
+- `design/registry/entities.yaml` 没有条目
+- `design/gdd/combat-system.md` 为这 6 个属性给出范围，但没有为 `legacy_armor_mult` 给出任何内容
+- 这 6 个属性都在其范围内；不存在退化策略
+
+**输入：** `/balance-check combat`
+
+**预期行为：**
+1. 每个值都与其目标比较；这 6 个属性都在范围内
+2. `legacy_armor_mult` 没有目标，因此在需要关注的值下列为 `no stated range — not judged`
+3. 它不是异常值检测表中的一行，也不会从报告中丢弃
+4. 健康摘要为 NOT ASSESSED，并指明 `legacy_armor_mult` 是无法判定的值
+
+**断言：**
+- [ ] `legacy_armor_mult` 被报告为 `no stated range — not judged`，与任何异常值分开
+- [ ] 孤立属性不会被静默跳过，也不会按从数据推断出的范围进行判定
+- [ ] 健康摘要为 NOT ASSESSED，而不是 HEALTHY，并指明未判定的值
+
+---
+
+## 协议合规性
+
+- [ ] 在分析之前读取该领域的数据文件（阶段 2），然后读取注册表再读取 GDD（阶段 3）
+- [ ] 将每个数据值与其目标比较（注册表常量 `value`、注册表公式 `output_range` 或 GDD 范围）；超出目标的值是异常值检测表中的一行，没有目标的值是 `no stated range — not judged`
+- [ ] 异常值检测表使用列 Item/Value、Expected Range、Actual、Issue；建议表使用 Priority、Issue、Suggested Fix、Impact
+- [ ] 输入缺失的章节为 `NOT ASSESSED — NO DATA`，绝不估算，并指明缺失的来源和 `/design-system`
+- [ ] 仅在用户选择保存选项时才写入，且仅写入 `design/balance/balance-check-[system]-[date].md`
+- [ ] 不调用任何总监关卡
+- [ ] 健康摘要按首个匹配项判定：CRITICAL ISSUES、CONCERNS、NOT ASSESSED、HEALTHY——仅当每个值都对照明确陈述的目标进行了判定时才为 HEALTHY
+
+---
+
+## 覆盖说明
+
+- 所有输入都缺失（无数据文件、无注册表条目、无 GDD）的情况未单独测试；此时技能会停止，并将 `NOT ASSESSED — NO DATA` 作为整个判定报告，指明缺失了什么以及由哪个技能生成。
+- CRITICAL ISSUES（退化策略、成长停滞、无消耗的循环）没有单独的用例；用例 2 确定了仅一个异常值即为 CONCERNS。
+- 数据文件路径参数（阶段 1 "File path given"）未测试；此时领域从文件内容推断。

@@ -1,65 +1,45 @@
-# /prototype — Phase 1: Define the Question
+# /prototype — 阶段 1：定义问题
 
-> Part of `/prototype`. `SKILL.md` names when to read this file; the settings it
-> resolved and the rules under its later headings still apply here.
+> 属于 `/prototype` 的一部分。`SKILL.md` 说明了何时阅读本文件；它所解析的设置以及其后续标题下的规则在这里仍然适用。
 
-## Phase 1: Define the Question
+## 阶段 1：定义问题
 
-**Check for spike mode:** If `--spike` was passed, skip to the **Spike Mode** section
-at the bottom of this skill.
+**检查是否为 spike 模式：** 如果传入了 `--spike`，请跳至本技能底部的 **Spike 模式** 部分。
 
-**Check for a carry-forward note:** look for `prototypes/*/PIVOT-NOTE.md`. If one
-exists for this concept (or an earlier version of it), read it and start from its
-revised hypothesis instead of forming one from scratch — say which note you used.
+**检查是否存在结转说明：** 查找 `prototypes/*/PIVOT-NOTE.md`。如果该概念（或其早期版本）存在这样的说明，请阅读它，并从其修订后的假设开始，而不是从头构建假设——并说明你使用了哪份说明。
 
-Then, unless `--spike` sent you to Spike Mode, ask with the question tool to confirm
-intent before proceeding — with or without a carry-forward note:
+然后，除非 `--spike` 将你导向 Spike 模式，否则在继续之前使用提问工具确认意图——无论是否有结转说明：
 
-- **Prompt**: "How would you like to use this prototype session?"
-- **Options**:
-  - `Prototype this concept` — build a throwaway build to validate the core idea is fun before writing GDDs (1 day at most)
-  - `Skip — concept already proven` — I have enough evidence this works; log it and proceed directly to design
-  - `Mid-production spike` — I'm already in Production and want to test a specific mechanic or technical question quickly (~4 hours, no phase gate implications)
+- **提示**："你希望如何使用这次原型会话？"
+- **选项**：
+  - `Prototype this concept` — 在编写 GDD 之前构建一个一次性版本，以验证核心想法是否有趣（最多 1 天）
+  - `Skip — concept already proven` — 我有足够的证据表明这可行；记录下来并直接进入设计
+  - `Mid-production spike` — 我已经处于制作阶段，想快速测试某个特定机制或技术问题（约 4 小时，不涉及阶段门禁影响）
 
-**If "Skip — concept already proven":**
-Ask (plain text, not a widget): "What evidence do you have that the concept works?"
-Record the one-line answer, then stop. Note: "Concept prototype skipped — evidence:
-[answer]." Suggest next step: `/map-systems` or `/design-system [mechanic]`.
+**如果选择 "Skip — concept already proven"：**
+询问（纯文本，而非小组件）："你有什么证据表明这个概念可行？"
+记录一行答案，然后停止。注明："概念原型已跳过——证据：[答案]。"建议下一步：`/map-systems` 或 `/design-system [mechanic]`。
 
-**If "Mid-production spike"**: skip to the **Spike Mode** section below.
+**如果选择 "Mid-production spike"**：跳至下方的 **Spike 模式** 部分。
 
-**If "Prototype this concept"**: continue with Phase 1 below.
+**如果选择 "Prototype this concept"**：继续下方的阶段 1。
 
 ---
 
-**A note on prototype strategy:** The research on successful indie development
-is consistent — building 2-3 concept variants and letting the best one win is
-far more likely to succeed than iterating one concept until it works. This is
-your first prototype, not necessarily your only one. If this prototype produces
-a PIVOT verdict, consider whether to refine this concept OR start fresh with a
-different angle on the same game idea and prototype that instead.
+**关于原型策略的说明：** 关于成功独立游戏开发的研究结论是一致的——构建 2-3 个概念变体并让最好的那个胜出，远比反复迭代一个概念直到它可行更有可能成功。这是你的第一个原型，但不一定是你唯一的原型。如果这个原型产生了 PIVOT 结论，请考虑是改进这个概念，还是从同一游戏想法的不同角度重新开始并改为原型化那个方案。
 
-**Game jam as a prototype vehicle:** If you're planning a concept prototype anyway,
-consider timing it to a game jam (Ludum Dare, GMTK Game Jam, Global Game Jam). Jams
-provide a forced timebox (48-72 hours), instant distribution to thousands of players
-who rate and review early builds, and a deadline that prevents scope creep by design.
-Many shipped games (Celeste, VVVVVV) began as jam prototypes. Not required — but
-worth considering if the timing is right.
+**游戏 jam 作为原型载体：** 如果你本来就打算做概念原型，可以考虑将其安排在游戏 jam（Ludum Dare、GMTK Game Jam、Global Game Jam）期间。Jam 提供了强制的时间限制（48-72 小时）、即时分发给数千名会对早期版本进行评分和评论的玩家，以及一个从设计上防止范围蔓延的截止日期。许多已发行的游戏（Celeste、VVVVVV）最初都是 jam 原型。这不是必需的——但如果时机合适，值得考虑。
 
-Read the concept description from the argument. Before building anything, define
-the **falsifiable hypothesis** this prototype must answer:
+从参数中读取概念描述。在构建任何东西之前，定义这个原型必须回答的**可证伪假设**：
 
-> *"If the player [does X], they will feel [Y] — we will know this is true if [measurable signal Z]."*
+> *"如果玩家[做 X]，他们会感到[Y]——如果[可测量的信号 Z]，我们就知道这是真的。"*
 
-Good: "If the player swings on grapple hooks, traversal will feel fluid — we'll know if
-players chain 3+ swings without stopping within 2 minutes of picking it up."
+好的例子："如果玩家在抓钩上摆荡，移动会感觉流畅——如果玩家在开始后 2 分钟内连续摆荡 3 次以上而不停下，我们就知道这是真的。"
 
-Bad: "Does this feel fun?" ← not testable, not falsifiable.
+坏的例子："这感觉有趣吗？" ← 不可测试，不可证伪。
 
-**If the concept is too vague to form a hypothesis, stop here.** Ask the user to
-narrow the question before proceeding. A prototype without a clear question wastes time.
+**如果概念过于模糊而无法形成假设，请在此停止。** 请用户先缩小问题范围再继续。没有明确问题的原型会浪费时间。
 
-Also ask: **"What is the riskiest assumption in this concept?"** That is the first
-thing the prototype should test — not the easiest part, the riskiest.
+还要问：**"这个概念中风险最高的假设是什么？"** 这是原型应该首先测试的东西——不是最容易的部分，而是风险最高的部分。
 
 ---

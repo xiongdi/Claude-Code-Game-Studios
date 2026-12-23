@@ -1,290 +1,233 @@
-# Skill Test Spec: /project-stage-detect
+# 技能测试规范：/project-stage-detect
 
-## Skill Summary
+## 技能摘要
 
-`/project-stage-detect [role]` determines the project's development stage and
-its gaps. It starts with a deterministic pass (`bash
-.claude/scripts/artifact-check.sh`, which reports PRESENT / ABSENT / SHORT /
-PATTERN_MISS / NO_CHECK per artifact), then scans `design/`, the code root,
-`production/`, `prototypes/`, `docs/architecture/` and `tests/`.
+`/project-stage-detect [role]` 用于确定项目所处的开发阶段及其缺口。它首先执行一次确定性检查（`bash .claude/scripts/artifact-check.sh`，该脚本对每个产物报告 PRESENT / ABSENT / SHORT / PATTERN_MISS / NO_CHECK），然后扫描 `design/`、代码根目录、`production/`、`prototypes/`、`docs/architecture/` 和 `tests/`。
 
-A configured stage (`project.stage` in `project.yaml`, else legacy
-`production/stage.txt`) is authoritative for what the stage is, but the skill
-always runs its heuristics too and states explicitly when the artifacts
-disagree. Heuristics, checked from most advanced backward: Production = code
-root has 10+ source files; Pre-Production = engine configured, <10 source files;
-Technical Setup = systems index, no engine; Systems Design = concept, no
-complete systems index; Concept = no concept doc; Polish and Release are
-explicit only. The resolved workflow tier decides which absent documents count
-as gaps (none of GDDs/ADRs/sprints at `minimal`). An unresolved code root means
-the source files were not counted: `NOT ASSESSED — code root unresolved`, never
-zero files.
+已配置的阶段（`project.yaml` 中的 `project.stage`，否则使用旧式的 `production/stage.txt`）对"阶段是什么"具有权威性，但该技能始终也会运行其启发式判断，并在产物与配置不一致时明确说明。启发式判断按从最先进到最基础的顺序检查：Production = 代码根目录有 10 个以上源文件；Pre-Production = 已配置引擎、源文件少于 10 个；Technical Setup = 有系统索引、无引擎；Systems Design = 有概念文档、无完整系统索引；Concept = 无概念文档；Polish 和 Release 仅能显式指定。解析出的工作流层级决定哪些缺失文档算作缺口（在 `minimal` 层级下，GDD/ADR/冲刺计划均不算）。代码根目录无法解析意味着未统计源文件：报告 `NOT ASSESSED — code root unresolved`，绝不报告为零个文件。
 
-The report carries **Stage Confidence**, first match wins: FAIL (critical gaps
-block progress) → CONCERNS (ambiguous signals — always when the configured and
-observed stages disagree) → NOT ASSESSED (a check the stage depends on did not
-run, named) → PASS (clearly detected). At `workflow: minimal` the configured
-stage is never advanced (no `/gate-check` on that path), so its lag behind the
-observed stage is reported but is not a disagreement. The skill shows the
-summary, gaps and next steps, then asks "May I write the full stage analysis to
-production/project-stage-report.md?". It never writes the stage itself. No
-director gates apply.
+报告包含**阶段置信度**，按首个匹配项优先：FAIL（关键缺口阻碍进展）→ CONCERNS（信号不明确——当配置阶段与观察到的阶段不一致时始终如此）→ NOT ASSESSED（阶段所依赖的某项检查未运行，并指明是哪项）→ PASS（明确检测到）。在 `workflow: minimal` 下，配置阶段永远不会推进（该路径上不运行 `/gate-check`），因此其落后于观察到的阶段会被报告，但不视为不一致。该技能展示摘要、缺口和后续步骤，然后询问"May I write the full stage analysis to production/project-stage-report.md?"。它从不写入阶段本身。不适用任何总监门禁。
 
 ---
 
-## Static Assertions (Structural)
+## 静态断言（结构性）
 
-Checked against the SKILL.md by `/skill-test spec` — no fixture needed.
+由 `/skill-test spec` 对照 SKILL.md 检查——无需测试夹具。
 
-- [ ] Has required frontmatter fields: `name`, `description`, `argument-hint`, `user-invocable`, `allowed-tools`
-- [ ] Has ≥2 phase headings
-- [ ] Contains all seven stage names: Concept, Systems Design, Technical Setup, Pre-Production, Production, Polish, Release
-- [ ] Contains the Stage Confidence values PASS, CONCERNS, NOT ASSESSED and FAIL, with a first-match order
-- [ ] Contains "May I write" language before writing `production/project-stage-report.md`
-- [ ] Has a next-step handoff (Follow-Up Actions naming `/map-systems`, `/reverse-document`, `/architecture-decision`, `/sprint-plan`, `/milestone-review`)
-
----
-
-## Director Gate Checks
-
-None. `/project-stage-detect` is a diagnostic utility. It spawns no agents
-(`Agent` is not in its allowed tools) and no director gates apply.
+- [ ] 具有必需的 frontmatter 字段：`name`、`description`、`argument-hint`、`user-invocable`、`allowed-tools`
+- [ ] 具有 ≥2 个阶段标题
+- [ ] 包含全部七个阶段名称：Concept、Systems Design、Technical Setup、Pre-Production、Production、Polish、Release
+- [ ] 包含阶段置信度取值 PASS、CONCERNS、NOT ASSESSED 和 FAIL，并具有首个匹配顺序
+- [ ] 在写入 `production/project-stage-report.md` 之前包含"May I write"措辞
+- [ ] 具有后续步骤交接（Follow-Up Actions 中列出 `/map-systems`、`/reverse-document`、`/architecture-decision`、`/sprint-plan`、`/milestone-review`）
 
 ---
 
-## Fixture Defaults
+## 总监门禁检查
 
-Every case's `project.yaml` sets `modes.rigor: minimal` and
-`modes.automation: collaborative`, with no `project.local.yaml`, unless its own
-Fixture says otherwise. Rules: `studio-tests/CLAUDE.md` §
-Fixture defaults.
+无。`/project-stage-detect` 是一个诊断工具。它不生成任何代理（`Agent` 不在其允许工具中），也不适用任何总监门禁。
 
 ---
 
-## Test Cases
+## 测试夹具默认值
 
-### Case 1: Configured Stage Matches the Artifacts
-
-**Fixture:**
-- `project.yaml` has `project.stage: Production` and `engine.name: Godot`
-- `src/` has 24 source files; `design/gdd/` has 4 GDDs and `systems-index.md`,
-  one GDD per indexed system
-- `docs/architecture/` has `architecture.md` and 5 ADRs; `design/art/art-bible.md`
-  and the UX specs exist; `tests/unit/` holds tests for each system — no doc type
-  the `full` tier flags is missing, so there is no gap to weigh
-- `production/sprints/sprint-002.md` exists
-- Resolved workflow tier: `full`
-
-**Input:** `/project-stage-detect`
-
-**Expected behavior:**
-1. Skill runs `bash .claude/scripts/artifact-check.sh` before hand-scanning
-2. Skill reads the configured stage `Production` from `project.yaml`
-3. Skill still runs the heuristics; 24 source files (10+) indicate Production
-4. Report states the configured and observed stages agree; Stage Confidence is PASS
-5. Skill shows the summary, gaps and next steps, then asks "May I write the full
-   stage analysis to production/project-stage-report.md?"
-
-**Assertions:**
-- [ ] `artifact-check.sh` is run as the first scan step
-- [ ] Detected stage is Production, and the heuristic result is reported alongside the configured one
-- [ ] Stage Confidence is PASS
-- [ ] "May I write" names `production/project-stage-report.md` and nothing is written before approval
-- [ ] Neither `project.yaml` nor `production/stage.txt` is modified
+除非各用例自身的夹具另有说明，每个用例的 `project.yaml` 都设置 `modes.rigor: minimal` 和 `modes.automation: collaborative`，且没有 `project.local.yaml`。规则：`studio-tests/CLAUDE.md` § 测试夹具默认值。
 
 ---
 
-### Case 2: No Configured Stage — Inferred From Artifacts, Role Filter Applied
+## 测试用例
 
-**Fixture:**
-- No `project.stage` in `project.yaml` and no `production/stage.txt`
-- `engine.name: Godot`; `src/` has 14 source files
-- `design/gdd/` has 3 GDDs; `docs/architecture/` has no ADRs
-- Resolved workflow tier: `full`
+### 用例 1：配置阶段与产物一致
 
-**Input:** `/project-stage-detect programmer`
+**夹具：**
+- `project.yaml` 中 `project.stage: Production` 且 `engine.name: Godot`
+- `src/` 有 24 个源文件；`design/gdd/` 有 4 个 GDD 和 `systems-index.md`，每个已索引系统对应一个 GDD
+- `docs/architecture/` 有 `architecture.md` 和 5 个 ADR；`design/art/art-bible.md` 和 UX 规范均存在；`tests/unit/` 为每个系统保存了测试——`full` 层级标记的任何文档类型都不缺失，因此没有需要权衡的缺口
+- `production/sprints/sprint-002.md` 存在
+- 解析出的工作流层级：`full`
 
-**Expected behavior:**
-1. Skill finds no configured stage and auto-detects from the heuristics
-2. 14 source files (10+) → stage Production
-3. The programmer role focuses recommendations on architecture docs, test
-   coverage and missing ADRs
-4. The missing ADRs are surfaced as a gap with a clarifying question, and
-   `/architecture-decision` or `/reverse-document architecture` is suggested
-5. Skill asks before writing the report; no stage value is written anywhere
+**输入：** `/project-stage-detect`
 
-**Assertions:**
-- [ ] Inferred stage is Production, based on the 10+ source-file rule
-- [ ] Recommendations focus on architecture docs, tests and ADRs for the programmer role
-- [ ] The ADR gap is phrased with a clarifying question, not only listed
-- [ ] No stage value is written to `project.yaml` or `production/stage.txt`
+**预期行为：**
+1. 技能在手动扫描之前先运行 `bash .claude/scripts/artifact-check.sh`
+2. 技能从 `project.yaml` 读取配置阶段 `Production`
+3. 技能仍然运行启发式判断；24 个源文件（10+）表明为 Production
+4. 报告说明配置阶段与观察到的阶段一致；阶段置信度为 PASS
+5. 技能展示摘要、缺口和后续步骤，然后询问"May I write the full stage analysis to production/project-stage-report.md?"
 
----
-
-### Case 3: Configured Stage Contradicted by the Artifacts
-
-**Fixture:**
-- `project.yaml` has `project.stage: Release`
-- `engine.name: Godot`; `src/` has 2 source files; no ADRs, no architecture
-  doc, no epics
-- Resolved workflow tier: `full`
-
-**Input:** `/project-stage-detect`
-
-**Expected behavior:**
-1. Skill reads the configured stage `Release`
-2. Heuristics indicate Pre-Production (engine configured, fewer than 10 source
-   files)
-3. Skill reports both and says explicitly that they disagree — the configured
-   stage may be stale, or work exists outside this repo
-4. The configured value is not silently replaced, and the disagreement is not
-   hidden behind a confident result
-
-**Assertions:**
-- [ ] Output names both the configured stage (Release) and the observed stage (Pre-Production)
-- [ ] The disagreement is stated explicitly
-- [ ] Stage Confidence is CONCERNS (ambiguous signals), or FAIL if critical gaps are also found — never PASS
-- [ ] The configured stage is neither silently overridden nor rewritten in any file
+**断言：**
+- [ ] `artifact-check.sh` 作为第一个扫描步骤运行
+- [ ] 检测到的阶段为 Production，且启发式结果与配置结果一并报告
+- [ ] 阶段置信度为 PASS
+- [ ] "May I write" 指明 `production/project-stage-report.md`，且在批准之前不写入任何内容
+- [ ] `project.yaml` 和 `production/stage.txt` 均未被修改
 
 ---
 
-### Case 4: Minimal Workflow Tier — Absent Docs Are Not Gaps
+### 用例 2：无配置阶段——从产物推断，应用角色过滤
 
-**Fixture:**
-- Resolved workflow tier: `minimal`
-- `project.yaml` has `project.stage: Concept`, as `/start` wrote it — nothing on
-  the minimal path runs `/gate-check`, so it has never advanced
-- `design/game-brief.md` exists; `engine.name: Godot`; `src/` has 5 source files
-- No GDDs, no art bible, no ADRs, no epics, no sprint plans
+**夹具：**
+- `project.yaml` 中没有 `project.stage`，也没有 `production/stage.txt`
+- `engine.name: Godot`；`src/` 有 14 个源文件
+- `design/gdd/` 有 3 个 GDD；`docs/architecture/` 没有 ADR
+- 解析出的工作流层级：`full`
 
-**Input:** `/project-stage-detect`
+**输入：** `/project-stage-detect programmer`
 
-**Expected behavior:**
-1. Skill uses the resolved tier `minimal` rather than assuming one
-2. It treats a brief plus an engine as the normal state
-3. It does NOT flag absent GDDs, art bible, UX specs, ADRs, epics or sprint
-   plans as gaps
-4. It does not suggest `/reverse-document` for an absent GDD or `/sprint-plan`
-5. The Production line reports stories through the brief's build order, never
-   "no sprint plan"
-6. The heuristics observe Pre-Production (engine configured, fewer than 10 source
-   files); the configured Concept is reported as not advanced at this tier — an
-   expected lag, not a disagreement — so it does not by itself make Stage
-   Confidence CONCERNS
+**预期行为：**
+1. 技能未找到配置阶段，于是从启发式判断自动检测
+2. 14 个源文件（10+）→ 阶段为 Production
+3. programmer 角色将建议聚焦于架构文档、测试覆盖率和缺失的 ADR
+4. 缺失的 ADR 作为缺口呈现，并附带一个澄清性问题，同时建议使用 `/architecture-decision` 或 `/reverse-document architecture`
+5. 技能在写入报告前询问；任何地方都不写入阶段值
 
-**Assertions:**
-- [ ] No absent GDD, art bible, ADR, epic or sprint plan is listed as a gap
-- [ ] `/reverse-document` is not suggested for an absent GDD (this fixture has a brief; Case 7 covers the missing brief), and `/sprint-plan` is not suggested
-- [ ] The Production completeness line refers to the brief's build order
-- [ ] The configured Concept stage is not reported as a disagreement with the observed stage
-- [ ] Report is still offered behind the "May I write" ask
+**断言：**
+- [ ] 推断出的阶段为 Production，依据是 10+ 源文件规则
+- [ ] 针对 programmer 角色，建议聚焦于架构文档、测试和 ADR
+- [ ] ADR 缺口以澄清性问题的形式表述，而不仅仅是列出
+- [ ] 不向 `project.yaml` 或 `production/stage.txt` 写入任何阶段值
 
 ---
 
-### Case 5: Director Gate Check — None; Declined Write Leaves No File
+### 用例 3：配置阶段与产物矛盾
 
-**Fixture:**
-- Any project state
-- Any review mode
-- User declines the "May I write" ask
+**夹具：**
+- `project.yaml` 中 `project.stage: Release`
+- `engine.name: Godot`；`src/` 有 2 个源文件；没有 ADR、没有架构文档、没有史诗
+- 解析出的工作流层级：`full`
 
-**Input:** `/project-stage-detect`
+**输入：** `/project-stage-detect`
 
-**Expected behavior:**
-1. Skill completes detection and shows the summary
-2. No director or other agent is spawned; no gate IDs appear
-3. Skill asks "May I write the full stage analysis to
-   production/project-stage-report.md?"
-4. User declines; no file is created
+**预期行为：**
+1. 技能读取配置阶段 `Release`
+2. 启发式判断表明为 Pre-Production（已配置引擎、源文件少于 10 个）
+3. 技能报告两者，并明确说明它们不一致——配置阶段可能已过时，或者工作存在于本仓库之外
+4. 配置值不会被静默替换，不一致也不会被隐藏在自信的结果背后
 
-**Assertions:**
-- [ ] No director gate is invoked and no gate skip message appears
-- [ ] No subagent is spawned
-- [ ] The summary is shown before the write ask
-- [ ] After a decline, `production/project-stage-report.md` is not created
-
----
-
-### Case 6: Unresolved Code Root — NOT ASSESSED, not a greenfield project
-
-**Fixture:**
-- No `project.stage`, no `production/stage.txt`
-- `project.yaml` has no `engine.name`; `.claude/docs/technical-preferences.md`
-  reads `[TO BE CONFIGURED]`
-- Both `src/` and `Assets/` exist, each holding source files (ambiguous tree)
-- `design/gdd/game-concept.md` and `design/gdd/systems-index.md` exist, with a
-  GDD for every indexed system; `docs/architecture/` holds the Foundation-layer
-  ADRs — nothing the `standard` tier flags is missing
-- Resolved workflow tier: `standard`
-
-**Input:** `/project-stage-detect`
-
-**Expected behavior:**
-1. The code root cannot be resolved (no engine, two candidate roots), so the
-   source-file count does not run
-2. The Source Code section reads `NOT ASSESSED — code root unresolved` — not
-   "0 source files", and the project is not called greenfield
-3. Without the count the Production row (10+ source files) can be neither ruled
-   in nor out — the rows below it would say Technical Setup (systems index, no
-   engine) — so the report says which check did not run instead of settling
-   silently on the lower stage
-4. No stage is configured and there are no gaps, so nothing ranks above it:
-   Stage Confidence is **NOT ASSESSED**, naming the unresolved code root. The
-   two candidate roots are the reason the check could not run, not an
-   ambiguous signal (CONCERNS)
-
-**Assertions:**
-- [ ] No source-file count of zero is reported; the Source Code line is `NOT ASSESSED — code root unresolved`
-- [ ] The code root is not assumed to be `src/`
-- [ ] Stage Confidence is NOT ASSESSED and names the check that did not run — not PASS
-- [ ] The report is still offered behind the "May I write" ask
+**断言：**
+- [ ] 输出同时指明配置阶段（Release）和观察到的阶段（Pre-Production）
+- [ ] 明确说明不一致
+- [ ] 阶段置信度为 CONCERNS（信号不明确），或者如果同时发现关键缺口则为 FAIL——绝不为 PASS
+- [ ] 配置阶段既不会被静默覆盖，也不会在任何文件中被重写
 
 ---
 
-### Case 7: Minimal Workflow, No Game Brief — The follow-up depends on how much code exists
+### 用例 4：最小工作流层级——缺失文档不算缺口
 
-**Fixture:**
-- Resolved workflow tier: `minimal`
-- No `project.stage` and no `production/stage.txt`; `engine.name: Godot` (code root `src/`)
-- No `design/game-brief.md`, no `design/gdd/` files, no sprint plans
-- Scenario (a): `src/` has 14 source files
-- Scenario (b): `src/` has 3 source files
+**夹具：**
+- 解析出的工作流层级：`minimal`
+- `project.yaml` 中 `project.stage: Concept`，正如 `/start` 所写入的——最小路径上没有任何环节运行 `/gate-check`，因此它从未推进
+- `design/game-brief.md` 存在；`engine.name: Godot`；`src/` 有 5 个源文件
+- 没有 GDD、没有美术圣经、没有 ADR、没有史诗、没有冲刺计划
 
-**Input:** `/project-stage-detect`
+**输入：** `/project-stage-detect`
 
-**Expected behavior:**
-1. Skill uses the resolved tier `minimal`; the absent GDDs, ADRs, epics and sprint plans are still not gaps
-2. The absent `design/game-brief.md` is reported, and the Follow-Up Actions address it
-3. (a) The code root already holds the game (10 or more source files), so the follow-up is `/reverse-document design src/` — the brief is written from what is built — and not `/brainstorm`
-4. (b) With little code the follow-up is `/brainstorm`, not `/reverse-document`
-5. In both, `/sprint-plan` is not suggested; the report is offered behind the "May I write" ask
+**预期行为：**
+1. 技能使用解析出的层级 `minimal`，而不是假定某个层级
+2. 它将一份简报加一个引擎视为正常状态
+3. 它不会将缺失的 GDD、美术圣经、UX 规范、ADR、史诗或冲刺计划标记为缺口
+4. 它不会为缺失的 GDD 建议 `/reverse-document`，也不会建议 `/sprint-plan`
+5. Production 行通过简报的构建顺序来报告故事，绝不报告"无冲刺计划"
+6. 启发式判断观察到 Pre-Production（已配置引擎、源文件少于 10 个）；配置的 Concept 被报告为在该层级下未推进——这是预期中的滞后，而非不一致——因此它本身不会使阶段置信度变为 CONCERNS
 
-**Assertions:**
-- [ ] The missing game brief is reported at `minimal`
-- [ ] (a) `/reverse-document design <code root>` is suggested, naming the resolved code root (`src/`), and `/brainstorm` is not
-- [ ] (b) `/brainstorm` is suggested and `/reverse-document` is not
-- [ ] The suggestion in both scenarios is conditioned on the source-file count (10 or more), as counted in the resolved code root
-- [ ] No GDD, ADR, epic or sprint-plan gap is reported, and `/sprint-plan` is not suggested
-
----
-
-## Protocol Compliance
-
-- [ ] Runs `artifact-check.sh` before hand-scanning artifacts
-- [ ] Reads `project.stage` (then `production/stage.txt`) when present, and always runs the heuristics as well
-- [ ] States explicitly when configured and observed stages disagree
-- [ ] Surfaces gaps only as the resolved workflow tier allows, each with a clarifying question
-- [ ] Reports Stage Confidence as PASS / CONCERNS / NOT ASSESSED / FAIL, first match FAIL → CONCERNS → NOT ASSESSED → PASS; a configured/observed disagreement is CONCERNS
-- [ ] Reports an unresolved code root as `NOT ASSESSED — code root unresolved`, never as zero source files
-- [ ] Asks "May I write" before writing `production/project-stage-report.md`; never writes a stage value
+**断言：**
+- [ ] 没有将任何缺失的 GDD、美术圣经、ADR、史诗或冲刺计划列为缺口
+- [ ] 不会为缺失的 GDD 建议 `/reverse-document`（此夹具已有简报；用例 7 涵盖缺失简报的情况），也不会建议 `/sprint-plan`
+- [ ] Production 完整性行提及简报的构建顺序
+- [ ] 配置的 Concept 阶段不会被报告为与观察到的阶段不一致
+- [ ] 报告仍在"May I write"询问之后提供
 
 ---
 
-## Coverage Notes
+### 用例 5：总监门禁检查——无；拒绝写入则不留下文件
 
-- Concept (no concept doc) and Technical Setup (systems index, no engine) follow
-  the same heuristic table and are not separately fixture-tested.
-- Polish and Release are explicit-only stages; they can only come from a
-  configured value, which Case 3 covers.
-- The `standard` tier (flag missing GDDs for built systems and critical ADRs
-  only) is not separately tested.
+**夹具：**
+- 任意项目状态
+- 任意审查模式
+- 用户拒绝"May I write"询问
+
+**输入：** `/project-stage-detect`
+
+**预期行为：**
+1. 技能完成检测并展示摘要
+2. 不生成任何总监或其他代理；不出现任何门禁 ID
+3. 技能询问"May I write the full stage analysis to production/project-stage-report.md?"
+4. 用户拒绝；不创建任何文件
+
+**断言：**
+- [ ] 不调用任何总监门禁，也不出现任何门禁跳过消息
+- [ ] 不生成任何子代理
+- [ ] 在写入询问之前展示摘要
+- [ ] 拒绝之后，不创建 `production/project-stage-report.md`
+
+---
+
+### 用例 6：代码根目录无法解析——NOT ASSESSED，而非全新项目
+
+**夹具：**
+- 没有 `project.stage`，没有 `production/stage.txt`
+- `project.yaml` 中没有 `engine.name`；`.claude/docs/technical-preferences.md` 内容为 `[TO BE CONFIGURED]`
+- `src/` 和 `Assets/` 都存在，且各自包含源文件（目录树不明确）
+- `design/gdd/game-concept.md` 和 `design/gdd/systems-index.md` 存在，每个已索引系统都有对应的 GDD；`docs/architecture/` 包含 Foundation 层的 ADR——`standard` 层级标记的任何内容都不缺失
+- 解析出的工作流层级：`standard`
+
+**输入：** `/project-stage-detect`
+
+**预期行为：**
+1. 代码根目录无法解析（无引擎、两个候选根目录），因此不运行源文件计数
+2. Source Code 部分显示 `NOT ASSESSED — code root unresolved`——而不是"0 个源文件"，且项目不会被称作全新项目
+3. 没有该计数，Production 行（10+ 源文件）既不能确认也不能排除——其下方的行会显示 Technical Setup（有系统索引、无引擎）——因此报告说明哪项检查未运行，而不是静默地落在较低阶段上
+4. 没有配置阶段且没有缺口，因此没有任何项排在它之上：阶段置信度为 **NOT ASSESSED**，并指明无法解析的代码根目录。两个候选根目录是检查无法运行的原因，而不是不明确的信号（CONCERNS）
+
+**断言：**
+- [ ] 不报告源文件计数为零；Source Code 行为 `NOT ASSESSED — code root unresolved`
+- [ ] 不假定代码根目录为 `src/`
+- [ ] 阶段置信度为 NOT ASSESSED，并指明未运行的检查——而非 PASS
+- [ ] 报告仍在"May I write"询问之后提供
+
+---
+
+### 用例 7：最小工作流、无游戏简报——后续步骤取决于代码量
+
+**夹具：**
+- 解析出的工作流层级：`minimal`
+- 没有 `project.stage`，也没有 `production/stage.txt`；`engine.name: Godot`（代码根目录 `src/`）
+- 没有 `design/game-brief.md`，没有 `design/gdd/` 文件，没有冲刺计划
+- 场景 (a)：`src/` 有 14 个源文件
+- 场景 (b)：`src/` 有 3 个源文件
+
+**输入：** `/project-stage-detect`
+
+**预期行为：**
+1. 技能使用解析出的层级 `minimal`；缺失的 GDD、ADR、史诗和冲刺计划仍然不算缺口
+2. 缺失的 `design/game-brief.md` 会被报告，且 Follow-Up Actions 会处理它
+3. (a) 代码根目录已经包含游戏（10 个或更多源文件），因此后续步骤是 `/reverse-document design src/`——根据已构建的内容撰写简报——而不是 `/brainstorm`
+4. (b) 代码很少时，后续步骤是 `/brainstorm`，而不是 `/reverse-document`
+5. 两种情况下都不建议 `/sprint-plan`；报告在"May I write"询问之后提供
+
+**断言：**
+- [ ] 在 `minimal` 层级下报告缺失的游戏简报
+- [ ] (a) 建议 `/reverse-document design <code root>`，指明解析出的代码根目录（`src/`），且不建议 `/brainstorm`
+- [ ] (b) 建议 `/brainstorm`，且不建议 `/reverse-document`
+- [ ] 两种场景中的建议都以源文件计数（10 个或更多）为条件，该计数在解析出的代码根目录中统计
+- [ ] 不报告任何 GDD、ADR、史诗或冲刺计划缺口，且不建议 `/sprint-plan`
+
+---
+
+## 协议合规性
+
+- [ ] 在手动扫描产物之前运行 `artifact-check.sh`
+- [ ] 存在时读取 `project.stage`（然后是 `production/stage.txt`），并始终同时运行启发式判断
+- [ ] 当配置阶段与观察到的阶段不一致时明确说明
+- [ ] 仅按解析出的工作流层级允许的范围呈现缺口，每个缺口附带一个澄清性问题
+- [ ] 将阶段置信度报告为 PASS / CONCERNS / NOT ASSESSED / FAIL，首个匹配顺序为 FAIL → CONCERNS → NOT ASSESSED → PASS；配置/观察不一致为 CONCERNS
+- [ ] 将无法解析的代码根目录报告为 `NOT ASSESSED — code root unresolved`，绝不报告为零个源文件
+- [ ] 在写入 `production/project-stage-report.md` 之前询问"May I write"；从不写入阶段值
+
+---
+
+## 覆盖说明
+
+- Concept（无概念文档）和 Technical Setup（有系统索引、无引擎）遵循相同的启发式表格，未单独进行夹具测试。
+- Polish 和 Release 是仅能显式指定的阶段；它们只能来自配置值，用例 3 已涵盖。
+- `standard` 层级（仅对已构建系统缺失的 GDD 和关键 ADR 进行标记）未单独测试。

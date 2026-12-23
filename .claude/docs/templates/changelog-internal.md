@@ -1,43 +1,43 @@
-# Internal Changelog: [Version]
-Date: [Date]
-Sprint(s): [Sprint numbers covered]
-Commits: [Count] ([first-hash]..[last-hash])
+# 内部变更日志：[版本]
+日期：[日期]
+迭代：[涵盖的迭代编号]
+提交数：[数量]（[first-hash]..[last-hash]）
 
-## New Features
-- [Feature Name] -- [Technical description, affected systems]
-  - Commits: [hash1], [hash2]
-  - Owner: [who implemented it]
-  - Design doc: [link if applicable]
+## 新功能
+- [功能名称] -- [技术描述、受影响的系统]
+  - 提交：[hash1]、[hash2]
+  - 负责人：[实现者]
+  - 设计文档：[链接（如适用）]
 
-## Improvements
-- [Improvement] -- [What changed technically and why]
-  - Commits: [hashes]
-  - Owner: [who]
+## 改进
+- [改进项] -- [技术上改了什么以及为什么]
+  - 提交：[hashes]
+  - 负责人：[负责人]
 
-## Bug Fixes
-- [BUG-ID] [Description of bug and root cause]
-  - Fix: [What was changed]
-  - Commits: [hashes]
-  - Owner: [who]
+## 缺陷修复
+- [BUG-ID] [缺陷描述及根本原因]
+  - 修复：[改动了什么]
+  - 提交：[hashes]
+  - 负责人：[负责人]
 
-## Balance Changes
-- [What was tuned] -- [Old value -> New value] -- [Design intent]
-  - Owner: [who]
+## 平衡性调整
+- [调整内容] -- [旧值 -> 新值] -- [设计意图]
+  - 负责人：[负责人]
 
-## Technical Debt / Refactoring
-- [What was cleaned up and why]
-  - Commits: [hashes]
+## 技术债务 / 重构
+- [清理了什么以及为什么]
+  - 提交：[hashes]
 
-## Miscellaneous
-- [Change that didn't fit other categories, or vague commit message]
-  - Commits: [hashes]
+## 杂项
+- [不属于其他类别的改动，或含义模糊的提交信息]
+  - 提交：[hashes]
 
-## Known Issues
-- [Issue description] -- [Severity] -- [ETA for fix if known]
+## 已知问题
+- [问题描述] -- [严重程度] -- [修复预计时间（如已知）]
 
-## Metrics
-- Total commits: [N]
-- Files changed: [N]
-- Lines added: [N]
-- Lines removed: [N]
-- Commits without task reference: [N]
+## 指标
+- 提交总数：[N]
+- 变更文件数：[N]
+- 新增行数：[N]
+- 删除行数：[N]
+- 未关联任务的提交数：[N]

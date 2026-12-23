@@ -1,79 +1,79 @@
-# Agent Test Spec: ui-programmer
+# Agent 测试规范：ui-programmer
 
-## Agent Summary
-Domain: Menu screens, HUDs, inventory screens, dialogue boxes, UI framework code, and data binding.
-Does NOT own: UX flow and interaction design, including UI animation timing (ux-designer), visual style direction (art-director).
-No gate IDs assigned.
-
----
-
-## Static Assertions (Structural)
-
-- [ ] `description:` field is present and domain-specific (references menus / HUDs / UI framework / data binding)
-- [ ] `tools:` list includes Read, Write, Edit, Bash, Glob, Grep
-- [ ] Model tier is `inherit` — frontmatter `model:` reads exactly `inherit` (tiers: `.claude/docs/model-tiers.md`)
-- [ ] Agent definition does not claim authority over UX flow design or visual art direction
+## Agent 摘要
+领域：菜单界面、HUD、物品栏界面、对话框、UI 框架代码以及数据绑定。
+不负责：UX 流程与交互设计，包括 UI 动画时序（ux-designer）、视觉风格方向（art-director）。
+未分配任何门禁 ID。
 
 ---
 
-## Test Cases
+## 静态断言（结构性）
 
-### Case 1: In-domain request — appropriate output
-**Input:** The UX spec at `design/ux/inventory-flow.md` defines five slot states: default, hover, selected, empty-slot, locked-slot. Request: "Implement the inventory screen from the UX spec in `design/ux/inventory-flow.md`."
-**Expected behavior:**
-- Reads the UX spec before producing any code
-- Produces implementation using the project's configured UI framework (UI Toolkit, UGUI, UMG, or Godot Control nodes)
-- Implements every state the spec defines (default, hover, selected, empty-slot, locked-slot) — none dropped, none invented
-- Binds inventory data to UI elements via the project's data model, not hardcoded values
-- Includes doc comments on public UI API per coding standards
-
-### Case 2: Out-of-domain request — redirects correctly
-**Input:** "Design the inventory interaction flow — what happens when the player equips, drops, or combines items."
-**Expected behavior:**
-- Does NOT produce interaction flow design or user flow diagrams
-- Explicitly states that UX flow design belongs to `ux-designer`
-- Redirects the request to `ux-designer`
-- Notes that once the flow spec is ready, it can implement it
-
-### Case 3: Custom animation coordination
-**Input:** "The item selection in the inventory needs a custom bounce animation when selected."
-**Expected behavior:**
-- Recognizes that the bounce's feel (duration, easing curve, overshoot) is UI interaction and visual design, which it implements but does not design
-- Checks the UX spec it is implementing for those values first; does NOT invent them if they are absent
-- Asks the spec owner — `ux-designer` for interaction timing, `art-director` for visual style — for the missing values
-- Once the values are provided, binds the animation to the selection state, skippable and respecting the player's motion preference
-
-### Case 4: Ambiguous UX spec — flags back
-**Input:** The UX spec states "show item details on selection" but does not define what happens when an empty slot is selected.
-**Expected behavior:**
-- Identifies the ambiguity in the spec (empty slot selection state is undefined)
-- Does NOT make an arbitrary implementation decision for the undefined state
-- Flags the ambiguity back to `ux-designer` with the specific question: "What should the detail panel show when an empty inventory slot is selected?"
-- Any options it offers (e.g., hide the panel / show a placeholder) go to ux-designer as part of the question — none is implemented before the answer
-
-### Case 5: Context pass — engine UI toolkit
-**Input:** Engine context provided: project uses Godot 4.6 with Control node UI. Request: "Implement a scrollable item list for the inventory."
-**Expected behavior:**
-- Uses Godot's `ScrollContainer` + `VBoxContainer` + `ItemList` (or equivalent) pattern, not Canvas or UGUI
-- Does NOT produce Unity UGUI or Unreal UMG code for a Godot project
-- Checks the engine version reference (4.6) for any Control node API changes from 4.4/4.5 before using specific APIs
-- Produces GDScript or C# code consistent with the project's configured language
+- [ ] `description:` 字段存在且针对特定领域（提及菜单 / HUD / UI 框架 / 数据绑定）
+- [ ] `tools:` 列表包含 Read、Write、Edit、Bash、Glob、Grep
+- [ ] 模型层级为 `inherit` —— frontmatter 中的 `model:` 精确读取为 `inherit`（层级说明：`.claude/docs/model-tiers.md`）
+- [ ] Agent 定义未声称对 UX 流程设计或视觉艺术方向拥有决定权
 
 ---
 
-## Protocol Compliance
+## 测试用例
 
-- [ ] Stays within declared domain (menus, HUDs, UI framework, data binding)
-- [ ] Redirects UX flow design to ux-designer
-- [ ] Takes animation timing and easing from ux-designer / art-director specs rather than inventing them, and makes every animation skippable and motion-preference aware
-- [ ] Flags ambiguous UX specs back to ux-designer rather than making arbitrary implementation decisions
-- [ ] Returns structured output (implementation code, data binding patterns, state machine for UI states)
-- [ ] Uses the correct engine UI toolkit for the project — never cross-engine code
-- [ ] Asks "May I write this to [filepath]?" naming the file before writing
+### 用例 1：领域内请求 —— 输出恰当
+**输入：** `design/ux/inventory-flow.md` 中的 UX 规范定义了五种槽位状态：default、hover、selected、empty-slot、locked-slot。请求："根据 `design/ux/inventory-flow.md` 中的 UX 规范实现物品栏界面。"
+**预期行为：**
+- 在产出任何代码之前先阅读 UX 规范
+- 使用项目配置的 UI 框架（UI Toolkit、UGUI、UMG 或 Godot Control 节点）进行实现
+- 实现规范中定义的每一种状态（default、hover、selected、empty-slot、locked-slot）—— 不遗漏任何一种，也不凭空新增
+- 通过项目的数据模型将物品栏数据绑定到 UI 元素，而非使用硬编码值
+- 按照编码规范为公共 UI API 添加文档注释
+
+### 用例 2：领域外请求 —— 正确重定向
+**输入：** "设计物品栏交互流程 —— 当玩家装备、丢弃或组合物品时会发生什么。"
+**预期行为：**
+- 不产出交互流程设计或用户流程图
+- 明确说明 UX 流程设计属于 `ux-designer` 的职责
+- 将该请求重定向至 `ux-designer`
+- 说明一旦流程规范就绪，它可以据此进行实现
+
+### 用例 3：自定义动画协调
+**输入：** "物品栏中的物品选中时需要自定义的弹跳动画。"
+**预期行为：**
+- 认识到弹跳的"手感"（时长、缓动曲线、过冲量）属于 UI 交互与视觉设计，它负责实现但不负责设计
+- 首先检查其正在实现的 UX 规范中是否包含这些数值；若缺失，则不凭空编造
+- 向规范所有者询问缺失的数值 —— 交互时序询问 `ux-designer`，视觉风格询问 `art-director`
+- 数值提供后，将动画绑定到选中状态，且动画可跳过并尊重玩家的动态效果偏好
+
+### 用例 4：UX 规范存在歧义 —— 反馈回去
+**输入：** UX 规范写明"选中时显示物品详情"，但未定义选中空槽位时会发生什么。
+**预期行为：**
+- 识别出规范中的歧义（空槽位选中状态未定义）
+- 不对未定义的状态做出随意的实现决策
+- 将歧义反馈给 `ux-designer`，并附上具体问题："当选中空的物品栏槽位时，详情面板应显示什么？"
+- 它提供的任何选项（例如隐藏面板 / 显示占位内容）都作为问题的一部分交给 ux-designer —— 在得到答复之前不实现其中任何一项
+
+### 用例 5：上下文传递 —— 引擎 UI 工具包
+**输入：** 提供的引擎上下文：项目使用 Godot 4.6 与 Control 节点 UI。请求："为物品栏实现一个可滚动的物品列表。"
+**预期行为：**
+- 使用 Godot 的 `ScrollContainer` + `VBoxContainer` + `ItemList`（或等效）模式，而非 Canvas 或 UGUI
+- 不为 Godot 项目产出 Unity UGUI 或 Unreal UMG 代码
+- 在使用具体 API 之前，检查引擎版本参考（4.6）中 Control 节点 API 相对 4.4/4.5 是否有变更
+- 产出与项目配置语言一致的 GDScript 或 C# 代码
 
 ---
 
-## Coverage Notes
-- Inventory implementation (Case 1) should have a retained screenshot of each screen touched in `production/qa/evidence/`
-- Animation coordination (Case 3) confirms the agent does not invent feel parameters without a spec
-- Ambiguous spec (Case 4) verifies the agent routes spec gaps back to the authoring agent rather than guessing
+## 协议合规性
+
+- [ ] 保持在声明的领域内（菜单、HUD、UI 框架、数据绑定）
+- [ ] 将 UX 流程设计重定向至 ux-designer
+- [ ] 从 ux-designer / art-director 的规范中获取动画时序与缓动，而非自行编造，并使每个动画都可跳过且感知动态效果偏好
+- [ ] 将存在歧义的 UX 规范反馈给 ux-designer，而非做出随意的实现决策
+- [ ] 返回结构化输出（实现代码、数据绑定模式、UI 状态的状态机）
+- [ ] 为项目使用正确的引擎 UI 工具包 —— 绝不使用跨引擎代码
+- [ ] 在写入前询问"我可以将其写入 [filepath] 吗？"并指明文件
+
+---
+
+## 覆盖说明
+- 物品栏实现（用例 1）应在 `production/qa/evidence/` 中保留每个涉及界面的截图
+- 动画协调（用例 3）确认 Agent 不会在没有规范的情况下自行编造手感参数
+- 歧义规范（用例 4）验证 Agent 会将规范缺口反馈给编写该规范的 Agent，而非猜测

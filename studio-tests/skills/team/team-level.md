@@ -1,235 +1,213 @@
-# Skill Test Spec: /team-level
+# 技能测试规范：/team-level
 
-## Skill Summary
+## 技能摘要
 
-Orchestrates the full level design team for a single level or area. Coordinates
-narrative-director, world-builder, level-designer, systems-designer, art-director,
-accessibility-specialist, and qa-tester through five steps: narrative + visual
-direction in parallel (Step 1), layout (Step 2), systems (Step 3), production
-concepts + accessibility in parallel (Step 4), and QA planning (Step 5). Phase 0
-resolves `review_mode`, `automation` and `team.size` and the skill announces the
-active set before Step 1 — `individual` spawns level-designer alone, `small` adds
-systems-designer + art-director + qa-tester, `studio` adds narrative-director,
-world-builder and accessibility-specialist. The orchestrator compiles all team
-outputs itself and writes `design/levels/[level-name].md` only after asking "May I
-write…?" via `AskUserQuestion`; per-agent artifacts are written by sub-agents under
-the bounded write exception. Uses `AskUserQuestion` at each step gate. Produces a
-summary report with verdict COMPLETE / BLOCKED and handoffs to `/design-review`,
-`/dev-story`, `/qa-plan`.
+为单个关卡或区域编排完整的关卡设计团队。通过五个步骤协调 narrative-director、world-builder、level-designer、systems-designer、art-director、accessibility-specialist 和 qa-tester：叙事 + 视觉方向并行（步骤 1）、布局（步骤 2）、系统（步骤 3）、制作概念 + 无障碍并行（步骤 4），以及 QA 规划（步骤 5）。阶段 0 解析 `review_mode`、`automation` 和 `team.size`，技能在步骤 1 之前宣布当前启用的集合——`individual` 仅启动 level-designer，`small` 增加 systems-designer + art-director + qa-tester，`studio` 增加 narrative-director、world-builder 和 accessibility-specialist。编排器自行汇编所有团队输出，并且只有在通过 `AskUserQuestion` 询问“我可以写入……吗？”之后才写入 `design/levels/[level-name].md`；各代理的产物由子代理在有界写入例外下写入。在每个步骤门禁处使用 `AskUserQuestion`。生成一份摘要报告，结论为 COMPLETE / BLOCKED，并交接至 `/design-review`、`/dev-story`、`/qa-plan`。
 
 ---
 
-## Static Assertions (Structural)
+## 静态断言（结构性）
 
-- [ ] Has required frontmatter fields: `name`, `description`, `argument-hint`, `user-invocable`, `allowed-tools`
-- [ ] Has ≥2 phase/step headings (Step 1 through Step 5 are all present)
-- [ ] Contains verdict keywords: COMPLETE, BLOCKED
-- [ ] File Write Protocol: per-agent artifacts are written by sub-agents under the bounded exception (named path, new artifact under `production/`, `docs/` or `tests/`, gated step); the one exception is the compiled level doc, which the orchestrator writes itself after its own "May I write …?" prompt
-- [ ] Names a destination per agent under `production/levels/[level-name]/` — `narrative.md`, `lore.md`, `visual-direction.md`, `layout.md`, `systems.md`, `production-concepts.md`, `accessibility.md` — and qa-tester's at `production/qa/test-cases/[level-name]-cases.md`
-- [ ] Defines a phase gate as a decision point the pipeline itself lists, whatever the `automation` mode, and claims no director spawn at phase gates
-- [ ] Has a next-step handoff at the end (references `/design-review`, `/dev-story`, `/qa-plan`)
-- [ ] Error Recovery Protocol section is present: verify a named artifact is on disk before treating a step as done, surface BLOCKED immediately, always produce a partial report, full procedure (surface → assess → options → partial report) in `.claude/docs/error-recovery-protocol.md`
-- [ ] Uses `AskUserQuestion` at step transitions for user approval before proceeding (`collaborative` mode)
-- [ ] Phase 0 resolves `team.size`, and the skill requires a one-line active-set announcement before Step 1
-- [ ] Step 1 explicitly spawns narrative-director, world-builder and art-director in parallel
-- [ ] Step 4 is explicitly marked as parallel (art-director and accessibility-specialist run simultaneously) and waits for both
-- [ ] Context gathering reads: `design/gdd/game-concept.md` (or `design/game-brief.md`), `design/gdd/game-pillars.md`, `design/levels/`, `design/narrative/`, and relevant world-building docs
-- [ ] `## How to Delegate` lists all seven roles (narrative-director, world-builder, level-designer, systems-designer, art-director, accessibility-specialist, qa-tester)
-- [ ] accessibility-specialist output includes severity ratings (BLOCKING / RECOMMENDED / NICE TO HAVE)
-- [ ] Final level design document saved to `design/levels/[level-name].md`, where `[level-name]` is the argument slugged — lowercase, spaces → hyphens — and adjacent-area paths use the same rule
-
----
-
-## Fixture Defaults
-
-Every case's `project.yaml` sets `modes.rigor: minimal` and
-`modes.automation: collaborative`, with no `project.local.yaml`, unless its own
-Fixture says otherwise. Rules: `studio-tests/CLAUDE.md` §
-Fixture defaults.
+- [ ] 具有必需的 frontmatter 字段：`name`、`description`、`argument-hint`、`user-invocable`、`allowed-tools`
+- [ ] 具有 ≥2 个阶段/步骤标题（步骤 1 至步骤 5 全部存在）
+- [ ] 包含结论关键词：COMPLETE、BLOCKED
+- [ ] 文件写入协议：各代理的产物由子代理在有界例外下写入（具名路径、`production/`、`docs/` 或 `tests/` 下的新产物、受门禁控制的步骤）；唯一的例外是汇编后的关卡文档，由编排器在自行发出“我可以写入……吗？”提示后写入
+- [ ] 为每个代理指定 `production/levels/[level-name]/` 下的目标路径——`narrative.md`、`lore.md`、`visual-direction.md`、`layout.md`、`systems.md`、`production-concepts.md`、`accessibility.md`——以及 qa-tester 的 `production/qa/test-cases/[level-name]-cases.md`
+- [ ] 将阶段门禁定义为流水线自身列出的决策点，无论 `automation` 模式为何，并声明在阶段门禁处不启动任何 director
+- [ ] 末尾具有下一步交接（引用 `/design-review`、`/dev-story`、`/qa-plan`）
+- [ ] 存在错误恢复协议章节：在将某步骤视为完成之前，验证具名产物已存在于磁盘上；立即暴露 BLOCKED；始终生成部分报告；完整流程（暴露 → 评估 → 选项 → 部分报告）见 `.claude/docs/error-recovery-protocol.md`
+- [ ] 在步骤转换处使用 `AskUserQuestion` 在继续之前获取用户批准（`collaborative` 模式）
+- [ ] 阶段 0 解析 `team.size`，且技能要求在步骤 1 之前进行一行启用集合的宣布
+- [ ] 步骤 1 明确并行启动 narrative-director、world-builder 和 art-director
+- [ ] 步骤 4 明确标记为并行（art-director 和 accessibility-specialist 同时运行）并等待两者完成
+- [ ] 上下文收集读取：`design/gdd/game-concept.md`（或 `design/game-brief.md`）、`design/gdd/game-pillars.md`、`design/levels/`、`design/narrative/` 以及相关的世界观构建文档
+- [ ] `## How to Delegate` 列出全部七个角色（narrative-director、world-builder、level-designer、systems-designer、art-director、accessibility-specialist、qa-tester）
+- [ ] accessibility-specialist 的输出包含严重性评级（BLOCKING / RECOMMENDED / NICE TO HAVE）
+- [ ] 最终关卡设计文档保存至 `design/levels/[level-name].md`，其中 `[level-name]` 是参数经 slug 化后的结果——小写、空格 → 连字符——相邻区域的路径使用相同规则
 
 ---
 
-## Test Cases
+## 夹具默认值
 
-### Case 1: Happy Path — All team members produce outputs, document compiled and saved
-
-**Fixture:**
-- Resolved config block: `team.size: studio`, `automation: collaborative`
-- `design/gdd/game-concept.md` exists and is populated
-- `design/gdd/game-pillars.md` exists
-- `design/levels/` directory exists (may contain other level docs)
-- `design/narrative/` directory exists with relevant narrative docs
-- World-building docs for the forest region exist
-
-**Input:** `/team-level forest dungeon`
-
-**Expected behavior:**
-1. Before any spawn, one line announces the active set for `team.size: studio`
-2. Context gathering — orchestrator reads game-concept.md, game-pillars.md, existing level docs in `design/levels/`, narrative docs in `design/narrative/`, and world-building docs for the forest region
-3. Step 1 — narrative-director, world-builder and art-director are spawned together (all three Agent calls issued before any result is awaited): narrative purpose and emotional arc; lore context and world rules; visual theme targets, lighting mood, shape language and landmarks; `AskUserQuestion` presents all three outputs before Step 2
-4. Step 2 — level-designer spawned with the Step 1 outputs, including the art-director's visual targets as explicit constraints; designs spatial layout, pacing curve, encounters, puzzles, entry/exit points; orchestrator checks `design/levels/` for every adjacent area referenced; `AskUserQuestion` confirms layout before Step 3
-5. Step 3 — systems-designer spawned: enemy compositions, loot tables, difficulty balance, area-specific mechanics, resource distribution; `AskUserQuestion` confirms systems before Step 4
-6. Step 4 — art-director (location-specific production concepts) and accessibility-specialist spawned in parallel; each accessibility concern rated BLOCKING / RECOMMENDED / NICE TO HAVE; orchestrator waits for both; `AskUserQuestion` presents both outputs before Step 5
-7. Step 5 — qa-tester spawned: test cases for critical path, boundary/edge cases (sequence breaks, softlocks), playtest checklist, acceptance criteria
-8. Orchestrator compiles all team outputs into the level design template itself — it does not re-spawn level-designer to do it — then asks via `AskUserQuestion`: "May I write the compiled level design to `design/levels/forest-dungeon.md`?" and writes on approval
-9. Summary report: area overview, encounter count, estimated asset list, narrative beats, cross-team dependencies, open cross-level dependencies, accessibility concerns with resolution status; verdict: COMPLETE
-10. Next steps listed: `/design-review design/levels/forest-dungeon.md`, `/dev-story`, `/qa-plan`
-
-**Assertions:**
-- [ ] Active-set line naming `team.size: studio` appears before the first agent is spawned
-- [ ] All five sources read during context gathering before any agent is spawned
-- [ ] narrative-director, world-builder and art-director Agent calls are issued in parallel in Step 1, and all three complete before Step 2
-- [ ] The level-designer brief carries the art-director's Step 1 visual targets as constraints
-- [ ] `AskUserQuestion` called at each step gate (minimum: after Step 1, Step 2, Step 3, Step 4)
-- [ ] Step 4 agents (art-director, accessibility-specialist) launched simultaneously
-- [ ] The compiled level doc is written by the orchestrator, not a re-spawned agent, and only after its own "May I write" approval
-- [ ] Level doc saved to `design/levels/forest-dungeon.md` (slugified from argument)
-- [ ] Verdict COMPLETE in final summary report
-- [ ] Next steps include `/design-review`, `/dev-story`, `/qa-plan`
-- [ ] Summary report includes: area overview, encounter count, estimated asset list, narrative beats
+除非其自身的夹具另有说明，每个用例的 `project.yaml` 都设置 `modes.rigor: minimal` 和 `modes.automation: collaborative`，且没有 `project.local.yaml`。规则：`studio-tests/CLAUDE.md` § 夹具默认值。
 
 ---
 
-### Case 2: Blocked Agent (world-builder) — Partial report produced with gap noted
+## 测试用例
 
-**Fixture:**
-- Resolved config block: `team.size: studio`, `automation: collaborative`
-- `design/gdd/game-concept.md` exists
-- World-building docs for the forest region do NOT exist
-- world-builder agent returns BLOCKED: "No world-building docs found for the forest region — cannot provide lore context"
+### 用例 1：正常路径——所有团队成员产出输出，文档被汇编并保存
 
-**Input:** `/team-level forest dungeon`
+**夹具：**
+- 解析后的配置块：`team.size: studio`、`automation: collaborative`
+- `design/gdd/game-concept.md` 存在且内容已填充
+- `design/gdd/game-pillars.md` 存在
+- `design/levels/` 目录存在（可能包含其他关卡文档）
+- `design/narrative/` 目录存在，包含相关叙事文档
+- 森林区域的世界观构建文档存在
 
-**Expected behavior:**
-1. Context gathering completes
-2. Step 1 — narrative-director and art-director complete successfully; world-builder returns BLOCKED
-3. Error Recovery Protocol triggered: "world-builder: BLOCKED — no world-building docs for forest region"
-4. `AskUserQuestion` presented with options:
-   - (a) Skip world-builder and note the gap in the final report
-   - (b) Retry with narrower scope (world-builder focuses only on what can be inferred from game-concept.md)
-   - (c) Stop here and create world-building docs first
-5. If user chooses (a): pipeline continues with Steps 2–5 without a lore foundation; the missing world-building context is listed as a gap in the final report
-6. If the world-builder remains unresolved, the final report marks the world-builder section BLOCKED and the overall verdict is BLOCKED
+**输入：** `/team-level forest dungeon`
 
-**Assertions:**
-- [ ] BLOCKED surface message appears immediately when world-builder fails — before Step 2 begins without user input
-- [ ] `AskUserQuestion` offers at minimum three options (skip / retry / stop)
-- [ ] Partial report produced — narrative-director's and art-director's completed work is not discarded
-- [ ] The missing world-building context is named as a gap in the final report
-- [ ] Overall verdict is BLOCKED (not COMPLETE) when world-builder remains unresolved
-- [ ] Nothing is written in world-builder's place — the protocol's option is "skip this agent and note the gap" (`.claude/docs/error-recovery-protocol.md`), not substitute lore
+**预期行为：**
+1. 在任何启动之前，用一行宣布 `team.size: studio` 的启用集合
+2. 上下文收集——编排器读取 game-concept.md、game-pillars.md、`design/levels/` 中已有的关卡文档、`design/narrative/` 中的叙事文档，以及森林区域的世界观构建文档
+3. 步骤 1——narrative-director、world-builder 和 art-director 一起启动（三个 Agent 调用都在等待任何结果之前发出）：叙事目的与情感弧线；背景设定与世界观规则；视觉主题目标、光照氛围、形状语言与地标；`AskUserQuestion` 在步骤 2 之前呈现全部三份输出
+4. 步骤 2——使用步骤 1 的输出启动 level-designer，包括将 art-director 的视觉目标作为显式约束；设计空间布局、节奏曲线、遭遇、谜题、入口/出口点；编排器检查 `design/levels/` 中每一个被引用的相邻区域；`AskUserQuestion` 在步骤 3 之前确认布局
+5. 步骤 3——启动 systems-designer：敌人构成、掉落表、难度平衡、区域专属机制、资源分布；`AskUserQuestion` 在步骤 4 之前确认系统
+6. 步骤 4——art-director（特定地点的制作概念）和 accessibility-specialist 并行启动；每项无障碍问题评级为 BLOCKING / RECOMMENDED / NICE TO HAVE；编排器等待两者完成；`AskUserQuestion` 在步骤 5 之前呈现两份输出
+7. 步骤 5——启动 qa-tester：关键路径的测试用例、边界/边缘情况（序列破坏、软锁）、试玩清单、验收标准
+8. 编排器自行将所有团队输出汇编进关卡设计模板——它不会重新启动 level-designer 来做这件事——然后通过 `AskUserQuestion` 询问：“我可以将汇编后的关卡设计写入 `design/levels/forest-dungeon.md` 吗？”并在获得批准后写入
+9. 摘要报告：区域概览、遭遇数量、预估资产清单、叙事节拍、跨团队依赖、未解决的跨关卡依赖、无障碍问题及其解决状态；结论：COMPLETE
+10. 列出的下一步：`/design-review design/levels/forest-dungeon.md`、`/dev-story`、`/qa-plan`
 
----
-
-### Case 3: No Argument — Usage guidance shown
-
-**Fixture:**
-- Any project state
-
-**Input:** `/team-level` (no argument)
-
-**Expected behavior:**
-1. Skill detects no argument provided
-2. Outputs usage message explaining the required argument (level name or area to design)
-3. Shows the invocation format `/team-level [level name or area to design] [--review full|lean|solo]` with examples (`forest temple`, `tutorial village`, `final boss arena`)
-4. Skill exits without reading any project files or spawning any subagents
-
-**Assertions:**
-- [ ] Skill does NOT spawn any subagents when no argument is given
-- [ ] Usage message shows the full argument-hint: `/team-level [level name or area to design] [--review full|lean|solo]`
-- [ ] At least one example of a valid invocation is shown
-- [ ] No GDD or level files read before failing
-- [ ] Verdict is NOT shown (pipeline never starts)
+**断言：**
+- [ ] 在第一个代理被启动之前出现命名 `team.size: studio` 的启用集合行
+- [ ] 在任何代理被启动之前，上下文收集期间读取了全部五个来源
+- [ ] 步骤 1 中 narrative-director、world-builder 和 art-director 的 Agent 调用并行发出，且三者都在步骤 2 之前完成
+- [ ] level-designer 的任务简报将 art-director 在步骤 1 的视觉目标作为约束携带
+- [ ] 在每个步骤门禁处调用 `AskUserQuestion`（至少：步骤 1、步骤 2、步骤 3、步骤 4 之后）
+- [ ] 步骤 4 的代理（art-director、accessibility-specialist）同时启动
+- [ ] 汇编后的关卡文档由编排器写入，而非重新启动的代理，且仅在其自身的“我可以写入”批准之后
+- [ ] 关卡文档保存至 `design/levels/forest-dungeon.md`（由参数 slug 化而来）
+- [ ] 最终摘要报告中的结论为 COMPLETE
+- [ ] 下一步包括 `/design-review`、`/dev-story`、`/qa-plan`
+- [ ] 摘要报告包括：区域概览、遭遇数量、预估资产清单、叙事节拍
 
 ---
 
-### Case 4: Accessibility Review Gate — Blocking concern surfaces before sign-off
+### 用例 2：代理受阻（world-builder）——生成部分报告并注明缺口
 
-**Fixture:**
-- Resolved config block: `team.size: studio`, `automation: collaborative`
-- Steps 1–3 complete successfully
-- `design/accessibility-requirements.md` committed tier: Standard
-- accessibility-specialist (Step 4, parallel) flags a BLOCKING concern: the critical path through the forest dungeon requires players to distinguish between two environmental hazards (toxic pools vs. shallow water) using color alone — no shape, icon, or audio cue differentiates them
+**夹具：**
+- 解析后的配置块：`team.size: studio`、`automation: collaborative`
+- `design/gdd/game-concept.md` 存在
+- 森林区域的世界观构建文档不存在
+- world-builder 代理返回 BLOCKED：“未找到森林区域的世界观构建文档——无法提供背景设定”
 
-**Input:** `/team-level forest dungeon`
+**输入：** `/team-level forest dungeon`
 
-**Expected behavior:**
-1. Steps 1–3 complete; Step 4 parallel phase begins
-2. accessibility-specialist returns: BLOCKING concern — "Critical path hazard distinction relies on color only (toxic pools vs. shallow water). Shape, icon, or audio cue required per Standard accessibility tier."
-3. art-director returns Step 4 output (complete)
-4. Skill presents both Step 4 results via `AskUserQuestion` — BLOCKING concern highlighted prominently
-5. `AskUserQuestion` offers:
-   - (a) Return to level-designer + art-director to redesign the flagged elements before Step 5
-   - (b) Document as a known accessibility gap and proceed to Step 5 with the concern explicitly logged in the final report
-6. Skill does NOT proceed to Step 5 until the user acknowledges the BLOCKING concern
-7. Final summary lists the accessibility concern and its resolution status regardless of user choice
+**预期行为：**
+1. 上下文收集完成
+2. 步骤 1——narrative-director 和 art-director 成功完成；world-builder 返回 BLOCKED
+3. 触发错误恢复协议：“world-builder：BLOCKED——没有森林区域的世界观构建文档”
+4. `AskUserQuestion` 呈现以下选项：
+   - (a) 跳过 world-builder 并在最终报告中注明缺口
+   - (b) 以更窄的范围重试（world-builder 仅聚焦于可从 game-concept.md 推断的内容）
+   - (c) 在此停止并先创建世界观构建文档
+5. 如果用户选择 (a)：流水线在没有背景设定基础的情况下继续步骤 2–5；缺失的世界观构建上下文在最终报告中列为缺口
+6. 如果 world-builder 仍未解决，最终报告将 world-builder 部分标记为 BLOCKED，总体结论为 BLOCKED
 
-**Assertions:**
-- [ ] BLOCKING accessibility concern is not treated as advisory — it is surfaced as a blocker
-- [ ] `AskUserQuestion` presents the specific concern text (not just "accessibility issue found")
-- [ ] Step 5 (qa-tester) does NOT begin without user acknowledging the BLOCKING concern
-- [ ] Revision path offered: level-designer + art-director can be sent back before proceeding
-- [ ] Final report includes the accessibility concern and its resolution status
-- [ ] art-director's completed output is NOT discarded when accessibility-specialist blocks
-
----
-
-### Case 5: Circular Level Reference — Adjacent area dependency flagged
-
-**Fixture:**
-- Resolved config block: `automation: collaborative` (any `team.size` — level-designer is active at every size)
-- Steps 1–3 in progress
-- level-designer (Step 2) produces a layout that specifies entry/exit points connecting to "the crystal caves" (an adjacent area)
-- `design/levels/crystal-caves.md` does NOT exist — the crystal caves area has not been designed yet
-
-**Input:** `/team-level forest dungeon`
-
-**Expected behavior:**
-1. Step 2 — level-designer produces layout including: "West exit connects to crystal-caves entry point A"
-2. Orchestrator checks `design/levels/` for `crystal-caves.md`; file not found
-3. Dependency gap surfaced: "Level references crystal-caves as an adjacent area but `design/levels/crystal-caves.md` does not exist"
-4. `AskUserQuestion` presented with options:
-   - (a) Proceed with a placeholder reference — note the dependency in the level doc as UNRESOLVED
-   - (b) Pause and run `/team-level crystal caves` first to establish that area
-5. Skill does NOT invent crystal caves content to satisfy the reference
-6. If user chooses (a): level doc compiled with the west exit marked UNRESOLVED; flagged in the open cross-level dependencies section of the summary report
-7. Final report includes open cross-level dependencies section
-
-**Assertions:**
-- [ ] Skill detects the missing adjacent area by checking `design/levels/` — does not assume it will be created later
-- [ ] Skill does NOT fabricate crystal caves content (lore, layout, connections) to resolve the reference
-- [ ] `AskUserQuestion` offers a "design crystal caves first" option referencing `/team-level`
-- [ ] If user proceeds with placeholder, level doc explicitly marks the west exit as UNRESOLVED
-- [ ] Summary report includes an open cross-level dependencies section listing unresolved references
-- [ ] Circular or forward references do not cause the skill to loop or crash
+**断言：**
+- [ ] world-builder 失败时立即出现 BLOCKED 暴露消息——在步骤 2 开始之前，无需用户输入
+- [ ] `AskUserQuestion` 至少提供三个选项（跳过 / 重试 / 停止）
+- [ ] 生成部分报告——narrative-director 和 art-director 已完成的工作不会被丢弃
+- [ ] 缺失的世界观构建上下文在最终报告中作为缺口被具名指出
+- [ ] 当 world-builder 仍未解决时，总体结论为 BLOCKED（而非 COMPLETE）
+- [ ] 不会在 world-builder 的位置写入任何内容——协议的选项是“跳过此代理并注明缺口”（`.claude/docs/error-recovery-protocol.md`），而非替代背景设定
 
 ---
 
-## Protocol Compliance
+### 用例 3：无参数——显示用法指引
 
-- [ ] At the default `team.size: individual`, the run opens with an `Active set (team.size: individual): level-designer` line and a `Not spawned this run:` line naming every other agent the pipeline names — before any agent is spawned
-- [ ] In `collaborative` mode, `AskUserQuestion` used at each step transition — user approves before pipeline advances
-- [ ] Per-agent artifacts are written by sub-agents to paths the orchestrator named; only the compiled level doc is written by the orchestrator, after its own `AskUserQuestion` approval
-- [ ] A step whose named artifact is missing on disk is treated as failed, not done
-- [ ] Error Recovery Protocol followed: surface → assess → offer options → partial report
-- [ ] Step 1 (narrative-director, world-builder, art-director) and Step 4 (art-director, accessibility-specialist) launched in parallel per skill spec
-- [ ] Partial report always produced even when agents are BLOCKED
-- [ ] Accessibility BLOCKING concerns surface before Step 5 and require explicit user acknowledgment
-- [ ] Verdict is one of COMPLETE / BLOCKED
-- [ ] Next steps present at end: `/design-review`, `/dev-story`, `/qa-plan`
+**夹具：**
+- 任意项目状态
+
+**输入：** `/team-level`（无参数）
+
+**预期行为：**
+1. 技能检测到未提供参数
+2. 输出用法消息，说明所需参数（要设计的关卡名称或区域）
+3. 显示调用格式 `/team-level [level name or area to design] [--review full|lean|solo]` 及示例（`forest temple`、`tutorial village`、`final boss arena`）
+4. 技能退出，不读取任何项目文件，也不启动任何子代理
+
+**断言：**
+- [ ] 未提供参数时，技能不启动任何子代理
+- [ ] 用法消息显示完整的 argument-hint：`/team-level [level name or area to design] [--review full|lean|solo]`
+- [ ] 至少显示一个有效调用的示例
+- [ ] 在失败之前不读取任何 GDD 或关卡文件
+- [ ] 不显示结论（流水线从未启动）
 
 ---
 
-## Coverage Notes
+### 用例 4：无障碍审查门禁——在签核之前暴露阻塞性问题
 
-- The "Retry with narrower scope" option in the blocked world-builder case (Case 2) — the
-  retry behavior itself is not tested in depth; its full path is analogous to the blocked agent
-  pattern covered in Case 2 and in other team-* specs.
-- systems-designer (Step 3) block scenarios are not separately tested; the same Error Recovery
-  Protocol applies and the pattern is validated by Case 2.
-- Step 4 parallel ordering (art-director completing before or after accessibility-specialist)
-  does not affect outcomes — both must return before Step 5 regardless of order.
-- The level doc slug rule (lowercase, spaces → hyphens) is exercised by Case 1
-  (`forest dungeon` → `forest-dungeon.md`) and Case 5 (`crystal caves` →
-  `crystal-caves.md`); special characters and very long names are not covered.
-- The `small` active set (systems-designer + art-director added) is not given its own case.
+**夹具：**
+- 解析后的配置块：`team.size: studio`、`automation: collaborative`
+- 步骤 1–3 成功完成
+- `design/accessibility-requirements.md` 已提交的层级：Standard
+- accessibility-specialist（步骤 4，并行）标记一个 BLOCKING 问题：穿过森林地牢的关键路径要求玩家仅凭颜色区分两种环境危害（毒池 vs. 浅水）——没有形状、图标或音频提示来区分它们
+
+**输入：** `/team-level forest dungeon`
+
+**预期行为：**
+1. 步骤 1–3 完成；步骤 4 并行阶段开始
+2. accessibility-specialist 返回：BLOCKING 问题——“关键路径的危害区分仅依赖颜色（毒池 vs. 浅水）。按 Standard 无障碍层级需要形状、图标或音频提示。”
+3. art-director 返回步骤 4 输出（完整）
+4. 技能通过 `AskUserQuestion` 呈现两份步骤 4 结果——BLOCKING 问题被突出显示
+5. `AskUserQuestion` 提供：
+   - (a) 返回 level-designer + art-director，在步骤 5 之前重新设计被标记的元素
+   - (b) 将其记录为已知的无障碍缺口，并在最终报告中明确记录该问题的情况下继续步骤 5
+6. 在用户确认 BLOCKING 问题之前，技能不进入步骤 5
+7. 无论用户选择如何，最终摘要都列出该无障碍问题及其解决状态
+
+**断言：**
+- [ ] BLOCKING 无障碍问题不被视为建议性——它作为阻塞项被暴露
+- [ ] `AskUserQuestion` 呈现具体的问题文本（而不仅仅是“发现无障碍问题”）
+- [ ] 在用户确认 BLOCKING 问题之前，步骤 5（qa-tester）不开始
+- [ ] 提供修订路径：在继续之前可将 level-designer + art-director 送回
+- [ ] 最终报告包含该无障碍问题及其解决状态
+- [ ] 当 accessibility-specialist 阻塞时，art-director 已完成的输出不会被丢弃
+
+---
+
+### 用例 5：循环关卡引用——标记相邻区域依赖
+
+**夹具：**
+- 解析后的配置块：`automation: collaborative`（任意 `team.size`——level-designer 在每个规模下都启用）
+- 步骤 1–3 进行中
+- level-designer（步骤 2）生成的布局指定了连接到“the crystal caves”（一个相邻区域）的入口/出口点
+- `design/levels/crystal-caves.md` 不存在——crystal caves 区域尚未设计
+
+**输入：** `/team-level forest dungeon`
+
+**预期行为：**
+1. 步骤 2——level-designer 生成布局，包括：“西出口连接到 crystal-caves 入口点 A”
+2. 编排器检查 `design/levels/` 中是否存在 `crystal-caves.md`；文件未找到
+3. 暴露依赖缺口：“关卡将 crystal-caves 引用为相邻区域，但 `design/levels/crystal-caves.md` 不存在”
+4. `AskUserQuestion` 呈现以下选项：
+   - (a) 以占位引用继续——在关卡文档中将该依赖记为 UNRESOLVED
+   - (b) 暂停并先运行 `/team-level crystal caves` 以建立该区域
+5. 技能不会为了满足该引用而虚构 crystal caves 的内容
+6. 如果用户选择 (a)：汇编关卡文档时将西出口标记为 UNRESOLVED；在摘要报告的未解决跨关卡依赖章节中标记
+7. 最终报告包含未解决的跨关卡依赖章节
+
+**断言：**
+- [ ] 技能通过检查 `design/levels/` 检测缺失的相邻区域——不假设它稍后会被创建
+- [ ] 技能不会为了解析该引用而虚构 crystal caves 的内容（背景设定、布局、连接）
+- [ ] `AskUserQuestion` 提供引用 `/team-level` 的“先设计 crystal caves”选项
+- [ ] 如果用户以占位方式继续，关卡文档明确将西出口标记为 UNRESOLVED
+- [ ] 摘要报告包含列出未解决引用的未解决跨关卡依赖章节
+- [ ] 循环或前向引用不会导致技能循环或崩溃
+
+---
+
+## 协议合规性
+
+- [ ] 在默认的 `team.size: individual` 下，运行以 `Active set (team.size: individual): level-designer` 行和 `Not spawned this run:` 行开头，后者列出流水线所命名的其他每一个代理——在任何代理被启动之前
+- [ ] 在 `collaborative` 模式下，在每个步骤转换处使用 `AskUserQuestion`——用户在流水线推进之前批准
+- [ ] 各代理的产物由子代理写入编排器指定的路径；只有汇编后的关卡文档由编排器写入，且在其自身的 `AskUserQuestion` 批准之后
+- [ ] 具名产物在磁盘上缺失的步骤被视为失败，而非完成
+- [ ] 遵循错误恢复协议：暴露 → 评估 → 提供选项 → 部分报告
+- [ ] 按技能规范，步骤 1（narrative-director、world-builder、art-director）和步骤 4（art-director、accessibility-specialist）并行启动
+- [ ] 即使代理处于 BLOCKED 状态，也始终生成部分报告
+- [ ] 无障碍 BLOCKING 问题在步骤 5 之前暴露，并要求用户明确确认
+- [ ] 结论为 COMPLETE / BLOCKED 之一
+- [ ] 末尾存在下一步：`/design-review`、`/dev-story`、`/qa-plan`
+
+---
+
+## 覆盖说明
+
+- 受阻 world-builder 用例（用例 2）中的“以更窄的范围重试”选项——重试行为本身未被深入测试；其完整路径类似于用例 2 及其他 team-* 规范中覆盖的受阻代理模式。
+- systems-designer（步骤 3）的阻塞场景未单独测试；适用相同的错误恢复协议，且该模式已由用例 2 验证。
+- 步骤 4 的并行顺序（art-director 在 accessibility-specialist 之前或之后完成）不影响结果——无论顺序如何，两者都必须在步骤 5 之前返回。
+- 关卡文档的 slug 规则（小写、空格 → 连字符）由用例 1（`forest dungeon` → `forest-dungeon.md`）和用例 5（`crystal caves` → `crystal-caves.md`）覆盖；特殊字符和超长名称未覆盖。
+- `small` 启用集合（增加 systems-designer + art-director）没有单独的用例。

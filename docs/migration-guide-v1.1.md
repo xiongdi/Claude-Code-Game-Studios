@@ -1,69 +1,47 @@
-# Migration Guide: v1.0 → v1.1 project.yaml
+# 迁移指南：v1.0 → v1.1 project.yaml
 
-This guide covers converting an **existing project's config files** to
-`project.yaml`. It is distinct from the template-diff instructions in
-[UPGRADING.md](../UPGRADING.md) — that file tells you which *skill and agent
-files* changed between releases and whether they're safe to overwrite. This
-guide covers your *project's own data*: the values you configured in
-`production/stage.txt`, `production/review-mode.txt`, and
-`.claude/docs/technical-preferences.md`.
+本指南涵盖如何将**现有项目的配置文件**转换为 `project.yaml`。它与 [UPGRADING.md](../UPGRADING.md) 中的模板差异说明不同——该文件告诉你各版本之间哪些*技能和代理文件*发生了变化，以及它们是否可以安全覆盖。本指南涵盖的是你*项目自身的数据*：你在 `production/stage.txt`、`production/review-mode.txt` 和 `.claude/docs/technical-preferences.md` 中配置的值。
 
-If you're setting up a **brand-new** project on v1.1, you don't need this —
-`/start` writes `project.yaml` directly and none of the legacy files apply.
+如果你是在 v1.1 上搭建**全新**项目，则不需要本指南——`/start` 会直接写入 `project.yaml`，所有旧版文件都不适用。
 
 ---
 
-## Do you need to migrate?
+## 你需要迁移吗？
 
-You have a v1.0 project needing migration if `project.yaml` does **not**
-exist at your repo root, and at least one of these does:
+如果你的仓库根目录下**不存在** `project.yaml`，且以下文件至少存在一个，那么你有一个需要迁移的 v1.0 项目：
 
 - `production/stage.txt`
 - `production/review-mode.txt`
-- `.claude/docs/technical-preferences.md` with real values (a copy still
-  full of `[TO BE CONFIGURED]` placeholders is the untouched template
-  default, not migratable data, and doesn't count)
+- 含有真实值的 `.claude/docs/technical-preferences.md`（如果副本中仍然满是 `[TO BE CONFIGURED]` 占位符，那只是未改动的模板默认值，不是可迁移的数据，不算数）
 
-Run `/adopt` and it will detect this automatically (Phase 2g) and walk you
-through the steps below. You can also run the converter directly.
+运行 `/adopt`，它会自动检测到这种情况（阶段 2g）并引导你完成下面的步骤。你也可以直接运行转换器。
 
 ---
 
-## What gets preserved
+## 哪些内容会被保留
 
-| From | To (`project.yaml`) |
+| 来源 | 目标（`project.yaml`） |
 |---|---|
 | `production/stage.txt` | `project.stage` |
 | `production/review-mode.txt` | `modes.review_mode` |
-| `technical-preferences.md` → Engine & Language | `engine.name`, `engine.version`, `engine.language`, `engine.rendering`, `engine.physics` |
-| `technical-preferences.md` → Input & Platform | `platform.targets`, `platform.primary_input`, `platform.gamepad_support`, `platform.touch_support` |
-| `technical-preferences.md` → Naming Conventions | `naming.classes`, `naming.variables`, `naming.constants`, `naming.signals`, `naming.files`, `naming.scenes` |
-| `technical-preferences.md` → Performance Budgets | `performance.target_framerate`, `performance.frame_budget_ms`, `performance.draw_call_limit`, `performance.memory_ceiling_mb` |
-| `technical-preferences.md` → Testing | `testing.framework`, `qa.coverage_minimum` |
-| `technical-preferences.md` → Engine Specialists | `specialists.code`, `specialists.shader`, `specialists.ui`, `specialists.additional` |
+| `technical-preferences.md` → 引擎与语言 | `engine.name`、`engine.version`、`engine.language`、`engine.rendering`、`engine.physics` |
+| `technical-preferences.md` → 输入与平台 | `platform.targets`、`platform.primary_input`、`platform.gamepad_support`、`platform.touch_support` |
+| `technical-preferences.md` → 命名约定 | `naming.classes`、`naming.variables`、`naming.constants`、`naming.signals`、`naming.files`、`naming.scenes` |
+| `technical-preferences.md` → 性能预算 | `performance.target_framerate`、`performance.frame_budget_ms`、`performance.draw_call_limit`、`performance.memory_ceiling_mb` |
+| `technical-preferences.md` → 测试 | `testing.framework`、`qa.coverage_minimum` |
+| `technical-preferences.md` → 引擎专家 | `specialists.code`、`specialists.shader`、`specialists.ui`、`specialists.additional` |
 
-Settings that don't exist in v1.0 at all (`modes.rigor`, `qa.level`,
-`docs.density`, `team.size`, `modes.story_granularity`, and the rest of the
-v1.1 modes system) get their hardcoded v1.1 defaults — there's nothing to
-preserve for them.
+在 v1.0 中完全不存在的设置（`modes.rigor`、`qa.level`、`docs.density`、`team.size`、`modes.story_granularity`，以及 v1.1 模式系统的其余部分）会采用硬编码的 v1.1 默认值——它们没有需要保留的内容。
 
-**One value was renamed:** v1.0's `review-mode.txt: none` ("no director
-reviews") becomes `modes.review_mode: solo` in v1.1, which is the same tier
-under its new name. The converter maps it and calls it out in the migration
-report's Warnings, so you'll see the rename rather than have it happen silently.
+**有一个值被重命名了：** v1.0 的 `review-mode.txt: none`（“无导演评审”）在 v1.1 中变为 `modes.review_mode: solo`，这是同一层级的新名称。转换器会映射它，并在迁移报告的“警告”中明确指出，因此你会看到这次重命名，而不是让它悄无声息地发生。
 
-**Not migrated, on purpose:** `technical-preferences.md`'s Forbidden Patterns
-and Allowed Libraries sections have no `project.yaml` equivalent. The
-converter never deletes this file for that reason — see "Finalizing," below.
+**有意不迁移：** `technical-preferences.md` 的“禁止模式”和“允许的库”部分在 `project.yaml` 中没有对应项。正因如此，转换器绝不会删除该文件——见下文“收尾”。
 
 ---
 
-## Running the migration
+## 运行迁移
 
-The conversion is a tested script, not something the AI hand-edits — the
-v1.1 plan rated data loss during migration as its highest-severity risk, and
-prose migration can't be unit-tested the way a script can. `/adopt` drives
-it for you, or you can run it yourself:
+转换是一个经过测试的脚本，而不是由 AI 手工编辑的内容——v1.1 计划将迁移过程中的数据丢失列为最高严重级别的风险，而散文式迁移无法像脚本那样进行单元测试。`/adopt` 会为你驱动它，你也可以自己运行：
 
 ```bash
 # 1. Preview — writes nothing, just reports what it would do
@@ -82,54 +60,39 @@ cat production/migration-report.md
 bash .claude/scripts/migrate-v1-config.sh --finalize
 ```
 
-Step 4 is optional and separate on purpose. Skipping it is completely fine —
-every skill and hook falls back to the legacy files for any key
-`project.yaml` doesn't have, so the two can coexist indefinitely. Run it when
-you're confident `project.yaml` is correct and want one config file instead
-of three.
+第 4 步是可选的，并且有意单独分开。跳过它完全没问题——对于 `project.yaml` 中没有的任何键，每个技能和钩子都会回退到旧版文件，因此两者可以无限期共存。当你确信 `project.yaml` 正确，并希望用一个配置文件代替三个时，再运行它。
 
-**`technical-preferences.md` is never deleted**, even with `--finalize` —
-Forbidden Patterns and Allowed Libraries still live there and always will,
-since v1.1 has no equivalent structure for them yet.
+**`technical-preferences.md` 永远不会被删除**，即使使用 `--finalize` 也是如此——“禁止模式”和“允许的库”仍然存放在那里，而且将一直如此，因为 v1.1 目前还没有对应的结构。
 
-### Reading `production/migration-report.md`
+### 阅读 `production/migration-report.md`
 
-The report has five sections:
+报告包含五个部分：
 
-- **Source files detected** — which legacy files the converter found
-- **Values preserved** — per source file, per setting, what was written to
-  `project.yaml`
-- **Defaults applied** — new v1.1 settings that had nothing to migrate from
-- **Warnings** — anything the converter couldn't parse cleanly (see below)
-- **Manual review** — content it found but declined to guess at (e.g. custom
-  sections in a forked `technical-preferences.md`)
+- **检测到的源文件**——转换器找到了哪些旧版文件
+- **保留的值**——按源文件、按设置列出写入了 `project.yaml` 的内容
+- **应用的默认值**——没有可迁移来源的新 v1.1 设置
+- **警告**——转换器无法干净解析的任何内容（见下文）
+- **手动审查**——它发现但拒绝猜测的内容（例如分叉的 `technical-preferences.md` 中的自定义部分）
 
 ---
 
-## What can go wrong (and what the script does about it)
+## 可能出现的问题（以及脚本的处理方式）
 
-| Situation | Behavior |
+| 情况 | 行为 |
 |---|---|
-| A legacy file is malformed / unparsable | Warns per-file, leaves it alone, continues migrating everything else it *can* parse. `project.yaml` gets the values it could read plus defaults for the rest. |
-| A parsed value doesn't match a v1.1 enum (e.g. a custom fork's `stage: Alpha`) | Written as-is with a warning comment, flagged for manual resolution — the converter does not silently coerce or drop it. |
-| Both `project.yaml` **and** legacy files already exist | Refuses to run (exit code 3). Two sources of truth with no way to know which you last edited is not something the script will guess at — resolve it yourself first (decide which is authoritative, delete or rename the other). |
-| Custom sections in a forked `technical-preferences.md` | Logged to the migration report as "not migrated — integrate manually." Nothing is silently dropped. |
+| 旧版文件格式错误 / 无法解析 | 按文件发出警告，保持原样，继续迁移它*能够*解析的其他所有内容。`project.yaml` 会得到它能读取的值，其余部分使用默认值。 |
+| 解析出的值不匹配 v1.1 枚举（例如自定义分叉中的 `stage: Alpha`） | 原样写入并附带警告注释，标记为需手动解决——转换器不会静默强制转换或丢弃它。 |
+| `project.yaml` **和**旧版文件同时存在 | 拒绝运行（退出码 3）。两个事实来源且无法知道哪个是你最后编辑的，脚本不会对此进行猜测——请先自行解决（决定哪个是权威来源，删除或重命名另一个）。 |
+| 分叉的 `technical-preferences.md` 中的自定义部分 | 记录到迁移报告中，标记为“未迁移——请手动整合”。不会有任何内容被静默丢弃。 |
 
-If you hit the split-brain case (both present), that usually means you
-either ran `/start` on a project that also had old legacy files lying
-around, or partially migrated by hand. Pick the one with your real values,
-remove or back up the other, then re-run `--dry-run`.
+如果你遇到脑裂情况（两者都存在），通常意味着你要么在一个还留有旧版文件的项目上运行了 `/start`，要么手动进行了部分迁移。选择包含你真实值的那个，删除或备份另一个，然后重新运行 `--dry-run`。
 
 ---
 
-## After migrating
+## 迁移之后
 
-1. Spot-check `project.yaml` against your old `technical-preferences.md` —
-   engine, naming, and performance values in particular.
-2. Run `/project-settings` to see the effective config the way skills will read it.
-3. Everything else in the framework works identically whether or not you've
-   run `--finalize` — there's no rush.
+1. 对照你旧的 `technical-preferences.md` 抽查 `project.yaml`——尤其是引擎、命名和性能值。
+2. 运行 `/project-settings`，以技能读取的方式查看生效配置。
+3. 无论你是否运行过 `--finalize`，框架中的其他一切工作方式都完全相同——不必着急。
 
-For the new settings that didn't exist in v1.0 (`modes.rigor` above all),
-see the [Configuration section of the README](../README.md#configuration)
-and the full spec in `.claude/docs/effects-map.md`.
+对于 v1.0 中不存在的新设置（尤其是 `modes.rigor`），请参阅 [README 的配置部分](../README.md#configuration) 以及 `.claude/docs/effects-map.md` 中的完整规范。

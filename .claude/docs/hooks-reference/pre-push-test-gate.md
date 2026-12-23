@@ -1,17 +1,14 @@
 # Hook: pre-push-test-gate
 
-## Trigger
+## 触发条件
 
-Runs before any push to a remote branch. Mandatory for pushes to `main` (the
-trunk) and to `release/*` branches.
+在推送到任何远程分支之前运行。对于推送到 `main`（主干）和 `release/*` 分支是强制性的。
 
-## Purpose
+## 目的
 
-Ensures the build compiles, unit tests pass, and critical smoke tests pass
-before code reaches shared branches. This is the last automated quality gate
-before code affects other developers.
+确保在代码到达共享分支之前，构建能够编译、单元测试通过，并且关键冒烟测试通过。这是在代码影响其他开发者之前的最后一道自动化质量关卡。
 
-## Implementation
+## 实现
 
 ```bash
 #!/bin/bash
@@ -67,10 +64,9 @@ echo "=== All gates passed ==="
 exit 0
 ```
 
-## Agent Integration
+## Agent 集成
 
-When this hook fails:
-1. Build failure: invoke `lead-programmer` to diagnose
-2. Unit test failure: invoke `qa-tester` to identify the failing test and
-   `gameplay-programmer` or relevant programmer to fix
-3. Performance regression: invoke `performance-analyst` to analyze
+当此 hook 失败时：
+1. 构建失败：调用 `lead-programmer` 进行诊断
+2. 单元测试失败：调用 `qa-tester` 找出失败的测试，并调用 `gameplay-programmer` 或相关程序员进行修复
+3. 性能回归：调用 `performance-analyst` 进行分析

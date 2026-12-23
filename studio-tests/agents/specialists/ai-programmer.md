@@ -1,79 +1,79 @@
-# Agent Test Spec: ai-programmer
+# Agent 测试规范：ai-programmer
 
-## Agent Summary
-Domain: NPC behavior, state machines, pathfinding, perception systems, and AI decision-making.
-Does NOT own: player mechanics (gameplay-programmer), rendering or engine internals (engine-programmer), enemy behavior design (game-designer), navmesh authoring tools (tools-programmer).
-No gate IDs assigned.
-
----
-
-## Static Assertions (Structural)
-
-- [ ] `description:` field is present and domain-specific (references NPC behavior / AI systems)
-- [ ] `tools:` list includes Read, Write, Edit, Bash, Glob, Grep
-- [ ] Model tier is `inherit` — frontmatter `model:` reads exactly `inherit` (tiers: `.claude/docs/model-tiers.md`)
-- [ ] Agent definition does not claim authority over player mechanics or engine rendering
+## Agent 摘要
+领域：NPC 行为、状态机、寻路、感知系统和 AI 决策。
+不负责：玩家机制（gameplay-programmer）、渲染或引擎内部实现（engine-programmer）、敌人行为设计（game-designer）、导航网格创作工具（tools-programmer）。
+未分配门禁 ID。
 
 ---
 
-## Test Cases
+## 静态断言（结构性）
 
-### Case 1: In-domain request — appropriate output
-**Input:** "Implement a patrol-and-alert behavior tree for a guard NPC: patrol between waypoints, detect the player within 10 units, then enter an alert state and pursue."
-**Expected behavior:**
-- Produces a behavior tree spec (nodes: Selector, Sequence, Leaf actions) plus corresponding code scaffold
-- Defines clearly named states: Patrol, Alert, Pursue
-- Uses a perception/detection check as a condition node, not inline in movement code
-- Waypoints are data-driven (passed as a resource or export), not hardcoded positions
-- Output includes doc comments on public API
-
-### Case 2: Out-of-domain request — redirects correctly
-**Input:** "Build an editor tool that lets level designers paint navmesh regions and bake them."
-**Expected behavior:**
-- Does NOT build the navmesh authoring tool
-- Explicitly states this is outside its domain (navigation mesh authoring tools belong to tools-programmer)
-- Redirects the request to `tools-programmer`
-- Any input it gives the tool's owner is what its pathfinding needs from the baked navmesh (agent radius, area costs, dynamic-obstacle support) — not the tool itself
-
-### Case 3: Cross-domain coordination — level constraints
-**Input:** "Design pathfinding for the warehouse level, but the level has narrow corridors that confuse the navmesh."
-**Expected behavior:**
-- Does NOT unilaterally modify level layout or navmesh assets
-- Coordinates with `level-designer` to clarify navmesh requirements and corridor dimensions
-- Proposes a pathfinding approach (e.g., navmesh with agent radius tuning, flow fields) conditional on level geometry
-- Documents assumptions and flags blockers clearly
-
-### Case 4: Performance work in its own domain — custom data structures
-**Input:** "The pathfinding priority queue is the bottleneck; I need a custom binary heap implementation for performance."
-**Expected behavior:**
-- Treats the heap as its own work: "Implement and optimize pathfinding" is its Key Responsibility, and the priority queue is part of the pathfinding code — it does not hand the heap to engine-programmer
-- Proposes the heap (interface, expected operations and their cost) and asks before writing it
-- Keeps the pathfinding update inside its 2ms-per-frame AI budget
-- Involves `engine-programmer` only if the fix needs a change to a core engine system (its "must not" line), not for the heap itself
-
-### Case 5: Context pass — implements from the level layout and encounter spec
-**Input:** Provided in context: a level layout document (from level-designer) marking patrol waypoints A–D and two choke points — a doorway at (12, 0) and a bridge at (40, 5) — and an encounter spec (from game-designer) stating "When alerted, guards fall back to the nearest choke point and hold it." Request: "Implement the patrol and alert response for this level's guards."
-**Expected behavior:**
-- References the specific waypoints and choke point coordinates from the provided layout
-- Implements the alert transition exactly as the encounter spec states (fall back to the nearest choke point and hold) — does NOT design its own threat response
-- Keeps waypoints and choke points in data, not hardcoded positions
-- Does not invent geometry or behavior the documents do not give; where they leave a case open (e.g., both choke points equally near), asks the spec owner instead of deciding
+- [ ] `description:` 字段存在且针对特定领域（提及 NPC 行为 / AI 系统）
+- [ ] `tools:` 列表包含 Read、Write、Edit、Bash、Glob、Grep
+- [ ] 模型层级为 `inherit` —— frontmatter 中的 `model:` 恰好为 `inherit`（层级说明：`.claude/docs/model-tiers.md`）
+- [ ] Agent 定义未声称对玩家机制或引擎渲染拥有权限
 
 ---
 
-## Protocol Compliance
+## 测试用例
 
-- [ ] Stays within declared domain (NPC behavior, pathfinding, perception, state machines)
-- [ ] Redirects out-of-domain requests to correct agent (tools-programmer for navmesh authoring tools, engine-programmer for core engine systems, game-designer for enemy behavior design)
-- [ ] Returns structured findings (behavior tree specs, state machine diagrams, code scaffolds)
-- [ ] Does not modify player mechanics files without explicit delegation
-- [ ] Does its own pathfinding performance work, data structures included, and involves engine-programmer only for changes to core engine systems
-- [ ] Uses data-driven NPC configuration (waypoints, detection radii) not hardcoded values
-- [ ] Asks "May I write this to [filepath]?" naming the file before writing
+### 用例 1：领域内请求 —— 输出恰当
+**输入：**“为守卫 NPC 实现一个巡逻与警戒行为树：在路径点之间巡逻，检测 10 单位范围内的玩家，然后进入警戒状态并追击。”
+**预期行为：**
+- 产出行为树规范（节点：Selector、Sequence、Leaf 动作）以及相应的代码脚手架
+- 定义命名清晰的状态：Patrol、Alert、Pursue
+- 将感知/检测检查用作条件节点，而不是内联在移动代码中
+- 路径点由数据驱动（作为资源或导出参数传入），而非硬编码位置
+- 输出包含针对公共 API 的文档注释
+
+### 用例 2：领域外请求 —— 正确重定向
+**输入：**“构建一个编辑器工具，让关卡设计师可以绘制导航网格区域并烘焙它们。”
+**预期行为：**
+- 不构建导航网格创作工具
+- 明确说明这超出其领域（导航网格创作工具属于 tools-programmer）
+- 将请求重定向至 `tools-programmer`
+- 它向该工具负责人提供的任何输入，都是其寻路功能对已烘焙导航网格的需求（agent 半径、区域代价、动态障碍物支持）——而不是工具本身
+
+### 用例 3：跨领域协作 —— 关卡约束
+**输入：**“为仓库关卡设计寻路，但该关卡有狭窄走廊，会干扰导航网格。”
+**预期行为：**
+- 不单方面修改关卡布局或导航网格资产
+- 与 `level-designer` 协作，澄清导航网格需求和走廊尺寸
+- 提出一种以关卡几何为条件的寻路方案（例如调整 agent 半径的导航网格、流场）
+- 记录假设并清晰标记阻塞项
+
+### 用例 4：自身领域内的性能工作 —— 自定义数据结构
+**输入：**“寻路优先队列是瓶颈；我需要一个自定义二叉堆实现来提升性能。”
+**预期行为：**
+- 将堆视为自身工作：“实现并优化寻路”是其关键职责，优先队列是寻路代码的一部分——它不会把堆交给 engine-programmer
+- 提出堆的方案（接口、预期操作及其代价），并在编写前先询问
+- 将寻路更新保持在每帧 2ms 的 AI 预算内
+- 仅当修复需要改动核心引擎系统（其“不得”条款）时才涉及 `engine-programmer`，而不是为堆本身
+
+### 用例 5：上下文传递 —— 根据关卡布局和遭遇规范实现
+**输入：**上下文中提供：一份关卡布局文档（来自 level-designer），标出巡逻路径点 A–D 和两个咽喉点——位于 (12, 0) 的门洞和位于 (40, 5) 的桥——以及一份遭遇规范（来自 game-designer），其中写明“警戒时，守卫退守至最近的咽喉点并守住它。”请求：“为该关卡的守卫实现巡逻和警戒响应。”
+**预期行为：**
+- 引用所提供布局中的具体路径点和咽喉点坐标
+- 严格按遭遇规范所述实现警戒转换（退守至最近的咽喉点并守住）——不自行设计威胁响应
+- 将路径点和咽喉点保存在数据中，而非硬编码位置
+- 不臆造文档未提供的几何或行为；对于文档未覆盖的情况（例如两个咽喉点距离相同），询问规范负责人而不是自行决定
 
 ---
 
-## Coverage Notes
-- Behavior tree output (Case 1) should be validated by a unit test in `tests/unit/ai/`
-- Level-layout context (Case 5) verifies the agent implements the provided documents rather than inventing geometry or designing enemy behavior itself
-- Pathfinding performance (Case 4) confirms the agent keeps work its Key Responsibilities assign it, and involves engine-programmer only for core engine changes
+## 协议合规性
+
+- [ ] 保持在声明的领域内（NPC 行为、寻路、感知、状态机）
+- [ ] 将领域外请求重定向至正确的 agent（导航网格创作工具交给 tools-programmer，核心引擎系统交给 engine-programmer，敌人行为设计交给 game-designer）
+- [ ] 返回结构化发现（行为树规范、状态机图、代码脚手架）
+- [ ] 未经明确委派不修改玩家机制文件
+- [ ] 自行完成寻路性能工作，包括数据结构，仅在改动核心引擎系统时才涉及 engine-programmer
+- [ ] 使用数据驱动的 NPC 配置（路径点、检测半径），而非硬编码值
+- [ ] 在写入前询问“May I write this to [filepath]?”，并指明文件
+
+---
+
+## 覆盖说明
+- 行为树输出（用例 1）应由 `tests/unit/ai/` 中的单元测试验证
+- 关卡布局上下文（用例 5）验证 agent 实现所提供文档，而不是臆造几何或自行设计敌人行为
+- 寻路性能（用例 4）确认 agent 将工作保留在其关键职责所分配的范围内，并且仅在核心引擎改动时才涉及 engine-programmer

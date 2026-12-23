@@ -1,67 +1,46 @@
-# Chipset: board-and-abstract
+# 芯片组：棋盘与抽象游戏
 
-A one-shot is one full game against the AI, or one deal of a solo card game.
+一次通关（one-shot）是指与 AI 进行的一整局游戏，或单人纸牌游戏的一副牌局。
 
-**Camera:** `static`, the board or table filling the window; `fixed` for a 3D board on a table.
-**Research:** needs primary research: our research has no row for board, table or abstract games,
-only nearby card-game entries on scoring, stakes and bluffing. It has no entry for lighting a
-piece's legal moves, taking a move back against the AI, or an AI that plays at the player's level.
+**镜头：** `static`，棋盘或牌桌填满窗口；`fixed` 用于放在桌上的 3D 棋盘。
+**调研：** 需要一手调研：我们的调研中没有关于棋盘、牌桌或抽象游戏的条目，只有邻近的纸牌游戏条目涉及计分、赌注和虚张声势。调研中没有关于点亮棋子的合法走法、对 AI 悔棋，或让 AI 按玩家水平行棋的条目。
 
-## Card defaults
+## 纸牌默认值
 
-None yet: our research has no entry for this genre's staples (see Research).
+暂无：我们的调研中没有关于该类型常见要素的条目（见调研）。
 
-## Feel
+## 手感
 
-- **read-the-board**: The AI moves after a short, steady pause, its move stays marked until you have
-  moved, and a key lights your pieces under attack and the places it threatens. Why: the player sees
-  what changed and what is coming, so a loss is a misread they could have seen. Break it when: an
-  expert game with every aid off.
-- **piece-snap**: A held piece lifts with a shadow, a drop a little off still lands in the nearest
-  legal place with a click, and a capture knocks the taken piece aside with a heavier sound. Why:
-  moving a piece feels like the real thing, and a sloppy drop is never a wrong move. Break it when:
-  moves are typed or picked from a list.
-- **count-up**: Where the game scores, the count plays out one item at a time, each a step higher in
-  pitch on top of the starter's pitch variation, and a solitaire's last cards fly home in a rising
-  run. Why: the total builds where the player can follow it. Break it when: nothing is counted, a
-  game won by one position, as chess is by checkmate.
-- **game-end**: The end is shown on the board: the winning line lit or the beaten king tipped over,
-  a short fanfare, then a rematch on one key. Why: the win lands, and the next game is a key away.
-  Break it when: an endless solo game that never ends.
+- **read-the-board**：AI 在短暂而稳定的停顿后落子，其走法会一直标记到你走棋为止，按一个键会点亮你受攻击的棋子以及它威胁的位置。原因：玩家能看到发生了什么变化、什么即将到来，因此失败是一次本可看出的误判。破坏条件：关闭所有辅助的专家模式。
+- **piece-snap**：拿起的棋子会抬起并投下阴影，稍微偏离的落点仍会以一声轻响落到最近的合法位置，吃子时被吃掉的棋子会被撞到一旁并发出更重的声音。原因：移动棋子感觉像真的一样，而草率的落子永远不会变成错误的一步。破坏条件：走法通过输入或从列表中选择。
+- **count-up**：在计分的游戏中，计数会逐项播放，每一项的音高都比上一项高，并叠加在起始音高的变化之上，单人纸牌的最后几张牌会以逐渐升高的连续音飞回原位。原因：总分在玩家能跟上的地方逐步累积。破坏条件：没有计分，游戏靠一个局面取胜，如国际象棋靠将死取胜。
+- **game-end**：结局显示在棋盘上：获胜的连线被点亮，或被击败的王被推倒，一段短促的号角声，然后按一个键即可再来一局。原因：胜利有了着落，下一局只差一个按键。破坏条件：永无止境的单人游戏。
 
-## Feel variants
+## 手感变体
 
-- **classic**: Classic and deep: a known game at full size, a strong AI, time to think.
-- **luck**: Luck and nerve: dice or a shuffled deck, the odds shown, a bet or a bluff.
-- **calm**: Calm and solo: a patience game with no opponent and no clock, each move putting a little
-  more in order.
+- **classic**：经典而深邃：一款全尺寸的已知游戏，强大的 AI，有思考时间。
+- **luck**：运气与胆量：骰子或洗过的牌堆，显示概率，下注或虚张声势。
+- **calm**：平静而独处：没有对手、没有计时的耐心游戏，每一步都让局面更有条理一点。
 
-## Choices that shape the pitch
+## 塑造卖点的选择
 
-- **The game:** a known game played by its rules, chess, draughts or reversi (default) · a new
-  abstract game with a few simple rules · a classic card game, solitaire or poker.
-- **Opponent:** an AI at a level the player picks, that makes small human mistakes (default) · no
-  opponent, a solo game · two players taking turns on one device.
-- **Luck:** none, a game of pure skill (default) · dice with the odds shown · hidden cards and bets.
-- **What the player sees:** the board from above, `static` (default) · a 3D board on a table,
-  `fixed`.
-- **Feeling:** the player feels clever by seeing a few moves ahead and watching the plan work,
-  because the board showed every threat and the AI played fair.
+- **游戏：** 按规则进行的已知游戏，国际象棋、跳棋或黑白棋（默认）· 规则简单的新抽象游戏 · 经典纸牌游戏，单人纸牌或扑克。
+- **对手：** 玩家选择水平的 AI，会犯一些人类的小错误（默认）· 没有对手，单人游戏 · 两名玩家在同一设备上轮流进行。
+- **运气：** 无，纯技巧游戏（默认）· 显示概率的骰子 · 暗牌与下注。
+- **玩家看到的内容：** 从上方俯视的棋盘，`static`（默认）· 放在桌上的 3D 棋盘，`fixed`。
+- **感受：** 玩家因为能看穿几步棋并看着计划奏效而觉得自己聪明，因为棋盘显示了每一个威胁，而 AI 公平行棋。
 
-## Later, never in a one-shot
+## 以后再做，绝不在一次通关中
 
-- Online play and a rating → needs a server: not built yet
-- A book of set positions to solve → grow it
-- A hint that names the best move, and a review of the game after → change it after play
-- A clock for each side → change it after play
-- Variants and house rules → change it after play
-- Rule-changing rewards for a master of the game → change it after play
-- An opening book and endgame tables for a strong AI → add it as a feature
-- A board game inside a bigger game, found while exploring → add it as a feature
+- 在线对战与等级分 → 需要服务器：尚未构建
+- 一本待解的固定局面集 → 逐步扩充
+- 指出最佳走法的提示，以及局后复盘 → 游玩后修改
+- 每方计时器 → 游玩后修改
+- 变体与自定规则 → 游玩后修改
+- 给游戏大师的改规则奖励 → 游玩后修改
+- 为强大 AI 准备的定式库与残局表 → 作为功能添加
+- 在探索中发现的、嵌在更大游戏里的棋盘游戏 → 作为功能添加
 
-## In a mashup
+## 在混搭中
 
-The board game leads the rules, the turn and the AI's move. A puzzle leads set positions with one
-answer, and the board leads how they are played. An RPG or adventure half leads the world, and the
-board game is found in it. A roguelike leads a run of games, with pieces won between them. A card
-battler leads a duel of built decks, and the board leads the table.
+棋盘游戏主导规则、回合与 AI 的走法。解谜游戏主导只有一个答案的固定局面，而棋盘主导它们的进行方式。RPG 或冒险部分主导世界，棋盘游戏在其中被发现。Roguelike 主导一连串游戏，其间赢得棋子。卡牌对战游戏主导构筑牌组的对决，而棋盘主导牌桌。

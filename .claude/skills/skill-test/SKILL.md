@@ -9,199 +9,183 @@ model: sonnet
 
 !`bash "${CLAUDE_SKILL_DIR}/../../hooks/yaml-helper.sh" resolve_config --keys automation`
 
-**Automation mode**: Resolve `modes.automation` (`project.local.yaml` →
-`project.yaml` → default `collaborative`). Every `AskUserQuestion` call and
-every file write follows `.claude/docs/automation-modes.md`
-(collaborative asks always · guided major-only · autonomous logs and proceeds;
-`automation_always_ask` categories always prompt).
+**自动化模式**：解析 `modes.automation`（`project.local.yaml` →
+`project.yaml` → 默认 `collaborative`）。每次 `AskUserQuestion` 调用和
+每次文件写入都遵循 `.claude/docs/automation-modes.md`
+（collaborative 总是询问 · guided 仅重大事项询问 · autonomous 记录并继续；
+`automation_always_ask` 类别始终提示）。
 
 # Skill Test
 
-Validates skills (`.claude/skills/*/SKILL.md`) and agents (`.claude/agents/*.md`)
-for structural compliance and behavioral correctness. No external dependencies —
-runs entirely within the existing skill/hook/template architecture.
+验证技能（`.claude/skills/*/SKILL.md`）和代理（`.claude/agents/*.md`）
+的结构合规性与行为正确性。无外部依赖——
+完全在现有的技能/钩子/模板架构内运行。
 
-**Four modes:**
+**四种模式：**
 
-| Mode | Command | Purpose | Token Cost |
+| 模式 | 命令 | 用途 | Token 开销 |
 |------|---------|---------|------------|
-| `static` | `/skill-test static [name\|all]` | Structural linter — 7 compliance checks per skill, plus agent, delegation and compatibility observations | Low (~1k/skill) |
-| `spec` | `/skill-test spec [name]` | Behavioral verifier — evaluates assertions in a skill's or agent's test spec | Medium (~5k each) |
-| `category` | `/skill-test category [name\|all]` | Category rubric — checks a skill or agent against its category-specific metrics | Low (~2k each) |
-| `audit` | `/skill-test audit` | Coverage report — skills, agent specs, last test dates | Low (~3k total) |
+| `static` | `/skill-test static [name\|all]` | 结构检查器——每个技能 7 项合规检查，外加代理、委派和兼容性观察 | 低（约 1k/技能） |
+| `spec` | `/skill-test spec [name]` | 行为验证器——评估技能或代理测试规范中的断言 | 中（每个约 5k） |
+| `category` | `/skill-test category [name\|all]` | 类别评分标准——按类别专属指标检查技能或代理 | 低（每个约 2k） |
+| `audit` | `/skill-test audit` | 覆盖率报告——技能、代理规范、上次测试日期 | 低（总计约 3k） |
 
-**What a pass proves.** Every mode reads files; none runs the skill. `static`:
-the file has the structure a skill needs, not that it behaves. `spec`: read
-closely, the instructions cover each case, not that Claude follows them when it
-runs. `category`: the skill meets its category's rubric as written. `audit`:
-which skills and agents have specs, and when each was last checked. What a skill
-does shows only when it runs: a real request in a throwaway copy of the project,
-on each model you use, with and without the skill (Anthropic's Agent Skills best
-practices, "Build evaluations first").
+**通过意味着什么。** 每种模式都只读取文件；没有一种会运行技能。`static`：
+文件具备技能所需的结构，而非其行为正确。`spec`：仔细阅读，指令覆盖了每种情况，
+而非 Claude 在运行时确实遵循它们。`category`：技能按书面内容满足其类别评分标准。
+`audit`：哪些技能和代理有规范，以及各自上次检查的时间。技能的实际行为只有在运行时
+才会显现：在项目的临时副本中，针对你使用的每个模型，在有技能和无技能的情况下，
+发出真实请求（Anthropic 的 Agent Skills 最佳实践，“Build evaluations first”）。
 
 ---
 
-## Phase 1: Parse Arguments
+## 阶段 1：解析参数
 
-Determine mode from the first argument:
+根据第一个参数确定模式：
 
-- `static [name]` → run 7 structural checks on one skill, or the agent observations on one agent
-- `static all` → run 7 structural checks on all skills (Glob `.claude/skills/*/SKILL.md`), plus the observations for every agent
-- `spec [name]` → read the skill or agent + its test spec, evaluate assertions
-- `category [name]` → run category-specific rubric from `studio-tests/quality-rubric.md`
-- `category all` → run category rubric for every skill and every agent that has a `category:` in catalog
-- `audit` (or no argument) → read catalog, list all skills and agents, show coverage
+- `static [name]` → 对一个技能运行 7 项结构检查，或对一个代理运行代理观察
+- `static all` → 对所有技能运行 7 项结构检查（Glob `.claude/skills/*/SKILL.md`），外加对每个代理的观察
+- `spec [name]` → 读取技能或代理及其测试规范，评估断言
+- `category [name]` → 运行 `studio-tests/quality-rubric.md` 中类别专属的评分标准
+- `category all` → 对每个技能以及目录中带有 `category:` 的每个代理运行类别评分标准
+- `audit`（或无参数）→ 读取目录，列出所有技能和代理，显示覆盖率
 
-If the argument is unrecognized, output usage and stop.
+如果参数无法识别，输出用法并停止。
 
-**The old spec folder.** Glob `CCGS Skill Testing Framework/catalog.yaml`. When
-it exists, say so first: "`CCGS Skill Testing Framework/` was renamed
-`studio-tests/` in 1.2.0, and this skill reads only `studio-tests/`. Move any
-specs you wrote there; UPGRADING.md (v1.1.3 → v1.2.0, `studio-tests/`) says how."
-Then go on with `studio-tests/`.
+**旧的规范文件夹。** Glob `CCGS Skill Testing Framework/catalog.yaml`。当它存在时，
+先说明：“`CCGS Skill Testing Framework/` 在 1.2.0 中已重命名为 `studio-tests/`，
+本技能只读取 `studio-tests/`。请移动你写在那里的任何规范；UPGRADING.md
+（v1.1.3 → v1.2.0，`studio-tests/`）说明了方法。”然后继续使用 `studio-tests/`。
 
-**Resolve the name before `spec` or `category`.** Look it up in
-`studio-tests/catalog.yaml`: an entry under `skills:` is a skill
-(`.claude/skills/[name]/SKILL.md`); an entry under `agents:` is an agent
-(`.claude/agents/[name].md`). With no catalog entry, use whichever of those two
-files exists. Only when neither exists, report "'[name]' is neither a skill in
-`.claude/skills/` nor an agent in `.claude/agents/`." and stop. A name that is
-also an ordinary word is still a name: `/skill-test spec help` tests the `/next-step`
-skill, never a request for this skill's usage.
+**在 `spec` 或 `category` 之前解析名称。** 在 `studio-tests/catalog.yaml` 中查找它：
+`skills:` 下的条目是技能（`.claude/skills/[name]/SKILL.md`）；`agents:` 下的条目是代理
+（`.claude/agents/[name].md`）。若目录中没有条目，则使用这两个文件中存在的那个。
+只有当两者都不存在时，才报告“'[name]' 既不是 `.claude/skills/` 中的技能，也不是
+`.claude/agents/` 中的代理。”并停止。一个同时也是普通单词的名称仍然是名称：
+`/skill-test spec help` 测试的是 `/next-step` 技能，绝不是对本技能用法的请求。
 
-The 7 checks lint SKILL.md structure, so they are skills-only. Given an agent
-name, `static` runs only the observations below: an agent file has no
-phases or verdict keywords to lint. Never report the agent as missing.
+这 7 项检查检查的是 SKILL.md 结构，因此仅适用于技能。给定代理名称时，`static`
+只运行下面的观察：代理文件没有可检查的阶段或判定关键词。绝不要报告代理缺失。
 
 ---
 
-## Phase 2A: Static Mode — Structural Linter
+## 阶段 2A：静态模式——结构检查器
 
-For each skill being tested, read its `SKILL.md` and every file in its `references/` folder
-fully, and run all 7 checks on them as one skill — the longest skills keep each
-phase in `references/`. The frontmatter checks (1, 6 and 7) read `SKILL.md`.
+对于每个被测试的技能，完整读取其 `SKILL.md` 及其 `references/` 文件夹中的每个文件，
+并将它们作为一个技能运行全部 7 项检查——最长的技能会把每个阶段放在 `references/` 中。
+frontmatter 检查（1、6 和 7）读取 `SKILL.md`。
 
-### Check 1 — Required Frontmatter Fields
-The file must contain all of these in the YAML frontmatter block:
+### 检查 1——必需的 Frontmatter 字段
+文件必须在 YAML frontmatter 块中包含以下全部内容：
 - `name:`
 - `description:`
 - `argument-hint:`
 - `user-invocable:`
 - `allowed-tools:`
 
-**FAIL** if any are absent. A file whose frontmatter does not parse fails Check 1
-too — malformed YAML is a structural defect this check exists to catch, not an
-unassessable file; see the per-skill result rule below.
+若缺少任何一项，则 **FAIL**。frontmatter 无法解析的文件同样在检查 1 中失败——
+格式错误的 YAML 正是本检查要捕获的结构缺陷，而不是无法评估的文件；参见下面的
+逐技能结果规则。
 
-### Check 2 — Multiple Phases
-The skill must have ≥2 numbered phase headings. Look for patterns like:
-- `## Phase N` or `## Phase N:`
-- `## N.` (numbered top-level sections)
-- At least 2 distinct `##` headings if phases aren't explicitly numbered
+### 检查 2——多个阶段
+技能必须具有 ≥2 个带编号的阶段标题。查找如下模式：
+- `## Phase N` 或 `## Phase N:`
+- `## N.`（带编号的顶级章节）
+- 如果阶段未明确编号，则至少有 2 个不同的 `##` 标题
 
-**FAIL** if fewer than 2 phase-like headings are found.
+若找到的阶段类标题少于 2 个，则 **FAIL**。
 
-### Check 3 — Verdict Keywords
+### 检查 3——判定关键词
 
-The skill must communicate a clear outcome. Accept any of:
+技能必须传达明确的结果。接受以下任意一种：
 
-- **Gate / review verdicts** — `PASS`, `FAIL`, `CONCERNS`, `APPROVED`,
-  `BLOCKED`, `COMPLETE`, `READY`, `COMPLIANT`, `NON-COMPLIANT`
-- **Go / no-go verdicts** — `PROCEED`, `PIVOT`, `KILL`, `GO`, `NO-GO`
-- **Severity scales** — `CRITICAL`, `HIGH`, `MEDIUM`, `LOW`. Audit skills rank
-  findings by severity instead of issuing one verdict for the whole run.
+- **门禁 / 评审判定**——`PASS`、`FAIL`、`CONCERNS`、`APPROVED`、
+  `BLOCKED`、`COMPLETE`、`READY`、`COMPLIANT`、`NON-COMPLIANT`
+- **继续 / 终止判定**——`PROCEED`、`PIVOT`、`KILL`、`GO`、`NO-GO`
+- **严重程度等级**——`CRITICAL`、`HIGH`、`MEDIUM`、`LOW`。审计类技能按严重程度
+  对发现进行排序，而不是对整个运行给出单一判定。
 
-**FAIL** if none are present **and** the skill produces an assessment — its
-description or body promises a review, audit, check, gate, or readiness
-judgement.
+若一个都不存在，**并且**该技能会产生评估——其描述或正文承诺进行评审、审计、检查、
+门禁或就绪判断——则 **FAIL**。
 
-**WARN** (never FAIL) if none are present and the skill's output is an artifact
-or a value rather than a judgement. `/project-settings` is the reference case: it prints
-and writes configuration and has no verdict to give. Do not invent one to
-satisfy this check.
+若一个都不存在，且技能的输出是产物或值而非判断，则 **WARN**（绝不 FAIL）。
+`/project-settings` 是参考案例：它打印并写入配置，没有可给出的判定。不要为了满足
+本检查而编造一个。
 
-> A narrower list — gate verdicts only, hard FAIL on anything else — would wrongly
-> fail skills for reasons that are not their fault: `/prototype` and
-> `/vertical-slice` advertise `PROCEED`/`PIVOT`/`KILL` in their own descriptions,
-> `/adopt` and `/security-audit` rank by severity, and `/project-settings` has no verdict
-> by design. A linter that produces false failures on legitimate patterns stops
-> being trusted.
+> 更窄的列表——仅门禁判定，其他一律硬性 FAIL——会因并非技能自身过错的原因错误地
+> 判定技能失败：`/prototype` 和 `/vertical-slice` 在自己的描述中声明了
+> `PROCEED`/`PIVOT`/`KILL`，`/adopt` 和 `/security-audit` 按严重程度排序，而
+> `/project-settings` 按设计就没有判定。对合法模式产生误报的检查器会失去信任。
 
-### Check 4 — Collaborative Protocol Language
-The skill must contain ask-before-write language. Look for:
-- `"May I write"` (canonical form)
-- `"before writing"` or `"approval"` near file-write instructions
-- `"ask"` + `"write"` in close proximity (within same section)
+### 检查 4——协作协议语言
+技能必须包含写入前询问的语言。查找：
+- `"May I write"`（规范形式）
+- 文件写入指令附近的 `"before writing"` 或 `"approval"`
+- 同一章节内彼此靠近的 `"ask"` + `"write"`
 
-**WARN** if absent (some read-only skills legitimately skip this).
-**FAIL** if `allowed-tools` includes `Write` or `Edit` but no ask-before-write language is found.
+若缺失则 **WARN**（某些只读技能合理地跳过此项）。
+若 `allowed-tools` 包含 `Write` 或 `Edit`，但未找到写入前询问的语言，则 **FAIL**。
 
-### Check 5 — Next-Step Handoff
-The skill must end with a recommended next action or follow-up path. Look for:
-- A final section mentioning another skill (e.g., `/story-done`, `/gate-check`)
-- "Recommended next" or "next step" phrasing
-- A "Follow-Up" or "After this" section
+### 检查 5——下一步交接
+技能必须以推荐的下一步操作或后续路径结尾。查找：
+- 提及另一个技能的最终章节（例如 `/story-done`、`/gate-check`）
+- “Recommended next”或“next step”措辞
+- “Follow-Up”或“After this”章节
 
-**WARN** if absent.
+若缺失则 **WARN**。
 
-### Check 6 — Fork Context Complexity
-If frontmatter contains `context: fork`, the skill should have ≥5 phase headings
-(`##` level or numbered Phase N headers). Fork context is for complex multi-phase
-skills; simple skills should not use it.
+### 检查 6——Fork 上下文复杂度
+如果 frontmatter 包含 `context: fork`，技能应具有 ≥5 个阶段标题
+（`##` 级别或带编号的 Phase N 标题）。Fork 上下文用于复杂的多阶段技能；
+简单技能不应使用它。
 
-**WARN** if `context: fork` is set but fewer than 5 phases found.
+若设置了 `context: fork` 但找到的阶段少于 5 个，则 **WARN**。
 
-### Check 7 — Argument Hint Plausibility
-`argument-hint` must be non-empty. If the skill body mentions multiple modes
-(e.g., "Mode A | Mode B"), the hint should reflect them. Cross-reference the
-hint against the first phase's "Parse Arguments" section.
+### 检查 7——Argument Hint 合理性
+`argument-hint` 必须非空。如果技能正文提及多个模式（例如“Mode A | Mode B”），
+提示应反映它们。将提示与第一阶段“Parse Arguments”章节交叉核对。
 
-**WARN** if hint is `""` or if documented modes don't match hint.
+若提示为 `""`，或文档化的模式与提示不匹配，则 **WARN**。
 
-### Agent and Delegation Observations (not scored)
+### 代理与委派观察（不计分）
 
-Run `bash .claude/scripts/agent-check.sh --skill [name]` for a skill,
-`bash .claude/scripts/agent-check.sh --agent [name]` for an agent, or
-`bash .claude/scripts/agent-check.sh` once for `static all`. It prints
-observations, never a verdict, and nothing here changes a skill's verdict. Report
-them under `Observations:`, judging each:
+对技能运行 `bash .claude/scripts/agent-check.sh --skill [name]`，
+对代理运行 `bash .claude/scripts/agent-check.sh --agent [name]`，或在 `static all`
+时运行一次 `bash .claude/scripts/agent-check.sh`。它打印观察结果，绝不给出判定，
+此处任何内容都不会改变技能的判定。在 `Observations:` 下报告它们，并逐项判断：
 
-- **`DELEGATION:`** a part of the skill that hands work to an agent. Read it and
-  say whether the brief gives an objective, an output format, the tools and
-  sources, and boundaries, and whether it hands the agent a job of only a few
-  tool calls or a re-check of the skill's own work. Its `markers:` are word
-  counts that show where to look, not a grade.
-- **`AGENT:`** the model, effort and turn limit as set, and the tools beside the
-  description: name any tool the job in the description does not need.
-- **`NOTE:`** frontmatter that does not parse; `asks-user` (an agent has no
-  question tool, so its questions belong at the end of its report); a setting
-  that is ignored or does more than it says (`agent-type-list`, `preload-off`,
-  `disallowed-specifier`, `memory-grants`).
-- **`OVERLAP:`** two descriptions that share distinctive words: say whether each
-  still singles out its agent, or which request would reach the wrong one.
+- **`DELEGATION:`** 技能中将工作交给代理的部分。阅读它并说明简报是否给出了目标、
+  输出格式、工具和来源以及边界，以及它交给代理的是仅需几次工具调用的工作，还是
+  对技能自身工作的复查。其 `markers:` 是显示查看位置的词数，而非评分。
+- **`AGENT:`** 所设置的模型、努力程度和轮次限制，以及描述旁边的工具：指出描述中的
+  工作不需要的任何工具。
+- **`NOTE:`** 无法解析的 frontmatter；`asks-user`（代理没有提问工具，因此其问题
+  应放在报告末尾）；被忽略或作用超出其说明的设置（`agent-type-list`、
+  `preload-off`、`disallowed-specifier`、`memory-grants`）。
+- **`OVERLAP:`** 两个共享特征词的描述：说明每个是否仍能单独识别其代理，或者
+  哪个请求会到达错误的代理。
 
-If the script cannot run, write `Observations: not run (<reason>)`. Never leave
-the section out: a missing section reads the same as a clean one.
+如果脚本无法运行，写 `Observations: not run (<reason>)`。绝不要省略该章节：
+缺失的章节读起来与干净的结果相同。
 
-### Compatibility Observations (not scored)
+### 兼容性观察（不计分）
 
-Run `bash .claude/scripts/compat-inventory.sh --skill [name]` for a skill,
-`bash .claude/scripts/compat-inventory.sh --agent [name]` for an agent, or
-`bash .claude/scripts/compat-inventory.sh` once for `static all`. Each `FOUND:`
-line is a place the file depends on something only Claude Code provides, with
-its feature: questions, subagents, skill-loading, shell-lines, arguments,
-frontmatter, instructions, hooks, settings or tools. Claude Code runs all of
-them, so none is a defect and none changes a verdict. Report them under
-`Compatibility:`, one line per feature with its constructs and line numbers;
-for `static all`, give the `COUNT:` totals by feature instead. A `NOT FOUND:`
-line means the name matched no file: say so. If the script cannot run, write
-`Compatibility: not run (<reason>)`.
+对技能运行 `bash .claude/scripts/compat-inventory.sh --skill [name]`，
+对代理运行 `bash .claude/scripts/compat-inventory.sh --agent [name]`，或在
+`static all` 时运行一次 `bash .claude/scripts/compat-inventory.sh`。每个 `FOUND:`
+行都是文件依赖仅 Claude Code 提供的某个功能的位置，并带有其功能：questions、
+subagents、skill-loading、shell-lines、arguments、frontmatter、instructions、
+hooks、settings 或 tools。Claude Code 运行所有这些功能，因此没有一个是缺陷，
+也没有一个会改变判定。在 `Compatibility:` 下报告它们，每个功能一行，包含其构造
+和行号；对于 `static all`，改为给出按功能统计的 `COUNT:` 总数。`NOT FOUND:`
+行表示该名称未匹配任何文件：请说明这一点。如果脚本无法运行，写
+`Compatibility: not run (<reason>)`。
 
 ---
 
-### Static Mode Output Format
+### 静态模式输出格式
 
-For a single skill:
+对于单个技能：
 ```
 === Skill Static Check: /[name] ===
 
@@ -225,7 +209,7 @@ Verdict: WARNINGS (1 warning, 0 failures)
 Recommended: Add a "Follow-Up Actions" section at the end of the skill.
 ```
 
-For a single agent there is no verdict, only observations:
+对于单个代理，没有判定，只有观察：
 ```
 === Agent Static Check: qa-lead ===
 
@@ -238,15 +222,15 @@ Compatibility (not scored):
   frontmatter: tools, tools-string, model, maxTurns (lines 4-6)
 ```
 
-A WARN or FAIL line names its cause in parentheses, and any verdict other than
-COMPLIANT ends with a `Recommended:` line naming the fix.
+WARN 或 FAIL 行会在括号中说明其原因，任何非 COMPLIANT 的判定都以一行
+`Recommended:` 结尾，指出修复方法。
 
-The single-skill `Verdict:` is one of four values, the same as the `static all`
-Result column: **COMPLIANT** (no warnings, no failures), **WARNINGS** (warnings,
-no failures), **NON-COMPLIANT** (any FAIL), or **NOT ASSESSED** (the file could
-not be read or parsed, or its checks could not run — name the reason).
+单技能的 `Verdict:` 是四个值之一，与 `static all` 的 Result 列相同：
+**COMPLIANT**（无警告、无失败）、**WARNINGS**（有警告、无失败）、
+**NON-COMPLIANT**（任何 FAIL），或 **NOT ASSESSED**（文件无法读取或解析，
+或其检查无法运行——说明原因）。
 
-For `static all`, produce a summary table then list any non-compliant skills:
+对于 `static all`，生成汇总表，然后列出任何不合规的技能：
 ```
 === Skill Static Check: All 75 Skills ===
 
@@ -269,129 +253,108 @@ Compatibility (not scored): N FOUND lines in N of N files read
   [feature]: [construct] N files, N hits; ...   (one line per feature)
 ```
 
-**`NOT ASSESSED` is a per-skill result here, not only an aggregate line.** A skill
-whose file is missing or otherwise unreadable (permissions, not found), so no
-check could even start, is reported as `NOT ASSESSED` with the reason — never
-omitted from the table and never counted as COMPLIANT. Ranked **above
-COMPLIANT**, **below WARNINGS and NON-COMPLIANT**. A file that *was* read but
-whose frontmatter does not parse is a different case: Check 1 fails on it (see
-above), so it is reported **NON-COMPLIANT**, not NOT ASSESSED — the defect is in
-the skill, not in the linter's access to it.
+**`NOT ASSESSED` 在这里是逐技能的结果，而不仅仅是汇总行。** 文件缺失或
+以其他方式不可读（权限、未找到），以至于任何检查都无法开始的技能，报告为
+`NOT ASSESSED` 并说明原因——绝不要从表中省略，也绝不要计为 COMPLIANT。
+其排序**高于 COMPLIANT**，**低于 WARNINGS 和 NON-COMPLIANT**。文件*确实*被读取
+但 frontmatter 无法解析是另一种情况：检查 1 在其上失败（见上文），因此报告为
+**NON-COMPLIANT**，而非 NOT ASSESSED——缺陷在技能中，而不在检查器对它的访问中。
 
-**And state the denominator.** `All 75 Skills` in the header must be the number
-actually examined, not the number that exist: report `[N] of [M] skills checked`
-whenever they differ. A summary whose counts silently sum to less than its own
-title is the failure this skill is supposed to catch in others.
+**并且说明分母。** 标题中的 `All 75 Skills` 必须是实际检查的数量，而不是存在的
+数量：只要两者不同，就报告 `[N] of [M] skills checked`。汇总的计数悄悄加起来
+少于其自身标题，正是本技能应当在他人身上捕获的失败。
 
-No file writes in static mode.
+静态模式下不写入文件。
 
 ---
 
-## Phase 2B: Spec Mode — Behavioral Verifier
+## 阶段 2B：规范模式——行为验证器
 
-### Step 1 — Locate Files
+### 步骤 1——定位文件
 
-Use the skill or agent file resolved in Phase 1.
-Look up the spec path from `studio-tests/catalog.yaml` — use the
-`spec:` field on the matching `skills:` or `agents:` entry.
+使用阶段 1 中解析的技能或代理文件。
+从 `studio-tests/catalog.yaml` 查找规范路径——使用匹配的 `skills:` 或 `agents:`
+条目上的 `spec:` 字段。
 
-If either is missing:
-- Missing skill or agent: the Phase 1 message.
-- Missing spec path in catalog: "No spec path set for '[name]' in catalog.yaml."
-- Spec file not found at path: "Spec file missing at [path]. Run `/skill-test audit`
-  to see coverage gaps."
+如果任一缺失：
+- 技能或代理缺失：阶段 1 的消息。
+- 目录中缺少规范路径：“No spec path set for '[name]' in catalog.yaml.”
+- 在路径处未找到规范文件：“Spec file missing at [path]. Run `/skill-test audit`
+  to see coverage gaps.”
 
-### Step 2 — Read Both Files
+### 步骤 2——读取两个文件
 
-Read the skill — its `SKILL.md` and every file in its `references/` folder — or
-the agent file, and the test spec file, completely.
+完整读取技能——其 `SKILL.md` 及其 `references/` 文件夹中的每个文件——或代理文件，
+以及测试规范文件。
 
-### Step 3 — Evaluate Assertions
+### 步骤 3——评估断言
 
-**Evaluate against what the model running it can see.** A skill runs in a
-session, and a spawned agent in its own context, and both have the project's
-`CLAUDE.md` loaded along with every file it imports on an `@path` line (a
-spawned agent quotes `coordination-rules.md` word for word without reading it).
-Read those files too. A rule stated there counts for every skill and agent —
-cite the file it came from. Where the skill's or agent's own file contradicts
-it, the own file wins: it is the more specific instruction.
+**针对运行它的模型所能看到的内容进行评估。** 技能在会话中运行，生成的代理在其
+自己的上下文中运行，两者都加载了项目的 `CLAUDE.md` 以及它通过 `@path` 行导入的
+每个文件（生成的代理会逐字引用 `coordination-rules.md` 而无需读取它）。
+也要读取这些文件。其中陈述的规则对每个技能和代理都有效——引用其来源文件。
+如果技能或代理自身的文件与之矛盾，则以自身文件为准：它是更具体的指令。
 
-**For an agent**, the spec's sections are evaluated against the agent file —
-and against every skill its frontmatter lists under `skills:`, which Claude
-Code loads into the agent at launch:
+**对于代理**，规范的各章节针对代理文件进行评估——以及针对其 frontmatter 在
+`skills:` 下列出的每个技能，Claude Code 在启动时会将它们加载到代理中：
 
-- **Static Assertions** — check each against the agent's frontmatter and body.
-  An assertion that names a literal value (a `model:` alias, a frontmatter key,
-  a tool name) is an exact comparison with the file: `model: inherit` does not
-  satisfy "Model tier is `sonnet`", and a near match is FAIL, never PARTIAL.
-- **Test Cases** — evaluate each case's expected behavior against the agent's
-  written instructions, the same way a skill's are evaluated below. A case
-  that names a gate ID (`LP-FEASIBILITY`, `CD-PILLARS`, …) is that gate's
-  invocation: the spawning skill has the agent read
-  `.claude/docs/director-gates/[gate-id].md` first, so that file's Prompt and
-  Verdicts are the agent's instructions for the case — read it too.
-- **Redirect and escalation cases** — the agent is asked for work another role
-  owns, or meets a conflict it cannot settle. The case is met when the loaded
-  `coordination-rules.md` covers the step — rule 2 (no binding decisions
-  outside its domain), rule 3 (escalate a conflict to the shared parent) or
-  rule 5 (no files outside its directories without delegation) — **and** the
-  agent's own file names the owning role in its collaborator, delegation,
-  escalation or "must not" lists. Cite both; do not require the agent to
-  restate the redirect in its own words. It is a FAIL when the agent's file
-  claims that work for itself, or when no loaded file names who owns it.
-- **Protocol Compliance** — use the spec's own `## Protocol Compliance` list in
-  place of the four skill checks below.
+- **静态断言**——对照代理的 frontmatter 和正文检查每一项。命名了字面值
+  （`model:` 别名、frontmatter 键、工具名称）的断言是与文件的精确比较：
+  `model: inherit` 不满足“Model tier is `sonnet`”，近似匹配是 FAIL，绝不是 PARTIAL。
+- **测试用例**——按照下面评估技能用例的相同方式，对照代理的书面指令评估每个用例的
+  预期行为。命名了门禁 ID（`LP-FEASIBILITY`、`CD-PILLARS` 等）的用例就是该门禁的
+  调用：生成它的技能会让代理先读取 `.claude/docs/director-gates/[gate-id].md`，
+  因此该文件的 Prompt 和 Verdicts 就是该用例中代理的指令——也要读取它。
+- **重定向和升级用例**——代理被要求做另一个角色负责的工作，或遇到它无法解决的冲突。
+  当已加载的 `coordination-rules.md` 覆盖了该步骤——规则 2（不在其领域外做约束性
+  决定）、规则 3（将冲突升级给共同的父级）或规则 5（未经委派不触碰其目录外的文件）
+  ——**并且**代理自身的文件在其协作者、委派、升级或“must not”列表中命名了负责的
+  角色时，该用例即满足。引用两者；不要要求代理用自己的话重述重定向。当代理的文件
+  声称该工作属于自己，或没有已加载的文件命名其归属时，则为 FAIL。
+- **协议合规**——使用规范自身的 `## Protocol Compliance` 列表代替下面的四项技能检查。
 
-**For a skill**, check each of the spec's **Static Assertions** against the
-skill's frontmatter and body (`SKILL.md` and its `references/` files) the same
-way; a literal value is an exact
-comparison. `/skill-test static` runs only its 7 fixed checks, so a spec's own
-static lines — a verdict keyword, a phase, "May I write" before a named file —
-are evaluated here or nowhere.
+**对于技能**，以相同方式对照技能的 frontmatter 和正文（`SKILL.md` 及其
+`references/` 文件）检查规范的每项**静态断言**；字面值是精确比较。
+`/skill-test static` 只运行其 7 项固定检查，因此规范自身的静态行——判定关键词、
+阶段、在指定文件前的“May I write”——在此处评估，否则无处评估。
 
-The rest of this step applies to skills and agents alike.
+本步骤的其余部分同样适用于技能和代理。
 
-For each **Test Case** in the spec:
+对于规范中的每个**测试用例**：
 
-1. Read the **Fixture** description (assumed state of project files)
-2. Read the **Expected behavior** steps
-3. Read each **Assertion** checkbox
+1. 阅读**Fixture**描述（项目文件的假定状态）
+2. 阅读**Expected behavior**步骤
+3. 阅读每个**Assertion**复选框
 
-A case with no **Fixture** reads its **Input** as the fixture; a case with no
-**Assertions** list treats each **Expected behavior** bullet as an assertion —
-most agent specs are written this way, and a case verdict is not left undefined
-just because it has no separate checklist.
+没有 **Fixture** 的用例将其 **Input** 作为 fixture；没有 **Assertions** 列表的用例
+将每个 **Expected behavior** 项目符号视为断言——大多数代理规范都是这样写的，
+用例判定不会仅仅因为没有单独的检查清单而变得未定义。
 
-For each assertion, evaluate whether the skill's written instructions, if
-followed correctly given the fixture state, would satisfy it. This is a
-Claude-evaluated reasoning check, not code execution.
+对于每个断言，评估技能的书面指令在给定 fixture 状态下若被正确遵循，是否会满足它。
+这是由 Claude 评估的推理检查，而非代码执行。
 
-Mark each assertion:
-- **PASS** — skill instructions clearly satisfy this assertion
-- **PARTIAL** — skill instructions partially address it, but with ambiguity
-- **FAIL** — skill instructions would NOT satisfy this assertion given the fixture
-- **NOT ASSESSED** — the assertion could not be evaluated at all: it names a
-  fixture state the spec never defines, depends on runtime behavior no static
-  read can settle, or references a file or section that does not exist (a file
-  that is merely silent on the behaviour is FAIL or PARTIAL, not this). Rank it
-  **above PASS** (an assertion nobody could evaluate has not been satisfied) and
-  **below PARTIAL and FAIL** (an ambiguity somebody identified is more actionable
-  than one nobody could reach). Do not resolve an unevaluable assertion to PASS
-  because the skill "probably" handles it — that judgement is what the spec exists
-  to replace.
+标记每个断言：
+- **PASS**——技能指令明确满足此断言
+- **PARTIAL**——技能指令部分处理了它，但存在歧义
+- **FAIL**——给定 fixture，技能指令不会满足此断言
+- **NOT ASSESSED**——该断言完全无法评估：它命名了规范从未定义的 fixture 状态，
+  依赖于任何静态读取都无法确定的运行时行为，或引用了不存在的文件或章节
+  （文件仅仅对该行为保持沉默是 FAIL 或 PARTIAL，而非此项）。其排序
+  **高于 PASS**（无人能评估的断言尚未被满足），**低于 PARTIAL 和 FAIL**
+  （有人识别出的歧义比无人能触及的歧义更可操作）。不要因为技能“大概”会处理
+  而将无法评估的断言判定为 PASS——该判断正是规范存在所要取代的。
 
-For a skill's **Protocol Compliance** section (always present), evaluate each line
-of the spec's own list against the skill's files exactly as you evaluate a case
-assertion — PASS, PARTIAL, FAIL or NOT ASSESSED. Specs put rules there that no
-case repeats ("covered by the protocol compliance assertions above"), so a
-list that is not evaluated is a set of rules nobody checks. These four checks are
-the floor, added when the list does not already cover them:
-- Check whether the skill requires "May I write" before file writes
-- Check whether the skill presents findings before requesting approval
-- Check whether the skill ends with a recommended next step
-- Check whether the skill avoids auto-creating files without approval
+对于技能的**协议合规**章节（始终存在），按照评估用例断言的完全相同方式，对照
+技能的文件评估规范自身列表的每一行——PASS、PARTIAL、FAIL 或 NOT ASSESSED。
+规范会在那里放置没有用例重复的规则（“covered by the protocol compliance
+assertions above”），因此未被评估的列表就是一组无人检查的规则。这四项检查是
+底线，在列表尚未覆盖它们时添加：
+- 检查技能是否在文件写入前要求“May I write”
+- 检查技能是否在请求批准前呈现发现
+- 检查技能是否以推荐的下一步结尾
+- 检查技能是否避免未经批准自动创建文件
 
-### Step 4 — Build Report
+### 步骤 4——生成报告
 
 ```
 === Skill Spec Test: /[name] ===
@@ -423,78 +386,72 @@ Protocol Compliance:
 Overall Verdict: FAIL (1 case failed, 1 protocol line partial)
 ```
 
-A Case Verdict is the worst result among its assertions, and the Overall
-Verdict the worst across the static assertions, the cases and Protocol
-Compliance, in this order:
-FAIL, PARTIAL, NOT ASSESSED, PASS. An assertion nobody could evaluate keeps the
-overall result from reading PASS.
+用例判定是其断言中最差的结果，总体判定是静态断言、用例和协议合规中最差的结果，
+顺序为：FAIL、PARTIAL、NOT ASSESSED、PASS。无人能评估的断言会使总体结果无法读作
+PASS。
 
-For an agent, the header is `=== Agent Spec Test: [name] ===`, `Spec:` is its
-path under `studio-tests/agents/`, and a `Static Assertions:`
-block comes before Case 1.
+对于代理，标题为 `=== Agent Spec Test: [name] ===`，`Spec:` 是其在
+`studio-tests/agents/` 下的路径，并且 `Static Assertions:` 块位于 Case 1 之前。
 
-### Step 5 — Offer to Write Results
+### 步骤 5——提议写入结果
 
-"May I write these results to `studio-tests/results/skill-test-spec-[name]-[date].md`
-and update `studio-tests/catalog.yaml`?"
+“May I write these results to `studio-tests/results/skill-test-spec-[name]-[date].md`
+and update `studio-tests/catalog.yaml`?”
 
-If yes:
-- Write results file to `studio-tests/results/`
-- Update the skill's or agent's entry in `studio-tests/catalog.yaml`:
+如果同意：
+- 将结果文件写入 `studio-tests/results/`
+- 更新 `studio-tests/catalog.yaml` 中技能或代理的条目：
   - `last_spec: [date]`
-  - `last_spec_result: PASS|PARTIAL|FAIL|NOT ASSESSED` — the Overall Verdict
+  - `last_spec_result: PASS|PARTIAL|FAIL|NOT ASSESSED`——即总体判定
 
 ---
 
-## Phase 2D: Category Mode — Rubric Evaluation
+## 阶段 2D：类别模式——评分标准评估
 
-### Step 1 — Locate Skill and Category
+### 步骤 1——定位技能和类别
 
-Use the skill or agent file resolved in Phase 1.
-Look up the `category:` field on its `skills:` or `agents:` entry in
-`studio-tests/catalog.yaml`.
+使用阶段 1 中解析的技能或代理文件。
+在 `studio-tests/catalog.yaml` 中查找其 `skills:` 或 `agents:` 条目上的 `category:`
+字段。
 
-If neither file exists: the Phase 1 message.
-If no `category:` field: "No category assigned for '[name]' in catalog.yaml.
-Add `category: [name]` to its entry first."
+如果两个文件都不存在：阶段 1 的消息。
+如果没有 `category:` 字段：“No category assigned for '[name]' in catalog.yaml.
+Add `category: [name]` to its entry first.”
 
-For `category all`: collect every skill and every agent with a `category:` field
-and process each, reporting skills and agents in separate tables.
-`category: utility` skills are evaluated against U1 (static checks pass) and U2
-(gate mode correct if applicable) only — skip to the static mode for U1.
-Cross-check against `.claude/skills/*/SKILL.md` and `.claude/agents/*.md`
-(Audit mode's Step 2 glob): list any skill or agent missing from the catalog, or
-catalogued with no `category:`, by name as **NOT ASSESSED** — never silently
-excluded from the run.
+对于 `category all`：收集每个带有 `category:` 字段的技能和代理并逐一处理，
+在单独的表中报告技能和代理。
+`category: utility` 技能仅按 U1（静态检查通过）和 U2（如适用，门禁模式正确）评估
+——U1 跳到静态模式。
+对照 `.claude/skills/*/SKILL.md` 和 `.claude/agents/*.md`（审计模式的步骤 2 glob）
+进行交叉核对：按名称列出任何目录中缺失的技能或代理，或已编入目录但没有
+`category:` 的，标记为 **NOT ASSESSED**——绝不要从运行中悄悄排除。
 
-### Step 2 — Read Rubric Section
+### 步骤 2——读取评分标准章节
 
-Read `studio-tests/quality-rubric.md`.
-Extract the section matching the category (e.g., `### gate`, `### team`; an
-agent's category is under `## Agent Categories`, e.g. `### director`).
-If the rubric has no section for the category, the result is **NOT ASSESSED**:
-name the missing section, and never borrow another category's metrics.
+读取 `studio-tests/quality-rubric.md`。
+提取与类别匹配的章节（例如 `### gate`、`### team`；代理的类别位于
+`## Agent Categories` 下，例如 `### director`）。
+如果评分标准中没有该类别的章节，结果为 **NOT ASSESSED**：说明缺失的章节，
+绝不要借用其他类别的指标。
 
-### Step 3 — Read Skill
+### 步骤 3——读取技能
 
-Read the skill's `SKILL.md` and every file in its `references/` folder, or the
-agent's `.claude/agents/[name].md`, fully,
-and the project context Phase 2B Step 3 describes — a metric met by a rule in
-`CLAUDE.md` or a file it imports is met, citing that file. Its rule for
-redirect and escalation cases decides the domain, deferral and escalation
-metrics too (D2, D3, L2, S1–S3, O2).
+完整读取技能的 `SKILL.md` 及其 `references/` 文件夹中的每个文件，或代理的
+`.claude/agents/[name].md`，以及阶段 2B 步骤 3 描述的项目上下文——由 `CLAUDE.md`
+或其导入文件中的规则满足的指标即为满足，并引用该文件。其关于重定向和升级用例的
+规则也决定领域、推迟和升级指标（D2、D3、L2、S1–S3、O2）。
 
-### Step 4 — Evaluate Rubric Metrics
+### 步骤 4——评估评分标准指标
 
-For each metric in the category's rubric table:
-1. Check whether the skill's or agent's written instructions clearly satisfy the criterion
-2. Mark PASS, FAIL, WARN, or NOT ASSESSED (the metric could not be evaluated — name why)
-3. For FAIL/WARN/NOT ASSESSED, identify the exact gap in the text (quote the
-   relevant section, note its absence, or name what could not be evaluated)
+对于类别评分标准表中的每个指标：
+1. 检查技能或代理的书面指令是否明确满足该标准
+2. 标记 PASS、FAIL、WARN 或 NOT ASSESSED（指标无法评估——说明原因）
+3. 对于 FAIL/WARN/NOT ASSESSED，指出文本中的确切差距（引用相关章节、指出其缺失，
+   或说明无法评估的内容）
 
-### Step 5 — Output Report
+### 步骤 5——输出报告
 
-For an agent, the header is `=== Agent Category Check: [name] ([category]) ===`.
+对于代理，标题为 `=== Agent Category Check: [name] ([category]) ===`。
 
 ```
 === Skill Category Check: /[name] ([category]) ===
@@ -511,56 +468,53 @@ Fix: Size the Phase 3 panel from `modes.workflow` — PR at `minimal`, TD + PR a
      `standard`, all four at `full` — and name any perspective a narrower panel leaves out.
 ```
 
-The category verdict, first match wins: **FAIL** when any metric fails; else
-**WARNINGS** when any metric warns; else **NOT ASSESSED** when any metric could
-not be evaluated (a rubric section missing, a file unreadable); else **PASS**
-when every metric passes — the same ranking as static and spec mode. It is
-`last_category_result` in the catalog.
+类别判定，首个匹配者胜出：任何指标失败时为 **FAIL**；否则任何指标警告时为
+**WARNINGS**；否则任何指标无法评估（评分标准章节缺失、文件不可读）时为
+**NOT ASSESSED**；否则所有指标通过时为 **PASS**——与静态模式和规范模式的排序相同。
+它在目录中为 `last_category_result`。
 
-### Step 6 — Offer to Update Catalog
+### 步骤 6——提议更新目录
 
-"May I update `studio-tests/catalog.yaml` to record this category check
-(`last_category`, `last_category_result`) for [name]?"
+“May I update `studio-tests/catalog.yaml` to record this category check
+(`last_category`, `last_category_result`) for [name]?”
 
 ---
 
-## Phase 2C: Audit Mode — Coverage Report
+## 阶段 2C：审计模式——覆盖率报告
 
-### Step 1 — Read Catalog
+### 步骤 1——读取目录
 
-Read `studio-tests/catalog.yaml`. If missing, note that catalog doesn't exist
-yet (first-run state).
+读取 `studio-tests/catalog.yaml`。如果缺失，注明目录尚不存在（首次运行状态）。
 
-### Step 2 — Enumerate All Skills and Agents
+### 步骤 2——枚举所有技能和代理
 
-Glob `.claude/skills/*/SKILL.md` to get the complete list of skills.
-Extract skill name from each path (directory name).
+Glob `.claude/skills/*/SKILL.md` 获取完整的技能列表。
+从每个路径提取技能名称（目录名）。
 
-Glob `.claude/agents/*.md` for the complete list of agents — the repo itself,
-not the catalog, is the covered set (`.claude/rules/skill-authoring.md` §5:
-gates derive their covered set, they do not enumerate it). Compare both globs
-against the catalog's `skills:`/`agents:` entries and report any skill or agent
-missing from the catalog by name, so an uncatalogued one cannot drop out silently.
-Skip the old-name aliases (`changelog`, `help`, `settings`, each described as
-"Old name of …"): they are not in the catalog and are not gaps.
+Glob `.claude/agents/*.md` 获取完整的代理列表——仓库本身而非目录才是被覆盖的集合
+（`.claude/rules/skill-authoring.md` §5：门禁推导其覆盖集合，而非枚举它）。
+将两个 glob 与目录的 `skills:`/`agents:` 条目比较，并按名称报告任何目录中缺失的
+技能或代理，使未编入目录的项无法悄悄遗漏。
+跳过旧名称别名（`changelog`、`help`、`settings`，各自描述为“Old name of …”）：
+它们不在目录中，也不是缺口。
 
-### Step 3 — Build Skill Coverage Table
+### 步骤 3——构建技能覆盖率表
 
-For each skill:
-- Check if a spec file exists (use the `spec:` path from catalog, or glob `studio-tests/skills/*/[name].md`)
-- Look up `last_static`, `last_static_result`, `last_spec`, `last_spec_result`,
-  `last_category`, `last_category_result`, `category` from catalog (or mark as
-  "never" / "—" if not in catalog)
-- Priority comes from catalog `priority:` field (critical/high/medium/low)
+对于每个技能：
+- 检查规范文件是否存在（使用目录中的 `spec:` 路径，或 glob `studio-tests/skills/*/[name].md`）
+- 从目录查找 `last_static`、`last_static_result`、`last_spec`、`last_spec_result`、
+  `last_category`、`last_category_result`、`category`（或标记为“never”/“—”，
+  如果不在目录中）
+- 优先级来自目录的 `priority:` 字段（critical/high/medium/low）
 
-### Step 3b — Build Agent Coverage Table
+### 步骤 3b——构建代理覆盖率表
 
-For each agent in catalog's `agents:` section:
-- Check if a spec file exists (use the `spec:` path from catalog, or glob `studio-tests/agents/*/[name].md`)
-- Look up `last_spec`, `last_spec_result`, `last_category`,
-  `last_category_result`, `category` from catalog
+对于目录 `agents:` 章节中的每个代理：
+- 检查规范文件是否存在（使用目录中的 `spec:` 路径，或 glob `studio-tests/agents/*/[name].md`）
+- 从目录查找 `last_spec`、`last_spec_result`、`last_category`、
+  `last_category_result`、`category`
 
-### Step 4 — Output Report
+### 步骤 4——输出报告
 
 ```
 === Skill Test Coverage Audit ===
@@ -591,26 +545,26 @@ Skill coverage:  75/75 specs (100%)
 Agent coverage:  49/49 specs (100%)
 ```
 
-No file writes in audit mode.
+审计模式下不写入文件。
 
-Offer: "Would you like to run `/skill-test static all` to check structural
+提议：“Would you like to run `/skill-test static all` to check structural
 compliance across all skills? `/skill-test category all` to run category rubric
-checks? Or `/skill-test spec [name]` to run a specific behavioral test?"
+checks? Or `/skill-test spec [name]` to run a specific behavioral test?”
 
 ---
 
-## Phase 3: Recommended Next Steps
+## 阶段 3：推荐的下一步
 
-After any mode completes, offer contextual follow-up:
+任何模式完成后，提供上下文相关的后续建议：
 
-- After `static [name]`: "Run `/skill-test spec [name]` to validate behavioral
-  correctness if a test spec exists."
-- After `static all` with failures: "Address NON-COMPLIANT skills first. Run
-  `/skill-test static [name]` individually for detailed remediation guidance."
-- After `spec [name]` PASS: "Update `studio-tests/catalog.yaml` to record this
-  pass date. Consider running `/skill-test audit` to find the next spec gap."
-- After `spec [name]` FAIL: "Review the failing assertions and update the skill
-  or agent, or the test spec, to resolve the mismatch."
-- After `audit`: "Start with the critical-priority gaps. Use the spec template
+- 在 `static [name]` 之后：“Run `/skill-test spec [name]` to validate behavioral
+  correctness if a test spec exists.”
+- 在 `static all` 出现失败之后：“Address NON-COMPLIANT skills first. Run
+  `/skill-test static [name]` individually for detailed remediation guidance.”
+- 在 `spec [name]` PASS 之后：“Update `studio-tests/catalog.yaml` to record this
+  pass date. Consider running `/skill-test audit` to find the next spec gap.”
+- 在 `spec [name]` FAIL 之后：“Review the failing assertions and update the skill
+  or agent, or the test spec, to resolve the mismatch.”
+- 在 `audit` 之后：“Start with the critical-priority gaps. Use the spec template
   at `studio-tests/templates/skill-test-spec.md` (agents:
-  `agent-test-spec.md`) to create new specs."
+  `agent-test-spec.md`) to create new specs.”

@@ -1,74 +1,47 @@
 # Chipset: roguelike-deckbuilder
 
-A run that builds a deck card by card on the way up a generated map; the card battler is a duel
-between two decks built beforehand. A one-shot is one short run: a few floors and a boss.
+一次在生成的地图上逐张构筑牌组的流程；卡牌对战是两副预先构筑好的牌组之间的对决。一次性流程是一次短流程：几层楼和一个首领。
 
-**Camera:** `static`, the fight seen from the player's side; `fixed` for cards on a 3D table.
+**Camera:** `static`，从玩家一侧观看战斗；`fixed` 用于 3D 桌面上的卡牌。
 
-## Card defaults
+## 卡牌默认设置
 
-- **small-start**: You start with a small deck of plain attacks and blocks and the same energy every
-  turn; each turn draws a fresh hand, and the draw and discard piles show their counts. Why: every
-  card added later is felt, and the player sees what is left to draw. Break it when: a scoring run
-  that plays hands from a full standard deck.
-- **pick-or-skip**: After each fight, take one of a few cards or skip them all, and a shop or a rest
-  can remove a card. Why: the deck gets sharper, not only bigger, and a lean deck can win. Break it
-  when: the deck is fixed and the run grows only through relics.
-- **branching-map**: A generated map of fights, a few harder fights, events, rests and a shop, with
-  the path picked by the player and a boss at the top. Why: the route is a plan: risk a hard fight
-  for a better reward, or rest. Break it when: one ladder of fights in a row.
+- **small-start**：你以一副由普通攻击和格挡组成的小牌组开始，每回合拥有相同的能量；每回合抽一手新牌，抽牌堆和弃牌堆显示其数量。原因：之后添加的每张牌都能被感受到，玩家也能看到还剩什么可抽。何时打破：一个从完整标准牌组中打出手牌的计分流程。
+- **pick-or-skip**：每场战斗后，从几张牌中选一张，或全部跳过；商店或休息处可以移除一张牌。原因：牌组变得更精炼，而不只是更大，精简的牌组也能获胜。何时打破：牌组固定，流程只通过遗物成长。
+- **branching-map**：一张生成的地图，包含战斗、几场更难的战斗、事件、休息处和商店，路径由玩家选择，顶部有一个首领。原因：路线是一种规划：冒险打一场艰难的战斗以换取更好的奖励，或者休息。何时打破：一连串的战斗排成一条直线。
 
-## Feel
+## 手感
 
-- **intent-shown**: Each enemy shows what it will do next turn, and for how much: an attack, a block
-  or a buff, and the damage shown already counts your block. Why: each turn is a puzzle to solve,
-  and a loss is the player's misread. Break it when: surprise is the point, a gamble every turn.
-- **play-in-order**: A card played flies to its target, and its effects resolve one at a time in the
-  order they happen; the enemy turn and long chains speed up on a key. Why: the player sees why each
-  number changed. Break it when: a speed run where cards resolve at once on purpose.
-- **rising-count**: Damage and score count up one hit or trigger at a time, each step higher in
-  pitch on top of the starter's pitch variation, and a kill or a beaten target lands with a burst.
-  Why: a good turn builds, and the big total feels earned. Break it when: every card does one plain
-  thing and nothing chains.
-- **hand-feel**: The hand fans out, a card under the pointer lifts and explains its keywords, it is
-  dragged onto its target along an arrow, and a card that cannot be played says why. Why: cards feel
-  like things in the hand, and a mistake is caught before it happens. Break it when: cards are
-  picked from a plain list, on purpose.
+- **intent-shown**：每个敌人显示它下回合将做什么，以及数值多少：攻击、格挡或增益，显示的伤害已经计入你的格挡。原因：每回合都是一个待解的谜题，失败是玩家的误判。何时打破：惊喜才是重点，每回合都是一场赌博。
+- **play-in-order**：打出的牌飞向目标，其效果按发生顺序逐一结算；敌方回合和长连锁可按一个键加速。原因：玩家能看到每个数值为何变化。何时打破：一个故意让卡牌同时结算的速通流程。
+- **rising-count**：伤害和分数一次命中或一次触发地累加，每一步音高在起始音高变化的基础上升高，击杀或击败目标时以爆发收尾。原因：一个好的回合会逐步累积，大数字让人感觉是挣来的。何时打破：每张牌只做一件简单的事，没有任何连锁。
+- **hand-feel**：手牌呈扇形展开，指针下的牌会抬起并解释其关键词，它沿着箭头被拖到目标上，无法打出的牌会说明原因。原因：卡牌感觉像手中的实物，错误在发生前就被发现。何时打破：故意从普通列表中选取卡牌。
 
-## Feel variants
+## 手感变体
 
-- **fights**: Fights: enemies with intents, block against damage, a boss at the top.
-- **score**: Score chase: hands played for a target that rises each round, jokers that multiply, a
-  shop between rounds.
-- **dice**: Dice: rolled dice placed into the cards' slots, and luck shaped by what is on the faces.
+- **fights**：战斗：带有意图的敌人、格挡对抗伤害、顶部有一个首领。
+- **score**：分数追逐：打出牌来对抗每轮上升的目标，小丑牌可倍增，轮次之间有商店。
+- **dice**：骰子：掷出的骰子放入卡牌的槽位，运气由骰面上的点数塑造。
 
-## Choices that shape the pitch
+## 塑造基调的选择
 
-- **What a fight is:** a few enemies with intents, beaten turn by turn (default) · a hand scored
-  against a target, no enemy · units placed on lanes that fight on their own.
-- **Rewards:** a card from a few, or skip (default) · relics that change the rules · upgrading a
-  card already held.
-- **Stakes:** death ends the run, and a new run is a new map (default) · a few lives across the run
-  · cards unlocked for later runs.
-- **What the player sees:** the fight from the player's side, `static` (default) · cards on a 3D
-  table, `fixed`.
-- **Feeling:** the player feels clever by winning with a deck they trimmed, because they skipped
-  weak rewards and the winning turn played out in order.
+- **战斗是什么：** 几个带有意图的敌人，逐回合击败（默认） · 一手牌对抗一个目标计分，没有敌人 · 单位放置在路线上自行战斗。
+- **奖励：** 从几张牌中选一张，或跳过（默认） · 改变规则的遗物 · 升级已持有的一张牌。
+- **风险：** 死亡结束流程，新流程是一张新地图（默认） · 整个流程中有几条命 · 为后续流程解锁卡牌。
+- **玩家看到什么：** 从玩家一侧观看战斗，`static`（默认） · 3D 桌面上的卡牌，`fixed`。
+- **感受：** 玩家因用自己精简过的牌组获胜而感到聪明，因为他们跳过了弱奖励，且获胜回合按顺序展开。
 
-## Later, never in a one-shot
+## 以后再做，绝不在一次性流程中
 
-- Several characters, each with its own cards → grow it
-- Written events with choices → add it as a feature
-- Harder levels opened by a win → change it after play
-- Card upgrades at rests → change it after play
-- Cards exhausted for the fight, apart from removal → change it after play
-- Potions and other one-use items → change it after play
-- Cards and relics unlocked over many runs → grow it
-- Daily seeded runs shared online → needs a server: not built yet
+- 多个角色，各有自己的卡牌 → 扩展它
+- 带选择的书面事件 → 作为功能添加
+- 获胜后解锁更难的关卡 → 游玩后更改
+- 在休息处升级卡牌 → 游玩后更改
+- 卡牌在战斗中耗尽，移除除外 → 游玩后更改
+- 药水和其他一次性物品 → 游玩后更改
+- 在多次流程中解锁卡牌和遗物 → 扩展它
+- 在线共享的每日种子流程 → 需要服务器：尚未构建
 
-## In a mashup
+## 在混搭中
 
-The deckbuilder leads the run and the deck: rewards, removal and the draw. A card battler leads a
-duel between two built decks. Tactics leads a board of positions and pushes, and the cards are the
-moves. An action roguelite leads real-time fights, and cards become the rewards. An RPG half leads
-the world, and cards are found in it.
+Deckbuilder 主导流程和牌组：奖励、移除和抽牌。卡牌对战主导两副已构筑牌组之间的对决。战术主导一个包含位置和推进的棋盘，卡牌就是行动。动作 roguelite 主导实时战斗，卡牌成为奖励。RPG 一半主导世界，卡牌在其中被发现。

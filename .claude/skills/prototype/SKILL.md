@@ -8,155 +8,156 @@ allowed-tools: Read, Glob, Grep, Write, Edit, Agent, AskUserQuestion, Bash(bash 
 
 !`bash "${CLAUDE_SKILL_DIR}/../../hooks/yaml-helper.sh" resolve_config --keys review_mode,automation,workflow`
 
-Resolved above — use as-is; `--review` overrides `review_mode` for this run. No
-block → defaults in `.claude/docs/config-resolution.md`.
+以上已解析——按原样使用；`--review` 在本次运行中覆盖 `review_mode`。没有
+配置块 → 使用 `.claude/docs/config-resolution.md` 中的默认值。
 
 # Prototype
 
-## Purpose
+## 目的
 
-Two kinds of build, chosen by the project's engine:
+根据项目所用的引擎，有两种构建方式：
 
-- **The one-shot:** one round of questions from the genre's sheet, a good brief from the
-  answers, then a playable game in the browser built from that brief alone, run and looked at
-  before it is handed over. It leaves behind what the next hour builds on: the brief,
-  `config.js` with every tuning value, and a git tag.
-- **The engine or paper prototype:** a throwaway build that answers one question.
+- **一次性构建：** 从该类型的问卷中提出一轮问题，根据回答写出一份好的简报，然后仅凭这份
+  简报在浏览器中构建一个可玩的游戏，在交付之前运行并查看它。它留下下一小时可以继续构建的
+  东西：简报、包含所有调参值的 `config.js`，以及一个 git 标签。
+- **引擎或纸面原型：** 一个回答单个问题的一次性构建。
 
-Every route ends on PROCEED, PIVOT or KILL, or NOT ASSESSED when nobody has played the build.
+每条路线都以继续、转向或终止结束；如果没有人玩过这个构建，则为未评估。
 
-Ask with the question tool. Without one, list the options numbered and end your turn to wait. The
-question is the last thing in the reply: nothing after it. A skipped or dismissed question is
-not an answer: ask again in plain text. Every ask follows
-`.claude/docs/automation-modes.md` (collaborative asks always · guided major-only · autonomous
-logs and proceeds; `automation_always_ask` categories always prompt).
+使用提问工具提问。如果没有提问工具，就把选项编号列出并结束你的回合以等待。问题必须是回复中的
+最后一项：其后不能再有任何内容。被跳过或被关闭的问题不算回答：用纯文本再次提问。每次提问都遵循
+`.claude/docs/automation-modes.md`（协作模式始终提问 · 引导模式仅重大问题 · 自主模式记录并继续；
+`automation_always_ask` 类别始终提示）。
 
-## Choose the route
+## 选择路线
 
-Read `engine.name` from `project.yaml`. Absent, empty or `[TO BE CONFIGURED]` is not set; with
-no `project.yaml` engine, read the engine line in `CLAUDE.md` the same way.
+从 `project.yaml` 读取 `engine.name`。缺失、为空或 `[TO BE CONFIGURED]` 都视为未设置；如果
+`project.yaml` 中没有引擎，则以同样的方式读取 `CLAUDE.md` 中的引擎行。
 
-| What is set | Route |
+| 已设置的内容 | 路线 |
 |---|---|
-| `--spike` typed after the skill name, or a quick test picked at the questions | Spike Mode |
-| `--from <path>`, or a game the person already has | One-shot 0, then the one-shot from its handover |
-| `--path engine` or `--path paper` | Phases 1-9 |
-| `--path html`, no engine, or `engine.name: Web` | The one-shot: One-shot 1 to 3 |
-| An engine named | Phases 1-9; Phase 3 offers the browser sketch as one option, not recommended. Chosen, it goes on at One-shot 1 with Phase 1's question |
+| 在技能名后输入了 `--spike`，或在提问中选择了快速测试 | Spike 模式 |
+| `--from <path>`，或用户已经拥有一个游戏 | 一次性构建 0，然后从其交接继续一次性构建 |
+| `--path engine` 或 `--path paper` | 阶段 1-9 |
+| `--path html`、未设置引擎，或 `engine.name: Web` | 一次性构建：一次性构建 1 到 3 |
+| 指定了某个引擎 | 阶段 1-9；阶段 3 将浏览器草图作为一个选项提供，但不推荐。若选择它，则带着阶段 1 的问题继续一次性构建 1 |
 
-**No engine set when the skill starts: the browser game comes first,** built and handed over
-whatever is asked at the card. A wish for an engine (one installed, netcode to prove, the engine
-to ship on) is one card line, as the card file says, and `/setup-engine` is the handover's next
-step. Never run `/setup-engine` inside a one-shot; only `--path engine` skips the browser game.
+**技能启动时未设置引擎：浏览器游戏优先，** 无论卡片上要求什么，都要构建并交付它。对引擎的
+期望（已安装的引擎、需要验证的网络代码、要发布到的引擎）是卡片上的一行，如卡片文件所述，
+而 `/setup-engine` 是交接的下一步。绝不要在一次性构建中运行 `/setup-engine`；只有
+`--path engine` 会跳过浏览器游戏。
 
-Ask no question to choose the route.
+不要为了选择路线而提问。
 
-## One-shot 0: Bring it in
+## 一次性构建 0：引入
 
-**For a game the person already has, read `references/one-shot-0-door.md` and follow it:** a
-copy comes in exactly as it is, tagged, and is played and screenshotted untouched.
+**对于用户已经拥有的游戏，请阅读 `references/one-shot-0-door.md` 并遵循它：** 一份副本按原样
+引入、打上标签，并在不做任何改动的情况下游玩并截图。
 
-## One-shot 1: The questions and the brief
+## 一次性构建 1：问题与简报
 
-**Read `references/one-shot-1-card.md` and `.claude/genres/chipsets.yaml` now, and follow the
-card file.** The brief it writes has the shape of `.claude/docs/templates/game-brief.md`.
+**现在阅读 `references/one-shot-1-card.md` 和 `.claude/genres/chipsets.yaml`，并遵循卡片
+文件。** 它写出的简报具有 `.claude/docs/templates/game-brief.md` 的结构。
 
-## One-shot 2: The build
+## 一次性构建 2：构建
 
-**Read `references/one-shot-2-build.md` and `references/one-shot-2c-self-check.md` now, and
-follow the build file:** this session builds the game itself, and starts a builder only for an
-effort the person picked. Read them again if the conversation was compacted or resumed during
-the build.
+**现在阅读 `references/one-shot-2-build.md` 和 `references/one-shot-2c-self-check.md`，并
+遵循构建文件：** 本次会话自行构建游戏，只有在用户选择了某项工作量时才启动构建器。如果对话在
+构建期间被压缩或恢复，请再次阅读它们。
 
-## One-shot 3: Hand over
+## 一次性构建 3：交接
 
-**Read `references/one-shot-3-handover.md` now and follow it,** to the end: the card, the commit,
-then the play and the verdict. A one-shot writes no report and reads no Phase 6-9 file: the card
-and the commits are its record. The one exception is the engine route's browser sketch, which
-`references/3-choose-path.md` sends on to Phases 6-9.
+**现在阅读 `references/one-shot-3-handover.md` 并遵循它，** 直到结束：卡片、提交，然后是游玩
+和结论。一次性构建不写报告，也不阅读阶段 6-9 的文件：卡片和提交就是它的记录。唯一的例外是
+引擎路线的浏览器草图，`references/3-choose-path.md` 会将其送往阶段 6-9。
 
-## One-shot 4: Change it
+## 一次性构建 4：修改
 
-**When the person asks for a change after the handover, read `references/one-shot-4-change.md`
-and follow it,** for each change, during the debrief or after it, with
-`references/one-shot-files.md` (the game's folder and the tweak panel it can add).
-A request to share or export the game follows the same file's Share it section.
+**当用户在交接后要求修改时，请阅读 `references/one-shot-4-change.md` 并遵循它，** 对每次
+修改，无论是在复盘期间还是之后，并配合 `references/one-shot-files.md`（游戏的文件夹以及它
+可以添加的调参面板）。分享或导出游戏的请求遵循同一文件的“分享”部分。
 
-## One-shot 5: Grow it
+## 一次性构建 5：扩展
 
-**On Keep going after play (One-shot 3, section 3), read `references/one-shot-5-grow.md` and
-follow it:** one question, keep iterating or grow it into a web project at the project root.
-With that file not there, growing is switched off: say they can ask for a change any time.
-"Grow it" at any point after play (the change loop's line, or `/next-step`) asks the verdict
-first when it has not been given; on Keep going, One-shot 5 asks its one question. After the grow, each feature or change the person asks for follows that file's section 9: one feature a sitting.
+**在游玩后选择“继续”（一次性构建 3，第 3 节）时，阅读 `references/one-shot-5-grow.md` 并
+遵循它：** 一个问题，继续迭代，或在项目根目录将其扩展为一个 Web 项目。如果该文件不存在，
+则扩展功能已关闭：告诉用户他们可以随时要求修改。在游玩后的任何时刻（修改循环中的那一行，或
+`/next-step`）说“扩展它”，如果尚未给出结论，会先询问结论；在“继续”时，一次性构建 5 会提出
+它的那一个问题。扩展之后，用户要求的每个功能或修改都遵循该文件的第 9 节：每次只做一个功能。
 
 ---
 
-Phases 1-9 are the engine and paper route.
+阶段 1-9 是引擎和纸面路线。
 
-## Phase 1: Define the Question
+## 阶段 1：定义问题
 
-**Read `references/1-question.md` now and follow it** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
+**现在阅读 `references/1-question.md` 并遵循它** —— 本阶段的步骤在该文件中，不在此处。如果
+对话在本阶段被压缩或恢复，请再次阅读它。
 
-## Phase 2: Load Concept Context
+## 阶段 2：加载概念上下文
 
-**Read `references/2-load-context.md` now and follow it** (its fallback is `.claude/docs/technical-preferences.md`) — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
+**现在阅读 `references/2-load-context.md` 并遵循它**（其回退文件是
+`.claude/docs/technical-preferences.md`）—— 本阶段的步骤在该文件中，不在此处。如果对话在
+本阶段被压缩或恢复，请再次阅读它。
 
-## Phase 3: Choose the Prototype Path
+## 阶段 3：选择原型路径
 
-**Read `references/3-choose-path.md` now and follow it** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
+**现在阅读 `references/3-choose-path.md` 并遵循它** —— 本阶段的步骤在该文件中，不在此处。
+如果对话在本阶段被压缩或恢复，请再次阅读它。
 
-## Phase 4: Plan the Prototype
+## 阶段 4：规划原型
 
-**Read `references/4-plan.md` now and follow it** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
+**现在阅读 `references/4-plan.md` 并遵循它** —— 本阶段的步骤在该文件中，不在此处。如果
+对话在本阶段被压缩或恢复，请再次阅读它。
 
-## Phase 5: Implement
+## 阶段 5：实现
 
-**Read `references/5-implement.md` now and follow it** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
+**现在阅读 `references/5-implement.md` 并遵循它** —— 本阶段的步骤在该文件中，不在此处。如果
+对话在本阶段被压缩或恢复，请再次阅读它。
 
-## Phase 6: Playtest Debrief
+## 阶段 6：试玩复盘
 
-**Read `references/6-debrief.md` now and follow it** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
+**现在阅读 `references/6-debrief.md` 并遵循它** —— 本阶段的步骤在该文件中，不在此处。如果
+对话在本阶段被压缩或恢复，请再次阅读它。
 
-## Phase 7: Generate Prototype Report
+## 阶段 7：生成原型报告
 
-**Read `references/7-report.md` and `.claude/docs/templates/prototype-report.md` now, and follow the first** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
+**现在阅读 `references/7-report.md` 和 `.claude/docs/templates/prototype-report.md`，并
+遵循前者** —— 本阶段的步骤在该文件中，不在此处。如果对话在本阶段被压缩或恢复，请再次阅读它。
 
-## Phase 8: Creative Director Review
+## 阶段 8：创意总监评审
 
-**Read `references/8-cd-review.md` now and follow it** (the gates are in `.claude/docs/director-gates.md`) — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
+**现在阅读 `references/8-cd-review.md` 并遵循它**（门禁在 `.claude/docs/director-gates.md`
+中）—— 本阶段的步骤在该文件中，不在此处。如果对话在本阶段被压缩或恢复，请再次阅读它。
 
-## Phase 9: Summary and Next Steps
+## 阶段 9：总结与后续步骤
 
-**Read `references/9-summary.md` now and follow it** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
+**现在阅读 `references/9-summary.md` 并遵循它** —— 本阶段的步骤在该文件中，不在此处。如果
+对话在本阶段被压缩或恢复，请再次阅读它。
 
-## Spike Mode
+## Spike 模式
 
-**Triggered by:** `--spike` typed after the skill name, or "Mid-production spike" chosen in Phase 1.
+**触发方式：** 在技能名后输入 `--spike`，或在阶段 1 中选择“制作中期 Spike”。
 
-**Read `references/spike-mode.md` now and follow it** — this phase's steps are in that file, not here. Read it again if the conversation was compacted or resumed during this phase.
+**现在阅读 `references/spike-mode.md` 并遵循它** —— 本阶段的步骤在该文件中，不在此处。如果
+对话在本阶段被压缩或恢复，请再次阅读它。
 
-## Important Constraints
+## 重要约束
 
-**Every route:**
+**所有路线：**
 
-- Prototype code never imports from production source files, and production code never imports
-  from `prototypes/`.
-- **3 PIVOT verdicts on the same concept force a KILL decision.** Ask: "Is this the right idea,
-  or am I in the sunk cost trap?" A new concept prototyped fresh usually beats a fourth
-  iteration of a struggling one.
-- Building 2-3 different concept variants and keeping the best beats iterating one concept to
-  death.
-- **Networked or multiplayer games:** a local build cannot validate how a networked mechanic
-  feels. Latency changes how combat, movement and prediction feel. Use a local build to learn
-  whether the mechanic is *interesting*, never as evidence that it *feels good* under real
-  network conditions; that needs real peers or simulated latency.
+- 原型代码绝不从生产源文件导入，生产代码也绝不从 `prototypes/` 导入。
+- **同一概念出现 3 次转向结论会强制做出终止决定。** 问自己：“这是正确的想法，还是我陷入了
+  沉没成本陷阱？” 重新制作一个新概念的原型，通常比对一个挣扎中的概念进行第四次迭代更好。
+- 构建 2-3 个不同的概念变体并保留最好的，胜过把一个概念迭代到死。
+- **联网或多人游戏：** 本地构建无法验证联网机制的手感。延迟会改变战斗、移动和预测的手感。
+  使用本地构建来了解该机制是否*有趣*，绝不要将其作为在真实网络条件下*手感良好*的证据；那需要
+  真实的同伴或模拟延迟。
 
-**Engine and paper route only:**
+**仅限引擎和纸面路线：**
 
-- Total effort is capped at 1 day: a concept prototype tests one mechanic. If scope grows, stop
-  and simplify the question.
-- No polish: no menus, no game over, no music, no UI unless it is the mechanic.
-- If stuck after 2 hours of engine iteration, reframe the question or switch paths.
-- On PROCEED, production code is written from scratch; the prototype's code is never refactored
-  into production. (A one-shot instead may grow into the project, on PROCEED's grow question.)
+- 总工作量上限为 1 天：概念原型只测试一个机制。如果范围扩大，停下来并简化问题。
+- 不做打磨：没有菜单、没有游戏结束、没有音乐、没有 UI，除非它就是该机制本身。
+- 如果在引擎迭代 2 小时后仍卡住，重新界定问题或切换路径。
+- 在继续时，生产代码从头编写；原型的代码绝不会被重构进生产代码。（一次性构建则可以在继续时
+  的扩展问题上扩展进项目。）

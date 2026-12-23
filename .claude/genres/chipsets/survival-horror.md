@@ -1,69 +1,46 @@
-# Chipset: survival-horror
+# Chipset：生存恐怖
 
-**Camera:** `orbit`, close over the shoulder; `first` through the eyes; `fixed` for set angles
-room by room; `topdown` for top-down horror; `static` for a room watched through cameras.
+**Camera：** `orbit`，近距离越肩视角；`first` 透过眼睛看；`fixed` 用于逐房间的固定角度；`topdown` 用于俯视恐怖；`static` 用于通过摄像头观察一个房间。
 
 ## Card defaults
 
-- **scarce-supplies**: Ammo and healing are few and found by searching, and what turns up leans
-  toward what the player is short of. Why: every bullet matters, and running away is a real choice.
-  Break it when: action horror against hordes, with plenty to shoot.
-- **small-inventory**: A few slots, shown on one screen, and a box in the safe room for the rest.
-  Why: picking something up is a choice that shapes the route. Break it when: a short chase with
-  nothing to carry.
-- **safe-room-save**: A safe room that nothing follows into holds the save point and the box, and
-  progress is kept only there. Why: relief after pressure, and a reason to push one more room. Break
-  it when: the safe place is what turns unsafe, a house that changes as you loop it.
+- **scarce-supplies**：弹药和治疗物品很少，需要搜寻才能找到，而且找到的东西偏向玩家所缺的。原因：每一颗子弹都很重要，逃跑是一个真实的选择。何时打破：对抗成群的行动恐怖，有大量可射击的东西。
+- **small-inventory**：只有几个槽位，显示在一个屏幕上，安全室里有一个箱子存放其余物品。原因：拾取物品是一个塑造路线的选择。何时打破：一段没什么可携带的短追逐。
+- **safe-room-save**：一个没有任何东西会跟进去的安全室，里面放着存档点和箱子，进度只在那里保存。原因：压力之后的解脱，以及再推进一个房间的理由。何时打破：安全的地方变成了不安全的地方，一座随着你循环而变化的房子。
 
 ## Feel
 
-- **hear-it-first**: The hunter is heard before it is seen, from its side and louder as it nears,
-  over a low, uneasy hum that rises with the danger. Why: dread builds before the threat appears,
-  and the player can act on what they hear. Break it when: a silent stalker is the twist, and the
-  quiet is the warning.
-- **look-costs**: Checking the map, the inventory or a detector does not pause the game. Why:
-  looking costs attention, so even a menu is tense. Break it when: a slower puzzle horror, where the
-  inventory is a safe moment to think.
-- **dark-and-light**: The dark hides the edges of the screen, and the player's light shows only what
-  is ahead. Why: what cannot be seen is filled in by fear. Break it when: horror in plain daylight,
-  where the threat is in full view.
-- **hunter-backs-off**: One threat hunts by sight and sound, searches where it last saw the player,
-  and backs off for a while after a long chase. Why: tension rises and falls instead of becoming
-  constant noise. Break it when: no hunter at all, the horror is in the place.
+- **hear-it-first**：猎手先被听到，然后才被看到，声音来自它的方向，越近越响，背景是一阵低沉不安的嗡鸣，随危险程度升高。原因：恐惧在威胁出现之前就已积累，玩家可以根据听到的内容行动。何时打破：一个无声的潜行者就是转折，而安静就是警告。
+- **look-costs**：查看地图、物品栏或探测器不会暂停游戏。原因：查看要付出注意力，所以连菜单都令人紧张。何时打破：较慢的谜题恐怖，物品栏是一个可以安全思考的时刻。
+- **dark-and-light**：黑暗遮住屏幕的边缘，玩家的光只照亮前方的东西。原因：看不见的东西会被恐惧填满。何时打破：在光天化日之下的恐怖，威胁完全暴露在视野中。
+- **hunter-backs-off**：一个威胁通过视觉和声音追猎，在最后看到玩家的地方搜寻，并在长时间追逐后暂时退去。原因：紧张感有起有落，而不是变成持续的噪音。何时打破：根本没有猎手，恐怖在于这个地方本身。
 
 ## Feel variants
 
-- **dread**: Slow dread: long quiet, one hunter, sounds that might be nothing.
-- **action-horror**: Tense fights: more monsters, just enough ammo, aim that has to hold steady.
-- **helpless**: Helpless: no weapon at all, only hiding and running.
+- **dread**：缓慢的恐惧：长时间的安静，一个猎手，可能什么都不是的声音。
+- **action-horror**：紧张的战斗：更多怪物，刚好够用的弹药，必须稳住准星的瞄准。
+- **helpless**：无助：完全没有武器，只能躲藏和逃跑。
 
 ## Choices that shape the pitch
 
-- **The threat:** one hunter that stalks you (default) · many slow monsters to fight or avoid ·
-  something watched on cameras that comes closer while you look away, as in Five Nights at Freddy's.
-- **Weapons:** a few, with scarce ammo (default) · none, hide and run · one that is loud and draws
-  the hunter.
-- **What the player sees:** over the shoulder, `orbit` (default) · through the eyes, `first` · from
-  above, seeing only what the character sees, `topdown` · a room and its cameras, `static`.
-- **Saving:** in the safe room (default) · a save costs an item · checkpoints.
-- **Feeling:** the player feels psychological dread by listening for the hunter while searching a
-  room, because looking costs attention and the sound comes before the sight.
+- **The threat：** 一个跟踪你的猎手（默认）· 许多缓慢的怪物，可以战斗或避开 · 通过摄像头观察的某个东西，在你移开视线时靠近，如 Five Nights at Freddy's 中那样。
+- **Weapons：** 几种，弹药稀缺（默认）· 没有，躲藏和逃跑 · 一种很响、会引来猎手的武器。
+- **What the player sees：** 越肩视角，`orbit`（默认）· 透过眼睛，`first` · 从上方，只看到角色所看到的，`topdown` · 一个房间及其摄像头，`static`。
+- **Saving：** 在安全室中（默认）· 存档消耗一个物品 · 检查点。
+- **Feeling：** 玩家在搜寻房间时通过聆听猎手来感受心理恐惧，因为查看要付出注意力，而声音先于视觉出现。
 
 ## Later, never in a one-shot
 
-- A hunter that learns where you hide → not tested yet: ask for it after play and the AI will try it untested
-- A mansion of locked doors, keys and puzzles → grow it
-- A story told through notes and changed rooms → grow it
-- An inventory of shapes that fit a grid → change it after play
-- Easier encounters after repeated deaths → change it after play
-- Sound blocked by walls and doors → add it as a feature
-- Hiding from a hunter that hears the microphone → not tested yet: ask for it after play and the AI will try it untested
-- Co-op horror with voice → needs a server: not built yet
-- A remixed second playthrough → grow it
+- 一个会学习你藏身之处的猎手 → 尚未测试：在游玩后提出要求，AI 会尝试未经测试的实现
+- 一座有锁门、钥匙和谜题的宅邸 → 逐步扩展
+- 通过笔记和变化的房间讲述的故事 → 逐步扩展
+- 一个由能放进网格的形状组成的物品栏 → 在游玩后修改
+- 反复死亡后更简单的遭遇 → 在游玩后修改
+- 被墙壁和门阻挡的声音 → 作为功能添加
+- 躲避一个能听到麦克风的猎手 → 尚未测试：在游玩后提出要求，AI 会尝试未经测试的实现
+- 带语音的合作恐怖 → 需要服务器：尚未构建
+- 重新混合的第二次游玩 → 逐步扩展
 
 ## In a mashup
 
-Horror leads what the player can know and the pace of threats. A shooter leads aiming and gun
-feedback, survival leads scarcity and the inventory, and no game stacks every mercy rule or every
-awareness limit by default. Co-op leads rescue and communication, and horror the local threat.
-Stealth leads detection, and horror the pace. A walking sim leads the story.
+恐怖主导玩家能知道什么以及威胁的节奏。射击主导瞄准和枪械反馈，生存主导稀缺和物品栏，而且没有游戏默认叠加所有宽容规则或所有感知限制。合作主导救援和沟通，恐怖主导局部威胁。潜行主导侦测，恐怖主导节奏。步行模拟主导故事。

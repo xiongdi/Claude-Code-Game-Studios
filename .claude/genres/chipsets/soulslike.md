@@ -1,70 +1,44 @@
-# Chipset: soulslike
+# Chipset：soulslike
 
-**Camera:** `orbit`, with a lock-on that frames you and the target; `follow2d` for a 2D
-soulslike.
+**相机：** `orbit`，带有锁定功能，可将你和目标框入画面；2D soulslike 使用 `follow2d`。
 
-## Card defaults
+## 卡片默认值
 
-- **drop-on-death**: Death sends you back to the last bonfire and leaves your souls where you fell;
-  reach them to take them back, but die first and they are gone. Why: every death has a cost and a
-  way to win it back. Break it when: failure should cost nothing, a boss rush where only the retry
-  matters.
-- **bonfire-rest**: Resting at the bonfire heals you, refills your flasks, saves, and spends souls
-  on levels, and ordinary enemies come back; the boss waits a short run away. Why: the bonfire is a
-  safe home, and the way back to the boss is short enough to try again. Break it when: there are no
-  ordinary enemies, a boss rush with a rest between bosses.
+- **drop-on-death**：死亡会将你送回上一个篝火，并将你的灵魂留在你倒下的地方；到达那里即可取回，但若先死一次，它们就会消失。原因：每次死亡都有代价，也有赢回代价的途径。何时打破：失败不应付出任何代价时，或只有重试才重要的 Boss 连战时。
+- **bonfire-rest**：在篝火处休息会治疗你、补满你的药瓶、保存进度，并消耗灵魂来升级，普通敌人会重新出现；Boss 在短距离奔跑之外等待。原因：篝火是安全的家，而返回 Boss 的路足够短，可以再试一次。何时打破：没有普通敌人时，或在 Boss 之间设有休息点的 Boss 连战时。
 
-## Feel
+## 手感
 
-- **stamina-commit**: Attacks, rolls and blocks spend a stamina bar that refills when you pause, and
-  an attack once started plays out. Why: every swing is a choice, and greed is punished. Break it
-  when: the hero is meant to be fast and free, a game of long combos.
-- **roll-through**: A roll is safe for a moment from its start, so the right move is to roll into a
-  blow, not away from it. Why: the player masters timing, not distance. Break it when: blocking and
-  deflecting are the defence, a duel where a roll is weak.
-- **punish-window**: Enemies, bosses most of all, stop to recover after each run of attacks, the
-  window to hit back, and a few hold a wind-up to catch a panicked roll. Why: a fight is a
-  conversation the player learns to read. Break it when: enemies are a crowd to cut through, a hack
-  and slash.
-- **heal-commits**: Drinking a flask takes a moment that cannot be cancelled, and an enemy can hit
-  you through it. Why: healing is a choice made in a gap, never a panic button. Break it when: the
-  game is gentle, for players new to hard fights, and healing is instant.
-- **lock-on**: One key locks on: the camera frames you and the target, and you circle and roll
-  around it. Why: the player watches the enemy, never the camera. Break it when: many weak enemies
-  come at once and a lock would hide the rest.
+- **stamina-commit**：攻击、翻滚和格挡会消耗一条耐力条，暂停时耐力条会恢复，而攻击一旦开始就会完整打出。原因：每一次挥击都是一次选择，贪婪会受到惩罚。何时打破：英雄本应快速而自由时，或是一款以长连招为核心的游戏。
+- **roll-through**：翻滚从开始的一瞬间起就有一小段时间是安全的，因此正确的做法是迎着攻击翻滚，而不是远离它。原因：玩家掌握的是时机，而不是距离。何时打破：格挡和弹反是主要防御手段时，或是在翻滚很弱的决斗中。
+- **punish-window**：敌人，尤其是 Boss，在每轮攻击后会停下来恢复，这就是反击的窗口，而少数敌人会保留一个蓄力动作来抓住惊慌的翻滚。原因：战斗是一场玩家学会解读的对话。何时打破：敌人是一群需要砍穿的小怪时，或是一款砍杀游戏。
+- **heal-commits**：喝药瓶需要一小段时间且无法取消，敌人可以在这期间击中你。原因：治疗是在空隙中做出的选择，绝不是惊慌时的按钮。何时打破：游戏较为温和、面向不熟悉高难度战斗的玩家时，且治疗是即时的。
+- **lock-on**：一个按键即可锁定：相机会将你和目标框入画面，你可以绕着它转圈和翻滚。原因：玩家注视的是敌人，而不是相机。何时打破：许多弱小的敌人同时袭来，锁定时会遮住其余敌人。
 
-## Feel variants
+## 手感变体
 
-- **heavy**: Heavy knight: slow, weighty blows, a shield held up, hits that stagger.
-- **duelist**: Duelist: a block at the moment of a hit builds up and breaks the enemy's guard.
-- **hunter**: Monster hunter: one great beast that limps when hurt, loses parts and runs off to
-  rest.
+- **heavy**：重装骑士：缓慢、沉重的打击，举着盾牌，命中会造成硬直。
+- **duelist**：决斗者：在命中瞬间格挡会积累并击破敌人的防御。
+- **hunter**：怪物猎人：一只巨大的野兽，受伤时会跛行，会失去身体部位并跑开去休息。
 
-## Choices that shape the pitch
+## 塑造提案的选择
 
-- **Fights:** a short area of enemies, then a boss (default) · a boss rush, one boss after another
-  with a rest between · one great monster to hunt.
-- **Stakes:** souls dropped, won back once (default) · nothing lost, straight back to the boss ·
-  everything lost on death, a hard mode.
-- **Growth:** levels bought with souls at the bonfire (default) · a weapon made stronger at the
-  bonfire · none, skill alone.
-- **What the player sees:** behind the hero, `orbit` (default) · side view, `follow2d`.
-- **Feeling:** the player feels hard-won mastery by beating a boss that killed them again and again,
-  because each death taught one more attack and the way back was short.
+- **战斗：** 一小片区域的敌人，然后是一个 Boss（默认）· Boss 连战，一个接一个，中间有休息 · 一只需要猎杀的巨大怪物。
+- **代价：** 灵魂掉落，可赢回一次（默认）· 什么都不损失，直接回到 Boss · 死亡时失去一切，困难模式。
+- **成长：** 在篝火处用灵魂购买等级（默认）· 在篝火处强化武器 · 无，仅靠技巧。
+- **玩家看到的视角：** 英雄身后，`orbit`（默认）· 侧视角，`follow2d`。
+- **感受：** 玩家通过击败一个一次又一次杀死自己的 Boss，感受到来之不易的精通，因为每次死亡都教会了多一个攻击动作，而返回的路很短。
 
-## Later, never in a one-shot
+## 后续内容，绝不在一次性生成中
 
-- A second phase that changes the boss's moves → change it after play
-- A connected world of shortcuts back to the bonfires → grow it
-- Weapons, armour and builds with weight → add it as a feature
-- Giant bosses framed from below → add it as a feature
-- Help from other players, or invasions → needs a server: not built yet
-- Monsters that fight each other in a hunt → not tested yet: ask for it after play and the AI will try it untested
-- A story told through items and places → grow it
+- 改变 Boss 招式的第二阶段 → 在试玩后修改
+- 一个由通往篝火的捷径构成的连通世界 → 逐步扩展
+- 带有重量系统的武器、护甲和构筑 → 作为功能添加
+- 从下方取景的巨大 Boss → 作为功能添加
+- 来自其他玩家的帮助，或入侵 → 需要服务器：尚未构建
+- 在狩猎中互相战斗的怪物 → 尚未测试：在试玩后提出，AI 会尝试未经测试的实现
+- 通过物品和地点讲述的故事 → 逐步扩展
 
-## In a mashup
+## 在混搭中
 
-The soulslike leads fights, stamina, death and the bonfire. A metroidvania half leads the map and
-its gates, and the soulslike leads the benches and dropped souls. An RPG half leads builds and gear.
-A roguelite half leads the run, and a death ends it instead of dropping souls. A character-action
-half leads combos, and stamina keeps them short.
+soulslike 主导战斗、耐力、死亡和篝火。类银河战士恶魔城的一半主导地图及其门禁，而 soulslike 主导长椅和掉落的灵魂。RPG 的一半主导构筑和装备。Roguelite 的一半主导单局流程，死亡会结束这一局，而不是掉落灵魂。角色动作游戏的一半主导连招，而耐力让连招保持简短。

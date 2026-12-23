@@ -1,9 +1,8 @@
-# /architecture-review — Phase 7: Output the Review Report
+# /architecture-review — 阶段 7：输出评审报告
 
-> Part of `/architecture-review`. `SKILL.md` names when to read this file; the settings it
-> resolved and the rules under its later headings still apply here.
+> `/architecture-review` 的一部分。`SKILL.md` 指明了何时读取本文件；它所解析的设置以及其后续标题下的规则在此仍然适用。
 
-## Phase 7: Output the Review Report
+## 阶段 7：输出评审报告
 
 ```
 ## Architecture Review Report

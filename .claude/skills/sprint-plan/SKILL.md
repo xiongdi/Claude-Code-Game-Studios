@@ -9,109 +9,73 @@ model: sonnet
 
 !`bash "${CLAUDE_SKILL_DIR}/../../hooks/yaml-helper.sh" resolve_config --keys review_mode,automation,story_granularity,workflow`
 
-Resolved above — use as-is; `--review` overrides `review_mode`. No block →
-defaults in `.claude/docs/config-resolution.md`.
+已在上方解析——直接使用；`--review` 会覆盖 `review_mode`。若无配置块 →
+使用 `.claude/docs/config-resolution.md` 中的默认值。
 
 # Sprint Plan
 
 
-## Existing Sprints
+## 现有 Sprint
 
 !`ls production/sprints/ 2>/dev/null || echo "(no production/sprints/ directory yet)"`
 
-Resolved before this skill runs — use it to identify the previous sprint in
-Phase 1 rather than re-globbing.
+在本技能运行前已解析——用它来在阶段 1 中识别上一个 sprint，而不是重新执行 glob。
 
 ---
 
-## Phase 0: Parse Arguments
+## 阶段 0：解析参数
 
-Extract the mode argument (`new`, `update`, or `status`).
+提取模式参数（`new`、`update` 或 `status`）。
 
-See `.claude/docs/director-gates.md` for the full check pattern. Individual gate definitions live in `.claude/docs/director-gates/[gate-id].md` — the spawned agent reads its own gate file; do not read it in the parent session.
+完整的检查模式见 `.claude/docs/director-gates.md`。各个 gate 的定义位于 `.claude/docs/director-gates/[gate-id].md`——被派生的 agent 会读取它自己的 gate 文件；不要在父会话中读取它。
 
 
-Every `AskUserQuestion` call follows `.claude/docs/automation-modes.md`
-(collaborative asks always · guided major-only · autonomous logs and proceeds;
-`automation_always_ask` categories always prompt).
+每次 `AskUserQuestion` 调用都遵循 `.claude/docs/automation-modes.md`
+（collaborative 总是询问 · guided 仅询问重大事项 · autonomous 记录并继续；
+`automation_always_ask` 类别始终提示）。
 
-**`story_granularity`** — it sets how
-many stories to allocate per sprint, scaled by velocity: **2–4** at `coarse` (the default, via `rigor: minimal`),
-**6–10** at `balanced` (`rigor: standard`), **15–25** at `fine`. A Ready backlog
-smaller than the range is planned whole — never padded with invented stories.
+**`story_granularity`**——它决定每个 sprint 分配多少个 story，并按 velocity 缩放：**2–4** 个（`coarse`，默认值，通过 `rigor: minimal`）、**6–10** 个（`balanced`，`rigor: standard`）、**15–25** 个（`fine`）。Ready 状态的 backlog 若小于该范围，则整体规划——绝不用编造的 story 填充。
 
-**Review mode check** (before gates run):
-- Use the review mode from the resolved block above (`--review` overrides it
-  for this run) — do not re-resolve it, and do not ask for it. With nothing
-  configured it follows `modes.rigor`: `solo` at `minimal`, `lean` at `standard`.
-- **Never write a review mode** — not to `project.yaml`, not to
-  `production/review-mode.txt`. `modes.review_mode` is one of the knobs
-  `modes.rigor` fronts: pinning it in `project.yaml` shadows the rigor
-  expansion, and the legacy file sits *above* that expansion, so either write
-  would freeze director-review depth for good. `--review` covers a one-off. If
-  the user wants a different depth to persist, point them to changing
-  `modes.rigor` (`/project-settings modes.rigor=<minimal|standard|full>`), or to pinning
-  it on purpose with `/project-settings --local modes.review_mode=<full|lean|solo>` (a
-  personal override in `project.local.yaml`).
+**Review 模式检查**（在 gate 运行之前）：
+- 使用上方解析块中的 review 模式（`--review` 会覆盖本次运行的值）——不要重新解析它，也不要询问它。若未配置任何内容，则遵循 `modes.rigor`：`minimal` 时为 `solo`，`standard` 时为 `lean`。
+- **绝不写入 review 模式**——不写入 `project.yaml`，也不写入 `production/review-mode.txt`。`modes.review_mode` 是 `modes.rigor` 所前置的旋钮之一：在 `project.yaml` 中固定它会遮蔽 rigor 展开，而遗留文件位于该展开*之上*，因此任何一种写入都会永久冻结 director-review 的深度。`--review` 用于一次性覆盖。如果用户希望不同的深度持久生效，请指引他们修改 `modes.rigor`（`/project-settings modes.rigor=<minimal|standard|full>`），或有意地通过 `/project-settings --local modes.review_mode=<full|lean|solo>` 固定它（在 `project.local.yaml` 中的个人覆盖）。
 
 ---
 
-## Phase 1: Gather Context
+## 阶段 1：收集上下文
 
-1. **Read the current milestone** from `production/milestones/` **if it exists**.
-   No skill writes this directory — it is authored by hand from
-   `.claude/docs/templates/milestone-definition.md`. On the majority of projects
-   it is absent, which is the normal state, not a gap: note "no milestone
-   defined — planning against the story backlog alone" and continue. Never block
-   sprint planning on it, and never infer a milestone from the sprint files.
+1. **读取当前 milestone**，从 `production/milestones/` 中读取，**如果它存在**。
+   没有任何技能会写入该目录——它由人工依据
+   `.claude/docs/templates/milestone-definition.md` 编写。在大多数项目中
+   它并不存在，这是正常状态，而非缺口：注明“未定义 milestone——仅依据 story backlog 进行规划”并继续。绝不要因此阻塞 sprint 规划，也绝不要从 sprint 文件中推断 milestone。
 
-2. **Read the previous sprint** (if any) from `production/sprints/` to
-   understand velocity and carryover. In `new` mode:
-   - The new sprint's number `[N]` is the highest `sprint-NNN.md` in the
-     Existing Sprints listing plus one (`001` when there is none). It is the
-     `[N]` in the plan's title, its QA plan path and the write ask.
-   - Every story of the previous sprint that is not `Complete` — by its status
-     in `production/sprint-status.yaml`, else its story file's Status line —
-     goes in the Carryover table with a Reason and a New Estimate. It appears
-     only there, never again as new Must Have / Should Have / Nice to Have work.
+2. **读取上一个 sprint**（如果有），从 `production/sprints/` 中读取，以了解 velocity 和 carryover。在 `new` 模式下：
+   - 新 sprint 的编号 `[N]` 是“现有 Sprint”列表中最大的 `sprint-NNN.md` 加一（若没有则为 `001`）。它就是计划标题、QA 计划路径和写入询问中的 `[N]`。
+   - 上一个 sprint 中所有未处于 `Complete` 状态的 story——依据其在 `production/sprint-status.yaml` 中的状态，否则依据其 story 文件的 Status 行——都进入 Carryover 表，并附上 Reason 和 New Estimate。它只出现在那里，绝不再作为新的 Must Have / Should Have / Nice to Have 工作出现。
 
-3. **Find the stories to plan** — this is the actual backlog, and it is the one
-   input this phase cannot do without:
+3. **查找要规划的 story**——这是实际的 backlog，也是本阶段唯一不可或缺的输入：
    ```
    Glob production/epics/**/story-*.md
    Grep pattern="^> \*\*Status\*\*" glob="production/epics/**/story-*.md" output_mode="content"
    ```
-   Stories live at `production/epics/[epic-slug]/story-NNN-[slug].md` — that is
-   where `/create-stories` writes them and where `/dev-story` looks for them. Plan
-   from the ones marked `Ready`. Use the grep rather than reading each story: at
-   this stage you need status and title, not the body.
+   Story 位于 `production/epics/[epic-slug]/story-NNN-[slug].md`——这是 `/create-stories` 写入它们的位置，也是 `/dev-story` 查找它们的位置。从标记为 `Ready` 的 story 进行规划。使用 grep 而不是逐个读取 story：在此阶段你只需要状态和标题，不需要正文。
 
-   If the glob returns nothing: "No stories found under `production/epics/`. Run
-   `/create-stories` first (at `standard`/`full`, `/create-epics` before it)."
-   Do not proceed to invent work items — a sprint plan that references stories
-   which do not exist cannot be implemented. Verdict: **BLOCKED** — no stories to plan.
+   如果 glob 没有返回任何结果：“在 `production/epics/` 下未找到 story。请先运行 `/create-stories`（在 `standard`/`full` 下，之前还需运行 `/create-epics`）。”
+   不要继续编造工作项——引用了不存在的 story 的 sprint 计划无法实施。结论：**BLOCKED**——没有可规划的 story。
 
-4. **Scan design documents** in `design/gdd/` for additional context on the
-   features those stories implement. Read each by section: find the headings you
-   need with the Grep tool (pattern `^#`, content mode) and Read those ranges
-   with offset and limit. At `workflow: minimal` there are no
-   per-system GDDs — use `design/game-brief.md` instead, and do not treat the
-   absent GDDs as missing work. (Note: `/sprint-plan` is **optional** at
-   `minimal` — the brief's Build order already is the plan.)
+4. **扫描设计文档**，在 `design/gdd/` 中查找这些 story 所实现功能的额外上下文。按章节读取：用 Grep 工具（pattern `^#`，content 模式）找到需要的标题，再用 offset 和 limit 读取这些范围。在 `workflow: minimal` 下没有按系统的 GDD——改用 `design/game-brief.md`，并且不要把缺失的 GDD 视为缺失的工作。（注意：`/sprint-plan` 在 `minimal` 下是**可选的**——brief 的 Build order 本身就是计划。）
 
-5. **Check the risk register** at `production/risk-register/` **if it exists**.
-   Like the milestone above, no skill writes it — entries are authored by hand
-   from `.claude/docs/templates/risk-register-entry.md`. If the directory is
-   absent, say so once ("no risk register — risks assessed from the sprint
-   contents only") rather than skipping risk assessment silently.
+5. **检查风险登记册**，位于 `production/risk-register/`，**如果它存在**。
+   与上面的 milestone 一样，没有任何技能会写入它——条目由人工依据
+   `.claude/docs/templates/risk-register-entry.md` 编写。如果该目录不存在，说明一次（“无风险登记册——仅依据 sprint 内容评估风险”），而不是静默跳过风险评估。
 
 ---
 
-## Phase 2: Generate Output
+## 阶段 2：生成输出
 
-For `new`:
+对于 `new`：
 
-**Generate a sprint plan** following this format and present it to the user. Do not ask to write yet — the gate phases run first and may require revisions before the file is written: the producer feasibility gate (Phase 4, spawned only in `full` review mode — skipped in `lean`/`solo`) and the QA plan check (Phase 5, all modes).
+**生成 sprint 计划**，遵循以下格式并呈现给用户。此时不要请求写入——gate 阶段先运行，并且可能在文件写入前要求修订：producer 可行性 gate（阶段 4，仅在 `full` review 模式下派生——在 `lean`/`solo` 下跳过）和 QA 计划检查（阶段 5，所有模式）。
 
 ```markdown
 # Sprint [N] — [Start Date] to [End Date]
@@ -165,62 +129,31 @@ For `new`:
 - [ ] Code reviewed and merged
 ```
 
-### Check the goal's prerequisites
+### 检查目标的先决条件
 
-Before you present a `new` plan, check that its goal can be shown working by the
-sprint's end. A goal can need something no story builds: a playtest needs a
-scene to run in. This check reports and never blocks. It adds no question and no
-story of its own.
+在呈现 `new` 计划之前，检查其目标能否在 sprint 结束时展示为可运行状态。一个目标可能需要没有任何 story 构建的东西：playtest 需要一个可运行的场景。此检查只报告，绝不阻塞。它不增加任何问题，也不增加任何自己的 story。
 
-1. **Settle the goal.** Quote the milestone's goal when there is one; otherwise
-   write one sentence from the stories picked.
-2. **List what showing it needs.** A goal the player can see or play (a playable
-   loop, a feature working end to end, a playtest) needs the scene or level it
-   runs in and the setting that starts it: `run/main_scene` in `project.godot`,
-   the scene list in Unity's `ProjectSettings/EditorBuildSettings.asset`, or
-   `GameDefaultMap` in Unreal's `Config/DefaultEngine.ini`. Add any file, scene
-   or system that a picked story's acceptance criteria, notes or dependencies
-   name and no picked story creates. A goal with nothing to run or show (logic
-   and tests only) needs none.
-3. **Check each one.** It is covered when it exists in the project or a picked
-   story builds it. Find scenes by the engine's scene files (`engine.name` in
-   `project.yaml`): `*.tscn` for Godot, `Assets/**/*.unity` for Unity,
-   `Content/**/*.umap` for Unreal. Find anything else by the path or name the
-   stories use. With no engine set, check by name only and say the scene search
-   did not run.
-4. **Fill in the Goal Prerequisites section**: each need with `exists`,
-   `built by [story ID]` or **missing**, or the single row "None: the goal has
-   nothing to run or show". Copy each missing one into Risks. When you present
-   the plan, name each missing one and the three fixes open to the user: pull in
-   the Ready story that builds it (name it, and say if that takes the sprint past
-   its `story_granularity` range or needs stories it depends on), write a story
-   for it first with `/create-stories`, or reword the goal to promise only what
-   the sprint can show. Give them as part of the plan,
-   not as a question: the write ask stays the only question, and a user who
-   wants a fix says so in reply to it. **Report the gap; do not solve it.** A
-   missing prerequisite stays missing in this plan, however small it looks (a
-   flat test level, an input map): plan no task for it and put none of its work
-   into a picked story, not even as setup. Its work needs a story first, which
-   is `/create-stories`' job. Never add a story the backlog does not
-   hold, and never widen a picked story or edit a story file to cover the gap.
+1. **确定目标。** 若有 milestone 则引用其目标；否则根据所选 story 写一句话。
+2. **列出展示它所需的东西。** 玩家能看到或游玩的目标（可玩的循环、端到端可用的功能、playtest）需要它运行所在的场景或关卡，以及启动它的设置：`project.godot` 中的 `run/main_scene`、Unity 的 `ProjectSettings/EditorBuildSettings.asset` 中的场景列表，或 Unreal 的 `Config/DefaultEngine.ini` 中的 `GameDefaultMap`。添加任何被选 story 的验收标准、备注或依赖所提及、且没有任何被选 story 创建的文件、场景或系统。没有可运行或展示内容的目标（仅逻辑和测试）不需要任何东西。
+3. **逐一检查。** 当它存在于项目中或某个被选 story 构建它时，即为已覆盖。按引擎的场景文件查找场景（`project.yaml` 中的 `engine.name`）：Godot 用 `*.tscn`，Unity 用 `Assets/**/*.unity`，Unreal 用 `Content/**/*.umap`。其他任何东西按 story 使用的路径或名称查找。若未设置引擎，则仅按名称检查，并说明场景搜索未运行。
+4. **填写 Goal Prerequisites 部分**：每个需求标注 `exists`、`built by [story ID]` 或 **missing**，或单行“None: the goal has nothing to run or show”。将每个缺失项复制到 Risks 中。呈现计划时，指出每个缺失项以及用户可选的三种修复方式：引入构建它的 Ready story（指出它，并说明这是否会使 sprint 超出其 `story_granularity` 范围或需要它所依赖的 story）、先用 `/create-stories` 为它编写 story，或改写目标以只承诺 sprint 能展示的内容。将它们作为计划的一部分给出，而不是作为一个问题：写入询问仍是唯一的问题，想要修复的用户在回复它时说明即可。**报告缺口；不要解决它。** 缺失的先决条件在本计划中保持缺失，无论它看起来多小（一个平坦的测试关卡、一个输入映射）：不要为它规划任务，也不要将其任何工作放入被选 story 中，哪怕是作为设置。它的工作需要先有一个 story，这是 `/create-stories` 的职责。绝不要添加 backlog 中不存在的 story，也绝不要扩大被选 story 或编辑 story 文件来覆盖该缺口。
 
-For `update`:
+对于 `update`：
 
-**Update an existing sprint plan**:
+**更新现有的 sprint 计划**：
 
-1. Read the most recent sprint plan from `production/sprints/`.
-2. Present the current story list with their current statuses from `production/sprint-status.yaml`.
-3. Ask the user what to change: stories to add, remove, reprioritize, or re-estimate. Use `AskUserQuestion` to gather changes.
-4. Apply the changes and re-present the full revised plan for review. If the
-   goal or the Must Have stories changed, check the goal's prerequisites again first.
-5. Re-run the producer feasibility gate (Phase 4) on the revised plan.
-6. Write the updated markdown plan and yaml together (same approval as `new` mode).
+1. 从 `production/sprints/` 读取最近的 sprint 计划。
+2. 呈现当前 story 列表及其在 `production/sprint-status.yaml` 中的当前状态。
+3. 询问用户要更改什么：要添加、移除、重新排优先级或重新估算的 story。使用 `AskUserQuestion` 收集更改。
+4. 应用更改并重新呈现完整的修订计划以供审阅。如果目标或 Must Have story 发生了变化，先再次检查目标的先决条件。
+5. 对修订后的计划重新运行 producer 可行性 gate（阶段 4）。
+6. 一起写入更新后的 markdown 计划和 yaml（与 `new` 模式相同的批准）。
 
-Note: `update` mode does not reset story statuses. Stories already marked `in-progress` or `done` keep their status. Only `backlog` and `ready-for-dev` stories can be removed or reprioritized freely.
+注意：`update` 模式不会重置 story 状态。已标记为 `in-progress` 或 `done` 的 story 保持其状态。只有 `backlog` 和 `ready-for-dev` 的 story 可以自由移除或重新排优先级。
 
-For `status`:
+对于 `status`：
 
-**Generate a status report**:
+**生成状态报告**：
 
 ```markdown
 # Sprint [N] Status -- [Date]
@@ -253,15 +186,14 @@ For `status`:
 
 ---
 
-## Phase 3: Prepare Sprint Status File
+## 阶段 3：准备 Sprint 状态文件
 
-After generating a new sprint plan, also prepare the `production/sprint-status.yaml` content.
-This is the machine-readable source of truth for story status — read by
-`/sprint-status`, `/story-done`, and `/next-step` without markdown parsing.
+生成新的 sprint 计划后，还要准备 `production/sprint-status.yaml` 的内容。
+这是 story 状态的机器可读事实来源——由 `/sprint-status`、`/story-done` 和 `/next-step` 读取，无需解析 markdown。
 
-**Do not write the yaml yet** — hold it in context. The producer feasibility gate (Phase 4, `full` review mode only) may revise the story list; the QA plan check (Phase 5) runs in every mode. Both files are written together after Phase 5 in a single write approval.
+**此时不要写入 yaml**——将其保留在上下文中。producer 可行性 gate（阶段 4，仅 `full` review 模式）可能修订 story 列表；QA 计划检查（阶段 5）在所有模式下运行。两个文件在阶段 5 之后通过一次写入批准一起写入。
 
-Format:
+格式：
 
 ```yaml
 # Auto-generated by /sprint-plan. Updated by /story-done and /dev-story.
@@ -294,76 +226,74 @@ stories:
     completed: ""
 ```
 
-Initialize each story from the sprint plan's task tables:
-- Must Have tasks → `priority: must-have`, `status: ready-for-dev`
-- Should Have tasks → `priority: should-have`, `status: backlog`
-- Nice to Have tasks → `priority: nice-to-have`, `status: backlog`
-- Carryover rows → the story's previous `priority`, and the `status` it has now
+从 sprint 计划的任务表初始化每个 story：
+- Must Have 任务 → `priority: must-have`，`status: ready-for-dev`
+- Should Have 任务 → `priority: should-have`，`status: backlog`
+- Nice to Have 任务 → `priority: nice-to-have`，`status: backlog`
+- Carryover 行 → 该 story 之前的 `priority`，以及它当前具有的 `status`
 
-For `update`: read the existing `sprint-status.yaml`, carry over statuses for
-stories that haven't changed, add new stories, remove dropped ones.
-
----
-
-## Phase 4: Producer Feasibility Gate
-
-**Review mode check** — apply before spawning PR-SPRINT:
-- `solo` → skip. Note: "PR-SPRINT skipped — Solo mode." Proceed to Phase 5 (QA plan gate).
-- `lean` → skip (not a PHASE-GATE). Note: "PR-SPRINT skipped — Lean mode." Proceed to Phase 5 (QA plan gate).
-- `full` → spawn as normal.
-
-Before finalising the sprint plan, spawn `producer` via `Agent` using gate **PR-SPRINT** (`.claude/docs/director-gates/pr-sprint.md`).
-
-Pass: proposed story list (titles, estimates, dependencies), total team capacity in hours/days, any carryover from the previous sprint, milestone constraints and deadline, and any missing goal prerequisite.
-
-Present the producer's assessment.
-
-If UNREALISTIC: revise the story selection (defer stories to Should Have or Nice to Have) and re-present the updated plan, then continue to Phase 5.
-
-If NOT ASSESSED: name the missing input — it is not REALISTIC. Supply it and re-run PR-SPRINT, or record `NOT ASSESSED — [missing input]` for PR-SPRINT in the plan's header (`.claude/docs/director-gates.md`) and continue to Phase 5, repeating it at the write ask.
-
-If CONCERNS, use `AskUserQuestion`:
-- Prompt: "Producer flagged concerns with this sprint plan. How do you want to proceed?"
-- Options:
-  - `[A] Proceed as planned — I accept the risk`
-  - `[B] Adjust scope — defer some Should Have stories`
-  - `[C] Extend the sprint timeline`
-
-If [A]: continue to Phase 5.
-If [B]: revise the story list, re-present the updated plan, then continue to Phase 5.
-If [C]: adjust sprint dates and capacity, re-present the updated plan, then continue to Phase 5.
-
-After handling the producer's verdict, continue to Phase 5. The write comes at
-its end, so the file you approve already holds everything Phase 5 adds.
+对于 `update`：读取现有的 `sprint-status.yaml`，为未变化的 story 沿用状态，添加新 story，移除被丢弃的 story。
 
 ---
 
-## Phase 5: QA Plan Gate
+## 阶段 4：Producer 可行性 Gate
 
-Before closing the sprint plan, check whether a QA plan exists for this sprint.
+**Review 模式检查**——在派生 PR-SPRINT 之前应用：
+- `solo` → 跳过。注明：“PR-SPRINT skipped — Solo mode.” 继续到阶段 5（QA 计划 gate）。
+- `lean` → 跳过（不是 PHASE-GATE）。注明：“PR-SPRINT skipped — Lean mode.” 继续到阶段 5（QA 计划 gate）。
+- `full` → 照常派生。
 
-Use `Glob` for `production/qa/qa-plan-*.md` — `/qa-plan` writes `qa-plan-[sprint-slug]-[date].md` — and keep a file whose name or content references this sprint number.
+在最终确定 sprint 计划之前，通过 `Agent` 使用 gate **PR-SPRINT**（`.claude/docs/director-gates/pr-sprint.md`）派生 `producer`。
 
-**If a QA plan is found**: note it in the sprint plan output — "QA Plan: `[path]`" — and proceed.
+传入：拟议的 story 列表（标题、估算、依赖）、团队总容量（小时/天）、上一个 sprint 的任何 carryover、milestone 约束和截止日期，以及任何缺失的目标先决条件。
 
-**If no QA plan exists**: do not silently proceed. Surface this explicitly:
+呈现 producer 的评估。
 
-> "This sprint has no QA plan. A sprint plan without a QA plan means test requirements are undefined — developers won't know what 'done' looks like from a QA perspective, and the sprint cannot pass the Production → Polish gate without one.
+如果 UNREALISTIC：修订 story 选择（将 story 推迟到 Should Have 或 Nice to Have）并重新呈现更新后的计划，然后继续到阶段 5。
+
+如果 NOT ASSESSED：指出缺失的输入——它不是 REALISTIC。补充该输入并重新运行 PR-SPRINT，或在计划头部记录 `NOT ASSESSED — [missing input]` 用于 PR-SPRINT（`.claude/docs/director-gates.md`）并继续到阶段 5，在写入询问时重复它。
+
+如果 CONCERNS，使用 `AskUserQuestion`：
+- 提示：“Producer 对该 sprint 计划提出了担忧。你希望如何继续？”
+- 选项：
+  - `[A] 按计划继续——我接受该风险`
+  - `[B] 调整范围——推迟一些 Should Have story`
+  - `[C] 延长 sprint 时间线`
+
+如果 [A]：继续到阶段 5。
+如果 [B]：修订 story 列表，重新呈现更新后的计划，然后继续到阶段 5。
+如果 [C]：调整 sprint 日期和容量，重新呈现更新后的计划，然后继续到阶段 5。
+
+处理完 producer 的结论后，继续到阶段 5。写入发生在其末尾，因此你批准的文件已经包含阶段 5 添加的所有内容。
+
+---
+
+## 阶段 5：QA 计划 Gate
+
+在结束 sprint 计划之前，检查该 sprint 是否存在 QA 计划。
+
+使用 `Glob` 查找 `production/qa/qa-plan-*.md`——`/qa-plan` 写入 `qa-plan-[sprint-slug]-[date].md`——并保留一个文件名或内容引用了此 sprint 编号的文件。
+
+**如果找到 QA 计划**：在 sprint 计划输出中注明——"QA Plan: `[path]`"——然后继续。
+
+**如果不存在 QA 计划**：不要静默继续。明确地提出这一点：
+
+> “此 sprint 没有 QA 计划。没有 QA 计划的 sprint 计划意味着测试需求未定义——开发者不会知道从 QA 角度看‘完成’是什么样子，而且没有它，该 sprint 无法通过 Production → Polish gate。
 >
-> Run `/qa-plan sprint` now, before starting any implementation. It takes one session and produces the test case requirements each story needs."
+> 现在就在开始任何实现之前运行 `/qa-plan sprint`。它只需一次会话，并产出每个 story 所需的测试用例需求。”
 
-Use `AskUserQuestion`:
-- Prompt: "No QA plan found for this sprint. How do you want to proceed?"
-- Options:
-  - `[A] Run /qa-plan sprint now — I'll do that before starting implementation (Recommended)`
-  - `[B] Skip for now — I understand QA sign-off will be blocked at the Production → Polish gate`
+使用 `AskUserQuestion`：
+- 提示：“未找到此 sprint 的 QA 计划。你希望如何继续？”
+- 选项：
+  - `[A] 现在运行 /qa-plan sprint——我会在开始实现之前完成（推荐）`
+  - `[B] 暂时跳过——我理解 QA 签核将在 Production → Polish gate 被阻塞`
 
-Wait for this answer before the write ask below — the two are separate questions.
-An answer here is never approval to write, even "yes, go ahead" or "once the plan is written":
-ask the write question next and write only after a yes to it.
+在下面的写入询问之前等待此回答——两者是独立的问题。
+此处的回答绝不是写入的批准，即使是“是的，继续”或“计划写完后再说”：
+接下来询问写入问题，并且只有在得到肯定回答后才写入。
 
-If [A]: note in the plan "QA plan: run `/qa-plan sprint` before implementation begins."
-If [B]: add a warning block to the sprint plan document:
+如果 [A]：在计划中注明“QA plan: run `/qa-plan sprint` before implementation begins.”
+如果 [B]：向 sprint 计划文档添加警告块：
 
 ```markdown
 > ⚠️ **No QA Plan**: This sprint was started without a QA plan. Run `/qa-plan sprint`
@@ -371,34 +301,31 @@ If [B]: add a warning block to the sprint plan document:
 > sign-off report, which requires a QA plan.
 ```
 
-### Write the plan
+### 写入计划
 
-Ask: "May I write the sprint plan to `production/sprints/sprint-NNN.md` (`[N]` zero-padded to three digits) and
-`production/sprint-status.yaml`?" Ask it even when an earlier answer sounded like a yes. If yes, write both files (creating directories as
-needed). Verdict: **COMPLETE** — sprint plan and status file created. If no:
-Verdict: **BLOCKED** — user declined write.
+询问：“我可以将 sprint 计划写入 `production/sprints/sprint-NNN.md`（`[N]` 补零至三位）和 `production/sprint-status.yaml` 吗？”即使之前的回答听起来像是肯定，也要询问。如果是，写入两个文件（按需创建目录）。结论：**COMPLETE**——sprint 计划和状态文件已创建。如果否：结论：**BLOCKED**——用户拒绝写入。
 
-After writing, add:
+写入后，添加：
 
-> **Scope check:** If this sprint includes stories added beyond the original epic scope, run `/scope-check [epic]` to detect scope creep before implementation begins.
+> **Scope check:** 如果此 sprint 包含超出原始 epic 范围添加的 story，请在开始实现之前运行 `/scope-check [epic]` 以检测范围蔓延。
 
-If the user chose `Run /qa-plan sprint now` in Phase 5, close with "Sprint plan written. Run `/qa-plan sprint` next — then begin implementation."
+如果用户在阶段 5 选择了 `Run /qa-plan sprint now`，以“Sprint 计划已写入。接下来运行 `/qa-plan sprint`——然后开始实现。”结束。
 
 ---
 
-## Phase 6: Next Steps
+## 阶段 6：后续步骤
 
-After the sprint plan is written and QA plan status is resolved:
+在 sprint 计划写入且 QA 计划状态解决之后：
 
-- `/qa-plan sprint` — **required before implementation begins** — defines test cases per story so developers implement against QA specs, not a blank slate
-- `/story-readiness [story-file]` — validate a story is ready before starting it
-- `/dev-story [story-file]` — begin implementing the first story
-- `/sprint-status` — check progress mid-sprint
-- `/scope-check [epic]` — verify no scope creep before implementation begins
+- `/qa-plan sprint`——**在开始实现之前必需**——为每个 story 定义测试用例，使开发者依据 QA 规范实现，而不是从空白开始
+- `/story-readiness [story-file]`——在开始某个 story 之前验证它已就绪
+- `/dev-story [story-file]`——开始实现第一个 story
+- `/sprint-status`——在 sprint 中期检查进度
+- `/scope-check [epic]`——在开始实现之前验证没有范围蔓延
 
-**Review mode configuration:** All director gates (producer feasibility, QA review, code review) respect the project review mode, resolved in the block at the top of this skill (`--review` flag → `project.local.yaml` → `modes.review_mode` in `project.yaml` → `production/review-mode.txt` → the `modes.rigor` expansion, which yields `lean` at standard rigor and `solo` at minimal). This skill never asks for it or writes it; Phase 0 says where to point a user who wants a different depth. The mode is one of:
-- `lean` — skip non-phase-gate director gates (the `rigor: standard` value)
-- `full` — run all director gates as spawned sub-agents
-- `solo` — skip all gate spawning unconditionally (single developer, no review)
+**Review 模式配置：** 所有 director gate（producer 可行性、QA 审查、代码审查）都遵循项目 review 模式，该模式在本技能顶部的块中解析（`--review` 标志 → `project.local.yaml` → `project.yaml` 中的 `modes.review_mode` → `production/review-mode.txt` → `modes.rigor` 展开，在 standard rigor 下产生 `lean`，在 minimal 下产生 `solo`）。本技能从不询问或写入它；阶段 0 说明了对于想要不同深度的用户应指向何处。该模式是以下之一：
+- `lean`——跳过非 phase-gate 的 director gate（`rigor: standard` 的值）
+- `full`——作为派生的子 agent 运行所有 director gate
+- `solo`——无条件跳过所有 gate 派生（单人开发者，无审查）
 
-`modes.review_mode` in `project.yaml` is the primary source; `production/review-mode.txt` is the legacy fallback. Both are read by `/sprint-plan`, `/story-readiness`, `/story-done`, and other gate-using skills at startup.
+`project.yaml` 中的 `modes.review_mode` 是主要来源；`production/review-mode.txt` 是遗留回退。两者都由 `/sprint-plan`、`/story-readiness`、`/story-done` 以及其他使用 gate 的技能在启动时读取。

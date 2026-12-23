@@ -1,111 +1,108 @@
-# Character: [Name]
+# 角色：[Name]
 
-## Quick Reference
+## 快速参考
 
-- **Full Name**: [Name]
-- **Role in Story**: [Protagonist / Antagonist / Ally / Mentor / etc.]
-- **Role in Gameplay**: [Playable / NPC / Boss / Merchant / Quest Giver / etc.]
-- **First Appearance**: [Level/Area/Quest]
-- **Status**: [Canon Level: Established / Provisional / Under Review]
+- **全名**：[Name]
+- **故事中的角色**：[主角 / 反派 / 盟友 / 导师 / 等]
+- **玩法中的角色**：[可玩角色 / NPC / Boss / 商人 / 任务发布者 / 等]
+- **首次登场**：[关卡/区域/任务]
+- **状态**：[正典级别：已确立 / 暂定 / 审核中]
 
-## Concept
+## 概念
 
-[One paragraph describing who this character is, what they want, and why the
-player should care about them.]
+[一段文字，描述这个角色是谁、他们想要什么，以及玩家为什么应该在意他们。]
 
-## Appearance
+## 外观
 
-[Physical description sufficient for the art team to create concept art.
-Reference the art bible for style constraints.]
+[足以让美术团队创作概念图的物理描述。参考美术圣经中的风格约束。]
 
-- **Build**: [Body type, height relative to player]
-- **Distinguishing Features**: [What makes them visually recognizable at a distance]
-- **Color Palette**: [Key colors associated with this character]
-- **Costume/Armor**: [What they wear and why it makes sense for them]
+- **体型**：[身体类型、相对于玩家的身高]
+- **显著特征**：[使他们在远处也能被视觉辨认的特征]
+- **色彩搭配**：[与该角色相关的关键颜色]
+- **服装/护甲**：[他们穿什么，以及为什么这对他们来说是合理的]
 
-## Personality
+## 性格
 
-### Core Traits
+### 核心特质
 
-- [Trait 1 -- e.g., Loyal to a fault]
-- [Trait 2 -- e.g., Distrusts authority]
-- [Trait 3 -- e.g., Dark sense of humor]
+- [特质 1——例如：忠诚到近乎盲目]
+- [特质 2——例如：不信任权威]
+- [特质 3——例如：黑色幽默感]
 
-### Voice Profile
+### 声音档案
 
-- **Speech Pattern**: [Formal/casual, verbose/terse, accent/dialect notes]
-- **Vocabulary Level**: [Simple/educated/archaic/technical]
-- **Verbal Tics**: [Any recurring phrases or speech habits]
-- **Tone Reference**: [Reference character from another work, if helpful]
+- **说话模式**：[正式/随意、冗长/简洁、口音/方言说明]
+- **词汇水平**：[简单/受过教育/古语/技术性]
+- **语言习惯**：[任何反复出现的短语或说话习惯]
+- **语调参考**：[如有帮助，可参考另一部作品中的角色]
 
-### Emotional Range
+### 情绪范围
 
-| Emotion | Trigger | Expression | Example Line |
+| 情绪 | 触发因素 | 表达方式 | 示例台词 |
 |---------|---------|-----------|-------------|
 
-## Motivation and Arc
+## 动机与弧光
 
-### Primary Motivation
+### 主要动机
 
-[What does this character want more than anything? This drives every scene.]
+[这个角色最想要什么？这驱动着每一场戏。]
 
-### Character Arc
+### 角色弧光
 
-| Phase | State | Turning Point |
+| 阶段 | 状态 | 转折点 |
 |-------|-------|---------------|
-| Introduction | [Who they are when the player meets them] | [What event starts their arc] |
-| Development | [How they change through the middle] | [Key moment of growth/change] |
-| Resolution | [Who they become by the end] | [Final transformative event] |
+| 引入 | [玩家遇到他们时他们是谁] | [什么事件开启了他们的弧光] |
+| 发展 | [他们在中段如何改变] | [成长/改变的关键时刻] |
+| 解决 | [到结尾时他们成为了谁] | [最终的转变事件] |
 
-### Internal Conflict
+### 内心冲突
 
-[What contradictory desires or beliefs create internal tension?]
+[哪些相互矛盾的欲望或信念造成了内心张力？]
 
-## Relationships
+## 关系
 
-| Character | Relationship | Dynamic | Player Can Affect? |
+| 角色 | 关系 | 动态 | 玩家能否影响？ |
 |-----------|-------------|---------|-------------------|
 
-## Gameplay Function
+## 玩法功能
 
-### What This Character Provides to the Player
+### 该角色为玩家提供的内容
 
-- [Services: shop, training, quests, etc.]
-- [Information: lore, hints, quest objectives]
-- [Mechanical interactions: buffs, unlocks, gates]
+- [服务：商店、训练、任务等]
+- [信息：背景故事、提示、任务目标]
+- [机制交互：增益、解锁、关卡门禁]
 
-### Encounter Design Notes
+### 遭遇设计说明
 
-[If this character is fought as an enemy or boss, include combat design notes
-or reference the relevant combat design document.]
+[如果该角色作为敌人或 Boss 被战斗，请包含战斗设计说明或引用相关战斗设计文档。]
 
-## Dialogue Notes
+## 对话说明
 
-### Topics This Character Can Discuss
+### 该角色可以讨论的话题
 
-- [Topic 1 -- what they know and their perspective]
-- [Topic 2]
+- [话题 1——他们知道什么以及他们的视角]
+- [话题 2]
 
-### Topics This Character Avoids or Lies About
+### 该角色回避或说谎的话题
 
-- [Topic -- and why]
+- [话题——以及原因]
 
-### Dialogue State Dependencies
+### 对话状态依赖
 
-[What game states affect this character's dialogue?]
+[哪些游戏状态会影响该角色的对话？]
 
-| Game State | Dialogue Change |
+| 游戏状态 | 对话变化 |
 |-----------|----------------|
 
-## Lore Connections
+## 背景设定关联
 
-- [Connection to world history]
-- [Connection to factions]
-- [Connection to locations]
+- [与世界历史的关联]
+- [与派系的关联]
+- [与地点的关联]
 
-## Cross-References
+## 交叉引用
 
-- **Design Doc**: [Link to relevant gameplay design]
-- **Quest Doc**: [Link to quests involving this character]
-- **Art Reference**: [Link to concept art or art bible section]
-- **Audio Reference**: [Link to voice/theme direction]
+- **设计文档**：[相关玩法设计的链接]
+- **任务文档**：[涉及该角色的任务的链接]
+- **美术参考**：[概念图或美术圣经章节的链接]
+- **音频参考**：[配音/主题方向指导的链接]

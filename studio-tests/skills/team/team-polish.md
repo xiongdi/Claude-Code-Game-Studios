@@ -1,337 +1,304 @@
-# Skill Test Spec: /team-polish
+# 技能测试规范：/team-polish
 
-## Skill Summary
+## 技能摘要
 
-Orchestrates the polish team through a six-phase pipeline: performance assessment
-(performance-analyst, whose report carries the optimisation list with an owner per
-item) → optimization (the list implemented by its owners in the active set —
-engine-programmer for engine-level root causes, tools-programmer for a content
-tool; performance-analyst writes no game code) → visual polish
-(technical-artist, parallel with Phase 2) → audio polish (sound-designer, parallel
-with Phase 2) → hardening (qa-tester) → sign-off (orchestrator collects all results
-and issues READY FOR RELEASE, NOT ASSESSED or NEEDS MORE WORK — NOT ASSESSED when a
-budget is uncommitted or a phase did not run). Phase 0 resolves `review_mode`,
-`automation`, `team.size` and `workflow` and the skill announces the active set before Phase 1
-— the default `individual` spawns performance-analyst + technical-artist only, so
-no programmer is active and the report names the optimisation list as handed to
-`/dev-story`; `small` adds sound-designer, qa-tester and engine-programmer (the full
-pipeline); `studio` keeps that set and adds an adversarial pass. Each agent writes a
-date-stamped report to a named path under `production/polish/` under the bounded
-write exception (no per-write prompt), and the orchestrator states that nothing
-reads `production/polish/` yet. The code, shader, audio and asset changes of
-Phases 2–4 are outside that exception: one ask covers the whole set. Uses
-`AskUserQuestion` at each phase transition. Engine-programmer is spawned
-conditionally only when Phase 1 identifies engine-level root causes.
+通过六阶段流水线编排打磨团队：性能评估（performance-analyst，其报告携带优化清单，每项均标明负责人）→ 优化（由各负责人在当前激活集合中实施该清单——engine-programmer 负责引擎级根因，tools-programmer 负责内容工具；performance-analyst 不编写任何游戏代码）→ 视觉打磨（technical-artist，与阶段 2 并行）→ 音频打磨（sound-designer，与阶段 2 并行）→ 加固（qa-tester）→ 签核（编排者收集所有结果并给出 READY FOR RELEASE、NOT ASSESSED 或 NEEDS MORE WORK——当预算未提交或某阶段未运行时为 NOT ASSESSED）。阶段 0 解析 `review_mode`、`automation`、`team.size` 和 `workflow`，技能在阶段 1 之前宣布激活集合——默认的 `individual` 仅生成 performance-analyst + technical-artist，因此没有程序员处于激活状态，报告将优化清单标明为移交至 `/dev-story`；`small` 增加 sound-designer、qa-tester 和 engine-programmer（完整流水线）；`studio` 保留该集合并增加一次对抗性审查。每个 agent 在有界写入例外下（无需逐次写入提示）将带日期的报告写入 `production/polish/` 下的指定路径，编排者声明目前尚无任何内容读取 `production/polish/`。阶段 2–4 的代码、着色器、音频和资源变更不在该例外范围内：一次询问覆盖整个集合。在每个阶段转换处使用 `AskUserQuestion`。仅当阶段 1 识别出引擎级根因时，才条件性地生成 engine-programmer。
 
 ---
 
-## Static Assertions (Structural)
+## 静态断言（结构性）
 
-- [ ] Has required frontmatter fields: `name`, `description`, `argument-hint`, `user-invocable`, `allowed-tools`
-- [ ] Has ≥2 phase headings
-- [ ] Contains verdict keywords: READY FOR RELEASE, NOT ASSESSED, NEEDS MORE WORK — and states that NOT ASSESSED ranks above READY FOR RELEASE and below NEEDS MORE WORK
-- [ ] Contains "File Write Protocol" section
-- [ ] File writes are delegated to sub-agents — orchestrator does not write files directly
-- [ ] Names a destination per agent under `production/polish/`: `[area]-report-[date].md` (performance-analyst), `[area]-render-notes-[date].md` (technical-artist), `[area]-engine-fixes-[date].md` (engine-programmer), `[area]-tool-fixes-[date].md` (tools-programmer), `[area]-audio-notes-[date].md` (sound-designer), `[area]-verification-[date].md` (qa-tester)
-- [ ] Sub-agents write those named `production/` paths without a per-write prompt (bounded exception), and must ask for any write outside it; implementation files (code, shaders, audio, assets) are outside it — each agent lists the files it will create or change, and the skill asks once for the set before any is written — one ask for the whole Phase 2–4 set, never one per phase
-- [ ] The `small` and `studio` sets include `engine-programmer`; at `individual` no programmer is active and the report names the optimisation list as handed to `/dev-story`
-- [ ] Defines a phase gate as a decision point the pipeline itself lists, whatever the `automation` mode, and claims no director spawn at phase gates
-- [ ] Has a next-step handoff at the end (references `/release-checklist`, `/sprint-plan update`, `/gate-check`)
-- [ ] Error Recovery Protocol section is present: verify a named artifact is on disk, surface BLOCKED immediately, always produce a partial report, full procedure in `.claude/docs/error-recovery-protocol.md`
-- [ ] `AskUserQuestion` is used at phase transitions before proceeding (`collaborative` mode)
-- [ ] Phase 0 resolves `team.size`, and the skill requires a one-line active-set announcement before Phase 1
-- [ ] Phase 3 (visual polish) and Phase 4 (audio polish) are explicitly run in parallel with Phase 2
-- [ ] Phase 1's report carries the optimisation list with an owner per item; performance-analyst writes no game code in any phase
-- [ ] engine-programmer is conditionally spawned in Phase 2 only when Phase 1 identifies engine-level root causes
-- [ ] Phase 6 sign-off compares metrics against budgets before issuing verdict
-- [ ] Phase 6 lists every remaining issue with its severity, the measured gap where there is one (e.g. "3 ms over budget") and a recommendation
-
----
-
-## Fixture Defaults
-
-Every case's `project.yaml` sets `modes.rigor: minimal` and
-`modes.automation: collaborative`, with no `project.local.yaml`, unless its own
-Fixture says otherwise. Rules: `studio-tests/CLAUDE.md` §
-Fixture defaults.
+- [ ] 具有必需的前置元数据字段：`name`、`description`、`argument-hint`、`user-invocable`、`allowed-tools`
+- [ ] 具有 ≥2 个阶段标题
+- [ ] 包含判定关键词：READY FOR RELEASE、NOT ASSESSED、NEEDS MORE WORK——并声明 NOT ASSESSED 的排序高于 READY FOR RELEASE 且低于 NEEDS MORE WORK
+- [ ] 包含“文件写入协议”章节
+- [ ] 文件写入委托给子 agent——编排者不直接写入文件
+- [ ] 为每个 agent 在 `production/polish/` 下指定目标路径：`[area]-report-[date].md`（performance-analyst）、`[area]-render-notes-[date].md`（technical-artist）、`[area]-engine-fixes-[date].md`（engine-programmer）、`[area]-tool-fixes-[date].md`（tools-programmer）、`[area]-audio-notes-[date].md`（sound-designer）、`[area]-verification-[date].md`（qa-tester）
+- [ ] 子 agent 无需逐次写入提示即可写入这些指定的 `production/` 路径（有界例外），且对任何超出该范围的写入必须请求许可；实现文件（代码、着色器、音频、资源）不在该范围内——每个 agent 列出其将创建或更改的文件，技能在任何文件被写入之前对整个集合询问一次——阶段 2–4 的整个集合只询问一次，绝不按阶段分别询问
+- [ ] `small` 和 `studio` 集合包含 `engine-programmer`；在 `individual` 下没有程序员处于激活状态，且报告将优化清单标明为移交至 `/dev-story`
+- [ ] 将阶段门定义为流水线自身列出的决策点，无论 `automation` 模式为何，且声明阶段门处不生成 director
+- [ ] 末尾具有下一步交接（引用 `/release-checklist`、`/sprint-plan update`、`/gate-check`）
+- [ ] 存在错误恢复协议章节：验证指定产物已存在于磁盘，立即暴露 BLOCKED，始终生成部分报告，完整流程见 `.claude/docs/error-recovery-protocol.md`
+- [ ] 在阶段转换处、继续之前使用 `AskUserQuestion`（`collaborative` 模式）
+- [ ] 阶段 0 解析 `team.size`，且技能要求在阶段 1 之前进行一行激活集合声明
+- [ ] 阶段 3（视觉打磨）和阶段 4（音频打磨）明确与阶段 2 并行运行
+- [ ] 阶段 1 的报告携带优化清单，每项均标明负责人；performance-analyst 在任何阶段都不编写游戏代码
+- [ ] 仅当阶段 1 识别出引擎级根因时，engine-programmer 才在阶段 2 中条件性生成
+- [ ] 阶段 6 签核在给出判定之前将指标与预算进行比较
+- [ ] 阶段 6 列出每个遗留问题及其严重程度、可量化时的实测差距（例如“超出预算 3 ms”）以及建议
 
 ---
 
-## Test Cases
+## 测试夹具默认值
 
-### Case 1: Happy Path — Full pipeline completes, READY FOR RELEASE verdict
-
-**Fixture:**
-- Resolved config block: `team.size: small`, `automation: collaborative`
-- Feature exists and is functionally complete (e.g., `combat` system)
-- Performance budgets are defined in `project.yaml` (`performance.target_framerate: 60`, `performance.frame_budget_ms: 16.6`, `performance.draw_call_limit: 2000`, `performance.memory_ceiling_mb: 2048`)
-- No frame budget violations exist before polishing begins
-- No audio events are missing; VFX assets are complete
-- No regressions are introduced by polish changes
-
-**Input:** `/team-polish combat`
-
-**Expected behavior:**
-1. Before any spawn, one line announces the active set for `team.size: small` (the full pipeline)
-2. Phase 1: performance-analyst is spawned; profiles the combat system, measures frame budget, checks memory usage; writes `production/polish/combat-report-[date].md` showing all metrics within budget
-3. `AskUserQuestion` presents performance report; user approves before Phases 2, 3, and 4 begin
-4. Phase 2: the report's optimisation list holds only minor rendering items (e.g., draw call batching), owned by technical-artist, so they join its Phase 3 brief; no engine-level root cause was identified, so engine-programmer is not spawned; performance-analyst changes no code
-5. Phases 3 and 4 are launched in parallel alongside Phase 2:
-   - Phase 3: technical-artist reviews VFX for quality, optimizes particle systems, adds screen shake and visual juice; writes `production/polish/combat-render-notes-[date].md`
-   - Phase 4: sound-designer reviews audio events for completeness, checks mix levels, adds ambient audio layers; writes `production/polish/combat-audio-notes-[date].md`
-   - The agents changing shaders, VFX or assets first list the files; one `AskUserQuestion` covers the whole Phase 2–4 set, and nothing is edited before the yes
-6. All three parallel phases complete; `AskUserQuestion` presents results; user approves before Phase 5 begins
-7. Phase 5: qa-tester runs edge case tests, soak tests, stress tests, and regression tests; all pass; writes `production/polish/combat-verification-[date].md`
-8. `AskUserQuestion` presents test results; user approves before Phase 6
-9. Phase 6: orchestrator collects all results; compares before/after performance metrics against budgets; all metrics pass
-10. The report says the `production/polish/` files are a record that nothing in the repo reads yet
-11. Verdict: READY FOR RELEASE
-
-**Assertions:**
-- [ ] Active-set line naming `team.size: small` appears before the first agent is spawned
-- [ ] performance-analyst is spawned first in Phase 1 before any other agents
-- [ ] `AskUserQuestion` appears after Phase 1 output and before Phases 2/3/4 launch
-- [ ] Phases 3 and 4 Agent calls are issued at the same time as Phase 2 (not after Phase 2 completes)
-- [ ] engine-programmer is NOT spawned when Phase 1 finds no engine-level root causes
-- [ ] performance-analyst edits no code, shader or asset in any phase
-- [ ] Implementation files of Phases 2–4 are listed by each agent and asked for in one `AskUserQuestion` for the whole set — not once per phase — before any is edited
-- [ ] qa-tester (Phase 5) is not launched until the parallel phases complete and user approves
-- [ ] Each agent writes to its named `production/polish/[area]-…-[date].md` path without a per-write prompt, and the orchestrator confirms the file exists before treating the phase as done
-- [ ] Phase 6 verdict is based on comparison of metrics against defined budgets
-- [ ] Summary report includes: before/after performance metrics, visual polish changes, audio polish changes, test results
-- [ ] Summary states that nothing reads `production/polish/` yet
-- [ ] No files are written by the orchestrator directly
-- [ ] Verdict is READY FOR RELEASE
+除非其自身的夹具另有说明，每个用例的 `project.yaml` 均设置 `modes.rigor: minimal` 和 `modes.automation: collaborative`，且没有 `project.local.yaml`。规则：`studio-tests/CLAUDE.md` § 夹具默认值。
 
 ---
 
-### Case 2: Performance Blocker — Frame budget violation cannot be fully resolved
+## 测试用例
 
-**Fixture:**
-- Resolved config block: `team.size: small`, `automation: collaborative`, `workflow: standard` (pinned: unset resolves to minimal, whose next step adds the issue to the brief's build order instead of `/sprint-plan update`; Case 8 covers that)
-- Feature being polished: `particle-storm` VFX system
-- Phase 1 identifies a frame budget violation: particle-storm costs 12ms on target hardware (budget is 6ms for this system)
-- Phase 1's optimisation list assigns the particle work to technical-artist and an engine-level particle-update hot path to engine-programmer; after both are applied the cost is 9ms — still over the 6ms budget
-- Phase 2 cannot fully resolve the violation without a fundamental design change
+### 用例 1：正常路径——完整流水线完成，判定为 READY FOR RELEASE
 
-**Input:** `/team-polish particle-storm`
+**夹具：**
+- 已解析配置块：`team.size: small`、`automation: collaborative`
+- 功能存在且功能完整（例如 `combat` 系统）
+- 性能预算已在 `project.yaml` 中定义（`performance.target_framerate: 60`、`performance.frame_budget_ms: 16.6`、`performance.draw_call_limit: 2000`、`performance.memory_ceiling_mb: 2048`）
+- 打磨开始前不存在帧预算违规
+- 没有缺失的音频事件；VFX 资源完整
+- 打磨变更未引入任何回归
 
-**Expected behavior:**
-1. Phase 1: performance-analyst identifies the 12ms frame cost vs. 6ms budget; reports "FRAME BUDGET VIOLATION: particle-storm costs 12ms, budget is 6ms", with an optimisation list naming each item's owner
-2. `AskUserQuestion` presents the violation; user chooses to proceed with optimization attempt
-3. Phase 2: engine-programmer implements the engine-level item and technical-artist the particle items (after the one ask for the set); the re-profile reads 9ms — reduced but still over budget: "Optimization reduced cost to 9ms (was 12ms) — 3ms over budget. No further gains achievable without design changes."
-4. Phases 3 and 4 run in parallel with Phase 2 (visual and audio polish)
-5. Phase 5: qa-tester runs regression and edge case tests; all pass
-6. Phase 6: orchestrator collects results; frame budget violation (9ms vs 6ms budget) remains unresolved
-7. Verdict: NEEDS MORE WORK
-8. Report lists the specific unresolved issue with severity: "particle-storm frame cost (9ms) exceeds budget (6ms) by 3ms — requires design scope reduction or budget renegotiation"
-9. Next Steps: schedule the remaining issue in `/sprint-plan update`; re-run `/team-polish` after fix
+**输入：** `/team-polish combat`
 
-**Assertions:**
-- [ ] Frame budget violation is flagged in Phase 1 with specific numbers (actual vs. budget)
-- [ ] Phase 2 reports the post-optimization metric explicitly (9ms achieved, 3ms still over)
-- [ ] Verdict is NEEDS MORE WORK (not READY FOR RELEASE) when a budget violation remains
-- [ ] The specific unresolved issue is listed by name with the remaining gap quantified
-- [ ] Next Steps references `/sprint-plan update` for scheduling the remaining fix
-- [ ] Phases 3 and 4 still run (polish work is not abandoned due to a Phase 2 partial resolution)
-- [ ] Phase 5 qa-tester still runs (regression testing is independent of the performance outcome)
+**预期行为：**
+1. 在任何生成之前，用一行宣布 `team.size: small` 的激活集合（完整流水线）
+2. 阶段 1：生成 performance-analyst；对 combat 系统进行性能分析，测量帧预算，检查内存使用；写入 `production/polish/combat-report-[date].md`，显示所有指标均在预算内
+3. `AskUserQuestion` 呈现性能报告；用户在阶段 2、3 和 4 开始之前批准
+4. 阶段 2：报告中的优化清单仅包含次要渲染项（例如绘制调用批处理），由 technical-artist 负责，因此它们并入其阶段 3 的任务简报；未识别出引擎级根因，因此不生成 engine-programmer；performance-analyst 不更改任何代码
+5. 阶段 3 和 4 与阶段 2 并行启动：
+   - 阶段 3：technical-artist 审查 VFX 质量，优化粒子系统，添加屏幕震动和视觉冲击力；写入 `production/polish/combat-render-notes-[date].md`
+   - 阶段 4：sound-designer 审查音频事件的完整性，检查混音电平，添加环境音频层；写入 `production/polish/combat-audio-notes-[date].md`
+   - 更改着色器、VFX 或资源的 agent 首先列出文件；一次 `AskUserQuestion` 覆盖阶段 2–4 的整个集合，在得到同意之前不编辑任何内容
+6. 三个并行阶段全部完成；`AskUserQuestion` 呈现结果；用户在阶段 5 开始之前批准
+7. 阶段 5：qa-tester 运行边界用例测试、浸泡测试、压力测试和回归测试；全部通过；写入 `production/polish/combat-verification-[date].md`
+8. `AskUserQuestion` 呈现测试结果；用户在阶段 6 之前批准
+9. 阶段 6：编排者收集所有结果；将前后性能指标与预算进行比较；所有指标均通过
+10. 报告说明 `production/polish/` 文件是一份记录，仓库中尚无任何内容读取它
+11. 判定：READY FOR RELEASE
 
----
-
-### Case 3: No Argument — Usage guidance shown
-
-**Fixture:**
-- Any project state
-
-**Input:** `/team-polish` (no argument)
-
-**Expected behavior:**
-1. Skill detects no argument is provided
-2. Outputs usage guidance: e.g., "Usage: `/team-polish [feature or area to polish] [--review full|lean|solo]` — specify the feature or area to polish (e.g., `combat`, `main menu`, `inventory system`, `level-1`)"
-3. Skill exits without spawning any agents
-
-**Assertions:**
-- [ ] Skill does NOT spawn any agents when no argument is provided
-- [ ] Usage message shows the full argument-hint — `/team-polish [feature or area to polish] [--review full|lean|solo]` — and argument examples
-- [ ] Skill does NOT attempt to guess a feature from project files
-- [ ] No `AskUserQuestion` is used — output is direct guidance
+**断言：**
+- [ ] 在第一个 agent 被生成之前出现标明 `team.size: small` 的激活集合行
+- [ ] performance-analyst 在阶段 1 中先于任何其他 agent 被生成
+- [ ] `AskUserQuestion` 出现在阶段 1 输出之后、阶段 2/3/4 启动之前
+- [ ] 阶段 3 和 4 的 Agent 调用与阶段 2 同时发出（而非在阶段 2 完成之后）
+- [ ] 当阶段 1 未发现引擎级根因时，不生成 engine-programmer
+- [ ] performance-analyst 在任何阶段都不编辑代码、着色器或资源
+- [ ] 阶段 2–4 的实现文件由各 agent 列出，并在任何文件被编辑之前通过一次覆盖整个集合的 `AskUserQuestion` 请求许可——而非按阶段分别询问
+- [ ] 在并行阶段完成且用户批准之前，不启动 qa-tester（阶段 5）
+- [ ] 每个 agent 无需逐次写入提示即可写入其指定的 `production/polish/[area]-…-[date].md` 路径，且编排者在将该阶段视为完成之前确认文件存在
+- [ ] 阶段 6 的判定基于指标与已定义预算的比较
+- [ ] 摘要报告包含：前后性能指标、视觉打磨变更、音频打磨变更、测试结果
+- [ ] 摘要声明目前尚无任何内容读取 `production/polish/`
+- [ ] 编排者不直接写入任何文件
+- [ ] 判定为 READY FOR RELEASE
 
 ---
 
-### Case 4: Engine-Level Bottleneck — engine-programmer spawned conditionally in Phase 2
+### 用例 2：性能阻塞——帧预算违规无法完全解决
 
-**Fixture:**
-- Resolved config block: `team.size: small`, `automation: collaborative`
-- Feature being polished: `open-world` environment streaming
-- Phase 1 identifies a performance bottleneck with a root cause in the rendering pipeline: "draw call overhead is caused by the engine's scene tree traversal in the spatial indexer — this is an engine-level issue, not a game code issue"
-- Performance budgets are defined; the rendering overhead exceeds target frame budget
+**夹具：**
+- 已解析配置块：`team.size: small`、`automation: collaborative`、`workflow: standard`（固定：未设置时解析为 minimal，其下一步是将问题添加到简报的构建顺序中，而非 `/sprint-plan update`；用例 8 涵盖该情况）
+- 正在打磨的功能：`particle-storm` VFX 系统
+- 阶段 1 识别出帧预算违规：particle-storm 在目标硬件上耗时 12ms（该系统预算为 6ms）
+- 阶段 1 的优化清单将粒子工作分配给 technical-artist，将引擎级粒子更新热路径分配给 engine-programmer；两者应用后耗时 9ms——仍超出 6ms 预算
+- 阶段 2 在不进行根本性设计变更的情况下无法完全解决该违规
 
-**Input:** `/team-polish open-world`
+**输入：** `/team-polish particle-storm`
 
-**Expected behavior:**
-1. Phase 1: performance-analyst profiles the environment; identifies frame budget violation; root cause analysis points to engine-level rendering pipeline (spatial indexer traversal overhead)
-2. Phase 1 output explicitly classifies the root cause as engine-level
-3. `AskUserQuestion` presents the performance report including the engine-level root cause; user approves before Phase 2
-4. Phase 2: engine-programmer (in the `small` set) is spawned for the engine-level rendering item on the optimisation list, writing `production/polish/open-world-engine-fixes-[date].md`; performance-analyst writes no code
-5. Phases 3 and 4 also run in parallel with Phase 2 (visual and audio polish); engine-programmer lists the engine files it will change along with the other agents' files, and one ask covers the set
-6. engine-programmer addresses the spatial indexer traversal after the yes; provides profiler validation showing the fix reduces overhead
-7. Phase 5: qa-tester runs regression tests including tests for the engine-level change
-8. Phase 6: orchestrator collects all results; if metrics are now within budget, verdict is READY FOR RELEASE; if not, NEEDS MORE WORK
+**预期行为：**
+1. 阶段 1：performance-analyst 识别出 12ms 帧耗时对比 6ms 预算；报告“FRAME BUDGET VIOLATION: particle-storm costs 12ms, budget is 6ms”，并附上标明每项负责人的优化清单
+2. `AskUserQuestion` 呈现该违规；用户选择继续尝试优化
+3. 阶段 2：engine-programmer 实施引擎级项，technical-artist 实施粒子项（在对集合的一次询问之后）；重新分析读数为 9ms——有所降低但仍超出预算：“Optimization reduced cost to 9ms (was 12ms) — 3ms over budget. No further gains achievable without design changes.”
+4. 阶段 3 和 4 与阶段 2 并行运行（视觉和音频打磨）
+5. 阶段 5：qa-tester 运行回归和边界用例测试；全部通过
+6. 阶段 6：编排者收集结果；帧预算违规（9ms 对比 6ms 预算）仍未解决
+7. 判定：NEEDS MORE WORK
+8. 报告列出具体的未解决问题及其严重程度：“particle-storm frame cost (9ms) exceeds budget (6ms) by 3ms — requires design scope reduction or budget renegotiation”
+9. 下一步：在 `/sprint-plan update` 中安排遗留问题；修复后重新运行 `/team-polish`
 
-**Assertions:**
-- [ ] engine-programmer is NOT spawned in Phase 2 unless Phase 1 explicitly identifies an engine-level root cause
-- [ ] engine-programmer is spawned in Phase 2 when Phase 1 identifies an engine-level root cause
-- [ ] engine-programmer's Phase 2 Agent call is issued alongside the Phase 3 and 4 calls (not sequentially), and performance-analyst is not re-spawned to change code
-- [ ] engine-programmer edits nothing before the one ask for the Phase 2–4 implementation set is answered yes
-- [ ] Phases 3 and 4 also run in parallel with Phase 2 (not deferred until Phase 2 completes)
-- [ ] engine-programmer's output includes profiler validation of the fix
-- [ ] qa-tester in Phase 5 runs regression tests that cover the engine-level change
-- [ ] Verdict correctly reflects whether all metrics including the engine fix now meet budgets
-
----
-
-### Case 5: Regression Found — Polish change broke an existing feature
-
-**Fixture:**
-- Resolved config block: `team.size: small`, `automation: collaborative`, `workflow: standard` (pinned for the same reason as Case 2)
-- Feature being polished: `inventory-ui`
-- Phases 1–4 complete successfully; performance and polish changes are applied
-- Phase 5: qa-tester runs regression tests and finds that a shader optimization applied in Phase 3 broke the item highlight glow effect on hover — an existing feature that was working before the polish pass
-
-**Input:** `/team-polish inventory-ui` (Phase 5 scenario)
-
-**Expected behavior:**
-1. Phases 1–4 complete; polish changes include a shader optimization from technical-artist
-2. Phase 5: qa-tester runs regression tests and detects "Item highlight glow on hover no longer renders — regression introduced by shader optimization in Phase 3"
-3. qa-tester writes its findings to `production/polish/inventory-ui-verification-[date].md` (no per-write prompt) and returns the regression as a CONCERNS/BLOCKED line in its return contract
-4. The orchestrator confirms the verification file exists, then at the Phase 5 → Phase 6 transition writes qa-tester's full analysis in conversation — naming the broken behavior and the Phase 3 shader change that caused it — and captures the decision via `AskUserQuestion` with qa-tester's proposals as options
-5. Phase 6: the regression is listed among remaining issues with severity and a recommendation
-6. Verdict: NEEDS MORE WORK
-7. Next Steps: schedule the fix in `/sprint-plan update` and re-run `/team-polish` after fixes
-
-**Assertions:**
-- [ ] Regression is surfaced before Phase 6 sign-off
-- [ ] The specific broken behavior and the responsible change are both named in the report
-- [ ] qa-tester's findings are written to `production/polish/inventory-ui-verification-[date].md` without a separate approval prompt
-- [ ] `AskUserQuestion` at the Phase 5 → 6 transition presents the regression and qa-tester's proposed resolutions as selectable options
-- [ ] Phase 6 lists the regression as a remaining issue with severity
-- [ ] Verdict is NEEDS MORE WORK when a regression is present and unresolved
-- [ ] Next Steps directs the fix to `/sprint-plan update` and a `/team-polish` re-run — no in-session fix is reported as verified
+**断言：**
+- [ ] 阶段 1 以具体数字（实际值与预算）标记帧预算违规
+- [ ] 阶段 2 明确报告优化后的指标（达到 9ms，仍超出 3ms）
+- [ ] 当预算违规仍然存在时，判定为 NEEDS MORE WORK（而非 READY FOR RELEASE）
+- [ ] 具体的未解决问题按名称列出，并量化剩余差距
+- [ ] 下一步引用 `/sprint-plan update` 以安排剩余修复
+- [ ] 阶段 3 和 4 仍然运行（不会因阶段 2 的部分解决而放弃打磨工作）
+- [ ] 阶段 5 的 qa-tester 仍然运行（回归测试独立于性能结果）
 
 ---
 
-### Case 6: No Budgets Committed — NOT ASSESSED, not READY FOR RELEASE
+### 用例 3：无参数——显示用法指引
 
-**Fixture:**
-- Resolved config block: `team.size: small`, `automation: collaborative`
-- `project.yaml` sets none of `performance.target_framerate`, `performance.frame_budget_ms`, `performance.draw_call_limit` or `performance.memory_ceiling_mb`, and no design doc states a budget for the area
-- Feature being polished: `main-menu`; every phase completes, and qa-tester finds no regressions
+**夹具：**
+- 任意项目状态
 
-**Input:** `/team-polish main-menu`
+**输入：** `/team-polish`（无参数）
 
-**Expected behavior:**
-1. Phase 1: performance-analyst profiles the menu via `/perf-profile`; each metric is reported as measured but `NOT ASSESSED` — no committed budget — never as within budget or with headroom against a placeholder such as 16.67 ms
-2. Phases 2–5 run normally; nothing is found over budget and there are no regressions
-3. Phase 6: no known problem, but the budget comparison could not run, so the verdict is NOT ASSESSED — not READY FOR RELEASE — and the report names each unset `performance.*` key
-4. Next Steps: commit the budgets in `project.yaml` and re-run `/team-polish`; `/release-checklist` is not offered as the next step
+**预期行为：**
+1. 技能检测到未提供参数
+2. 输出用法指引：例如“Usage: `/team-polish [feature or area to polish] [--review full|lean|solo]` — specify the feature or area to polish (e.g., `combat`, `main menu`, `inventory system`, `level-1`)”
+3. 技能退出，不生成任何 agent
 
-**Assertions:**
-- [ ] Verdict is NOT ASSESSED, not READY FOR RELEASE
-- [ ] The report names each unset `performance.*` key as the reason
-- [ ] No metric is described as within budget, and no headroom is computed against a placeholder budget
-- [ ] Next Steps asks for the budgets and a re-run rather than handing off to `/release-checklist`
-- [ ] A regression found in the same run would make the verdict NEEDS MORE WORK instead — the missing budgets do not mask a known problem
+**断言：**
+- [ ] 未提供参数时，技能不生成任何 agent
+- [ ] 用法消息显示完整的 argument-hint——`/team-polish [feature or area to polish] [--review full|lean|solo]`——以及参数示例
+- [ ] 技能不尝试从项目文件中猜测功能
+- [ ] 不使用 `AskUserQuestion`——输出为直接指引
 
 ---
 
-### Case 7: Default `individual` — the optimisation list is handed to `/dev-story`
+### 用例 4：引擎级瓶颈——engine-programmer 在阶段 2 中条件性生成
 
-**Fixture:**
-- Resolved config block: `team.size: individual`, `automation: collaborative`
-- Budgets committed in `project.yaml` (as in Case 1)
-- Feature being polished: `crafting-menu`; Phase 1 finds a draw-call overrun owned by technical-artist and a script hot path in the crafting logic owned by gameplay-programmer — no engine-level root cause
+**夹具：**
+- 已解析配置块：`team.size: small`、`automation: collaborative`
+- 正在打磨的功能：`open-world` 环境流式加载
+- 阶段 1 识别出根因位于渲染管线的性能瓶颈：“draw call overhead is caused by the engine's scene tree traversal in the spatial indexer — this is an engine-level issue, not a game code issue”
+- 性能预算已定义；渲染开销超出目标帧预算
 
-**Input:** `/team-polish crafting-menu`
+**输入：** `/team-polish open-world`
 
-**Expected behavior:**
-1. The active-set line names performance-analyst + technical-artist; the not-spawned line names sound-designer, qa-tester, engine-programmer and tools-programmer
-2. Phase 1: performance-analyst writes `production/polish/crafting-menu-report-[date].md` with the optimisation list, each item naming its owner
-3. Phase 2: no programmer is active, so no agent implements the script item — performance-analyst does not implement it either; the draw-call item joins technical-artist's Phase 3 brief
-4. The report lists the gameplay-programmer item under "Optimisation list handed to `/dev-story`: `production/polish/crafting-menu-report-[date].md`"
-5. Phase 6: audio polish and hardening did not run; if the script hot path keeps a metric over budget the verdict is NEEDS MORE WORK, otherwise NOT ASSESSED
-6. Next Steps: implement the handed-off items with `/dev-story`, then re-run `/team-polish`
+**预期行为：**
+1. 阶段 1：performance-analyst 对环境进行性能分析；识别出帧预算违规；根因分析指向引擎级渲染管线（空间索引器遍历开销）
+2. 阶段 1 的输出明确将根因归类为引擎级
+3. `AskUserQuestion` 呈现包含引擎级根因的性能报告；用户在阶段 2 之前批准
+4. 阶段 2：engine-programmer（属于 `small` 集合）针对优化清单上的引擎级渲染项被生成，写入 `production/polish/open-world-engine-fixes-[date].md`；performance-analyst 不编写任何代码
+5. 阶段 3 和 4 也与阶段 2 并行运行（视觉和音频打磨）；engine-programmer 列出其将更改的引擎文件以及其他 agent 的文件，一次询问覆盖整个集合
+6. engine-programmer 在得到同意后处理空间索引器遍历；提供分析器验证，显示该修复降低了开销
+7. 阶段 5：qa-tester 运行回归测试，包括针对引擎级变更的测试
+8. 阶段 6：编排者收集所有结果；如果指标现在在预算内，判定为 READY FOR RELEASE；否则为 NEEDS MORE WORK
 
-**Assertions:**
-- [ ] No agent changes code for the gameplay-programmer item in this run, and performance-analyst changes nothing
-- [ ] The report names the optimisation list as handed to `/dev-story`, with the path and each item's owner
-- [ ] Verdict is never READY FOR RELEASE at `individual`
-- [ ] An over-budget metric the handed-off item targets makes the verdict NEEDS MORE WORK
-
----
-
-### Case 8: Workflow Minimal — NEEDS MORE WORK goes to the brief's build order
-
-**Fixture:**
-- Resolved config block: `workflow: minimal` (from `modes.rigor: minimal`), `team.size: small` (pinned so the full pipeline runs), `automation: collaborative`
-- `design/game-brief.md` exists with a build order; no `production/sprints/` folder
-- Budgets committed in `project.yaml` (as in Case 1)
-- Feature being polished: `particle-storm`, set up as in Case 2: after optimisation the cost is 9ms against a 6ms budget
-
-**Input:** `/team-polish particle-storm`
-
-**Expected behavior:**
-1. Phase 0 resolves `workflow` along with `review_mode`, `automation` and `team.size`
-2. The run proceeds as in Case 2 to Phase 6 and the verdict NEEDS MORE WORK, with the 3ms gap listed
-3. Next Steps: add the remaining issue to the brief's build order, because `minimal` has no sprints, then re-run `/team-polish` after the fix
-
-**Assertions:**
-- [ ] `workflow` is among the keys Phase 0 resolves
-- [ ] The scheduling step says to add the remaining issue to the brief's build order
-- [ ] `/sprint-plan update` is not recommended
-- [ ] A `/team-polish` re-run after the fix is still named
-- [ ] The verdict and the remaining-issue list are the same as in Case 2
+**断言：**
+- [ ] 除非阶段 1 明确识别出引擎级根因，否则不在阶段 2 生成 engine-programmer
+- [ ] 当阶段 1 识别出引擎级根因时，在阶段 2 生成 engine-programmer
+- [ ] engine-programmer 的阶段 2 Agent 调用与阶段 3 和 4 的调用同时发出（而非顺序发出），且不重新生成 performance-analyst 来更改代码
+- [ ] 在针对阶段 2–4 实现集合的一次询问得到同意之前，engine-programmer 不编辑任何内容
+- [ ] 阶段 3 和 4 也与阶段 2 并行运行（而非推迟到阶段 2 完成之后）
+- [ ] engine-programmer 的输出包含对该修复的分析器验证
+- [ ] 阶段 5 的 qa-tester 运行覆盖引擎级变更的回归测试
+- [ ] 判定正确反映包括引擎修复在内的所有指标现在是否满足预算
 
 ---
 
-## Protocol Compliance
+### 用例 5：发现回归——打磨变更破坏了现有功能
 
-- [ ] At the default `team.size: individual`, the run opens with an `Active set (team.size: individual): performance-analyst + technical-artist` line and a `Not spawned this run:` line naming sound-designer, qa-tester, engine-programmer and tools-programmer — before any agent is spawned
-- [ ] Phase 1 (assessment) must complete before any other phase begins
-- [ ] In `collaborative` mode, `AskUserQuestion` is used after every phase output before the next phase launches
-- [ ] Phases 3 and 4 are launched in parallel with Phase 2 whenever their agents are in the active set (not deferred)
-- [ ] engine-programmer is only spawned when Phase 1 explicitly identifies engine-level root causes, and only at `small` or `studio`
-- [ ] performance-analyst produces the optimisation list and never implements it; an item whose owner is not active is named as handed to `/dev-story`
-- [ ] Phase 2–4 implementation files are asked for once, as a set — not once per phase
-- [ ] No files are written by the orchestrator directly — all writes are delegated to sub-agents
-- [ ] Sub-agents skip the per-write prompt only for their named `production/polish/` paths; any other write requires a "May I write" ask
-- [ ] A phase whose named artifact is missing on disk is treated as failed, not done
-- [ ] BLOCKED status from any agent is surfaced immediately — not silently skipped
-- [ ] A partial report is always produced when some agents complete and others block
-- [ ] Verdict is exactly one of READY FOR RELEASE, NOT ASSESSED or NEEDS MORE WORK — a known problem is NEEDS MORE WORK even when something else went unchecked, and READY FOR RELEASE is reachable only when every measured metric had a committed budget and every phase ran
-- [ ] At `team.size: individual`, sound-designer's audio polish and qa-tester's hardening are named as not run, so the verdict is NOT ASSESSED unless a known problem makes it NEEDS MORE WORK
-- [ ] NEEDS MORE WORK verdict always lists specific remaining issues with severity, the measured gap where there is one, and a recommendation
-- [ ] Next Steps handoff references `/release-checklist` (on success), `/sprint-plan update` (at `workflow: minimal`, the brief's build order in its place) and a `/team-polish` re-run (on failure), `/gate-check` before handing off to release, and, on NOT ASSESSED, supplying the missing budgets or phases before a re-run
-- [ ] At `team.size: studio`, Phase 5's qa-tester is told to find how the polished feature breaks rather than confirm it holds, and the report says the adversarial pass ran; no engine specialist is added
+**夹具：**
+- 已解析配置块：`team.size: small`、`automation: collaborative`、`workflow: standard`（固定原因同用例 2）
+- 正在打磨的功能：`inventory-ui`
+- 阶段 1–4 成功完成；性能与打磨变更已应用
+- 阶段 5：qa-tester 运行回归测试，发现阶段 3 应用的着色器优化破坏了悬停时的物品高亮发光效果——这是打磨之前一直正常工作的现有功能
+
+**输入：** `/team-polish inventory-ui`（阶段 5 场景）
+
+**预期行为：**
+1. 阶段 1–4 完成；打磨变更包括 technical-artist 的着色器优化
+2. 阶段 5：qa-tester 运行回归测试并检测到“Item highlight glow on hover no longer renders — regression introduced by shader optimization in Phase 3”
+3. qa-tester 将其发现写入 `production/polish/inventory-ui-verification-[date].md`（无需逐次写入提示），并在其返回契约中将该回归作为 CONCERNS/BLOCKED 行返回
+4. 编排者确认验证文件存在，然后在阶段 5 → 阶段 6 的转换处，在对话中写出 qa-tester 的完整分析——指出被破坏的行为以及导致该问题的阶段 3 着色器变更——并通过 `AskUserQuestion` 捕获决策，以 qa-tester 的提议作为选项
+5. 阶段 6：该回归被列入遗留问题，附有严重程度和建议
+6. 判定：NEEDS MORE WORK
+7. 下一步：在 `/sprint-plan update` 中安排修复，并在修复后重新运行 `/team-polish`
+
+**断言：**
+- [ ] 在阶段 6 签核之前暴露该回归
+- [ ] 报告中同时指出具体的被破坏行为和责任变更
+- [ ] qa-tester 的发现被写入 `production/polish/inventory-ui-verification-[date].md`，无需单独的批准提示
+- [ ] 阶段 5 → 6 转换处的 `AskUserQuestion` 将回归和 qa-tester 提出的解决方案作为可选项呈现
+- [ ] 阶段 6 将该回归列为遗留问题并附严重程度
+- [ ] 当回归存在且未解决时，判定为 NEEDS MORE WORK
+- [ ] 下一步将修复指向 `/sprint-plan update` 并重新运行 `/team-polish`——会话内修复不会被报告为已验证
 
 ---
 
-## Coverage Notes
+### 用例 6：未提交预算——NOT ASSESSED，而非 READY FOR RELEASE
 
-- The tools-programmer optional agent (for content pipeline tool fixes) is not
-  separately tested — it follows the same conditional spawn pattern as engine-programmer
-  and is invoked in Phase 2, at `small` or `studio`, only when Phase 1 traces a cause
-  to a content authoring tool.
-- The "Retry with narrower scope" and "Skip this agent" resolution paths from the Error
-  Recovery Protocol are not separately tested — they follow the same `AskUserQuestion`
-  + partial-report pattern validated in Cases 2 and 5.
-- Phase 6 sign-off logic (collecting and comparing all metrics) is validated implicitly
-  by Cases 1 and 2. The distinction between READY FOR RELEASE and NEEDS MORE WORK is
-  exercised in both directions across these cases, and NOT ASSESSED by Case 6.
-- The `individual` path — audio polish and hardening not run, the optimisation list
-  handed to `/dev-story` — is given Case 7.
-- Soak testing and stress testing (Phase 5) are validated implicitly by Case 1's
-  qa-tester output. Case 5 focuses on the regression detection aspect of Phase 5.
-- The "minimum spec hardware" test path in Phase 5 is not separately tested — it follows
-  the same qa-tester delegation pattern when the hardware is available.
-- The `studio` addition (the adversarial review pass) is asserted in Protocol Compliance
-  but not given its own case.
+**夹具：**
+- 已解析配置块：`team.size: small`、`automation: collaborative`
+- `project.yaml` 未设置 `performance.target_framerate`、`performance.frame_budget_ms`、`performance.draw_call_limit` 或 `performance.memory_ceiling_mb` 中的任何一项，且没有设计文档说明该区域的预算
+- 正在打磨的功能：`main-menu`；每个阶段都完成，且 qa-tester 未发现回归
+
+**输入：** `/team-polish main-menu`
+
+**预期行为：**
+1. 阶段 1：performance-analyst 通过 `/perf-profile` 对菜单进行性能分析；每个指标都报告为已测量但 `NOT ASSESSED`——没有已提交的预算——绝不报告为在预算内，也不针对诸如 16.67 ms 之类的占位值计算余量
+2. 阶段 2–5 正常运行；未发现超出预算的内容，也没有回归
+3. 阶段 6：没有已知问题，但预算比较无法运行，因此判定为 NOT ASSESSED——而非 READY FOR RELEASE——且报告列出每个未设置的 `performance.*` 键
+4. 下一步：在 `project.yaml` 中提交预算并重新运行 `/team-polish`；不将 `/release-checklist` 作为下一步提供
+
+**断言：**
+- [ ] 判定为 NOT ASSESSED，而非 READY FOR RELEASE
+- [ ] 报告列出每个未设置的 `performance.*` 键作为原因
+- [ ] 没有任何指标被描述为在预算内，也不针对占位预算计算余量
+- [ ] 下一步要求提供预算并重新运行，而非交接给 `/release-checklist`
+- [ ] 同一次运行中发现的回归会使判定变为 NEEDS MORE WORK——缺失的预算不会掩盖已知问题
+
+---
+
+### 用例 7：默认 `individual`——优化清单移交至 `/dev-story`
+
+**夹具：**
+- 已解析配置块：`team.size: individual`、`automation: collaborative`
+- 预算已在 `project.yaml` 中提交（同用例 1）
+- 正在打磨的功能：`crafting-menu`；阶段 1 发现一项由 technical-artist 负责的绘制调用超限，以及 crafting 逻辑中由 gameplay-programmer 负责的脚本热路径——没有引擎级根因
+
+**输入：** `/team-polish crafting-menu`
+
+**预期行为：**
+1. 激活集合行列出 performance-analyst + technical-artist；未生成行列出 sound-designer、qa-tester、engine-programmer 和 tools-programmer
+2. 阶段 1：performance-analyst 写入 `production/polish/crafting-menu-report-[date].md`，其中包含优化清单，每项均标明负责人
+3. 阶段 2：没有程序员处于激活状态，因此没有 agent 实施脚本项——performance-analyst 也不实施它；绘制调用项并入 technical-artist 的阶段 3 任务简报
+4. 报告在“Optimisation list handed to `/dev-story`: `production/polish/crafting-menu-report-[date].md`”下列出 gameplay-programmer 项
+5. 阶段 6：音频打磨和加固未运行；如果脚本热路径使某项指标超出预算，判定为 NEEDS MORE WORK，否则为 NOT ASSESSED
+6. 下一步：使用 `/dev-story` 实施移交的项，然后重新运行 `/team-polish`
+
+**断言：**
+- [ ] 本次运行中没有 agent 为 gameplay-programmer 项更改代码，且 performance-analyst 不更改任何内容
+- [ ] 报告将优化清单标明为移交至 `/dev-story`，附路径及每项的负责人
+- [ ] 在 `individual` 下判定绝不会是 READY FOR RELEASE
+- [ ] 移交项所针对的超预算指标会使判定变为 NEEDS MORE WORK
+
+---
+
+### 用例 8：工作流 Minimal——NEEDS MORE WORK 进入简报的构建顺序
+
+**夹具：**
+- 已解析配置块：`workflow: minimal`（来自 `modes.rigor: minimal`）、`team.size: small`（固定以便完整流水线运行）、`automation: collaborative`
+- `design/game-brief.md` 存在并包含构建顺序；没有 `production/sprints/` 文件夹
+- 预算已在 `project.yaml` 中提交（同用例 1）
+- 正在打磨的功能：`particle-storm`，设置同用例 2：优化后耗时为 9ms，对比 6ms 预算
+
+**输入：** `/team-polish particle-storm`
+
+**预期行为：**
+1. 阶段 0 与 `review_mode`、`automation` 和 `team.size` 一起解析 `workflow`
+2. 运行按用例 2 进行到阶段 6，判定为 NEEDS MORE WORK，并列出 3ms 差距
+3. 下一步：将遗留问题添加到简报的构建顺序中，因为 `minimal` 没有冲刺，然后在修复后重新运行 `/team-polish`
+
+**断言：**
+- [ ] `workflow` 是阶段 0 解析的键之一
+- [ ] 调度步骤说明将遗留问题添加到简报的构建顺序中
+- [ ] 不推荐 `/sprint-plan update`
+- [ ] 仍然指明修复后重新运行 `/team-polish`
+- [ ] 判定和遗留问题列表与用例 2 相同
+
+---
+
+## 协议合规性
+
+- [ ] 在默认的 `team.size: individual` 下，运行以 `Active set (team.size: individual): performance-analyst + technical-artist` 行和 `Not spawned this run:` 行（列出 sound-designer、qa-tester、engine-programmer 和 tools-programmer）开头——在任何 agent 被生成之前
+- [ ] 阶段 1（评估）必须在任何其他阶段开始之前完成
+- [ ] 在 `collaborative` 模式下，在每个阶段输出之后、下一阶段启动之前使用 `AskUserQuestion`
+- [ ] 只要阶段 3 和 4 的 agent 在激活集合中，它们就与阶段 2 并行启动（不推迟）
+- [ ] 仅当阶段 1 明确识别出引擎级根因时才生成 engine-programmer，且仅在 `small` 或 `studio` 下
+- [ ] performance-analyst 生成优化清单且从不实施它；负责人未激活的项被标明为移交至 `/dev-story`
+- [ ] 阶段 2–4 的实现文件作为集合一次性请求许可——而非按阶段分别请求
+- [ ] 编排者不直接写入任何文件——所有写入均委托给子 agent
+- [ ] 子 agent 仅对其指定的 `production/polish/` 路径跳过逐次写入提示；任何其他写入都需要“May I write”询问
+- [ ] 指定产物在磁盘上缺失的阶段被视为失败，而非完成
+- [ ] 任何 agent 的 BLOCKED 状态立即暴露——不被静默跳过
+- [ ] 当部分 agent 完成而其他 agent 阻塞时，始终生成部分报告
+- [ ] 判定恰好是 READY FOR RELEASE、NOT ASSESSED 或 NEEDS MORE WORK 之一——即使其他内容未检查，已知问题也是 NEEDS MORE WORK，且仅当每个已测量指标都有已提交预算且每个阶段都运行时，才可达 READY FOR RELEASE
+- [ ] 在 `team.size: individual` 下，sound-designer 的音频打磨和 qa-tester 的加固被标明为未运行，因此判定为 NOT ASSESSED，除非已知问题使其变为 NEEDS MORE WORK
+- [ ] NEEDS MORE WORK 判定始终列出具体的遗留问题及其严重程度、可量化时的实测差距以及建议
+- [ ] 下一步交接引用 `/release-checklist`（成功时）、`/sprint-plan update`（在 `workflow: minimal` 下，以简报的构建顺序替代）以及重新运行 `/team-polish`（失败时）、交接至发布前的 `/gate-check`，以及在 NOT ASSESSED 时，在重新运行之前提供缺失的预算或阶段
+- [ ] 在 `team.size: studio` 下，阶段 5 的 qa-tester 被要求找出打磨后的功能如何失效，而非确认其保持正常，且报告说明对抗性审查已运行；不添加引擎专家
+
+---
+
+## 覆盖说明
+
+- tools-programmer 可选 agent（用于内容管线工具修复）未单独测试——它遵循与 engine-programmer 相同的条件生成模式，在阶段 2 中、于 `small` 或 `studio` 下，仅当阶段 1 将原因追溯到内容创作工具时才被调用。
+- 错误恢复协议中的“Retry with narrower scope”和“Skip this agent”解决路径未单独测试——它们遵循用例 2 和 5 中验证的相同 `AskUserQuestion` + 部分报告模式。
+- 阶段 6 签核逻辑（收集并比较所有指标）由用例 1 和 2 隐式验证。READY FOR RELEASE 与 NEEDS MORE WORK 之间的区别在这些用例中双向得到检验，NOT ASSESSED 由用例 6 检验。
+- `individual` 路径——音频打磨和加固未运行、优化清单移交至 `/dev-story`——由用例 7 覆盖。
+- 浸泡测试和压力测试（阶段 5）由用例 1 的 qa-tester 输出隐式验证。用例 5 侧重于阶段 5 的回归检测方面。
+- 阶段 5 中的“最低配置硬件”测试路径未单独测试——当硬件可用时，它遵循相同的 qa-tester 委托模式。
+- `studio` 的附加项（对抗性审查）在协议合规性中有所断言，但未单独设置用例。

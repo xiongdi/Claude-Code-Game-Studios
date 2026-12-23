@@ -1,28 +1,28 @@
-# Unity 6.3 LTS — Current Best Practices
+# Unity 6.3 LTS — 当前最佳实践
 
-**Last verified:** 2026-02-13
+**最后验证时间：** 2026-02-13
 
-Modern Unity 6 patterns that may not be in the LLM's training data.
-These are production-ready recommendations as of Unity 6.3 LTS.
-
----
-
-## Project Setup
-
-### Use Unity 6.3 LTS for Production
-- **Supported Update releases** (6.4+): Latest features, supported only until the next one ships
-- **LTS** (6.3): Production-ready, 2-year support (until Dec 2027)
-
-### Choose the Right Render Pipeline
-- **URP (Universal)**: Mobile, cross-platform, good performance ✅ Recommended for most games
-- **HDRP (High Definition)**: High-end PC/console, photorealistic
-- **Built-in**: Deprecated, avoid for new projects
+LLM 训练数据中可能没有的现代 Unity 6 模式。
+这些是截至 Unity 6.3 LTS 的生产就绪建议。
 
 ---
 
-## Scripting
+## 项目设置
 
-### Use C# 9+ Features (Unity 6 Supports C# 9)
+### 生产环境使用 Unity 6.3 LTS
+- **受支持的更新版本**（6.4+）：最新功能，仅支持到下一个版本发布
+- **LTS**（6.3）：生产就绪，2 年支持（至 2027 年 12 月）
+
+### 选择合适的渲染管线
+- **URP（通用渲染管线）**：移动端、跨平台、性能良好 ✅ 推荐用于大多数游戏
+- **HDRP（高清渲染管线）**：高端 PC/主机、照片级真实感
+- **内置管线**：已弃用，新项目应避免使用
+
+---
+
+## 脚本编写
+
+### 使用 C# 9+ 特性（Unity 6 支持 C# 9）
 
 ```csharp
 // ✅ Record types for data
@@ -41,7 +41,7 @@ var result = enemy switch {
 };
 ```
 
-### Async/Await for Asset Loading
+### 使用 Async/Await 加载资源
 
 ```csharp
 // ✅ Modern async pattern
@@ -51,7 +51,7 @@ public async Task<GameObject> LoadEnemyAsync(string key) {
 }
 ```
 
-### Use Source Generators for Serialization (Unity 6+)
+### 使用源生成器进行序列化（Unity 6+）
 
 ```csharp
 // ✅ Source-generated serialization (faster, less reflection)
@@ -64,9 +64,9 @@ public partial struct PlayerStats : IComponentData {
 
 ---
 
-## DOTS/ECS (Production-Ready in Unity 6.3 LTS)
+## DOTS/ECS（在 Unity 6.3 LTS 中已生产就绪）
 
-### Use ISystem (Not ComponentSystem)
+### 使用 ISystem（而非 ComponentSystem）
 
 ```csharp
 // ✅ Modern unmanaged ISystem (Burst-compatible)
@@ -82,7 +82,7 @@ public partial struct MovementSystem : ISystem {
 }
 ```
 
-### Use IJobEntity for Parallel Jobs
+### 使用 IJobEntity 实现并行作业
 
 ```csharp
 // ✅ IJobEntity (replaces IJobForEach)
@@ -102,9 +102,9 @@ job.ScheduleParallel();
 
 ---
 
-## Input
+## 输入
 
-### Use Input System Package (Not Legacy Input)
+### 使用 Input System 包（而非旧版 Input）
 
 ```csharp
 // ✅ Input Actions (rebindable, cross-platform)
@@ -123,13 +123,13 @@ public class PlayerInput : MonoBehaviour {
 }
 ```
 
-Create Input Actions asset in editor, generate C# class via inspector.
+在编辑器中创建 Input Actions 资源，通过检视面板生成 C# 类。
 
 ---
 
 ## UI
 
-### Use UI Toolkit for Runtime UI (Production-Ready in Unity 6)
+### 运行时 UI 使用 UI Toolkit（在 Unity 6 中已生产就绪）
 
 ```csharp
 // ✅ UI Toolkit (replaces UGUI for new projects)
@@ -148,13 +148,13 @@ public class MainMenu : MonoBehaviour {
 }
 ```
 
-**UXML** (UI structure) + **USS** (styling) = HTML/CSS-like workflow.
+**UXML**（UI 结构）+ **USS**（样式）= 类似 HTML/CSS 的工作流程。
 
 ---
 
-## Asset Management
+## 资源管理
 
-### Use Addressables (Not Resources)
+### 使用 Addressables（而非 Resources）
 
 ```csharp
 // ✅ Addressables (async, memory-efficient)
@@ -169,13 +169,13 @@ public async Task SpawnEnemyAsync(string enemyKey) {
 }
 ```
 
-**Benefits:** Async loading, remote content delivery, better memory control.
+**优势：** 异步加载、远程内容分发、更好的内存控制。
 
 ---
 
-## Rendering
+## 渲染
 
-### Use RenderGraph API for Custom Passes (URP/HDRP)
+### 使用 RenderGraph API 实现自定义通道（URP/HDRP）
 
 ```csharp
 // ✅ RenderGraph API (Unity 6+)
@@ -189,20 +189,20 @@ public override void RecordRenderGraph(RenderGraph renderGraph, ContextContainer
 }
 ```
 
-**Replaces:** Old `CommandBuffer.Execute()` pattern.
+**取代：** 旧的 `CommandBuffer.Execute()` 模式。
 
-**This is URP's API.** `RecordRenderGraph` overrides URP's `ScriptableRenderPass`.
-HDRP custom passes are a separate API: a `CustomPass` subclass, run from a Custom
-Pass Volume, overrides `Setup(ScriptableRenderContext renderContext, CommandBuffer cmd)`,
-`Execute(CustomPassContext ctx)` and `Cleanup()` (HDRP 17.3, *Create a Custom
-Pass in a C# script*:
-https://docs.unity3d.com/Packages/com.unity.render-pipelines.high-definition@17.3/manual/Custom-Pass-Scripting.html).
+**这是 URP 的 API。** `RecordRenderGraph` 重写 URP 的 `ScriptableRenderPass`。
+HDRP 自定义通道是单独的 API：`CustomPass` 子类，由 Custom Pass Volume 运行，
+重写 `Setup(ScriptableRenderContext renderContext, CommandBuffer cmd)`、
+`Execute(CustomPassContext ctx)` 和 `Cleanup()`（HDRP 17.3，*Create a Custom
+Pass in a C# script*：
+https://docs.unity3d.com/Packages/com.unity.render-pipelines.high-definition@17.3/manual/Custom-Pass-Scripting.html）。
 
 ---
 
-## Performance
+## 性能
 
-### Use Burst Compiler + Jobs System
+### 使用 Burst 编译器 + Jobs 系统
 
 ```csharp
 // ✅ Burst-compiled job (massive performance gain)
@@ -226,11 +226,11 @@ var job = new ParticleUpdateJob {
 job.Schedule(positions.Length, 64).Complete();
 ```
 
-**20-100x faster** than equivalent C# code.
+比等效的 C# 代码**快 20-100 倍**。
 
 ---
 
-### Use GPU Instancing for Repeated Objects
+### 对重复对象使用 GPU Instancing
 
 ```csharp
 // ✅ GPU Instancing (thousands of objects, minimal draw calls)
@@ -244,9 +244,9 @@ Graphics.RenderMeshInstanced(
 
 ---
 
-## Memory Management
+## 内存管理
 
-### Use NativeContainers (Not Managed Arrays in Jobs)
+### 使用 NativeContainers（而非作业中的托管数组）
 
 ```csharp
 // ✅ NativeArray (no GC, Burst-compatible)
@@ -261,9 +261,9 @@ using var data = new NativeArray<int>(1000, Allocator.TempJob);
 
 ---
 
-## Multiplayer
+## 多人游戏
 
-### Use Netcode for GameObjects (Official)
+### 使用 Netcode for GameObjects（官方）
 
 ```csharp
 // ✅ Unity's official netcode
@@ -279,13 +279,13 @@ public class Player : NetworkBehaviour {
 }
 ```
 
-**Replaces:** UNet (deprecated), MLAPI (renamed to Netcode for GameObjects).
+**取代：** UNet（已弃用）、MLAPI（已更名为 Netcode for GameObjects）。
 
 ---
 
-## Testing
+## 测试
 
-### Use Unity Test Framework (NUnit-based)
+### 使用 Unity Test Framework（基于 NUnit）
 
 ```csharp
 // ✅ Play Mode Test
@@ -303,43 +303,42 @@ public IEnumerator Player_TakesDamage_HealthDecreases() {
 
 ---
 
-## Command Line — Tests
+## 命令行 — 测试
 
-Documented (Unity Manual, *Run tests from the command line*; Test Framework
-command-line reference):
-`<Unity editor> -runTests -batchmode -projectPath <path> -testPlatform <platform> -testResults <file>`.
-`-batchmode` removes the need for user input. `-testPlatform` takes `EditMode`,
-`PlayMode` (Play Mode tests in the Editor) or a player platform; with no value,
-tests run in Edit Mode. `-testResults` defaults to the project root, and the
-file follows NUnit's XML format: the `<test-run>` element carries
-`testcasecount`, `result`, `passed` and `failed`, and each `<test-case>` a
-`fullname` and a `result` of `Passed`, `Failed`, `Inconclusive` or `Skipped`.
-Unity defines no common exit codes for test runs.
+已记录（Unity 手册，*Run tests from the command line*；Test Framework
+命令行参考）：
+`<Unity editor> -runTests -batchmode -projectPath <path> -testPlatform <platform> -testResults <file>`。
+`-batchmode` 无需用户输入。`-testPlatform` 接受 `EditMode`、
+`PlayMode`（编辑器中的 Play Mode 测试）或播放器平台；不指定值时，
+测试在 Edit Mode 中运行。`-testResults` 默认位于项目根目录，文件
+遵循 NUnit 的 XML 格式：`<test-run>` 元素包含
+`testcasecount`、`result`、`passed` 和 `failed`，每个 `<test-case>` 包含
+`fullname` 以及值为 `Passed`、`Failed`、`Inconclusive` 或 `Skipped` 的 `result`。
+Unity 未定义测试运行的通用退出码。
 
-Observed on Unity 6000.3.23f1 — not in the docs:
-- `-runTests` exits 0 when every test passes and 2 when one fails; 1 is a
-  compile error (no results file is written), 3 a failed run, 4 an unknown
-  `-testPlatform`. It exits by itself — no `-quit`.
-- Tests outside `Assets/` are never compiled: the run reports
-  `testcasecount="0"`, `result="Passed"` and exits 0 — a false pass.
-- Without the `com.unity.test-framework` package, `-runTests` hangs rather
-  than failing.
-- `Unity` on `PATH` may be Unity's separate CLI, not the editor; it rejects
-  `-batchmode` and `-version` with exit 2. Name the editor executable by its
-  full path.
-- `-batchmode -quit -projectPath . -logFile -` exits 1 on a compile error and
-  0 when clean.
+在 Unity 6000.3.23f1 上观察到 — 文档中未记载：
+- 所有测试通过时 `-runTests` 退出码为 0，有一个失败时为 2；1 表示
+  编译错误（不写入结果文件），3 表示运行失败，4 表示未知的
+  `-testPlatform`。它会自行退出 — 无需 `-quit`。
+- `Assets/` 之外的测试永远不会被编译：运行报告
+  `testcasecount="0"`、`result="Passed"` 并以 0 退出 — 这是假通过。
+- 没有 `com.unity.test-framework` 包时，`-runTests` 会挂起而不是
+  失败。
+- `PATH` 上的 `Unity` 可能是 Unity 的独立 CLI，而非编辑器；它会以退出码 2
+  拒绝 `-batchmode` 和 `-version`。请使用完整路径指定编辑器可执行文件。
+- `-batchmode -quit -projectPath . -logFile -` 在编译错误时退出码为 1，
+  无错误时为 0。
 
-Sources:
+来源：
 - Run tests from the command line: https://docs.unity3d.com/6000.3/Documentation/Manual/test-framework/run-tests-from-command-line.html
 - Test Framework command-line arguments: https://docs.unity3d.com/Packages/com.unity.test-framework@1.4/manual/reference-command-line.html
 - NUnit test result XML format: https://docs.nunit.org/articles/nunit/technical-notes/usage/Test-Result-XML-Format.html
 
 ---
 
-## Debugging
+## 调试
 
-### Use Logging Best Practices
+### 使用日志记录最佳实践
 
 ```csharp
 // ✅ Structured logging (Unity 6+)
@@ -355,21 +354,21 @@ Debug.Log($"Player {playerName} scored {score} points");
 
 ---
 
-## Summary: Unity 6 Tech Stack
+## 总结：Unity 6 技术栈
 
-| Feature | Use This (2026) | Avoid This (Legacy) |
+| 功能 | 使用此方案（2026） | 避免此方案（旧版） |
 |---------|------------------|----------------------|
-| **Input** | Input System package | `Input` class |
-| **UI** | UI Toolkit | UGUI (Canvas) |
+| **输入** | Input System 包 | `Input` 类 |
+| **UI** | UI Toolkit | UGUI（Canvas） |
 | **ECS** | ISystem + IJobEntity | ComponentSystem |
-| **Rendering** | URP + RenderGraph | Built-in pipeline |
-| **Assets** | Addressables | Resources |
-| **Jobs** | Burst + IJobParallelFor | Coroutines for heavy work |
-| **Multiplayer** | Netcode for GameObjects | UNet |
+| **渲染** | URP + RenderGraph | 内置管线 |
+| **资源** | Addressables | Resources |
+| **作业** | Burst + IJobParallelFor | 用于繁重工作的协程 |
+| **多人游戏** | Netcode for GameObjects | UNet |
 
 ---
 
-**Sources:**
+**来源：**
 - https://docs.unity3d.com/6000.0/Documentation/Manual/BestPracticeGuides.html
 - https://docs.unity3d.com/Packages/com.unity.entities@1.3/manual/index.html
 - https://docs.unity3d.com/Packages/com.unity.inputsystem@1.11/manual/index.html

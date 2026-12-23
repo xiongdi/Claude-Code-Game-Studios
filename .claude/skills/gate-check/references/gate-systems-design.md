@@ -1,33 +1,33 @@
-> Gate definition, loaded by `/gate-check` for the target stage only.
-> Never load the other five — one gate applies per invocation.
+> 关卡定义，仅由 `/gate-check` 针对目标阶段加载。
+> 切勿加载其他五个关卡——每次调用仅适用一个关卡。
 
 
-# Gate: Concept → Systems Design
+# 关卡：概念 → 系统设计
 
 
-**Required Artifacts:**
-- [ ] `design/gdd/game-concept.md` exists and has content
-- [ ] Game pillars defined (in concept doc or `design/gdd/game-pillars.md`)
-- [ ] Visual Identity Anchor section exists in `design/gdd/game-concept.md` (from brainstorm Phase 4 art-director output)
+**必需产物：**
+- [ ] `design/gdd/game-concept.md` 存在且有内容
+- [ ] 已定义游戏支柱（在概念文档或 `design/gdd/game-pillars.md` 中）
+- [ ] `design/gdd/game-concept.md` 中存在视觉识别锚点章节（来自头脑风暴阶段 4 的美术总监输出）
 
-**Recommended (not blocking):**
-- [ ] Concept prototype exists in `prototypes/` with a REPORT.md showing PROCEED verdict
-      (`/prototype [core-mechanic]`) — skipping this means GDDs may be written for an
-      idea that hasn't been played. Acceptable if the concept is proven by other means.
+**推荐（非阻塞）：**
+- [ ] `prototypes/` 中存在概念原型，其 REPORT.md 显示 PROCEED 结论
+      （`/prototype [core-mechanic]`）——跳过此项意味着 GDD 可能是为一个尚未
+      实际游玩过的想法而编写。如果概念已通过其他方式得到验证，则可接受。
 
-**Quality Checks:**
-- [ ] Game concept has been reviewed (`/design-review` verdict not MAJOR REVISION NEEDED)
-- [ ] Core loop is described and understood
-- [ ] Target audience is identified
-- [ ] Visual Identity Anchor contains a one-line visual rule and at least 2 supporting visual principles
+**质量检查：**
+- [ ] 游戏概念已经过评审（`/design-review` 结论不是 MAJOR REVISION NEEDED）
+- [ ] 核心循环已描述并被理解
+- [ ] 已确定目标受众
+- [ ] 视觉识别锚点包含一条单行视觉规则和至少 2 条支撑性视觉原则
 
-## Workflow tier reductions
+## 工作流层级缩减
 
-The checklist above is the **`full` baseline**. At lower tiers apply the
-reduction for the resolved tier; items not named keep their status above.
-Reductions only ever *relax* a requirement — `workflow_overrides` is the
-only thing that adds one.
+上述检查清单是 **`full` 基线**。在较低层级时，应用已解析层级的
+缩减规则；未提及的项目保持上述状态。
+缩减只会*放宽*要求——`workflow_overrides` 是唯一会
+增加要求的东西。
 
-- **`full`** — game-concept.md + pillars + Visual Identity Anchor all required
-- **`standard`** — pillars + Visual Identity Anchor → recommended; `game-concept.md` stays required
-- **`minimal`** — gate target is **`design/game-brief.md`** (not `game-concept.md`); the GDD / pillars / Visual Identity Anchor checks **drop** (a brief with content = PASS). `/brainstorm` writes `design/game-brief.md` at this tier (Option A); `game-concept.md` remains the `standard`/`full` concept doc.
+- **`full`** —— game-concept.md + 支柱 + 视觉识别锚点均为必需
+- **`standard`** —— 支柱 + 视觉识别锚点 → 推荐；`game-concept.md` 仍为必需
+- **`minimal`** —— 关卡目标是 **`design/game-brief.md`**（而非 `game-concept.md`）；GDD / 支柱 / 视觉识别锚点检查**取消**（有内容的简报 = PASS）。在此层级，`/brainstorm` 会写入 `design/game-brief.md`（选项 A）；`game-concept.md` 仍是 `standard`/`full` 的概念文档。

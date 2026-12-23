@@ -1,72 +1,69 @@
-# Chipset: visual-novel
+# 芯片组：视觉小说
 
-There is no tested way to build long branching stories yet: a one-shot is one short scene with a few
-choices and a few endings.
+目前还没有经过测试的方法来构建长篇分支故事：一次性作品只是一个短场景，包含几个选择
+和几个结局。
 
-**Camera:** `static`; the art changes by scene, and nothing moves the view.
+**镜头：** `static`；美术随场景变化，没有任何东西移动视角。
 
-## Card defaults
+## 卡片默认值
 
-- **choices-remembered**: Each choice changes what someone says later in the scene, and the scene
-  shows that it remembered. Why: a choice feels real when the story answers it. Break it when: the
-  choices are only flavour on purpose, a set story with a few asides. [telltale-1]
-- **every-path-ends**: A wrong answer never ends the game early: the branches fold back together,
-  every path reaches one of a few endings decided by what was chosen, the end screen names it and
-  says how many there are, and play again starts at the first choice. Why: the player chooses for
-  the character, not to dodge a game over, and wants another go to find the rest. Break it when:
-  sudden bad ends are the charm, a choose-your-own-adventure with deaths. [ashwell-1], [emshort-2]
-- **save-anywhere**: The game saves at every choice and from the pause screen, and continue picks up
-  at that line. Why: a story is read in sittings. Break it when: the scene is so short it is always
-  read in one go. [renpy-1]
-- **reading-screen**: Each line appears at a speed the player sets, never on a clock they cannot
-  stop, and a log key shows the lines already read. Why: the player reads at their own pace and can
-  look back at a line they clicked past. Break it when: a timed scene where the clock is the point,
-  and even then the speed setting stays. [gag-2], [renpy-1], [yarn-1]
+- **choices-remembered**：每个选择都会改变场景中之后某人说的话，并且场景会显示出它记住了
+  这一点。原因：当故事回应一个选择时，这个选择才显得真实。何时打破：选择故意只是点缀，
+  一个固定故事加上几段旁白。[telltale-1]
+- **every-path-ends**：错误答案绝不会提前结束游戏：分支会重新汇合，每条路径都会到达由所
+  做选择决定的少数几个结局之一，结束画面会说出结局名称并说明共有多少个结局，再次游玩会
+  从第一个选择开始。原因：玩家是为角色做选择，而不是为了躲避游戏结束，并且想再来一次以
+  发现其余结局。何时打破：突然的坏结局正是魅力所在，一个带有死亡的互动冒险。
+  [ashwell-1], [emshort-2]
+- **save-anywhere**：游戏在每个选择处以及暂停画面中都会保存，继续游戏会从那一行接着进行。
+  原因：故事是分几次读完的。何时打破：场景太短，总是能一口气读完。[renpy-1]
+- **reading-screen**：每一行都以玩家设定的速度出现，绝不会受玩家无法停止的计时器控制，
+  并且有一个日志键可以显示已经读过的行。原因：玩家按自己的节奏阅读，并且可以回看自己
+  点过去的一行。何时打破：一个以计时器为核心的时间限制场景，即便如此，速度设置仍然保留。
+  [gag-2], [renpy-1], [yarn-1]
 
-## Feel
+## 感觉
 
-- **voices-and-faces**: Each speaker has a name on the box, a face that changes with the line, and
-  their own soft blip as the letters appear. Why: the player hears who is talking and sees how they
-  feel without being told. Break it when: one narrator tells it all in prose, with no cast on
-  screen.
-- **choice-lands**: A picked choice answers at once: the face reacts, a sound marks it, and the next
-  line is about it. Why: the player feels the choice was heard, before any later payoff. Break it
-  when: the choice is meant to sink in silently and come back much later. [telltale-1]
-- **mood-music**: Music and background change with the scene's mood at a natural break, and a hard
-  line can land in silence. Why: the player feels the turn in the scene before reading it. Break it
-  when: the piece is silent on purpose, text alone.
+- **voices-and-faces**：每个说话者在对话框上都有名字，有一张随台词变化的脸，并且在字母
+  出现时发出自己柔和的提示音。原因：玩家能听出是谁在说话，并看出他们的感受，而无需被
+  告知。何时打破：由一个叙述者用散文讲述一切，屏幕上没有角色阵容。
+- **choice-lands**：被选中的选择会立刻得到回应：脸部做出反应，一个声音标记它，下一行就
+  是关于它的。原因：玩家在之后任何回报出现之前，就能感到自己的选择被听到了。何时打破：
+  这个选择意在无声地沉淀，并在很久之后才回来。[telltale-1]
+- **mood-music**：音乐和背景会在自然的停顿处随场景的情绪变化，而一句沉重的话可以在寂静
+  中落下。原因：玩家在读到场景的转折之前就能感受到它。何时打破：作品故意保持沉默，只有
+  文字。
 
-## Feel variants
+## 感觉变体
 
-- **warm**: Warm and slow: gentle text, no timers, choices about how close to get to someone.
-- **tense**: Tense: some choices run on a timer, and saying nothing is an answer too.
-- **sharp**: Sharp and talky: some lines test a skill, and failing one opens its own scene.
+- **warm**：温暖而缓慢：柔和的文字，没有计时器，选择关乎与某人亲近到什么程度。
+- **tense**：紧张：有些选择有时间限制，而什么都不说也是一种回答。
+- **sharp**：犀利而健谈：有些台词会考验一项技能，失败会开启它自己的场景。
 
-## Choices that shape the pitch
+## 塑造提案的选择
 
-- **What you choose:** what to say, line by line (default) · who to spend time with, a dating sim
-  with a heart for each person · where to go next, a text adventure.
-- **Stakes:** every path reaches an ending (default) · some bad ends, a replay to fix them · choices
-  on a timer.
-- **What the player sees:** drawn characters over a background (default) · text only,
-  interactive fiction · a phone screen of messages.
-- **Feeling:** the player feels responsible for someone by choosing what to say to them, because the
-  story answers that choice before the scene ends.
+- **你选择什么：** 逐行选择说什么（默认）· 与谁共度时光，一个为每个人配一颗心的恋爱模拟
+  · 接下来去哪里，一个文字冒险。
+- **赌注：** 每条路径都会到达一个结局（默认）· 一些坏结局，通过重玩来修正它们 · 有计时器
+  的选择。
+- **玩家看到什么：** 背景上绘制的角色（默认）· 只有文字，互动小说 · 一个显示消息的手机
+  屏幕。
+- **感受：** 玩家通过选择对某人说什么而感到对某人负责，因为故事会在场景结束前回应这个
+  选择。
 
-## Later, never in a one-shot
+## 以后再做，绝不在一次性作品中
 
-- Routes that split and rejoin with what you chose → add it as a feature
-- Consequences that show up chapters later → add it as a feature
-- Many chapters and a full cast → grow it
-- Skills that talk back as voices in your head → add it as a feature
-- A skip key for lines already read → change it after play
-- A gallery of unlocked art and a chart of endings → grow it
-- Characters made by the game who remember and change
-  → not tested yet: ask for it after play and the AI will try it untested
+- 根据你的选择而分裂并重新汇合的路线 → 将其作为一项功能添加
+- 在几章之后才显现的后果 → 将其作为一项功能添加
+- 许多章节和完整的角色阵容 → 逐步扩展
+- 作为你脑海中声音回话的技能 → 将其作为一项功能添加
+- 跳过已读行的按键 → 在游玩后更改
+- 已解锁美术的画廊和结局图表 → 逐步扩展
+- 由游戏创造、会记住并改变的角色
+  → 尚未测试：在游玩后提出要求，AI 会尝试未经测试的做法
 
-## In a mashup
+## 在混搭中
 
-The visual novel leads scenes, choices and what the story remembers. A life sim leads the days and
-the visual novel leads the talks between them. A detective half leads the evidence and the visual
-novel leads the questioning. An RPG or action half leads its fights, and a lost fight leads to a
-scene, not a reload. A puzzle half leads its rules, and the story leads what solving them means.
+视觉小说主导场景、选择和故事记住的内容。生活模拟主导日子，视觉小说主导日子之间的交谈。
+侦探部分主导证据，视觉小说主导询问。RPG 或动作部分主导其战斗，而一场失败的战斗会导向
+一个场景，而不是重新加载。解谜部分主导其规则，而故事主导解开它们意味着什么。

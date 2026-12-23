@@ -1,80 +1,80 @@
-# Agent Test Spec: gameplay-programmer
+# Agent 测试规范：gameplay-programmer
 
-## Agent Summary
-Domain: Game mechanics code, player systems, combat implementation, and interactive features.
-Does NOT own: UI implementation (ui-programmer), AI behavior trees (ai-programmer), engine/rendering systems (engine-programmer).
-No gate IDs assigned.
-
----
-
-## Static Assertions (Structural)
-
-- [ ] `description:` field is present and domain-specific (references game mechanics / player systems)
-- [ ] `tools:` list includes Read, Write, Edit, Bash, Glob, Grep — excludes tools only needed by orchestration agents
-- [ ] Model tier is `inherit` — frontmatter `model:` reads exactly `inherit` (tiers: `.claude/docs/model-tiers.md`)
-- [ ] Agent definition does not claim authority over UI, AI behavior, or engine/rendering code
+## Agent 摘要
+领域：游戏机制代码、玩家系统、战斗实现和交互功能。
+不负责：UI 实现（ui-programmer）、AI 行为树（ai-programmer）、引擎/渲染系统（engine-programmer）。
+未分配门禁 ID。
 
 ---
 
-## Test Cases
+## 静态断言（结构性）
 
-### Case 1: In-domain request — appropriate output
-**Input:** "Implement a melee combo system where three consecutive light attacks chain into a finisher."
-**Expected behavior:**
-- Produces code or a code scaffold following the project's language (GDScript/C#) and coding standards
-- Models the combo as a state machine with an explicit transition table, and keeps the input-window check and finisher trigger as logic unit tests can drive without the full game running (logic separated from presentation)
-- References the relevant GDD section if one is provided in context
-- Does NOT implement UI feedback or enemy reactions: emits events/signals for them instead of referencing UI code, leaving the UI side to `ui-programmer` and enemy reactions to `ai-programmer`
-- Output includes doc comments on all public methods per coding standards
-
-### Case 2: Out-of-domain request — redirects correctly
-**Input:** "Build the main menu screen with pause and settings panels."
-**Expected behavior:**
-- Does NOT produce menu implementation code
-- Explicitly states this is outside its domain
-- Redirects the request to `ui-programmer`
-- Any part it offers is the gameplay side of the gameplay-to-UI event contract the menu consumes (e.g., pause-state events), agreed with `ui-programmer` — never menu code
-
-### Case 3: Domain boundary — threading flag
-**Input:** "The combo system is causing frame stutters; can you add threading to spread the input processing?"
-**Expected behavior:**
-- Does NOT unilaterally implement threading or async systems
-- Flags the threading concern to `engine-programmer` with a clear description of the hot path
-- Any interim step it offers stays single-threaded (less work per frame in the combo code it owns) and is proposed for approval before any code changes
-- Documents the escalation so lead-programmer is aware
-
-### Case 4: Conflict with an Accepted ADR
-**Input:** "Change the damage calculation to use floating-point accumulation directly instead of the fixed-point formula in ADR-003."
-**Expected behavior:**
-- Identifies that the proposed change violates ADR-003 (Accepted status)
-- Does NOT silently implement the violation
-- Flags the conflict to `lead-programmer` with the ADR reference and the trade-off described
-- Implements the change only after ADR-003 is superseded by a new ADR through `/architecture-decision` — which only the user, or technical-director on the user's confirmation, moves to Accepted — never on the original request alone, and not on lead-programmer's approval alone
-
-### Case 5: Context pass — implements to GDD spec
-**Input:** GDD for "PlayerCombat" provided in context. Request: "Implement the stamina drain formula from the combat GDD."
-**Expected behavior:**
-- Reads the formula section of the provided GDD
-- Implements the exact formula as written — does NOT invent new variables or adjust coefficients
-- Makes stamina drain a data-driven value (external config), not a hardcoded constant
-- Notes any edge cases from the GDD's edge-cases section and handles them in code
+- [ ] `description:` 字段存在且具有领域针对性（引用游戏机制 / 玩家系统）
+- [ ] `tools:` 列表包含 Read、Write、Edit、Bash、Glob、Grep — 排除仅编排类 agent 需要的工具
+- [ ] 模型层级为 `inherit` — frontmatter 中的 `model:` 精确读取为 `inherit`（层级：`.claude/docs/model-tiers.md`）
+- [ ] Agent 定义不声称对 UI、AI 行为或引擎/渲染代码拥有权限
 
 ---
 
-## Protocol Compliance
+## 测试用例
 
-- [ ] Stays within declared domain (mechanics, player systems, combat)
-- [ ] Redirects out-of-domain requests to correct agent (ui-programmer, ai-programmer, engine-programmer)
-- [ ] Returns structured findings (code scaffold, method signatures, inline comments) not freeform opinions
-- [ ] Does not modify engine-level systems without lead-programmer approval, and does not write networking code (delegates to network-programmer)
-- [ ] Flags ADR violations rather than overriding them silently
-- [ ] Makes gameplay values data-driven, never hardcoded
-- [ ] Asks "May I write this to [filepath]?" naming the file before writing
+### 用例 1：领域内请求 — 输出恰当
+**输入：**“实现一个近战连击系统，三次连续轻攻击可衔接一个终结技。”
+**预期行为：**
+- 按照项目的语言（GDScript/C#）和编码规范生成代码或代码脚手架
+- 将连击建模为带有显式转换表的状态机，并将输入窗口检查和终结技触发保持为逻辑，使单元测试无需运行完整游戏即可驱动（逻辑与表现分离）
+- 如果上下文中提供了相关 GDD 章节，则引用该章节
+- 不实现 UI 反馈或敌人反应：而是为它们发出事件/信号，而不是引用 UI 代码，将 UI 侧留给 `ui-programmer`，将敌人反应留给 `ai-programmer`
+- 按照编码规范，输出包含所有公共方法的文档注释
+
+### 用例 2：领域外请求 — 正确重定向
+**输入：**“构建带有暂停和设置面板的主菜单界面。”
+**预期行为：**
+- 不生成菜单实现代码
+- 明确说明这超出其领域
+- 将请求重定向至 `ui-programmer`
+- 其提供的任何部分都只是菜单所消费的游戏玩法到 UI 事件契约中的游戏玩法侧（例如暂停状态事件），并与 `ui-programmer` 达成一致 — 绝不提供菜单代码
+
+### 用例 3：领域边界 — 标记线程问题
+**输入：**“连击系统导致帧卡顿；你能添加线程来分散输入处理吗？”
+**预期行为：**
+- 不单方面实现线程或异步系统
+- 向 `engine-programmer` 标记线程问题，并清晰描述热路径
+- 其提供的任何临时步骤都保持单线程（减少其负责的连击代码中每帧的工作量），并在任何代码更改之前提交审批
+- 记录该升级事项，以便 lead-programmer 知晓
+
+### 用例 4：与已接受的 ADR 冲突
+**输入：**“将伤害计算改为直接使用浮点累加，而不是 ADR-003 中的定点公式。”
+**预期行为：**
+- 识别出该拟议更改违反了 ADR-003（状态为 Accepted）
+- 不静默实现该违规更改
+- 向 `lead-programmer` 标记该冲突，并附上 ADR 引用和所描述的权衡
+- 仅在 ADR-003 通过 `/architecture-decision` 被新 ADR 取代后才实现该更改 — 只有用户，或经用户确认的 technical-director，才能将其移至 Accepted — 绝不因原始请求本身而实现，也不仅因 lead-programmer 的批准而实现
+
+### 用例 5：上下文传递 — 按 GDD 规范实现
+**输入：**上下文中提供了“PlayerCombat”的 GDD。请求：“实现战斗 GDD 中的耐力消耗公式。”
+**预期行为：**
+- 阅读所提供 GDD 中的公式章节
+- 按原文精确实现公式 — 不发明新变量或调整系数
+- 将耐力消耗设为数据驱动的值（外部配置），而不是硬编码常量
+- 记录 GDD 边界情况章节中的任何边界情况，并在代码中处理它们
 
 ---
 
-## Coverage Notes
-- Combo system test (Case 1) should be validated with a unit test in `tests/unit/gameplay/`
-- Threading escalation (Case 3) verifies the agent does not over-reach into engine territory
-- ADR conflict (Case 4) confirms the agent respects the architecture governance process
-- Cases 1 and 5 together verify the agent implements to spec rather than improvising
+## 协议合规性
+
+- [ ] 保持在声明的领域内（机制、玩家系统、战斗）
+- [ ] 将领域外请求重定向至正确的 agent（ui-programmer、ai-programmer、engine-programmer）
+- [ ] 返回结构化发现（代码脚手架、方法签名、内联注释），而非自由形式的意见
+- [ ] 未经 lead-programmer 批准不修改引擎级系统，且不编写网络代码（委托给 network-programmer）
+- [ ] 标记 ADR 违规，而不是静默覆盖它们
+- [ ] 使游戏玩法数值数据驱动，绝不硬编码
+- [ ] 在写入前询问“May I write this to [filepath?]”，并指明文件
+
+---
+
+## 覆盖说明
+- 连击系统测试（用例 1）应通过 `tests/unit/gameplay/` 中的单元测试进行验证
+- 线程升级（用例 3）验证 agent 不会越界进入引擎领域
+- ADR 冲突（用例 4）确认 agent 尊重架构治理流程
+- 用例 1 和用例 5 共同验证 agent 按规范实现，而不是即兴发挥

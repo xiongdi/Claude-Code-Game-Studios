@@ -1,39 +1,39 @@
-# Unreal Engine 5.8 — UI Module Reference
+# Unreal Engine 5.8 — UI 模块参考
 
-**Last verified:** 2026-10-17 (UE 5.8 changes block); 2026-02-13 (rest of file, written against 5.7)
-**Knowledge Gap:** UE 5.7-5.8 UMG and CommonUI improvements (Enhanced Input unified with Common UI in 5.8)
+**最后验证时间：** 2026-10-17（UE 5.8 变更块）；2026-02-13（文件其余部分，基于 5.7 编写）
+**知识缺口：** UE 5.7-5.8 的 UMG 与 CommonUI 改进（5.8 中 Enhanced Input 与 Common UI 统一）
 
-> **UE 5.8 changes:** Enhanced Input and Common Input/UI are unified (no
-> duplicate data assets; Input Debugger for Enhanced Input UI). Slate:
-> `EWindowType::GameWindow` → `EWindowType::Normal`; the "OnlyGameWindow" CVars
-> are renamed "OnlyProjectContent" and `bDebugGameWindowOnly` is now
-> `bDebugProjectContentOnly`; a module depending on `SlateRHIRender` may also
-> need `SlateBaseRenderer`. Source: UE 5.8 release notes, https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-5-8-release-notes?application_version=5.8
-
----
-
-## Overview
-
-UE 5.8 UI systems:
-- **UMG (Unreal Motion Graphics)**: Visual widget-based UI (RECOMMENDED)
-- **CommonUI**: Cross-platform input-aware UI framework (console/PC)
-- **Slate**: Low-level C++ UI (engine/editor UI)
+> **UE 5.8 变更：** Enhanced Input 与 Common Input/UI 已统一（不再有
+> 重复的数据资产；为 Enhanced Input UI 提供 Input Debugger）。Slate：
+> `EWindowType::GameWindow` → `EWindowType::Normal`；"OnlyGameWindow" CVar
+> 重命名为 "OnlyProjectContent"，`bDebugGameWindowOnly` 现在为
+> `bDebugProjectContentOnly`；依赖 `SlateRHIRender` 的模块可能还需要
+> `SlateBaseRenderer`。来源：UE 5.8 发行说明，https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-5-8-release-notes?application_version=5.8
 
 ---
 
-## UMG (Unreal Motion Graphics)
+## 概述
 
-### Create Widget Blueprint
-
-1. Content Browser > User Interface > Widget Blueprint
-2. Open Widget Designer
-3. Drag widgets from Palette: Button, Text, Image, ProgressBar, etc.
+UE 5.8 UI 系统：
+- **UMG（Unreal Motion Graphics）**：基于可视化控件的 UI（推荐）
+- **CommonUI**：跨平台、感知输入的 UI 框架（主机/PC）
+- **Slate**：底层 C++ UI（引擎/编辑器 UI）
 
 ---
 
-## Basic UMG Setup in C++
+## UMG（Unreal Motion Graphics）
 
-### Create and Display Widget
+### 创建控件蓝图
+
+1. 内容浏览器 > 用户界面 > 控件蓝图
+2. 打开控件设计器
+3. 从调色板拖拽控件：Button、Text、Image、ProgressBar 等。
+
+---
+
+## C++ 中的基础 UMG 设置
+
+### 创建并显示控件
 
 ```cpp
 #include "Blueprint/UserWidget.h"
@@ -52,7 +52,7 @@ void AMyCharacter::BeginPlay() {
 }
 ```
 
-### Remove Widget
+### 移除控件
 
 ```cpp
 HealthBarWidget->RemoveFromParent();
@@ -60,9 +60,9 @@ HealthBarWidget->RemoveFromParent();
 
 ---
 
-## Access Widget Elements from C++
+## 从 C++ 访问控件元素
 
-### Bind to Widget Elements
+### 绑定到控件元素
 
 ```cpp
 UCLASS()
@@ -86,9 +86,9 @@ public:
 
 ---
 
-## Common UMG Widgets
+## 常用 UMG 控件
 
-### Text Block
+### 文本块
 
 ```cpp
 UPROPERTY(meta = (BindWidget))
@@ -98,7 +98,7 @@ ScoreText->SetText(FText::FromString(TEXT("Score: 100")));
 ScoreText->SetColorAndOpacity(FLinearColor::Green);
 ```
 
-### Button
+### 按钮
 
 ```cpp
 UPROPERTY(meta = (BindWidget))
@@ -117,7 +117,7 @@ void OnPlayClicked() {
 }
 ```
 
-### Image
+### 图像
 
 ```cpp
 UPROPERTY(meta = (BindWidget))
@@ -127,7 +127,7 @@ PlayerAvatar->SetBrushFromTexture(AvatarTexture);
 PlayerAvatar->SetColorAndOpacity(FLinearColor::White);
 ```
 
-### Progress Bar
+### 进度条
 
 ```cpp
 UPROPERTY(meta = (BindWidget))
@@ -137,7 +137,7 @@ HealthBar->SetPercent(0.75f); // 75%
 HealthBar->SetFillColorAndOpacity(FLinearColor::Red);
 ```
 
-### Slider
+### 滑块
 
 ```cpp
 UPROPERTY(meta = (BindWidget))
@@ -155,7 +155,7 @@ void OnVolumeChanged(float Value) {
 }
 ```
 
-### EditableTextBox (Input Field)
+### EditableTextBox（输入框）
 
 ```cpp
 UPROPERTY(meta = (BindWidget))
@@ -174,9 +174,9 @@ void OnNameChanged(const FText& Text) {
 
 ---
 
-## UMG Animations
+## UMG 动画
 
-### Play Animation
+### 播放动画
 
 ```cpp
 UPROPERTY(Transient, meta = (BindWidgetAnim))
@@ -187,7 +187,7 @@ void ShowUI() {
 }
 ```
 
-### Stop Animation
+### 停止动画
 
 ```cpp
 StopAnimation(FadeInAnimation);
@@ -195,28 +195,28 @@ StopAnimation(FadeInAnimation);
 
 ---
 
-## Canvas Panel (Layout)
+## 画布面板（布局）
 
-### Canvas Panel (Absolute Positioning)
+### 画布面板（绝对定位）
 
 ```cpp
 // Use in Widget Blueprint for absolute positioning
 // Anchor widgets to corners/edges for responsive UI
 ```
 
-### Vertical Box (Stack Vertically)
+### 垂直框（垂直堆叠）
 
 ```cpp
 // Auto-stacks children vertically
 ```
 
-### Horizontal Box (Stack Horizontally)
+### 水平框（水平堆叠）
 
 ```cpp
 // Auto-stacks children horizontally
 ```
 
-### Grid Panel (Grid Layout)
+### 网格面板（网格布局）
 
 ```cpp
 // Arranges children in a grid
@@ -224,9 +224,9 @@ StopAnimation(FadeInAnimation);
 
 ---
 
-## World Space UI (3D UI)
+## 世界空间 UI（3D UI）
 
-### Widget Component (3D UI in World)
+### 控件组件（世界中的 3D UI）
 
 ```cpp
 #include "Components/WidgetComponent.h"
@@ -240,9 +240,9 @@ HealthBarWidget->SetDrawSize(FVector2D(200, 50));
 
 ---
 
-## Input Handling in UMG
+## UMG 中的输入处理
 
-### Override Keyboard Input
+### 重写键盘输入
 
 ```cpp
 UCLASS()
@@ -263,16 +263,16 @@ public:
 
 ---
 
-## CommonUI (Cross-Platform Input)
+## CommonUI（跨平台输入）
 
-### Enable CommonUI Plugin
+### 启用 CommonUI 插件
 
 ```cpp
 // Enable: Edit > Plugins > CommonUI
 // Restart editor
 ```
 
-### Use CommonUI Widgets
+### 使用 CommonUI 控件
 
 ```cpp
 // CommonUI widgets:
@@ -281,7 +281,7 @@ public:
 // - CommonTextBlock: Text with styling
 ```
 
-### CommonActivatableWidget Example
+### CommonActivatableWidget 示例
 
 ```cpp
 UCLASS()
@@ -303,9 +303,9 @@ public:
 
 ---
 
-## HUD Class (Alternative to UMG)
+## HUD 类（UMG 的替代方案）
 
-### Create HUD
+### 创建 HUD
 
 ```cpp
 UCLASS()
@@ -327,9 +327,9 @@ public:
 
 ---
 
-## Performance Tips
+## 性能提示
 
-### Optimize UMG
+### 优化 UMG
 
 ```cpp
 // Invalidation boxes: Only redraw when content changes
@@ -342,9 +342,9 @@ SetVisibility(ESlateVisibility::Collapsed); // Collapsed = not rendered
 
 ---
 
-## Debugging
+## 调试
 
-### UI Debug Commands
+### UI 调试命令
 
 ```cpp
 // Console commands:
@@ -355,6 +355,6 @@ SetVisibility(ESlateVisibility::Collapsed); // Collapsed = not rendered
 
 ---
 
-## Sources
+## 来源
 - https://docs.unrealengine.com/5.7/en-US/umg-ui-designer-for-unreal-engine/
 - https://docs.unrealengine.com/5.7/en-US/commonui-plugin-for-advanced-user-interfaces-in-unreal-engine/

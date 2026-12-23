@@ -1,60 +1,39 @@
-# Chipset: falling-block-puzzle
+# 芯片组：落块拼图
 
-**Camera:** `static`, the well or the board fits the window.
-**Research:** needs primary research: our research has no falling-block or match entry, only general
-input, chain and luck entries. It has no entry for topping out as the speed rises, lock delay with a
-ghost piece, or the bonus for clearing several rows at once.
+**镜头：** `static`，井或棋盘适配窗口。
+**研究：** 需要一手研究：我们的研究没有落块或消除条目，只有通用的输入、连锁和运气条目。它没有关于速度上升时堆顶出界、带幽灵方块的锁定延迟，或一次消除多行的奖励的条目。
 
-## Card defaults
+## 卡片默认值
 
-- **next-and-fair**: The next piece shows beside the well, and pieces are dealt so the same shape
-  seldom comes twice running and none stays missing for long. Why: the player plans one piece ahead,
-  and a drought never decides the run. Break it when: the board refills from above, a swap game with
-  nothing to preview.
+- **next-and-fair**：下一个方块显示在井旁，方块发放时同一种形状很少连续出现两次，也没有哪种形状会长时间缺席。原因：玩家提前规划一个方块，而一段干旱期永远不会决定这局的结果。破坏它当：棋盘从上方补充，一个没有任何可预览内容的交换游戏。
 
-## Feel
+## 手感
 
-- **sharp-shift**: A tap moves a piece one column, a held key slides it fast after a short pause, a
-  turn is instant, and a turn pressed just before a piece appears is kept. Why: the hands keep up
-  with the head at any speed. Break it when: one tap places a piece, a slow casual game played with
-  the mouse.
-- **clear-beat**: Cleared rows flash and hold for a beat before the stack drops with a thud; in a
-  chain each step plays in its real order, louder than the last, on top of the starter's rising
-  pitch. Why: the player watches the payoff they set up. Break it when: speed is everything, a mode
-  where clears vanish at once.
+- **sharp-shift**：轻点一下让方块移动一列，按住按键会在短暂停顿后快速滑动，旋转是即时的，而在方块出现前一刻按下的旋转会被保留。原因：无论速度多快，双手都能跟上头脑。破坏它当：轻点一下即放置方块，一个用鼠标玩的慢节奏休闲游戏。
+- **clear-beat**：消除的行会闪烁并停留一拍，然后堆叠伴随一声闷响落下；在连锁中每一步都按其真实顺序播放，比上一步更响，叠加在起始者不断升高的音高之上。原因：玩家看着自己布置好的回报。破坏它当：速度就是一切，一种消除立即消失的模式。
 
-## Feel variants
+## 手感变体
 
-- **classic**: Tight and arcade: falling shapes, quick hard drops, a speed that climbs to a frantic
-  end.
-- **chain**: Chain builder: coloured blobs that pop in groups of one colour, and setting up a
-  cascade of pops is the skill.
-- **calm**: Calm and endless: nothing falls and no clock runs, two gems swap on a board that
-  refills, and matches cascade on their own.
+- **classic**：紧凑而街机：下落的形状、快速的硬降、一路攀升到疯狂结尾的速度。
+- **chain**：连锁构建者：同色成组爆开的彩色团块，而布置一连串爆开就是技巧所在。
+- **calm**：平静而无尽：没有东西下落，也没有计时器在跑，两颗宝石在会补充的棋盘上交换，配对会自行连锁。
 
-## Choices that shape the pitch
+## 塑造基调的选择
 
-- **The pieces:** shapes of four squares that clear full rows (default) · coloured blobs that
-  pop in groups of a colour · gems swapped to make rows of three, on a board that refills.
-- **Stakes:** an endless run until the stack tops out, for a best score (default) · a sprint to
-  clear a set number of lines fast · a set number of moves to reach a score.
-- **Opponent:** none (default) · a bot whose clears push rows of rubbish up into your well · two
-  players on one keyboard, each clear sending rubbish to the other.
-- **Feeling:** the player feels a clutch rescue by clearing a tall stack just below the top, because
-  the danger was plain and one big clear turned the run.
+- **方块：** 消除整行的四格形状（默认）· 同色成组爆开的彩色团块 · 在会补充的棋盘上交换宝石以凑成三连。
+- **赌注：** 无尽的一局直到堆叠顶出，追求最高分（默认）· 快速消除设定行数的冲刺 · 在设定步数内达到某个分数。
+- **对手：** 无（默认）· 一个机器人，其消除会把垃圾行推入你的井中 · 两名玩家共用一个键盘，每次消除都会向对方发送垃圾行。
+- **感受：** 玩家感受到在堆叠即将顶出时消除高堆的绝境救援，因为危险显而易见，而一次大消除扭转了整局。
 
-## Later, never in a one-shot
+## 以后再做，绝不在一次性版本中
 
-- A hold slot that keeps one piece for later → change it after play
-- Spins and other trick clears scored as specials → change it after play
-- Boosters and special gems in a swap game → add it as a feature
-- Hand-made puzzle boards to clear in few moves → grow it
-- A daily challenge with a small reward → change it after play
-- Online versus and ranked play → needs a server: not built yet
+- 一个保留一个方块供稍后使用的暂存槽 → 在游玩后修改
+- 旋转和其他技巧消除按特殊消除计分 → 在游玩后修改
+- 交换游戏中的道具和特殊宝石 → 作为功能添加
+- 手工制作的谜题棋盘，需在少数几步内消除 → 扩展它
+- 带小奖励的每日挑战 → 在游玩后修改
+- 在线对战和排位赛 → 需要服务器：尚未构建
 
-## In a mashup
+## 在混搭中
 
-The falling-block puzzle leads the well, the input, the deal and the clear. A battle or RPG half
-leads damage and enemies, and each clear sends an attack. A story half leads what happens between
-rounds. A versus half leads the match, and rubbish rows are the attack. A rhythm half leads the
-beat, and pieces fall on it.
+落块拼图主导井、输入、发放和消除。战斗或 RPG 那一半主导伤害和敌人，每次消除都会发出一次攻击。故事那一半主导回合之间发生的事情。对战那一半主导比赛，垃圾行就是攻击。节奏那一半主导节拍，方块随节拍下落。

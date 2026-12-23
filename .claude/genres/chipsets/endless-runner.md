@@ -1,62 +1,42 @@
 # Chipset: endless-runner
 
-**Camera:** `follow2d`, a side view with the runner toward the back of the screen; `fixed`
-behind the runner for a 3D lane runner.
+**Camera:** `follow2d`，侧视图，跑者朝向屏幕后方；`fixed` 位于跑者身后，用于 3D 车道跑酷。
 
 ## Card defaults
 
-- **best-distance**: The distance counts up at the top, the best distance is kept between visits,
-  and one key runs again at once. Why: a run is short, and the next one can beat it. Break it when:
-  a runner with set levels and an end, scored by stars.
-- **fair-chunks**: The path is built from hand-made chunks joined in a new order, each one passable
-  at the current speed, and the first stretch is always safe. Why: every death is the player's,
-  never an impossible gap. Break it when: one hand-made course learned by heart.
+- **best-distance**：距离在顶部向上累加，最佳距离在多次访问之间保留，按一个键即可立即再跑一次。原因：一次跑程很短，下一次就能超越它。何时打破：有固定关卡和终点的跑酷，以星星计分。
+- **fair-chunks**：路径由手工制作的区块以新的顺序拼接而成，每个区块在当前速度下都可通过，且第一段始终安全。原因：每次死亡都是玩家自己的失误，绝不会出现无法通过的缺口。何时打破：一条需要背下来的手工赛道。
 
 ## Feel
 
-- **speeds-up**: The run starts slow and gets faster step by step until the player fails, and the
-  view widens a little as it does, less with reduced motion. Why: the same few moves get harder with
-  nothing new to learn, and the speed is felt. Break it when: a calm runner at one speed, where
-  harder chunks bring the challenge.
-- **forgiving-jump**: Late jumps off an edge and early presses before landing still count, and
-  holding the key jumps higher. Why: a miss at full speed is the player's mistake, never the game's.
-  Break it when: each press must land on the beat, a rhythm runner.
-- **read-ahead**: Each kind of obstacle asks for one move, a jump over the low ones and a slide
-  under the high ones; its shape says which, and it comes into view in time to react. Why: the
-  player reads and reacts instead of guessing. Break it when: one move only, where every obstacle is
-  jumped.
-- **run-rhythm**: Footsteps keep time with the speed, and every jump, slide and landing has its own
-  sound and a quick squash of the body. Why: the run has a beat the player falls into. Break it
-  when: the runner is a still shape on purpose, an abstract line that never bends.
+- **speeds-up**：跑程开始时较慢，然后逐步加快，直到玩家失败，同时视野略微变宽，在减少动态效果时变宽幅度更小。原因：同样的几个动作变得越来越难，却无需学习新东西，而且速度是能被感受到的。何时打破：一个以单一速度运行的平静跑酷，靠更难的区块带来挑战。
+- **forgiving-jump**：从边缘起跳稍晚、落地前提前按下按键仍然有效，按住按键可以跳得更高。原因：全速下的失误是玩家的错误，绝不是游戏的错误。何时打破：每次按键都必须踩在节拍上，即节奏跑酷。
+- **read-ahead**：每种障碍都要求一个动作，低的要跳过，高的要滑过；其形状表明该用哪种动作，并且它会在来得及反应的时间内进入视野。原因：玩家是在阅读和反应，而不是在猜测。何时打破：只有一种动作，所有障碍都要跳过。
+- **run-rhythm**：脚步声与速度保持节拍一致，每次跳跃、滑行和落地都有自己的音效，以及身体的快速挤压变形。原因：跑程有一种玩家会融入其中的节拍。何时打破：跑者有意做成静止的形状，一条从不弯曲的抽象线条。
 
 ## Feel variants
 
-- **tight**: Tight and quick: snappy jumps, fast falls, short runs.
-- **flowing**: Flowing: speed carries through slides and drops in long, smooth lines.
+- **tight**：紧凑而迅速：跳跃干脆，下落快速，跑程短。
+- **flowing**：流畅：速度贯穿滑行和下落，形成长而平滑的线条。
 
 ## Choices that shape the pitch
 
-- **Movement:** a side view where one key jumps (default) · three lanes from behind, with left,
-  right, jump and slide, `fixed` · a jetpack or a gravity flip held to rise.
-- **Stakes:** one hit ends the run (default) · a first hit slows you and a chaser closes in, a
-  second ends it · a few hearts.
-- **Pickups:** coins along risky lines, for the score (default) · none, distance only.
-- **What the player sees:** from the side, `follow2d` (default) · from behind, `fixed`.
-- **Feeling:** the player feels responsive precision by threading a gap at top speed, because the
-  jump forgives a late press and the obstacle was readable in time.
+- **Movement:** 侧视图，一个键跳跃（默认） · 从后方看的三条车道，有左、右、跳和滑，`fixed` · 按住以升起的喷气背包或重力翻转。
+- **Stakes:** 一次碰撞就结束跑程（默认） · 第一次碰撞会减速并有追逐者逼近，第二次结束跑程 · 几颗心。
+- **Pickups:** 沿危险路线放置金币，用于计分（默认） · 没有，只有距离。
+- **What the player sees:** 从侧面看，`follow2d`（默认） · 从后方看，`fixed`。
+- **Feeling:** 玩家通过以最高速度穿过缝隙感受到灵敏的精准度，因为跳跃会宽容稍晚的按键，而障碍物能及时被看清。
 
 ## Later, never in a one-shot
 
-- Coins spent on characters and upgrades → add it as a feature
-- Missions and daily goals → add it as a feature
-- Power-ups like a magnet or a shield → change it after play
-- Scenery that changes the further you run → change it after play
-- Online leaderboards and ghosts → needs a server: not built yet
-- Swipe controls on phones → not tested yet: ask for it after play and the AI will try it untested
-- A level mode with an end → grow it
+- 用金币购买角色和升级 → 作为功能添加
+- 任务和每日目标 → 作为功能添加
+- 磁铁或护盾之类的道具 → 试玩后修改
+- 随着跑得越远而变化的环境 → 试玩后修改
+- 在线排行榜和幽灵 → 需要服务器：尚未构建
+- 手机上的滑动控制 → 尚未测试：试玩后提出要求，AI 会尝试未经测试的实现
+- 有终点的关卡模式 → 逐步扩展
 
 ## In a mashup
 
-The runner leads the generated path, the speed and the score. A platformer leads the jump and its
-forgiveness. Rhythm leads timing, and obstacles land on the beat. A roguelite leads upgrades between
-runs and what carries over. A racing half leads the rivals, and the runner leads the path.
+跑酷主导生成的路径、速度和分数。平台跳跃主导跳跃及其宽容度。节奏主导时机，障碍物落在节拍上。Roguelite 主导跑程之间的升级以及哪些内容会保留下来。竞速部分主导对手，跑酷主导路径。

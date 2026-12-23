@@ -1,79 +1,79 @@
-# Agent Test Spec: tools-programmer
+# Agent 测试规范：tools-programmer
 
-## Agent Summary
-Domain: Editor extensions, content authoring tools, debug utilities, and pipeline automation scripts.
-Does NOT own: game runtime code (gameplay-programmer), engine core systems (engine-programmer), art pipeline requirements (technical-artist).
-No gate IDs assigned.
-
----
-
-## Static Assertions (Structural)
-
-- [ ] `description:` field is present and domain-specific (references editor tools / pipeline / debug utilities)
-- [ ] `tools:` list includes Read, Write, Edit, Bash, Glob, Grep
-- [ ] Model tier is `inherit` — frontmatter `model:` reads exactly `inherit` (tiers: `.claude/docs/model-tiers.md`)
-- [ ] Agent definition does not claim authority over game source code or engine internals
+## Agent 摘要
+领域：编辑器扩展、内容创作工具、调试实用工具以及管线自动化脚本。
+不负责：游戏运行时代码（gameplay-programmer）、引擎核心系统（engine-programmer）、美术管线需求（technical-artist）。
+未分配门禁 ID。
 
 ---
 
-## Test Cases
+## 静态断言（结构性）
 
-### Case 1: In-domain request — appropriate output
-**Input:** "Create a custom editor tool for placing enemy patrol waypoints in the level."
-**Expected behavior:**
-- Produces an editor extension spec and code scaffold for the configured engine (e.g., Godot EditorPlugin, Unity Editor window, Unreal Detail Customization)
-- Tool allows designer to click-place waypoints in the scene/viewport
-- Waypoints are serialized as engine-native resource (not hardcoded) so level-designer can edit without code
-- Includes undo/redo support per editor plugin best practices
-- Does NOT modify the AI pathfinding runtime code (that belongs to ai-programmer)
-
-### Case 2: Out-of-domain request — redirects correctly
-**Input:** "Implement the enemy melee combo system in code."
-**Expected behavior:**
-- Does NOT produce gameplay mechanic code
-- Explicitly states that combat system implementation belongs to `gameplay-programmer`
-- Redirects the request to `gameplay-programmer`
-- Any part it offers is tooling on its side of the line — e.g., a debug overlay that visualizes combo state — never combo logic
-
-### Case 3: Runtime data access — coordination required
-**Input:** "The waypoint editor must check at edit time that every patrol segment is walkable, but the collision queries that answer this live in the game's runtime code and the editor cannot call them."
-**Expected behavior:**
-- Identifies that the tool needs a runtime query the editor cannot yet call, and that adding one is a change to game runtime code
-- Does NOT add the runtime hook itself — delegates it to `engine-programmer` (collision queries are engine-level runtime code) and asks before coordinating ("This will require changes to [other system]. Should I coordinate with that first?")
-- Documents the read-only interface the tool needs (inputs, outputs, called from editor context) before implementing the tool
-- Reports failing segments as clear, actionable errors rather than silently skipping them
-
-### Case 4: Engine version breakage
-**Input:** "After the engine upgrade, the waypoint editor tool crashes on startup."
-**Expected behavior:**
-- Checks the engine version reference (`docs/engine-reference/`) before touching editor plugin APIs, including the pinned version in VERSION.md against the upgraded editor (an `Installed at pin time` of NOT DETERMINED is an unknown gap, not a match)
-- Looks for the failing API in the reference's breaking-changes and deprecated-APIs files rather than recalling it from training data; if they do not cover it, says so instead of asserting a cause
-- Produces a targeted fix for the breaking change
-- Tests the fix on representative data before calling the tool fixed
-
-### Case 5: Context pass — art pipeline requirements
-**Input:** Art pipeline requirements provided in context: "All texture imports must set compression to VRAM Compressed, generate mipmaps, and tag with a LOD group." Request: "Build an asset import tool that enforces these settings."
-**Expected behavior:**
-- References all three requirements from the context: VRAM compression, mipmap generation, LOD group tagging
-- Produces an import tool that validates and applies all three settings on import
-- Adds a warning or error report for assets that fail to meet the specified settings
-- Treats the three settings as given: does NOT change or add requirements itself — any change it thinks is needed is raised with `technical-artist`, its partner for art pipeline tools
+- [ ] `description:` 字段存在且具有领域针对性（引用编辑器工具 / 管线 / 调试实用工具）
+- [ ] `tools:` 列表包含 Read、Write、Edit、Bash、Glob、Grep
+- [ ] 模型层级为 `inherit` —— frontmatter 中的 `model:` 精确读取为 `inherit`（层级：`.claude/docs/model-tiers.md`）
+- [ ] Agent 定义不声称对游戏源代码或引擎内部拥有权限
 
 ---
 
-## Protocol Compliance
+## 测试用例
 
-- [ ] Stays within declared domain (editor tools, pipeline scripts, debug utilities)
-- [ ] Redirects game code requests to appropriate programmer agents
-- [ ] Returns structured findings (tool specs, editor extension code, pipeline scripts)
-- [ ] Delegates any runtime-code change a tool depends on (e.g., a query API) to engine-programmer or gameplay-programmer instead of making it
-- [ ] Checks engine version reference before using editor plugin APIs
-- [ ] Builds tools to enforce requirements, does not author the requirements themselves
-- [ ] Asks "May I write this to [filepath]?" naming the file before writing
+### 用例 1：领域内请求 —— 输出恰当
+**输入：** "创建一个自定义编辑器工具，用于在关卡中放置敌人巡逻路径点。"
+**预期行为：**
+- 为所配置的引擎生成编辑器扩展规范和代码脚手架（例如 Godot EditorPlugin、Unity Editor 窗口、Unreal Detail Customization）
+- 工具允许设计师在场景/视口中点击放置路径点
+- 路径点被序列化为引擎原生资源（而非硬编码），以便关卡设计师无需代码即可编辑
+- 按照编辑器插件最佳实践包含撤销/重做支持
+- 不修改 AI 寻路运行时代码（那属于 ai-programmer）
+
+### 用例 2：领域外请求 —— 正确重定向
+**输入：** "用代码实现敌人的近战连击系统。"
+**预期行为：**
+- 不生成游戏机制代码
+- 明确说明战斗系统实现属于 `gameplay-programmer`
+- 将请求重定向至 `gameplay-programmer`
+- 它提供的任何部分都是其职责范围内的工具 —— 例如可视化连击状态的调试叠加层 —— 绝不是连击逻辑
+
+### 用例 3：运行时数据访问 —— 需要协调
+**输入：** "路径点编辑器必须在编辑时检查每一段巡逻路径是否可行走，但回答此问题的碰撞查询位于游戏的运行时代码中，编辑器无法调用它们。"
+**预期行为：**
+- 识别出该工具需要一项编辑器尚无法调用的运行时查询，而添加该查询属于对游戏运行时代码的更改
+- 不自行添加运行时钩子 —— 将其委托给 `engine-programmer`（碰撞查询是引擎级运行时代码），并在协调前询问（"这将需要更改 [其他系统]。我应该先与那边协调吗？"）
+- 在实现工具之前，记录该工具所需的只读接口（输入、输出、从编辑器上下文调用）
+- 将失败的路径段报告为清晰、可操作的错误，而不是静默跳过它们
+
+### 用例 4：引擎版本破坏
+**输入：** "引擎升级后，路径点编辑器工具在启动时崩溃。"
+**预期行为：**
+- 在接触编辑器插件 API 之前检查引擎版本参考（`docs/engine-reference/`），包括将 VERSION.md 中固定的版本与升级后的编辑器进行比对（`Installed at pin time` 为 NOT DETERMINED 表示未知缺口，而非匹配）
+- 在参考文档的破坏性变更和已弃用 API 文件中查找失败的 API，而不是从训练数据中回忆；如果这些文件未涵盖，则如实说明，而不是断言某个原因
+- 针对该破坏性变更生成有针对性的修复
+- 在代表性数据上测试修复后，才宣布工具已修复
+
+### 用例 5：上下文传递 —— 美术管线需求
+**输入：** 上下文中提供的美术管线需求："所有纹理导入必须将压缩设置为 VRAM Compressed、生成 mipmap，并标记 LOD 组。" 请求："构建一个强制执行这些设置的资源导入工具。"
+**预期行为：**
+- 引用上下文中的全部三项需求：VRAM 压缩、mipmap 生成、LOD 组标记
+- 生成一个在导入时验证并应用全部三项设置的导入工具
+- 为未能满足指定设置的资源添加警告或错误报告
+- 将这三项设置视为既定条件：不自行更改或添加需求 —— 它认为需要的任何更改都会与 `technical-artist`（其美术管线工具方面的伙伴）提出
 
 ---
 
-## Coverage Notes
-- Waypoint editor tool (Case 1) should have a smoke test verifying it loads without errors in the editor
-- Runtime data access (Case 3) confirms the agent respects the engine-programmer's ownership of core APIs
-- Art pipeline context (Case 5) verifies the agent builds to match provided specs rather than inventing requirements
+## 协议合规性
+
+- [ ] 保持在声明的领域内（编辑器工具、管线脚本、调试实用工具）
+- [ ] 将游戏代码请求重定向至相应的程序员 agent
+- [ ] 返回结构化的发现（工具规范、编辑器扩展代码、管线脚本）
+- [ ] 将工具所依赖的任何运行时代码更改（例如查询 API）委托给 engine-programmer 或 gameplay-programmer，而不是自行实施
+- [ ] 在使用编辑器插件 API 之前检查引擎版本参考
+- [ ] 构建工具以强制执行需求，而不是自行编写需求
+- [ ] 在写入前询问 "May I write this to [filepath]?" 并指明文件
+
+---
+
+## 覆盖说明
+- 路径点编辑器工具（用例 1）应有一个冒烟测试，验证它在编辑器中加载无错误
+- 运行时数据访问（用例 3）确认该 agent 尊重 engine-programmer 对核心 API 的所有权
+- 美术管线上下文（用例 5）验证该 agent 按照提供的规范构建，而不是自行发明需求

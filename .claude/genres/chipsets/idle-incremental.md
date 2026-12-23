@@ -1,71 +1,44 @@
-# Chipset: idle-incremental
+# 芯片组：idle-incremental
 
-**Camera:** `static`; nothing moves the view, and the screen fills up with what you bought.
+**镜头：** `static`；没有任何东西移动视角，屏幕被你所购买的东西填满。
 
-## Card defaults
+## 卡片默认值
 
-- **rising-costs**: Each helper costs more every time you buy one, every button shows its price and
-  what it adds, and the total and the rate per second sit at the top. Why: the next buy is always a
-  choice between cheap now and better later. Break it when: prices are fixed on purpose, a cozy shop
-  with no growth. [pecorella-1]
-- **prestige-reset**: When growth slows, a reset trades the run for a lasting bonus that multiplies
-  all output, and the button shows what you would gain now. Why: a wall becomes a choice, and each
-  climb is faster than the last. Break it when: the game is one long climb the person asked for,
-  with no reset. [pecorella-2]
-- **away-earnings**: The game keeps earning while it is closed, from the time saved at the last
-  visit, and coming back shows how long you were away and what you earned. Why: the game grew
-  without you, so returning is a reward. Break it when: the game is about being there, and nothing
-  should happen while you are gone. [clicker-heroes-1], [pecorella-2]
+- **rising-costs**：每当你购买一个助手时，它的价格都会上涨，每个按钮都会显示其价格以及它能增加什么，总量和每秒速率位于顶部。原因：下一次购买总是在“现在便宜”和“以后更好”之间做选择。打破它的情形：价格被有意固定，一个没有成长的温馨商店。[pecorella-1]
+- **prestige-reset**：当增长放缓时，重置会用本轮进度换取一个永久加成，该加成会倍增所有产出，按钮会显示你现在能获得什么。原因：一堵墙变成了一个选择，而每次攀登都比上一次更快。打破它的情形：游戏是玩家所要求的一次漫长攀登，没有重置。[pecorella-2]
+- **away-earnings**：游戏在关闭时仍会继续赚取收益，依据上次访问时保存的时间，回来时会显示你离开了多久以及你赚到了什么。原因：游戏在你不在时也成长了，所以回归是一种奖励。打破它的情形：游戏的核心在于“在场”，你离开时不应发生任何事情。[clicker-heroes-1], [pecorella-2]
 
-## Feel
+## 手感
 
-- **first-click**: The first clicks pay at once, with a number popping from the button, and the
-  first helper costs a handful of clicks and then earns on its own. Why: the game turns from working
-  to watching in the first minute. Break it when: clicking is the whole game, a tapping race.
-  [dark-room-1]
-- **buy-shows**: A buy lands with a click, the helper appears on screen, and the rate jumps where
-  you can see it. Why: each purchase answers at once and changes something you can see. Break it
-  when: the game is only numbers on purpose, a spreadsheet of growth.
-- **numbers-climb**: Totals count up smoothly, never in jumps, big numbers keep short names,
-  thousand, million, billion, a setting switches to letters or scientific notation, and the digits
-  do not jitter. Why: the player watches growth instead of reading strings of digits. Break it when:
-  numbers stay small and exact, a game of a few precise counts. Hypothesis only.
-- **milestone-burst**: A bar fills toward the next milestone of one helper, and crossing it
-  multiplies that helper's output with a burst and a chime. Why: there is always a small win just
-  ahead, and reaching it feels earned. Break it when: there is one kind of helper and nothing to
-  collect. [pecorella-2]
+- **first-click**：最初的点击立即产生回报，按钮上会弹出一个数字，第一个助手只需点击几下即可购买，然后自行赚取收益。原因：游戏在第一分钟内就从“干活”转变为“观看”。打破它的情形：点击就是整个游戏，一场点击竞速。[dark-room-1]
+- **buy-shows**：购买时会伴随一声点击，助手出现在屏幕上，速率在你可见的地方跃升。原因：每次购买都会立即得到回应，并改变你能看到的东西。打破它的情形：游戏有意只呈现数字，一张增长的电子表格。
+- **numbers-climb**：总量平滑地累加，从不跳跃，大数字保持简短名称——千、百万、十亿，一个设置可切换到字母或科学计数法，并且数字不会抖动。原因：玩家观看的是增长，而不是阅读一串串数字。打破它的情形：数字保持小而精确，一个只有少量精确计数的游戏。仅为假设。
+- **milestone-burst**：一个进度条朝某个助手的下一个里程碑填充，越过它时会使该助手的产出倍增，并伴随一次爆发和一声提示音。原因：前方总有一个小小的胜利，达成它让人感到实至名归。打破它的情形：只有一种助手，没有什么可收集的。[pecorella-2]
 
-## Feel variants
+## 手感变体
 
-- **clicky**: Active and clicky: clicks stay worth it all game, with short bonuses to catch.
-- **idle**: Calm and idle: it plays itself; you check in, buy and plan the next reset.
-- **vast**: Tiny to vast: each stage changes what you make, a stall, then a city, then a planet.
+- **clicky**：主动且点击感强：点击在整个游戏中都保持有价值，并有短暂加成可供捕捉。
+- **idle**：平静且放置：游戏自行运行；你定期查看、购买并规划下一次重置。
+- **vast**：从微小到宏大：每个阶段都会改变你所生产的东西，一个摊位，然后一座城市，然后一颗行星。
 
-## Choices that shape the pitch
+## 塑造卖点的选择
 
-- **What grows:** a business of helpers earning coins (default) · a chain of machines where one
-  feeds the next · a story told through the numbers, each stage a new kind of thing.
-- **Clicking:** matters early, then helpers take over (default) · matters all game · none, only
-  buying.
-- **Reset:** a prestige reset for a lasting multiplier (default; prestige) ·
-  no reset, one long climb · resets stacked on resets (later).
-- **Feeling:** the player feels growing power by watching a number that once crawled now race,
-  because each buy multiplies the last and every reset climbs faster.
+- **增长的是什么：** 一个由赚取金币的助手组成的生意（默认）· 一条机器链，其中一台为下一台供料 · 一个通过数字讲述的故事，每个阶段都是一种新的事物。
+- **点击：** 早期重要，之后由助手接管（默认）· 整个游戏都重要 · 没有点击，只有购买。
+- **重置：** 用于获得永久倍率的声望重置（默认；prestige）· 没有重置，一次漫长攀登 · 重置叠加重置（后期）。
+- **感受：** 玩家通过观看一个曾经缓慢爬行的数字如今飞速增长，来感受不断增长的力量，因为每次购买都会倍增上一次，而每次重置都攀登得更快。
 
-## Later, never in a one-shot
+## 后期内容，绝不在一次性构建中出现
 
-- Resets stacked on resets → add it as a feature
-- Achievements and their bonuses → change it after play
-- Research and upgrades that change the rules → grow it
-- Diminishing returns on stats that could take over → add it as a feature
-- Timed events → change it after play
-- Paid boosts and ads → not built yet
-- Saves that follow the player across devices → needs a server: not built yet
-- Balance over hours and days of play → grow it
+- 重置叠加重置 → 作为一项功能添加
+- 成就及其加成 → 在游玩后修改
+- 改变规则的研究与升级 → 逐步扩展
+- 可能失控的属性的收益递减 → 作为一项功能添加
+- 定时事件 → 在游玩后修改
+- 付费加速与广告 → 尚未构建
+- 跟随玩家跨设备同步的存档 → 需要服务器：尚未构建
+- 数小时乃至数天游玩中的平衡 → 逐步扩展
 
-## In a mashup
+## 在混搭中
 
-Incremental leads the numbers, the costs and the reset. A management half leads the floor and what
-customers do, and the numbers set the prices. An RPG half leads a hero whose upgrades the numbers
-buy, and its fights must change as the numbers grow. A roguelite leads the run, and prestige is what
-carries over. A story half leads the stages the numbers unlock.
+增量玩法主导数字、成本和重置。管理类的一半主导场地以及顾客的行为，而数字决定价格。RPG 类的一半主导一位英雄，其升级由数字购买，其战斗必须随着数字增长而变化。Roguelite 类的一半主导单局流程，而声望是延续下来的东西。故事类的一半主导数字所解锁的阶段。

@@ -1,176 +1,166 @@
-# ADR-[NNNN]: [Title]
+# ADR-[NNNN]: [标题]
 
-## Status
+## 状态
 
 [Proposed | Accepted | Deprecated | Superseded by ADR-XXXX]
 
-> **Who may move this to `Accepted`: the user, or `technical-director` on the
-> user's explicit confirmation. No other agent, and no skill on its own.**
-> Why this is stated here: stories referencing a `Proposed` ADR are set `Blocked`,
-> and epics require `Accepted`, so the field needs a named owner.
-> `technical-director` is the role `coordination-rules.md` already escalates
-> technical conflicts to, and an ADR is that decision made durable.
+> **谁可以将其移至 `Accepted`：用户，或 `technical-director` 在用户明确确认后。
+> 其他任何 agent 均不可，任何 skill 也不可自行操作。**
+> 在此说明的原因：引用 `Proposed` 状态 ADR 的 story 会被设为 `Blocked`，
+> 而 epic 要求 `Accepted`，因此该字段需要一个明确的负责人。
+> `technical-director` 是 `coordination-rules.md` 已经将技术冲突上报给的角色，
+> 而 ADR 正是将这一决策持久化的形式。
 >
-> This does **not** relax the existing rule that `Status: Accepted` is never set
-> without explicit user confirmation — it narrows *which agent* may set it once
-> that confirmation exists. An agent that believes an ADR is ready says so and
-> escalates; it does not edit this field.
+> 这**不会**放宽现有规则，即未经用户明确确认绝不设置 `Status: Accepted`——
+> 它只是收窄了在确认存在后*哪个 agent*可以设置该字段。认为某个 ADR 已就绪的
+> agent 应说明这一点并上报；它不得编辑此字段。
 
-## Date
+## 日期
 
-[Date of decision]
+[决策日期]
 
-## Last Verified
+## 最后验证
 
-[YYYY-MM-DD — when this ADR was last confirmed accurate against the current
-engine version and design. Update this date when you re-read and confirm it is
-still correct, even if nothing changed.]
+[YYYY-MM-DD — 本 ADR 最后一次对照当前引擎版本和设计确认准确的时间。
+当你重新阅读并确认其仍然正确时更新此日期，即使没有任何变化。]
 
-## Decision Makers
+## 决策者
 
-[Who was involved in this decision]
+[参与此决策的人员]
 
-## Summary
+## 摘要
 
-[2 sentences: what problem this ADR solves, and what was decided. Written for
-tiered context loading — a skill scanning 20 ADRs uses this to decide whether to
-read the full decision. Be specific: name the system, the problem, and the
-chosen approach.]
+[2 句话：本 ADR 解决什么问题，以及做出了什么决定。为分层上下文加载而写——
+扫描 20 个 ADR 的 skill 会用它来决定是否阅读完整决策。要具体：说明系统、
+问题和所选方案。]
 
-## Engine Compatibility
+## 引擎兼容性
 
-| Field | Value |
+| 字段 | 值 |
 |-------|-------|
-| **Engine** | [e.g. Godot 4.7] |
+| **Engine** | [例如 Godot 4.7] |
 | **Domain** | [Physics / Rendering / UI / Audio / Navigation / Animation / Networking / Core / Input] |
 | **Layer** | [Foundation / Core / Feature / Presentation] |
-| **Knowledge Risk** | [LOW / MEDIUM / HIGH — from VERSION.md] |
-| **References Consulted** | [List engine-reference docs read, e.g. `docs/engine-reference/godot/modules/physics.md`] |
-| **Post-Cutoff APIs Used** | [Any APIs from post-LLM-cutoff versions this decision depends on, or "None"] |
-| **Verification Required** | [Specific behaviours to test before shipping, or "None"] |
+| **Knowledge Risk** | [LOW / MEDIUM / HIGH — 来自 VERSION.md] |
+| **References Consulted** | [已阅读的引擎参考文档列表，例如 `docs/engine-reference/godot/modules/physics.md`] |
+| **Post-Cutoff APIs Used** | [本决策依赖的任何 LLM 截止日期之后版本的 API，或 "None"] |
+| **Verification Required** | [发布前需要测试的具体行为，或 "None"] |
 
-> **Note**: If Knowledge Risk is MEDIUM or HIGH, this ADR must be re-validated if the
-> project upgrades engine versions. Flag it as "Superseded" and write a new ADR.
+> **注意**：如果 Knowledge Risk 为 MEDIUM 或 HIGH，当项目升级引擎版本时，
+> 本 ADR 必须重新验证。将其标记为 "Superseded" 并编写新的 ADR。
 
-> **`Layer` is the ADR's own layer, not the referencing epic's — and it is a
-> different taxonomy from `Domain`.** Several sites branch on whether an ADR is
-> *critical (Foundation-layer)*: `/create-stories`, `/create-epics`,
-> `/architecture-decision`, `/story-readiness`, `/propagate-design-change` and
-> `gate-pre-production.md`; a missing row counts as critical. At `standard`,
-> `/create-stories` **stops** for a missing critical ADR and only **warns** for a
-> non-critical one, so this row decides whether a run halts. Do not infer the
-> layer from the referencing epic: a Foundation-layer ADR is commonly referenced
-> by a Core-layer epic, which would give the wrong answer.
+> **`Layer` 是 ADR 自身的层级，而非引用它的 epic 的层级——并且它与 `Domain`
+> 属于不同的分类体系。** 多个位置会根据 ADR 是否*关键（Foundation 层）*进行分支判断：
+> `/create-stories`、`/create-epics`、`/architecture-decision`、`/story-readiness`、
+> `/propagate-design-change` 和 `gate-pre-production.md`；缺失该行会被视为关键。
+> 在 `standard` 模式下，`/create-stories` 会因缺失关键 ADR 而**停止**，对非关键 ADR
+> 则仅**警告**，因此该行决定一次运行是否会中止。不要从引用它的 epic 推断层级：
+> Foundation 层的 ADR 通常会被 Core 层的 epic 引用，那样会得出错误答案。
 >
-> The vocabulary is the same `Foundation / Core / Feature / Presentation` that
-> epics and stories already carry — do not invent a fifth value, and do not
-> reuse a `Domain` value here. `Domain` says *what part of the engine this
-> touches*; `Layer` says *how early in the build it must exist*.
+> 词汇表与 epic 和 story 已使用的 `Foundation / Core / Feature / Presentation` 相同——
+> 不要发明第五个值，也不要在此处复用 `Domain` 的值。`Domain` 表示*它涉及引擎的
+> 哪个部分*；`Layer` 表示*它必须在构建的哪个早期阶段存在*。
 
-## ADR Dependencies
+## ADR 依赖
 
-| Field | Value |
+| 字段 | 值 |
 |-------|-------|
-| **Depends On** | [ADR-NNNN (must be Accepted before this can be implemented), or "None"] |
-| **Enables** | [ADR-NNNN (this ADR unlocks that decision), or "None"] |
-| **Blocks** | [Epic/Story name — cannot start until this ADR is Accepted, or "None"] |
-| **Ordering Note** | [Any sequencing constraint that isn't captured above] |
+| **Depends On** | [ADR-NNNN（必须为 Accepted 才能实现本 ADR），或 "None"] |
+| **Enables** | [ADR-NNNN（本 ADR 解锁该决策），或 "None"] |
+| **Blocks** | [Epic/Story 名称 — 在本 ADR 被 Accepted 之前无法开始，或 "None"] |
+| **Ordering Note** | [上述未涵盖的任何顺序约束] |
 
-## Context
+## 背景
 
-### Problem Statement
-[What problem are we solving? Why does this decision need to be made now?]
+### 问题陈述
+[我们要解决什么问题？为什么现在必须做出这个决策？]
 
-### Current State
-[How does the system work today? What is wrong with the current approach?]
+### 当前状态
+[系统目前如何工作？当前方法有什么问题？]
 
-### Constraints
-- [Technical constraints]
-- [Timeline constraints]
-- [Resource constraints]
-- [Compatibility requirements]
+### 约束
+- [技术约束]
+- [时间线约束]
+- [资源约束]
+- [兼容性要求]
 
-### Requirements
-- [Must support X]
-- [Must perform within Y budget]
-- [Must integrate with Z]
+### 需求
+- [必须支持 X]
+- [必须在 Y 预算内运行]
+- [必须与 Z 集成]
 
-## Decision
+## 决策
 
-[The specific technical decision made, described in enough detail for someone
-to implement it.]
+[做出的具体技术决策，描述得足够详细以便他人实现。]
 
-### Architecture Diagram
-[ASCII diagram or description of the system architecture this creates]
+### 架构图
+[本决策所创建系统架构的 ASCII 图或描述]
 
-### Key Interfaces
-[API contracts or interface definitions this decision creates]
+### 关键接口
+[本决策创建的 API 契约或接口定义]
 
-### Implementation Guidelines
-[Specific guidance for the programmer implementing this decision — the rules a
-`/create-control-manifest` or `/dev-story` run should follow. State mandates as
-"must / must never" so they extract cleanly.]
+### 实现指南
+[给实现本决策的程序员的具体指导——`/create-control-manifest` 或 `/dev-story`
+运行时应遵循的规则。将强制要求表述为 "must / must never"，以便它们能被干净地提取。]
 
-## Alternatives Considered
+## 考虑过的替代方案
 
-### Alternative 1: [Name]
-- **Description**: [How this would work]
-- **Pros**: [Advantages]
-- **Cons**: [Disadvantages]
-- **Estimated Effort**: [Relative effort compared to the chosen approach]
-- **Rejection Reason**: [Why this was not chosen]
+### 替代方案 1：[名称]
+- **描述**：[这将如何工作]
+- **优点**：[优势]
+- **缺点**：[劣势]
+- **预估工作量**：[与所选方案相比的相对工作量]
+- **拒绝原因**：[为何未选择此方案]
 
-### Alternative 2: [Name]
-- **Description**: [How this would work]
-- **Pros**: [Advantages]
-- **Cons**: [Disadvantages]
-- **Estimated Effort**: [Relative effort compared to the chosen approach]
-- **Rejection Reason**: [Why this was not chosen]
+### 替代方案 2：[名称]
+- **描述**：[这将如何工作]
+- **优点**：[优势]
+- **缺点**：[劣势]
+- **预估工作量**：[与所选方案相比的相对工作量]
+- **拒绝原因**：[为何未选择此方案]
 
-## Consequences
+## 后果
 
-### Positive
-- [Good outcomes of this decision]
+### 正面
+- [本决策带来的良好结果]
 
-### Negative
-- [Trade-offs and costs accepted]
+### 负面
+- [接受的权衡与成本]
 
-### Neutral
-- [Changes that are neither good nor bad, just different]
+### 中性
+- [既非好也非坏、只是不同的变化]
 
-## Risks
-- [Things that could go wrong]
-- [Mitigation for each risk]
+## 风险
+- [可能出错的事项]
+- [每项风险的缓解措施]
 
-## GDD Requirements Addressed
+## 涉及的 GDD 需求
 
-<!-- This section is MANDATORY. Every ADR must trace back to at least one GDD
-     requirement, or explicitly state it is a foundational decision with no GDD
-     dependency. Traceability is audited by /architecture-review. -->
+<!-- 本节为必填。每个 ADR 都必须追溯到至少一项 GDD 需求，或明确说明它是
+     无 GDD 依赖的基础性决策。可追溯性由 /architecture-review 审计。 -->
 
-| GDD System | Requirement | How This ADR Addresses It |
+| GDD 系统 | 需求 | 本 ADR 如何满足 |
 |------------|-------------|--------------------------|
-| [system-name].md | [specific rule, formula, or performance constraint from that GDD] | [how this decision satisfies it] |
+| [system-name].md | [该 GDD 中的具体规则、公式或性能约束] | [本决策如何满足它] |
 
-> If this is a foundational decision with no direct GDD dependency, write:
-> "Foundational — no GDD requirement. Enables: [list what GDD systems this
-> decision unlocks or constrains]"
+> 如果这是没有直接 GDD 依赖的基础性决策，请写：
+> "Foundational — no GDD requirement. Enables: [列出本决策解锁或约束的 GDD 系统]"
 
-## Performance Implications
-- **CPU**: [Expected impact]
-- **Memory**: [Expected impact]
-- **Load Time**: [Expected impact]
-- **Network**: [Expected impact, if applicable]
+## 性能影响
+- **CPU**：[预期影响]
+- **内存**：[预期影响]
+- **加载时间**：[预期影响]
+- **网络**：[预期影响，如适用]
 
-## Migration Plan
-[If this changes existing code, how do we get from here to there?]
+## 迁移计划
+[如果这会更改现有代码，我们如何从当前状态过渡到目标状态？]
 
-**Rollback plan**: [How to revert if this decision proves wrong]
+**回滚计划**：[如果本决策被证明有误，如何回退]
 
-## Validation Criteria
-[How will we know this decision was correct? What metrics or tests?]
+## 验证标准
+[我们如何知道本决策是正确的？哪些指标或测试？]
 
-## Related
-- [Links to related ADRs — note if supersedes, contradicts, or depends on]
-- [Links to related design documents]
-- [Links to relevant code files once implemented]
+## 相关
+- [相关 ADR 的链接——注明是否取代、矛盾或依赖于]
+- [相关设计文档的链接]
+- [实现后相关代码文件的链接]

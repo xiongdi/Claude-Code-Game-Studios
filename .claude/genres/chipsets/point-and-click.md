@@ -1,73 +1,44 @@
-# Chipset: point-and-click
+# 芯片组：点击式
 
-There is no tested way to build large authored content yet: a one-shot is a few drawn screens and one chain
-of puzzles, each proved solvable.
+目前还没有经过测试的方法来构建大型原创内容：一次性内容只是几个绘制的画面和一条谜题链，每个谜题都被证明是可解的。
 
-**Camera:** `static`, one drawn screen at a time; `follow2d` for a wide scene that scrolls,
-`first` for a Myst-like place seen from your own eyes.
+**相机：** `static`，一次一个绘制的画面；`follow2d` 用于可滚动的宽阔场景，`first` 用于以你自己的眼睛观看的 Myst 式场所。
 
-## Card defaults
+## 卡片默认值
 
-- **items-and-locks**: Items you pick up wait in a bar along the bottom, to use on the scene or on
-  each other, and every lock (a door, a guard, a machine) is seen before the thing that opens it.
-  Why: the player knows what a find is for the moment they find it. Break it when: the puzzles are
-  all in the scene, levers and codes, as in a Myst-like or an escape room.
-- **hints-on-ask**: A Hint button gives a small nudge first, then a bigger one, never the answer at
-  once. Why: no one quits for a walkthrough, and the idea stays theirs. Break it when: the person
-  wants it hard and pure, with no help.
+- **items-and-locks**：你拾取的物品会等待在底部的一条栏中，用于场景或彼此之间，而每个锁（一扇门、一个守卫、一台机器）都会在打开它的东西之前被看到。原因：玩家在找到某物的那一刻就知道它的用途。何时打破：谜题全都在场景中，是拉杆和密码，如 Myst 式或密室逃脱。
+- **hints-on-ask**：提示按钮先给出一个小推动，然后是一个更大的推动，从不一次给出答案。原因：没有人会因为需要攻略而退出，而且想法仍然是他们自己的。何时打破：这个人想要困难而纯粹的体验，不要任何帮助。
 
-## Feel
+## 手感
 
-- **show-hotspots**: The cursor changes over anything you can use, hotspots are generous, and one
-  key briefly lights up everything you can click. Why: the puzzle is in the thinking, never in
-  hunting for pixels. Break it when: finding the hidden thing is the puzzle, a hidden-object game.
-- **every-click-answers**: Click a thing to use it, right click or a Look key to hear what the hero
-  thinks of it, and a wrong try gets its own line, often a joke. Why: every try teaches or amuses,
-  and nothing meets silence. Break it when: the hero never speaks, a wordless game that shows
-  thoughts in pictures.
-- **eureka-plays-out**: When the right thing meets the right lock, it plays out at once with a sound
-  and a short animation, and the solved step never has to be done again. Why: the idea is the
-  reward, so it lands loud and costs nothing to carry out. Break it when: carrying out the plan is
-  the challenge, a timed escape.
-- **never-stuck**: No death and no dead end: an item the story needs cannot be lost or used up, and
-  a double click on an exit goes straight to the next screen. Why: a stuck player is thinking, never
-  doomed, and never walks the same path twice. Break it when: the person wants old-school deaths;
-  then a death restarts the screen at once.
+- **show-hotspots**：光标在任何可用的东西上会改变，热点很宽松，一个按键会短暂点亮所有可点击的东西。原因：谜题在于思考，从不在于寻找像素。何时打破：找到隐藏的东西就是谜题，即寻物游戏。
+- **every-click-answers**：点击一个东西来使用它，右键点击或按查看键来听主角对它的想法，而错误的尝试会有自己的一句台词，通常是个笑话。原因：每次尝试都能教会或逗乐，没有任何东西遭遇沉默。何时打破：主角从不说话，一个用图片展示想法的无言之游戏。
+- **eureka-plays-out**：当正确的东西遇到正确的锁时，它会立刻伴随声音和短动画播放出来，而且已解决的步骤永远不必再做一次。原因：想法就是奖励，所以它响亮地落地，执行起来不费吹灰之力。何时打破：执行计划就是挑战，即限时逃脱。
+- **never-stuck**：没有死亡也没有死路：故事需要的物品不会丢失或用尽，双击出口会直接进入下一个画面。原因：卡住的玩家是在思考，从不注定失败，也从不走同一条路两次。何时打破：这个人想要老派的死亡；那么死亡会立刻重启画面。
 
-## Feel variants
+## 手感变体
 
-- **comic**: Talky and comic: characters to chat with, odd item combinations, a joke for every wrong
-  try.
-- **mysterious**: Quiet and strange: alone in an odd place, machines and codes built into the scene,
-  few words, clues in the walls.
+- **comic**：话多而滑稽：有可以聊天的角色，古怪的物品组合，每次错误尝试都有一个笑话。
+- **mysterious**：安静而奇异：独自在一个古怪的地方，机器和密码嵌入场景中，言语很少，线索在墙壁里。
 
-## Choices that shape the pitch
+## 塑造提案的选择
 
-- **Puzzles:** items used on the scene and on each other (default) · machines and codes in the
-  scene, a Myst-like exploration puzzle adventure · one locked room to escape against a clock, an
-  escape room.
-- **Talk:** a few characters who help when asked about things (default) · no one to talk to, a
-  lone explorer · talk is the puzzle, the right line to the right person.
-- **Failure:** none, you cannot die or get stuck (default) · deaths that restart the screen at
-  once, the old style.
-- **What the player sees:** drawn screens, `static` (default) · a wide scene that scrolls,
-  `follow2d` · a 3D place seen from your own eyes, `first`.
-- **Feeling:** the player feels the eureka of using the right thing on the lock they saw first,
-  because the answer was in plain view all along.
+- **谜题：** 物品用于场景和彼此之间（默认）· 场景中的机器和密码，Myst 式探索解谜冒险 · 一个要对抗时钟逃脱的锁住的房间，密室逃脱。
+- **对话：** 几个在被问及事物时提供帮助的角色（默认）· 没有人可以交谈，一个孤独的探索者 · 对话就是谜题，对正确的人说正确的话。
+- **失败：** 无，你不能死亡或卡住（默认）· 死亡会立刻重启画面，老派风格。
+- **玩家看到什么：** 绘制的画面，`static`（默认）· 可滚动的宽阔场景，`follow2d` · 以你自己的眼睛观看的 3D 场所，`first`。
+- **感受：** 玩家感受到把正确的东西用在最先看到的锁上的顿悟，因为答案一直就在明处。
 
-## Later, never in a one-shot
+## 以后，绝不在一次性内容中
 
-- Many screens and a long puzzle chain → grow it
-- Conversations whose choices change the story → add it as a feature
-- Several ways past the same lock → add it as a feature
-- A list of verbs (push, pull, talk to) → change it after play
-- A story that turns midway into a different problem → add it as a feature
-- A world whose walls hide a language you learn to read → add it as a feature
-- Switching between a few heroes → change it after play
+- 许多画面和一条长谜题链 → 扩展它
+- 选择会改变故事的对话 → 将其作为功能添加
+- 通过同一个锁的几种方式 → 将其作为功能添加
+- 一个动词列表（推、拉、交谈）→ 在游玩后更改它
+- 一个中途变成不同问题的故事 → 将其作为功能添加
+- 一个墙壁隐藏着你学会阅读的语言的世界 → 将其作为功能添加
+- 在几个主角之间切换 → 在游玩后更改它
 
-## In a mashup
+## 在混搭中
 
-Point-and-click leads the scenes, the items and the hints. A puzzle half leads the rules and proves
-each puzzle can be solved. A visual novel leads the conversations. A detective half leads the
-evidence and what counts as solved. An action half leads its fights, and a lost fight sends you back
-to the screen, never to a dead end.
+点击式主导场景、物品和提示。解谜一半主导规则并证明每个谜题都可解。视觉小说主导对话。侦探一半主导证据以及什么算作已解决。动作一半主导其战斗，而输掉的战斗会把你送回画面，绝不送回死路。

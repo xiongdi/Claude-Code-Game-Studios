@@ -9,84 +9,53 @@ model: sonnet
 
 !`bash "${CLAUDE_SKILL_DIR}/../../hooks/yaml-helper.sh" resolve_config --keys review_mode,automation,workflow,docs.density`
 
-Resolved above — use as-is; `--review` overrides `review_mode`. No block →
-defaults in `.claude/docs/config-resolution.md`.
+已在上方解析——按原样使用；`--review` 会覆盖 `review_mode`。若无此块 →
+使用 `.claude/docs/config-resolution.md` 中的默认值。
 
-# Art Bible
-
-
-## Phase 0: Parse Arguments and Context Check
+# 美术圣经
 
 
-See `.claude/docs/director-gates.md` for the standard rules. This skill runs its one gate, AD-ART-BIBLE, itself (Phase 5) and reads `.claude/docs/director-gates/ad-art-bible.md` as its checklist.
-
-**Who drafts what.** `art-director` is spawned for Sections 1–4 and Section 9
-only: those drafts scored better from the agent than from this conversation.
-Nothing else spawns — not Sections 5–8 and not the AD-ART-BIBLE sign-off, even
-when the person asks for "the art director's" review: those checks are in the
-lens and the gate file, and you apply them here.
-
-**You draft Sections 5–8 yourself, through their lenses.** What the art-director,
-UX and technical-art specialists brought is in `references/`: read
-`references/lens-art-director.md` before the first of those sections, and
-`lens-ux-designer.md` at Section 7 and `lens-technical-artist.md` at Section 8
-only. Read each once; it stays in context for the rest of the run. Outside
-Sections 7 and 8, do not load `references/lens-ux-designer.md` or
-`references/lens-technical-artist.md`.
+## 阶段 0：解析参数与上下文检查
 
 
-Every `AskUserQuestion` call follows `.claude/docs/automation-modes.md`
-(collaborative asks always · guided major-only · autonomous logs and proceeds;
-`automation_always_ask` categories always prompt).
+标准规则见 `.claude/docs/director-gates.md`。本技能自行运行其唯一的门禁 AD-ART-BIBLE（阶段 5），并读取 `.claude/docs/director-gates/ad-art-bible.md` 作为检查清单。
 
-**`docs.density`** — it controls per-section *depth*, where `workflow`
-controls which sections exist. `modes.rigor` sets both together; set
-`docs.density` explicitly to vary depth alone: `terse` (the default, via `rigor: minimal`) = each section a bulleted list of
-constraints + references; `balanced` = paragraphs explaining each visual choice
-(`rigor: standard`); `thorough` = full prose including style explorations, references, and
-rationale per choice. Apply it to every section you author.
+**谁起草什么。** 仅第 1–4 节和第 9 节会派生 `art-director`：这些草稿由该智能体产出比由本对话产出得分更高。其他任何内容都不派生——第 5–8 节不派生，AD-ART-BIBLE 签核也不派生，即使对方要求"美术总监的"评审：那些检查在视角文件和门禁文件中，由你在此处应用。
 
-**`workflow`** (see `.claude/docs/workflow-modes.md`):
-- `full` — all 9 art bible sections required.
-- `standard` — required only if visual asset stories exist in the project;
-  sections 1–4 are the minimum when required. `workflow_overrides.art_bible_strict:
-  true` forces all 9 sections regardless of tier.
-- `minimal` — not required. Can still be run voluntarily.
+**第 5–8 节由你亲自通过各自的视角起草。** 美术总监、UX 和技术美术专家带来的内容在 `references/` 中：在起草这些章节中的第一节之前阅读 `references/lens-art-director.md`，仅在起草第 7 节时阅读 `lens-ux-designer.md`，仅在起草第 8 节时阅读 `lens-technical-artist.md`。每个文件只读一次；它会在本次运行的剩余过程中保留在上下文中。在第 7 节和第 8 节之外，不要加载 `references/lens-ux-designer.md` 或 `references/lens-technical-artist.md`。
 
-Read `design/gdd/game-concept.md` — or `design/game-brief.md`, the one-page brief
-that replaces it at `rigor: minimal`. Read it by section: find the headings you need
-with the Grep tool (pattern `^#`, content mode) and Read those ranges with offset
-and limit. If neither exists, fail with:
-> "No game concept found. Run `/brainstorm` first — the art bible is authored after the game concept is approved."
 
-Extract from game-concept.md (from the brief: working title, pitch, "Who it's for /
-what they feel" line and Label line, "Art & audio direction" in older briefs — it has no pillars, Visual
-Identity Anchor or platform):
-- Game title (working title)
-- Core fantasy and elevator pitch
-- Game pillars (all of them)
-- **Visual Identity Anchor** section if present (from brainstorm Phase 4 art-director output)
-- Target platform (if noted)
+每次 `AskUserQuestion` 调用都遵循 `.claude/docs/automation-modes.md`（协作模式始终询问 · 引导模式仅询问主要问题 · 自主模式记录并继续；`automation_always_ask` 类别始终提示）。
 
-**Retrofit mode detection**: Glob `design/art/art-bible.md`. If the file exists,
-build the status table **without reading the document** — you are about to author
-only the *incomplete* sections, so loading the complete ones is loading exactly
-what you will not touch:
+**`docs.density`** —— 它控制每节的*深度*，而 `workflow` 控制存在哪些章节。`modes.rigor` 同时设置两者；单独设置 `docs.density` 可只改变深度：`terse`（默认，通过 `rigor: minimal`）= 每节为约束 + 引用的项目符号列表；`balanced` = 用段落解释每个视觉选择（`rigor: standard`）；`thorough` = 完整散文，包括风格探索、引用以及每个选择的理由。将其应用于你撰写的每一节。
+
+**`workflow`**（见 `.claude/docs/workflow-modes.md`）：
+- `full` —— 全部 9 个美术圣经章节均为必需。
+- `standard` —— 仅当项目中存在视觉资产故事时才必需；必需时第 1–4 节为最低要求。`workflow_overrides.art_bible_strict: true` 会强制要求全部 9 节，无论层级如何。
+- `minimal` —— 非必需。仍可自愿运行。
+
+读取 `design/gdd/game-concept.md` —— 或 `design/game-brief.md`，即在 `rigor: minimal` 下替代它的一页简报。按节读取：用 Grep 工具（模式 `^#`，内容模式）找到所需标题，再用 offset 和 limit 读取这些范围。若两者都不存在，则以如下内容失败：
+> "未找到游戏概念。请先运行 `/brainstorm` —— 美术圣经在游戏概念获批之后撰写。"
+
+从 game-concept.md 中提取（若为一页简报：工作标题、推介语、"面向谁 / 他们感受什么"一行和 Label 行，旧版简报中的"美术与音频方向"——它没有支柱、视觉身份锚点或平台）：
+- 游戏标题（工作标题）
+- 核心幻想与电梯推介
+- 游戏支柱（全部）
+- **视觉身份锚点**章节（若存在，来自 brainstorm 阶段 4 的美术总监输出）
+- 目标平台（若有注明）
+
+**改造模式检测**：Glob `design/art/art-bible.md`。若文件存在，**不读取文档**即构建状态表——你即将只撰写*不完整*的章节，因此加载已完成的章节等于加载你根本不会碰的内容：
 
 ```
 Grep pattern="^## " path="design/art/art-bible.md" output_mode="content" -n
 Grep pattern="\[To be designed\]|\[TBD\]|\[To be written\]|^_?TODO" path="design/art/art-bible.md" output_mode="content" -n
 ```
 
-- The first grep gives the section headings and their line numbers — the gap
-  between consecutive headings is that section's size.
-- The second gives placeholder markers and where they fall.
-- A section is **Complete** if it has substantive distance to the next heading and
-  no placeholder marker inside it; **Placeholder** if a marker falls in its range;
-  **Empty** if consecutive headings sit adjacent.
-- Where the two greps leave a section genuinely ambiguous, read *that section's*
-  line range with `Read(offset, limit)` — never the whole file.
-- Build a section status table:
+- 第一个 grep 给出章节标题及其行号——相邻标题之间的间隔即该节的大小。
+- 第二个给出占位标记及其所在位置。
+- 若某节到下一个标题之间有实质内容且内部无占位标记，则为**已完成**；若其范围内有标记，则为**占位**；若相邻标题紧挨，则为**空**。
+- 若两个 grep 对某节留下真正的歧义，用 `Read(offset, limit)` 读取*该节*的行范围——绝不读取整个文件。
+- 构建章节状态表：
 
 ```
 Section | Status
@@ -102,310 +71,243 @@ Section | Status
 9. Reference Direction | ...
 ```
 
-- Present this table to the user:
-  > "Found existing art bible at `design/art/art-bible.md`. [N] sections are complete, [M] need content. I'll work on the incomplete sections only — existing content will not be touched."
-- Only work on sections with Status: Empty or Placeholder. Do not re-author sections that are already complete.
+- 向用户展示此表：
+  > "在 `design/art/art-bible.md` 找到现有美术圣经。[N] 节已完成，[M] 节需要内容。我将只处理不完整的章节——现有内容不会被改动。"
+- 只处理状态为 Empty 或 Placeholder 的章节。不要重新撰写已完成的章节。
 
-If the file does not exist, this is a fresh authoring session. The first
-approved section creates the file from `.claude/docs/templates/art-bible.md`,
-whose nine `## N. Name` headings are the ones retrofit mode reads — ask first:
-"May I create `design/art/art-bible.md` from the art bible template?" Each
-approved section then replaces its own `[To be designed]` line with `Edit`;
-keep the headings as the template has them.
+若文件不存在，则为全新撰写会话。第一个获批的章节会从 `.claude/docs/templates/art-bible.md` 创建文件，其九个 `## N. Name` 标题正是改造模式读取的标题——先询问："我可以从美术圣经模板创建 `design/art/art-bible.md` 吗？"随后每个获批章节用 `Edit` 替换其自身的 `[To be designed]` 行；保持标题与模板一致。
 
-**A section's approval names its write.** Every section is approved through an
-`AskUserQuestion` whose approving option is `[A] Lock this in and write it to
-design/art/art-bible.md` (Section 1's full option list is below). Choosing it is
-the approval to write that section; no section is written without it, fresh or
-retrofit.
+**章节的批准即其写入许可。** 每节都通过一次 `AskUserQuestion` 获批，其批准选项为 `[A] Lock this in and write it to design/art/art-bible.md`（第 1 节的完整选项列表见下文）。选择它即表示批准写入该节；无论全新还是改造，没有它就不写入任何章节。
 
-Extract performance budgets and the engine for asset standard constraints: read `performance.*` and `engine.name` from `project.yaml`; for any key absent or empty (including when `project.yaml` has no `performance` or `engine` block), fall back to `.claude/docs/technical-preferences.md`.
+提取性能预算和引擎以用于资产标准约束：从 `project.yaml` 读取 `performance.*` 和 `engine.name`；对于任何缺失或为空的键（包括 `project.yaml` 没有 `performance` 或 `engine` 块的情况），回退到 `.claude/docs/technical-preferences.md`。
 
 ---
 
-## Phase 1: Framing
+## 阶段 1：框架设定
 
-Present the session context and ask two questions before authoring anything:
+在撰写任何内容之前，展示会话上下文并询问两个问题：
 
-Use `AskUserQuestion` with two tabs:
-- Tab **"Scope"** — "Which sections need to be authored today?"
-  Options: `Full bible — all 9 sections` / `Visual identity core (sections 1–4 only)` / `Asset standards only (section 8)` / `Resume — fill in missing sections`
+使用 `AskUserQuestion`，包含两个标签页：
+- 标签页 **"Scope"** —— "今天需要撰写哪些章节？"
+  选项：`Full bible — all 9 sections` / `Visual identity core (sections 1–4 only)` / `Asset standards only (section 8)` / `Resume — fill in missing sections`
 
-  **Mark the option the resolved `workflow` tier actually requires as
-  (Recommended), and say why** — the tier already decides this and the user
-  should not have to know the tier table to answer:
-  - `full` → **Full bible** — all 9 sections are required at this tier.
-  - `standard` → **Visual identity core (sections 1–4 only)** — that is the
-    documented minimum when an art bible is required at all. Say: "Sections 1–4
-    are what `standard` requires; 5–9 are available if you want them."
-  - `minimal` → no art bible is required. Say so before asking, and offer
-    sections 1–4 as the useful-if-you-want-it option rather than defaulting to 9.
-  - `workflow_overrides.art_bible_strict: true` → **Full bible** regardless of tier.
+  **将解析出的 `workflow` 层级实际要求的选项标记为 (Recommended)，并说明原因**——层级已经决定了这一点，用户不应为了回答而必须了解层级表：
+  - `full` → **Full bible** —— 此层级要求全部 9 节。
+  - `standard` → **Visual identity core (sections 1–4 only)** —— 这是美术圣经被要求时的文档化最低要求。说明："`standard` 要求的是第 1–4 节；如果你需要，第 5–9 节也可用。"
+  - `minimal` → 不要求美术圣经。在询问前说明这一点，并将第 1–4 节作为"需要时有用"的选项提供，而不是默认 9 节。
+  - `workflow_overrides.art_bible_strict: true` → 无论层级如何均为 **Full bible**。
 
-  This is the single biggest cost lever in this skill: authoring 9 sections
-  where the tier requires 4 more than doubles the run for artifacts nothing
-  downstream will check.
-- Tab **"References"** — "Do you have reference games, films, or art that define the visual direction?"
-  (Free text — let the user type specific titles. Do not preset options here.)
+  这是本技能中最大的成本杠杆：在层级只要求 4 节时撰写 9 节，会使运行时间增加一倍以上，而产出的工件下游没有任何东西会检查。
+- 标签页 **"References"** —— "你是否有定义视觉方向的参考游戏、电影或美术作品？"
+  （自由文本——让用户输入具体标题。此处不要预设选项。）
 
-If the game-concept.md has a Visual Identity Anchor section, note it:
-> "Found a visual identity anchor from brainstorm: '[anchor name] — [one-line rule]'. I'll use this as the foundation for the art bible."
+若 game-concept.md 有视觉身份锚点章节，注明：
+> "从 brainstorm 找到视觉身份锚点：'[锚点名称] — [一行规则]'。我将以此作为美术圣经的基础。"
 
-**Author only the sections in the chosen scope.** Phases 2–4 run only the
-sections inside it — for `Resume`, the Empty and Placeholder rows of the
-retrofit table — and skip every other section, and any phase left with none.
-Phase 6 names each section not authored this run and why.
+**只撰写所选范围内的章节。** 阶段 2–4 只运行其中的章节——对于 `Resume`，即改造表中 Empty 和 Placeholder 的行——并跳过其他所有章节，以及任何没有剩余章节的阶段。阶段 6 会列出本次运行未撰写的每一节及原因。
 
 ---
 
-## Phase 2: Visual Identity Foundation (Sections 1–4)
+## 阶段 2：视觉身份基础（第 1–4 节）
 
-These four sections define the core visual language. **All other sections flow from them.** Author and write each to file before moving to the next.
+这四节定义核心视觉语言。**所有其他章节都从它们衍生。** 撰写每一节并在进入下一节之前写入文件。
 
-> **Spawn policy for this phase.** Section 1 is delegated on its own — it is
-> foundational and the user chooses between anchor directions before anything
-> else can build on it. Sections 2–4 are then delegated in **one** `art-director`
-> call, not three: they are the same agent receiving the same inputs (Visual
-> Identity Statement + pillars), and mood, shape and colour are interdependent —
-> an art director defines them together, not in isolation. Separate calls would
-> ask the agent to reason about colour without knowing the shape language it
-> had just written.
+> **本阶段的派生策略。** 第 1 节单独派生——它是基础性的，用户需要在其他任何内容建立其上之前，在锚点方向之间做出选择。随后第 2–4 节在**一次** `art-director` 调用中派生，而非三次：它们是同一个智能体接收相同的输入（视觉身份陈述 + 支柱），而氛围、形状和色彩相互依存——美术总监会一起定义它们，而非孤立地定义。分开调用会让智能体在不知道它刚刚写下的形状语言的情况下推理色彩。
 >
-> **This is not reduced specialist involvement** — every section is still
-> authored by the specialist, which is the point `.claude/docs/effects-map.md`
-> makes about art-bible delegation being mandatory. It is one call instead of
-> three for the same three sections. Per-section user approval and
-> write-to-file-immediately are unchanged.
+> **这并非减少专家参与**——每一节仍由专家撰写，这正是 `.claude/docs/effects-map.md` 关于美术圣经派生是强制性的要点。这只是对同样三节用一次调用代替三次。逐节用户批准和立即写入文件保持不变。
 
-### Section 1: Visual Identity Statement
+### 第 1 节：视觉身份陈述
 
-**Goal**: A one-line visual rule plus 2–3 supporting principles that resolve visual ambiguity.
+**目标**：一行视觉规则加上 2–3 条支持性原则，用于解决视觉歧义。
 
-If a visual anchor exists from game-concept.md: present it and ask:
-- "Build directly from this anchor?"
-- "Revise it before expanding?"
-- "Start fresh with new options?"
+若 game-concept.md 中存在视觉锚点：展示它并询问：
+- "直接基于此锚点构建？"
+- "在扩展前修订它？"
+- "以新选项重新开始？"
 
-**Agent delegation (MANDATORY)**: Spawn `art-director` via `Agent`:
-- Provide: game concept (elevator pitch, core fantasy), full pillar set, platform target, any reference games/art from Phase 1 framing, the visual anchor if it exists
-- Ask: "Draft a Visual Identity Statement for this game. Provide: (1) a one-line visual rule that could resolve any visual decision ambiguity, (2) 2–3 supporting visual principles, each with a one-sentence design test ('when X is ambiguous, this principle says choose Y'). Anchor all principles directly in the stated pillars — each principle must serve a specific pillar. (From a one-page brief, which has no pillars, anchor them in its pitch and "what they feel" line.)"
+**智能体派生（强制）**：通过 `Agent` 派生 `art-director`：
+- 提供：游戏概念（电梯推介、核心幻想）、完整支柱集、目标平台、阶段 1 框架中的任何参考游戏/美术、视觉锚点（若存在）
+- 要求："为此游戏起草一份视觉身份陈述。提供：(1) 一行视觉规则，可解决任何视觉决策歧义；(2) 2–3 条支持性视觉原则，每条附一句设计测试（'当 X 有歧义时，此原则说选择 Y'）。将所有原则直接锚定在所述支柱上——每条原则必须服务于特定支柱。（对于没有支柱的一页简报，将其锚定在推介语和'他们感受什么'一行上。）"
 
-Present the art-director's draft to the user. Use `AskUserQuestion`:
-- Options: `[A] Lock this in and write it to design/art/art-bible.md` / `[B] Revise the one-liner` / `[C] Revise a supporting principle` / `[D] Describe my own direction`
+向用户展示美术总监的草稿。使用 `AskUserQuestion`：
+- 选项：`[A] Lock this in and write it to design/art/art-bible.md` / `[B] Revise the one-liner` / `[C] Revise a supporting principle` / `[D] Describe my own direction`
 
-Write the approved section to file immediately.
+立即将获批章节写入文件。
 
-### Section 2: Mood & Atmosphere
+### 第 2 节：氛围与气氛
 
-**Goal**: Emotional targets by game state — specific enough for a lighting artist to work from.
+**目标**：按游戏状态划分的情绪目标——具体到灯光美术师可以据此工作。
 
-For each major game state (e.g., exploration, combat, victory, defeat, menus — adapt to this game's states), define:
-- Primary emotion/mood target
-- Lighting character (time of day, color temperature, contrast level)
-- Atmospheric descriptors (3–5 adjectives)
-- Energy level (frenetic / measured / contemplative / etc.)
+对每个主要游戏状态（例如探索、战斗、胜利、失败、菜单——根据本游戏的状态调整），定义：
+- 主要情绪/氛围目标
+- 灯光特征（时间、色温、对比度水平）
+- 氛围描述词（3–5 个形容词）
+- 能量水平（狂乱 / 沉稳 / 沉思 / 等）
 
-**Agent delegation for Sections 2–4 — one call, issued here.** Spawn
-`art-director` via `Agent` with the locked Visual Identity Statement and pillar set,
-and ask for all three sections in a single brief:
+**第 2–4 节的智能体派生——一次调用，在此处发出。** 通过 `Agent` 派生 `art-director`，提供已锁定的视觉身份陈述和支柱集，并在单一简报中要求全部三节：
 
-1. **Mood & atmosphere** — "Define mood and atmosphere targets for each major game state in this game. Be specific — 'dark and foreboding' is not enough. Name the exact emotional target, the lighting character (warm/cool, high/low contrast, time of day direction), and at least one visual element that carries the mood. Each game state must feel visually distinct from the others."
-2. **Shape language** — "Define the shape language for this game. Connect each shape principle back to the visual identity statement and a specific game pillar. Explain what these shape choices communicate to the player emotionally."
-3. **Colour system** — "Design the color system for this game. Every semantic color assignment must be explained — why does this color mean danger/safety/reward in this world? Identify which color pairs might fail colorblind players and specify what backup cues are needed."
+1. **氛围与气氛** —— "为此游戏的每个主要游戏状态定义氛围和气氛目标。要具体——'黑暗而险恶'不够。指明确切的情绪目标、灯光特征（暖/冷、高/低对比度、时间方向），以及至少一个承载氛围的视觉元素。每个游戏状态必须在视觉上与其他状态明显不同。"
+2. **形状语言** —— "为此游戏定义形状语言。将每条形状原则与视觉身份陈述和特定游戏支柱联系起来。解释这些形状选择在情感上向玩家传达了什么。"
+3. **色彩系统** —— "为此游戏设计色彩系统。每个语义色彩分配都必须解释——为什么这种颜色在这个世界中意味着危险/安全/奖励？找出哪些颜色对可能对色盲玩家失效，并指定需要哪些备用线索。"
 
-Require the three to be **mutually consistent** — the palette must serve the mood
-targets and the shape hierarchy — and returned as three separately labelled
-blocks so each can be approved and written on its own.
+要求三者**相互一致**——调色板必须服务于氛围目标和形状层级——并以三个分别标注的块返回，以便各自单独批准和写入。
 
-Then present **Section 2** to the user, approve it, and write it to file
-immediately before moving to Section 3. Do not present all three at once: the
-batching is in the delegation, not in the review.
+然后向用户展示**第 2 节**，批准它，并在进入第 3 节之前立即写入文件。不要一次展示全部三节：批处理在派生中，不在评审中。
 
-### Section 3: Shape Language
+### 第 3 节：形状语言
 
-**Goal**: The geometric vocabulary that makes this game's world visually coherent and distinguishable.
+**目标**：使本游戏世界在视觉上连贯且可区分的几何词汇。
 
-Cover:
-- Character silhouette philosophy (how readable at thumbnail size? Distinguishing trait per archetype?)
-- Environment geometry (angular/curved/organic/geometric — which dominates and why?)
-- UI shape grammar (does UI echo the world aesthetic, or is it a distinct HUD language?)
-- Hero shapes vs. supporting shapes (what draws the eye, what recedes?)
+涵盖：
+- 角色剪影哲学（在缩略图尺寸下可读性如何？每个原型的区分特征？）
+- 环境几何（棱角/曲线/有机/几何——哪种占主导，为什么？）
+- UI 形状语法（UI 是否呼应世界美学，还是独立的 HUD 语言？）
+- 主角形状 vs. 辅助形状（什么吸引视线，什么后退？）
 
-**Draft source**: the Sections 2–4 delegation issued under Section 2 — use the
-shape-language block it returned. Do not spawn again.
+**草稿来源**：在第 2 节下发出的第 2–4 节派生——使用其返回的形状语言块。不要再次派生。
 
-Write the approved section to file immediately.
+立即将获批章节写入文件。
 
-### Section 4: Color System
+### 第 4 节：色彩系统
 
-**Goal**: A complete, producible palette system that serves both aesthetic and communication needs.
+**目标**：完整、可制作的调色板系统，同时服务于美学和传达需求。
 
-Cover:
-- Primary palette (5–7 colors with roles — not just hex codes, but what each color means in this world)
-- Semantic color usage (what does red communicate? Gold? Blue? White? Establish the color vocabulary)
-- Per-biome or per-area color temperature rules (if the game has distinct areas)
-- UI palette (may differ from world palette — define the divergence explicitly)
-- Colorblind safety: which semantic colors need shape/icon/sound backup
+涵盖：
+- 主调色板（5–7 种颜色及其角色——不只是十六进制代码，而是每种颜色在这个世界中的含义）
+- 语义色彩用法（红色传达什么？金色？蓝色？白色？建立色彩词汇）
+- 按生物群系或按区域的色温规则（若游戏有不同区域）
+- UI 调色板（可能与世界调色板不同——明确界定分歧）
+- 色盲安全：哪些语义颜色需要形状/图标/声音备用
 
-**Draft source**: the Sections 2–4 delegation issued under Section 2 — use the
-colour-system block it returned. Do not spawn again.
+**草稿来源**：在第 2 节下发出的第 2–4 节派生——使用其返回的色彩系统块。不要再次派生。
 
-Write the approved section to file immediately.
+立即将获批章节写入文件。
 
 ---
 
-## Phase 3: Production Guides (Sections 5–8)
+## 阶段 3：制作指南（第 5–8 节）
 
-These sections translate the visual identity into concrete production rules. They should be specific enough that an outsourcing team can follow them without additional briefing.
+这些章节将视觉身份转化为具体的制作规则。它们应具体到外包团队无需额外简报即可遵循。
 
-### Section 5: Character Design Direction
+### 第 5 节：角色设计方向
 
-**Sections 5–6 — one draft, made here.** Both sections build on the same
-input (sections 1–4), so draft both now, under the lens:
+**第 5–6 节——一份草稿，在此处制作。** 两节都建立在相同输入（第 1–4 节）之上，因此现在在视角下起草两者：
 
-1. **Character design direction** — cover: visual archetype for the player character (if any), distinguishing feature rules per character type (how do players tell enemies/NPCs/allies apart at a glance?), expression/pose style targets (stiff/expressive/realistic/exaggerated), and LOD philosophy (how much detail is preserved at game camera distance?).
-2. **Environment design language** — cover: architectural style and its relationship to the world's culture/history, texture philosophy (painted vs. PBR vs. stylized — why this choice for this game?), prop density rules (sparse/dense — what drives the choice per area type?), and environmental storytelling guidelines (what visual details should tell the story without text?).
+1. **角色设计方向** —— 涵盖：玩家角色的视觉原型（若有）、每种角色类型的区分特征规则（玩家如何一眼区分敌人/NPC/盟友？）、表情/姿态风格目标（僵硬/富有表现力/写实/夸张），以及 LOD 哲学（在游戏摄像机距离下保留多少细节？）。
+2. **环境设计语言** —— 涵盖：建筑风格及其与世界文化/历史的关系、纹理哲学（手绘 vs. PBR vs. 风格化——为什么为本游戏做此选择？）、道具密度规则（稀疏/密集——每种区域类型的驱动因素是什么？），以及环境叙事指南（哪些视觉细节应在无文字的情况下讲述故事？）。
 
-Require characters and environments to be **legible against each other** — a
-character silhouette must read against the environment texture density the same
-draft defines. Hold two separately labelled blocks.
+要求角色和环境**彼此可辨识**——角色剪影必须在同一草稿定义的环境纹理密度下可读。保留两个分别标注的块。
 
-Present **Section 5** first, approve, write to file, then Section 6.
+先展示**第 5 节**，批准，写入文件，然后第 6 节。
 
-### Section 6: Environment Design Language
+### 第 6 节：环境设计语言
 
-**Draft source**: the Sections 5–6 draft made under Section 5 — use its
-environment block. Do not draft again from scratch.
+**草稿来源**：在第 5 节下制作的第 5–6 节草稿——使用其环境块。不要从头重新起草。
 
-Write the approved section to file.
+将获批章节写入文件。
 
-### Section 7: UI/HUD Visual Direction
+### 第 7 节：UI/HUD 视觉方向
 
-**Two views, written separately.** First draft the **art view** under the art lens: diegetic vs. screen-space HUD, typography direction (font personality, weight, size hierarchy), iconography style (flat/outlined/illustrated/photorealistic), animation feel for UI elements. Then read `references/lens-ux-designer.md` and write the **UX view** as its own block: does the visual direction support the interaction patterns this game requires? Flag any conflict between the art direction and readability/accessibility needs.
+**两个视图，分别撰写。** 首先在美术视角下起草**美术视图**：叙事性 vs. 屏幕空间 HUD、字体方向（字体个性、字重、大小层级）、图标风格（扁平/描边/插画/照片级写实）、UI 元素的动画感觉。然后阅读 `references/lens-ux-designer.md` 并撰写**UX 视图**作为独立块：视觉方向是否支持本游戏所需的交互模式？标记美术方向与可读性/无障碍需求之间的任何冲突。
 
-Show both blocks. If they conflict (e.g., the art view wants elaborate diegetic UI but the UX view finds it would reduce combat readability), surface the conflict explicitly with both positions. Do not silently resolve — use `AskUserQuestion` to let the user decide.
+展示两个块。若它们冲突（例如美术视图想要精致的叙事性 UI，但 UX 视图发现它会降低战斗可读性），明确呈现冲突及双方立场。不要静默解决——使用 `AskUserQuestion` 让用户决定。
 
-Write the approved section to file.
+将获批章节写入文件。
 
-### Section 8: Asset Standards
+### 第 8 节：资产标准
 
-**Two views, written separately.** First draft the **art view** under the art lens: file format preferences, naming convention direction, texture resolution tiers, LOD level expectations, export settings philosophy. Then read `references/lens-technical-artist.md` and write the **technical view** as its own block: engine-specific hard constraints — poly count budgets per asset category, texture memory limits, material slot counts, importer constraints, anything from the performance budgets (`performance.*` in `project.yaml`, falling back to `.claude/docs/technical-preferences.md`).
+**两个视图，分别撰写。** 首先在美术视角下起草**美术视图**：文件格式偏好、命名约定方向、纹理分辨率层级、LOD 级别预期、导出设置哲学。然后阅读 `references/lens-technical-artist.md` 并撰写**技术视图**作为独立块：引擎特定的硬约束——每个资产类别的多边形数量预算、纹理内存限制、材质槽数量、导入器约束，以及性能预算中的任何内容（`project.yaml` 中的 `performance.*`，回退到 `.claude/docs/technical-preferences.md`）。
 
-If any art preference conflicts with a technical constraint (e.g., art-director wants 4K textures but performance budget requires 2K for mobile), surface the conflict explicitly with both positions — the ideal and the constrained standard, and the tradeoff. Do not silently resolve it — use `AskUserQuestion` to let the user pick (options: the ideal standard, the constrained standard, or document both and let per-asset judgment apply). Ambiguity in asset standards is where production costs are born.
+若任何美术偏好与技术约束冲突（例如美术总监想要 4K 纹理，但性能预算要求移动端使用 2K），明确呈现冲突及双方立场——理想标准和受限标准，以及权衡。不要静默解决——使用 `AskUserQuestion` 让用户选择（选项：理想标准、受限标准，或记录两者并允许逐资产判断）。资产标准中的歧义正是制作成本的来源。
 
-Write the approved section to file.
+将获批章节写入文件。
 
 ---
 
-## Phase 4: Reference Direction (Section 9)
+## 阶段 4：参考方向（第 9 节）
 
-**Goal**: A curated reference set that is specific about what to take and what to avoid from each source.
+**目标**：精选的参考集，明确说明从每个来源取什么、避免什么。
 
-**Agent delegation**: Spawn `art-director` via `Agent` with the completed sections 1–8. Ask: "Compile a reference direction for this game. Provide 3–5 reference sources (games, films, art styles, or specific artists). For each: name it, specify exactly what visual element to draw from it (not 'the general aesthetic' — a specific technique, color choice, or compositional rule), and specify what to explicitly avoid or diverge from (to prevent the 'trying to copy X' reading). References should be additive — no two references should be pointing in exactly the same direction."
+**智能体派生**：通过 `Agent` 派生 `art-director`，提供已完成的第 1–8 节。要求："为此游戏汇编参考方向。提供 3–5 个参考来源（游戏、电影、艺术风格或特定艺术家）。对每个来源：命名它，明确指定从中汲取的具体视觉元素（不是'整体美学'——而是具体技术、色彩选择或构图规则），并明确指定要避免或偏离的内容（以防止'试图复制 X'的解读）。参考应是叠加的——不应有两个参考指向完全相同的方向。"
 
-Write the approved section to file.
+将获批章节写入文件。
 
 ---
 
-## Phase 5: Art Director Sign-Off
+## 阶段 5：美术总监签核
 
-**Review mode check** — apply before running AD-ART-BIBLE:
-- `solo` → skip. Note: "AD-ART-BIBLE skipped — Solo mode." Then record the skip
-  (below) and proceed to Phase 6.
-- `lean` → skip (not a PHASE-GATE). Note: "AD-ART-BIBLE skipped — Lean mode."
-  Then record the skip (below) and proceed to Phase 6.
-- `full` → run it as below.
+**评审模式检查**——在运行 AD-ART-BIBLE 之前应用：
+- `solo` → 跳过。注明："AD-ART-BIBLE 已跳过——Solo 模式。"然后记录跳过（见下文）并继续到阶段 6。
+- `lean` → 跳过（不是 PHASE-GATE）。注明："AD-ART-BIBLE 已跳过——Lean 模式。"然后记录跳过（见下文）并继续到阶段 6。
+- `full` → 按下文运行。
 
-On either skip, ask "May I record the skipped sign-off in
-`design/art/art-bible.md`'s header?" and, on yes, replace the header's
-`> **Art Director Sign-Off (AD-ART-BIBLE)**: [Not yet reviewed]` with
+在任一跳过情况下，询问"我可以将跳过的签核记录在 `design/art/art-bible.md` 的头部吗？"，若同意，将头部的
+`> **Art Director Sign-Off (AD-ART-BIBLE)**: [Not yet reviewed]` 替换为
 `> **Art Director Sign-Off (AD-ART-BIBLE)**: SKIPPED [date] — [solo|lean] mode`
-— the gate accepts either form as a recorded sign-off.
+——门禁接受任一形式作为已记录的签核。
 
-After all sections are complete (or the scoped set from Phase 1 is complete), run gate **AD-ART-BIBLE** yourself, in this conversation — do not spawn `art-director` or any agent for it; the gate file's note that a spawned agent reads it, and director-gates.md's spawn steps, do not apply in this skill: read `.claude/docs/director-gates/ad-art-bible.md` and apply its Prompt as a checklist to the bible as written on disk (re-read it by section; do not judge from memory of your drafts), with the sign-off rules in `references/lens-art-director.md`. Name the section behind every finding. Look hardest for what is missing (a UI palette, a backup cue, a budget), not only at what is there.
+所有章节完成后（或阶段 1 的范围集完成后），由你亲自在本对话中运行门禁 **AD-ART-BIBLE**——不要为此派生 `art-director` 或任何智能体；门禁文件中关于派生智能体读取它的说明，以及 director-gates.md 中的派生步骤，在本技能中不适用：读取 `.claude/docs/director-gates/ad-art-bible.md`，并将其 Prompt 作为检查清单应用于磁盘上已写好的美术圣经（按节重新读取；不要凭对草稿的记忆判断），签核规则见 `references/lens-art-director.md`。为每个发现指明其所属章节。最努力寻找缺失的内容（UI 调色板、备用线索、预算），而不仅是已有的内容。
 
-Its inputs: the art bible path (`design/art/art-bible.md`); the game pillars and core
-fantasy; the platform and performance constraints (`platform.*` and
-`performance.*` from `project.yaml`, falling back to
-`.claude/docs/technical-preferences.md`); and the visual identity anchor. When
-Phase 0 read the one-page brief, use its pitch and "what they feel" line as the
-pillars and fantasy, and its Label line ("Art & audio direction" in older briefs) as the anchor.
-Print the verdict token first, on its own line (`AD-ART-BIBLE: APPROVE`), then the findings.
+其输入：美术圣经路径（`design/art/art-bible.md`）；游戏支柱和核心幻想；平台和性能约束（`project.yaml` 中的 `platform.*` 和 `performance.*`，回退到 `.claude/docs/technical-preferences.md`）；以及视觉身份锚点。当阶段 0 读取的是一页简报时，使用其推介语和"他们感受什么"一行作为支柱和幻想，使用其 Label 行（旧版简报中的"美术与音频方向"）作为锚点。
+先单独一行打印裁决令牌（`AD-ART-BIBLE: APPROVE`），然后打印发现。
 
-Handle verdict per standard rules in `director-gates.md`.
-On `Revise flagged items`, or to resolve a REJECT, re-draft each flagged
-section the way it was first drafted — `art-director` for Sections 1–4 and 9; its
-lens for 5–8, plus the UX lens for Section 7 and the technical-art lens for
-Section 8, both views shown again — which is then presented, approved
-and written like any other section before `REVISED [date]` is recorded.
-A `NOT ASSESSED` answer is never an approval: name the missing input, then
-supply it and re-run the gate, or record `NOT ASSESSED`.
-Record the verdict in the art bible's status header:
+按 `director-gates.md` 中的标准规则处理裁决。
+在 `Revise flagged items` 时，或为解决 REJECT，按最初起草的方式重新起草每个被标记的章节——第 1–4 节和第 9 节用 `art-director`；第 5–8 节用其视角，第 7 节另加 UX 视角，第 8 节另加技术美术视角，两个视图再次展示——然后像任何其他章节一样展示、批准并写入，之后才记录 `REVISED [date]`。
+`NOT ASSESSED` 回答绝不是批准：指明缺失的输入，然后提供它并重新运行门禁，或记录 `NOT ASSESSED`。
+在美术圣经的状态头部记录裁决：
 `> **Art Director Sign-Off (AD-ART-BIBLE)**: APPROVED [date] / CONCERNS (accepted) [date] / REVISED [date] / NOT ASSESSED [date] — [missing input]`
 
 ---
 
-## Phase 6: Close
+## 阶段 6：收尾
 
-First, name each of the nine sections not authored this run and why — outside
-the chosen scope, or already complete — e.g. *"Not authored this run: sections
-5–9 (outside the chosen scope; `standard` requires 1–4)."* A run that stopped
-after Section 4 must not read like a finished bible.
+首先，列出本次运行未撰写的九个章节中的每一节及原因——在所选范围之外，或已完成——例如 *"本次运行未撰写：第 5–9 节（在所选范围之外；`standard` 要求 1–4）。"* 在第 4 节后停止的运行绝不能读起来像一份完成的美术圣经。
 
-Before presenting next steps, check project state:
-- Does `design/gdd/systems-index.md` exist? → map-systems is done, skip that option
-- Is an engine configured — `engine.name` present in `project.yaml`, or a configured Engine field (not `[TO BE CONFIGURED]`) in `.claude/docs/technical-preferences.md`? → setup-engine is done, skip that option
-- Does `design/gdd/` contain any `*.md` files? → design-system has been run, skip that option
-- Does `design/gdd/gdd-cross-review-*.md` exist? → review-all-gdds is done
-- Do GDDs exist (check above)? → include /consistency-check option
+在展示下一步之前，检查项目状态：
+- `design/gdd/systems-index.md` 是否存在？→ map-systems 已完成，跳过该选项
+- 是否已配置引擎——`project.yaml` 中存在 `engine.name`，或 `.claude/docs/technical-preferences.md` 中有已配置的 Engine 字段（不是 `[TO BE CONFIGURED]`）？→ setup-engine 已完成，跳过该选项
+- `design/gdd/` 是否包含任何 `*.md` 文件？→ design-system 已运行，跳过该选项
+- `design/gdd/gdd-cross-review-*.md` 是否存在？→ review-all-gdds 已完成
+- GDD 是否存在（见上文检查）？→ 包含 /consistency-check 选项
 
-Use `AskUserQuestion` for next steps. Only include options that are genuinely next based on the state check above:
+使用 `AskUserQuestion` 选择下一步。仅包含基于上述状态检查真正属于下一步的选项：
 
-At `workflow: minimal`, the pool is `/create-stories` (no stories yet) or
-`/dev-story [next story]`, plus Stop here — the GDD/architecture pool below is
-`standard`/`full` only.
+在 `workflow: minimal` 下，选项池为 `/create-stories`（尚无故事）或 `/dev-story [next story]`，加上 Stop here——下面的 GDD/架构选项池仅适用于 `standard`/`full`。
 
-**Option pool — include only if not already done:**
-- `[_] Run /map-systems — decompose the concept into systems before writing GDDs` (skip if systems-index.md exists)
-- `[_] Run /setup-engine — configure the engine (asset standards may need revisiting after engine is set)` (skip if engine configured)
-- `[_] Run /design-system — start the first GDD` (skip if any GDDs exist)
-- `[_] Run /review-all-gdds — cross-GDD consistency check (required before Technical Setup gate)` (skip if gdd-cross-review-*.md exists)
-- `[_] Run /asset-spec — generate per-asset visual specs and AI generation prompts from approved GDDs` (include if GDDs exist)
-- `[_] Run /consistency-check — scan existing GDDs against the art bible for visual direction conflicts` (include if GDDs exist)
+**选项池——仅在尚未完成时包含：**
+- `[_] Run /map-systems — decompose the concept into systems before writing GDDs`（若 systems-index.md 存在则跳过）
+- `[_] Run /setup-engine — configure the engine (asset standards may need revisiting after engine is set)`（若引擎已配置则跳过）
+- `[_] Run /design-system — start the first GDD`（若任何 GDD 存在则跳过）
+- `[_] Run /review-all-gdds — cross-GDD consistency check (required before Technical Setup gate)`（若 gdd-cross-review-*.md 存在则跳过）
+- `[_] Run /asset-spec — generate per-asset visual specs and AI generation prompts from approved GDDs`（若 GDD 存在则包含）
+- `[_] Run /consistency-check — scan existing GDDs against the art bible for visual direction conflicts`（若 GDD 存在则包含）
 - `[_] Run /create-architecture — author the master architecture document (next Technical Setup step)`
 - `[_] Stop here`
 
-Assign letters A, B, C… only to the options actually included. Mark the most logical pipeline-advancing option as `(recommended)`.
+仅对实际包含的选项分配字母 A、B、C……。将最合乎逻辑的推进流程选项标记为 `(recommended)`。
 
-> **Always include** (`standard`/`full` only) `/create-architecture` and Stop here as options — these are always valid next steps once the art bible is complete.
-
----
-
-## Collaborative Protocol
-
-**Applies in `collaborative` mode (the default).** For `guided` and
-`autonomous` modes, see `.claude/docs/automation-modes.md` — the rules below
-describe what collaborative mode requires, not universal behavior.
-
-Every section follows: **Question → Options → Decision → Draft (`art-director` for 1–4 and 9; its lens for 5–8) → Approval → Write to file**
-
-- Never draft a section from taste alone — Sections 1–4 and 9 come from
-  `art-director`; Sections 5–8 are drafted under their lenses in `references/`
-  and pass those checks before they are shown. One draft may cover several
-  sections (2–4 share a call; 5–6 are drafted together).
-- Write each section to file immediately after approval — do not batch **the
-  writes or the approvals**. Batching applies only to the drafting; the
-  user still sees, approves and commits one section at a time.
-- Surface every conflict between views to the user — art vs UX at Section 7, art vs technical limits at Section 8 — never silently resolve one
-- The art bible is a constraint document: it restricts future decisions in exchange for visual coherence. Every section should feel like it narrows the solution space productively.
+> **始终包含**（仅 `standard`/`full`）`/create-architecture` 和 Stop here 作为选项——美术圣经完成后，这些始终是有效的下一步。
 
 ---
 
-## Recommended Next Steps
+## 协作协议
 
-After the art bible is approved:
-- Run `/map-systems` to decompose the concept into game systems before authoring GDDs
-- Run `/setup-engine` if the engine is not yet configured (asset standards may need revisiting after engine selection)
-- Run `/design-system [first-system]` to start authoring per-system GDDs
-- Run `/consistency-check` once GDDs exist to validate them against the art bible's visual rules
-- Run `/create-architecture` to produce the master architecture document
+**适用于 `collaborative` 模式（默认）。** 对于 `guided` 和 `autonomous` 模式，见 `.claude/docs/automation-modes.md`——以下规则描述协作模式的要求，而非普遍行为。
+
+每一节都遵循：**问题 → 选项 → 决定 → 草稿（第 1–4 节和第 9 节用 `art-director`；第 5–8 节用其视角）→ 批准 → 写入文件**
+
+- 绝不单凭品味起草章节——第 1–4 节和第 9 节来自 `art-director`；第 5–8 节在 `references/` 中的视角下起草，并在展示前通过这些检查。一份草稿可覆盖多个章节（2–4 共享一次调用；5–6 一起起草）。
+- 每节获批后立即写入文件——不要批处理**写入或批准**。批处理仅适用于起草；用户仍逐节查看、批准并提交。
+- 向用户呈现视图之间的每个冲突——第 7 节的美术 vs UX、第 8 节的美术 vs 技术限制——绝不静默解决
+- 美术圣经是一份约束文档：它以限制未来决策来换取视觉连贯性。每一节都应让人感觉它在有效地缩小解空间。
+
+---
+
+## 推荐的下一步
+
+美术圣经获批后：
+- 运行 `/map-systems`，在撰写 GDD 之前将概念分解为游戏系统
+- 若引擎尚未配置，运行 `/setup-engine`（引擎选择后资产标准可能需要重新审视）
+- 运行 `/design-system [first-system]` 开始撰写逐系统 GDD
+- GDD 存在后运行 `/consistency-check`，对照美术圣经的视觉规则验证它们
+- 运行 `/create-architecture` 生成主架构文档

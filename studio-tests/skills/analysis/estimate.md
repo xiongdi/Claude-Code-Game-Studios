@@ -1,193 +1,175 @@
-# Skill Test Spec: /estimate
+# 技能测试规范：/estimate
 
-## Skill Summary
+## 技能摘要
 
-`/estimate [task-description]` estimates the effort for one task. It reads the
-task description from the argument (asking for clarification first if it is too
-vague to estimate), the project context from `CLAUDE.md`, and any related GDD in
-`design/gdd/` (Phase 1). It scans the affected code for complexity, integration
-points and test coverage, and reads `production/sprints/` for similar completed
-tasks and historical velocity (Phase 2). It analyzes code complexity, scope and
-risk (Phase 3), then prints an estimate (Phase 4): a Complexity Assessment
-table, an Effort Estimate in days for Optimistic / Expected / Pessimistic
-scenarios, a recommended budget equal to the Expected figure, a Confidence of
-High / Medium / Low with its drivers, Risk Factors, Dependencies, a Suggested
-Breakdown with a total, and Notes and Assumptions — followed by a one-line
-summary and `Verdict: COMPLETE — estimate generated.` Estimates are rounded to
-half days. The skill is read-only and invokes no director gates.
+`/estimate [task-description]` 估算单个任务的工作量。它从参数中读取任务描述（如果描述过于模糊而无法估算，则先请求澄清），从 `CLAUDE.md` 读取项目上下文，并从 `design/gdd/` 读取任何相关的 GDD（阶段 1）。它扫描受影响的代码以评估复杂度、集成点和测试覆盖率，并读取 `production/sprints/` 以查找类似的已完成任务和历史速率（阶段 2）。它分析代码复杂度、范围和风险（阶段 3），然后输出估算结果（阶段 4）：复杂度评估表、以天为单位的乐观 / 预期 / 悲观场景工作量估算、等于预期数值的推荐预算、带有驱动因素的高 / 中 / 低置信度、风险因素、依赖项、带有总计的建议拆分，以及备注和假设——随后是一行摘要和 `Verdict: COMPLETE — estimate generated.`。估算值四舍五入到半天。该技能是只读的，不调用任何总监关卡。
 
 ---
 
-## Static Assertions (Structural)
+## 静态断言（结构性）
 
-Checked against the SKILL.md by `/skill-test spec` — no fixture needed.
+由 `/skill-test spec` 对照 SKILL.md 检查——无需夹具。
 
-- [ ] Has required frontmatter fields: `name`, `description`, `argument-hint`, `user-invocable`, `allowed-tools`
-- [ ] Has ≥2 phase headings
-- [ ] Contains the Optimistic / Expected / Pessimistic scenarios, the High / Medium / Low confidence levels, and the `COMPLETE` verdict
-- [ ] Does NOT require "May I write" language (read-only; states that no files are written)
-- [ ] Has a next-step handoff (how to use the estimate in sprint planning)
-
----
-
-## Director Gate Checks
-
-None. Estimation is an advisory informational skill; no gates are invoked.
+- [ ] 具有必需的前置元数据字段：`name`、`description`、`argument-hint`、`user-invocable`、`allowed-tools`
+- [ ] 具有 ≥2 个阶段标题
+- [ ] 包含乐观 / 预期 / 悲观场景、高 / 中 / 低置信度级别以及 `COMPLETE` 结论
+- [ ] 不要求使用“May I write”措辞（只读；声明不写入任何文件）
+- [ ] 具有下一步交接（如何在冲刺规划中使用该估算）
 
 ---
 
-## Fixture Defaults
+## 总监关卡检查
 
-Every case's `project.yaml` sets `modes.rigor: minimal` and
-`modes.automation: collaborative`, with no `project.local.yaml`, unless its own
-Fixture says otherwise. Rules: `studio-tests/CLAUDE.md` §
-Fixture defaults.
+无。估算是一项咨询性的信息技能；不调用任何关卡。
 
 ---
 
-## Test Cases
+## 夹具默认值
 
-### Case 1: Happy Path — Clear task in a documented system with existing patterns
-
-**Fixture:**
-- `project.yaml`: `engine.name: godot`, so the code root is `src/`
-- `design/gdd/combat.md` documents melee hit detection
-- `src/combat/` holds the melee attack code; similar collision code already exists there
-- `production/sprints/sprint-003.md` through `sprint-005.md` record completed combat tasks
-
-**Input:** `/estimate Add hitbox detection to melee attacks`
-
-**Expected behavior:**
-1. Skill restates the task; the description is specific enough, so no clarification is asked
-2. Skill reads `design/gdd/combat.md` because the task relates to a documented system
-3. Skill scans `src/combat/` for affected files, integration points and existing tests
-4. Skill reads `production/sprints/` for similar completed tasks and velocity
-5. Output follows the Phase 4 template: Complexity Assessment, Effort Estimate (Optimistic / Expected / Pessimistic, in days), Recommended budget, Confidence, Risk Factors, Dependencies, Suggested Breakdown with a Total, Notes and Assumptions
-6. Recommended budget equals the Expected figure; all figures are in half-day increments
-7. A brief summary gives the recommended budget, the confidence level and the single biggest risk
-8. Output ends with `Verdict: COMPLETE — estimate generated.`; no files are written
-
-**Assertions:**
-- [ ] The combat GDD and the sprint history are read before the estimate is produced
-- [ ] The Complexity Assessment's size row gives Grep counts for the affected files (non-blank lines, branch lines) and calls branching an approximation, not a measured complexity
-- [ ] Effort is given as three day figures (Optimistic, Expected, Pessimistic), not a single number
-- [ ] Recommended budget equals the Expected figure, not the Optimistic one
-- [ ] Figures are rounded to half days, not hours
-- [ ] The closing summary names budget, confidence and the biggest risk
-- [ ] No files are written
+除非某个用例自己的夹具另有说明，否则每个用例的 `project.yaml` 都设置 `modes.rigor: minimal` 和 `modes.automation: collaborative`，且没有 `project.local.yaml`。规则：`studio-tests/CLAUDE.md` § 夹具默认值。
 
 ---
 
-### Case 2: High Uncertainty — New subsystem, no architecture decided
+## 测试用例
 
-**Fixture:**
-- `project.yaml`: `engine.name: godot`
-- `src/` holds no source files for an online or matchmaking subsystem
-- `design/gdd/online.md` describes the lobby with open "TBD" requirements, and says the networking approach (transport, host model) is not yet decided
+### 用例 1：正常路径——在已有模式的文档化系统中处理清晰的任务
 
-**Input:** `/estimate Implement online lobby matchmaking`
+**夹具：**
+- `project.yaml`：`engine.name: godot`，因此代码根目录为 `src/`
+- `design/gdd/combat.md` 记录了近战命中检测
+- `src/combat/` 存放近战攻击代码；其中已存在类似的碰撞代码
+- `production/sprints/sprint-003.md` 到 `sprint-005.md` 记录了已完成的战斗任务
 
-**Expected behavior:**
-1. Skill reads `design/gdd/online.md` and finds the unresolved requirements and the undecided networking approach
-2. Code scan finds no existing subsystem; "Existing patterns available" is No
-3. Risk Factors table lists the specific unknowns: the networking approach the GDD leaves undecided, new technology, unclear requirements
-4. Confidence is Low, with the drivers explained
-5. Phase 5 recommends a time-boxed spike via `/prototype` before committing
-6. No files are written
+**输入：** `/estimate Add hitbox detection to melee attacks`
 
-**Assertions:**
-- [ ] Confidence is Low when the task has an undecided approach, no existing code and TBD requirements
-- [ ] The Risk Factors table names the specific unknowns driving the uncertainty
-- [ ] Output recommends a time-boxed `/prototype` spike before committing
-- [ ] No files are written
+**预期行为：**
+1. 技能复述任务；描述足够具体，因此不请求澄清
+2. 技能读取 `design/gdd/combat.md`，因为该任务涉及一个已文档化的系统
+3. 技能扫描 `src/combat/` 以查找受影响的文件、集成点和现有测试
+4. 技能读取 `production/sprints/` 以查找类似的已完成任务和速率
+5. 输出遵循阶段 4 模板：复杂度评估、工作量估算（乐观 / 预期 / 悲观，以天为单位）、推荐预算、置信度、风险因素、依赖项、带有总计的建议拆分、备注和假设
+6. 推荐预算等于预期数值；所有数值均为半天增量
+7. 简要摘要给出推荐预算、置信度级别和最大的单一风险
+8. 输出以 `Verdict: COMPLETE — estimate generated.` 结尾；不写入任何文件
 
----
-
-### Case 3: No Sprint Velocity Data — Estimate still produced, gap stated
-
-**Fixture:**
-- `project.yaml`: `engine.name: godot`; `src/core/` holds the inventory code the save touches
-- `design/gdd/save-load.md` documents the save system clearly
-- `production/sprints/` is empty — no historical sprints
-
-**Input:** `/estimate Implement save and load of player inventory`
-
-**Expected behavior:**
-1. Skill reads the task, the GDD and the affected code
-2. Skill looks for past sprint data and finds none
-3. The estimate is still produced with all three scenarios and a recommended budget
-4. Notes and Assumptions (or the Confidence explanation) states that no sprint history was available, so the figures are not calibrated to team velocity
-5. No figure is padded silently to cover the missing data — any extra risk is called out explicitly
-6. No files are written
-
-**Assertions:**
-- [ ] Skill does not error or stop when no sprint history exists
-- [ ] Estimate is still produced with Optimistic, Expected and Pessimistic figures
-- [ ] Output states that no sprint history was available for velocity calibration
-- [ ] Any allowance for the missing data is stated as a risk, not hidden in the figures
+**断言：**
+- [ ] 在生成估算之前读取了战斗 GDD 和冲刺历史
+- [ ] 复杂度评估的规模行给出受影响文件的 Grep 计数（非空行、分支行），并称分支为近似值，而非实测复杂度
+- [ ] 工作量以三个天数数值（乐观、预期、悲观）给出，而非单一数字
+- [ ] 推荐预算等于预期数值，而非乐观数值
+- [ ] 数值四舍五入到半天，而非小时
+- [ ] 结尾摘要指明预算、置信度和最大风险
+- [ ] 不写入任何文件
 
 ---
 
-### Case 4: Vague Task — Clarification before estimating
+### 用例 2：高不确定性——新子系统，尚未确定架构
 
-**Fixture:**
-- `project.yaml`: `engine.name: godot`
-- Project has GDDs and source code under `src/`; sprint history exists
+**夹具：**
+- `project.yaml`：`engine.name: godot`
+- `src/` 中没有任何在线或匹配子系统的源文件
+- `design/gdd/online.md` 描述了大厅，其中包含未决的“TBD”需求，并说明网络方案（传输方式、主机模型）尚未确定
 
-**Input:** `/estimate make combat feel better`
+**输入：** `/estimate Implement online lobby matchmaking`
 
-**Expected behavior:**
-1. Skill reads the task description and finds it too vague to estimate meaningfully (no scope, no named change)
-2. Skill asks for clarification before proceeding
-3. No Complexity Assessment, Effort Estimate or verdict is produced until the task is clarified
-4. No files are written
+**预期行为：**
+1. 技能读取 `design/gdd/online.md`，发现未解决的需求和未确定的网络方案
+2. 代码扫描未发现现有子系统；“现有模式可用”为否
+3. 风险因素表列出具体的未知项：GDD 未确定的网络方案、新技术、不明确的需求
+4. 置信度为低，并解释其驱动因素
+5. 阶段 5 建议在承诺之前通过 `/prototype` 进行限时技术验证
+6. 不写入任何文件
 
-**Assertions:**
-- [ ] Skill asks for clarification for a task that names no concrete change
-- [ ] No estimate figures are produced before the clarification is answered
-- [ ] `Verdict: COMPLETE` is not printed for an unclarified task
-- [ ] No files are written
-
----
-
-### Case 5: Gate Compliance — No gate; estimates are informational
-
-**Fixture:**
-- `project.yaml`: `engine.name: godot`, `modes.review_mode: full`
-- Task relates to a documented system with medium complexity; its code is under `src/`
-
-**Input:** `/estimate Add item pickup with inventory stacking`
-
-**Expected behavior:**
-1. Skill reads context, scans code and sprint history; produces the estimate
-2. No director gate is invoked in any review mode
-3. Estimate is presented as advisory output only
-4. Next steps include "run `/sprint-plan update` to add it to the next sprint"
-
-**Assertions:**
-- [ ] No director gate is invoked regardless of review mode
-- [ ] Output is purely informational — no approval or write prompt
-- [ ] Next-step recommendation references `/sprint-plan`
-- [ ] Estimate does not change based on review mode
+**断言：**
+- [ ] 当任务方案未定、没有现有代码且需求为 TBD 时，置信度为低
+- [ ] 风险因素表指明驱动不确定性的具体未知项
+- [ ] 输出建议在承诺之前进行限时的 `/prototype` 技术验证
+- [ ] 不写入任何文件
 
 ---
 
-## Protocol Compliance
+### 用例 3：无冲刺速率数据——仍生成估算，并说明缺口
 
-- [ ] Reads the task argument, project context and any related GDD before estimating
-- [ ] Reads `production/sprints/` for similar tasks and velocity when available
-- [ ] Produces an effort range (Optimistic / Expected / Pessimistic days), not a single number
-- [ ] Does not write any files
-- [ ] No director gates are invoked
-- [ ] Ends with Phase 5 next steps matched to the result (`/prototype` for Low confidence, `/create-stories` for tasks over 10 days, `/sprint-plan update` to schedule)
+**夹具：**
+- `project.yaml`：`engine.name: godot`；`src/core/` 存放存档所涉及的物品栏代码
+- `design/gdd/save-load.md` 清晰地记录了存档系统
+- `production/sprints/` 为空——没有历史冲刺
+
+**输入：** `/estimate Implement save and load of player inventory`
+
+**预期行为：**
+1. 技能读取任务、GDD 和受影响的代码
+2. 技能查找过去的冲刺数据，但未找到
+3. 仍生成包含全部三个场景和推荐预算的估算
+4. 备注和假设（或置信度解释）说明没有可用的冲刺历史，因此这些数值未按团队速率校准
+5. 不会为了弥补缺失数据而悄悄增加任何数值——任何额外风险都会被明确指出
+6. 不写入任何文件
+
+**断言：**
+- [ ] 当不存在冲刺历史时，技能不会报错或停止
+- [ ] 仍生成包含乐观、预期和悲观数值的估算
+- [ ] 输出说明没有可用于速率校准的冲刺历史
+- [ ] 对缺失数据的任何余量都作为风险说明，而非隐藏在数值中
 
 ---
 
-## Coverage Notes
+### 用例 4：模糊任务——估算前先澄清
 
-- The skill estimates one task per run; a sprint file with several stories is
-  not a supported input.
-- The "task over 10 days → break it into smaller stories via `/create-stories`"
-  branch is not given its own case.
-- The accuracy of the day figures depends on the team and is not tested; the
-  assertions check the range's structure, its sources and its stated drivers.
+**夹具：**
+- `project.yaml`：`engine.name: godot`
+- 项目在 `src/` 下有 GDD 和源代码；存在冲刺历史
+
+**输入：** `/estimate make combat feel better`
+
+**预期行为：**
+1. 技能读取任务描述，发现其过于模糊，无法进行有意义的估算（没有范围，没有指明变更）
+2. 技能在继续之前请求澄清
+3. 在任务澄清之前，不生成复杂度评估、工作量估算或结论
+4. 不写入任何文件
+
+**断言：**
+- [ ] 对于未指明具体变更的任务，技能请求澄清
+- [ ] 在澄清得到回答之前，不生成任何估算数值
+- [ ] 对于未澄清的任务，不打印 `Verdict: COMPLETE`
+- [ ] 不写入任何文件
+
+---
+
+### 用例 5：关卡合规——无关卡；估算仅供参考
+
+**夹具：**
+- `project.yaml`：`engine.name: godot`，`modes.review_mode: full`
+- 任务涉及一个中等复杂度的已文档化系统；其代码位于 `src/` 下
+
+**输入：** `/estimate Add item pickup with inventory stacking`
+
+**预期行为：**
+1. 技能读取上下文，扫描代码和冲刺历史；生成估算
+2. 在任何审查模式下都不调用总监关卡
+3. 估算仅作为咨询性输出呈现
+4. 下一步包括“运行 `/sprint-plan update` 将其添加到下一个冲刺”
+
+**断言：**
+- [ ] 无论审查模式如何，都不调用总监关卡
+- [ ] 输出纯粹是信息性的——没有批准或写入提示
+- [ ] 下一步建议引用 `/sprint-plan`
+- [ ] 估算不因审查模式而改变
+
+---
+
+## 协议合规
+
+- [ ] 在估算之前读取任务参数、项目上下文和任何相关 GDD
+- [ ] 在可用时读取 `production/sprints/` 以查找类似任务和速率
+- [ ] 生成工作量范围（乐观 / 预期 / 悲观天数），而非单一数字
+- [ ] 不写入任何文件
+- [ ] 不调用任何总监关卡
+- [ ] 以与结果匹配的阶段 5 下一步结尾（低置信度用 `/prototype`，超过 10 天的任务用 `/create-stories`，安排排期用 `/sprint-plan update`）
+
+---
+
+## 覆盖说明
+
+- 该技能每次运行估算一个任务；包含多个故事条目的冲刺文件不是受支持的输入。
+- “任务超过 10 天 → 通过 `/create-stories` 拆分为更小的故事”这一分支没有单独的用例。
+- 天数数值的准确性取决于团队，未进行测试；断言检查的是范围的结构、其来源及其声明的驱动因素。

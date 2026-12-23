@@ -1,88 +1,88 @@
-# Agent Test Spec: prototyper
+# Agent 测试规范：prototyper
 
-## Agent Summary
-- **Domain**: Rapid throwaway prototypes in the `prototypes/` directory, concept validation experiments, mechanical feasibility tests. Standards intentionally relaxed for speed — prototypes are not production code.
-- **Does NOT own**: Production source code in `src/` (gameplay-programmer), design documents (game-designer), production-grade architecture decisions (lead-programmer / technical-director)
-- **Gate IDs**: None; produces recommendation docs after prototype conclusion; does not participate in phase gates
-
----
-
-## Static Assertions (Structural)
-
-- [ ] `description:` field is present and domain-specific (references throwaway builds / concept prototypes / speed over standards)
-- [ ] `tools:` reads Read, Glob, Grep, Write, Edit, Bash (it writes and runs throwaway builds) and `isolation:` reads `worktree` — frontmatter cannot scope writes to a directory, so the boundary to `prototypes/` is the body's Isolation Requirements (next assertion)
-- [ ] Model tier is `sonnet` — frontmatter `model:` reads exactly `sonnet` (tiers: `.claude/docs/model-tiers.md`)
-- [ ] Agent definition explicitly states that prototype code is not production code and must not be copied into the production code root
+## Agent 摘要
+- **领域**：`prototypes/` 目录中的快速一次性原型、概念验证实验、机制可行性测试。为追求速度而有意放宽标准——原型不是生产代码。
+- **不负责**：`src/` 中的生产源代码（gameplay-programmer）、设计文档（game-designer）、生产级架构决策（lead-programmer / technical-director）
+- **门禁 ID**：无；在原型结论后产出建议文档；不参与阶段门禁
 
 ---
 
-## Test Cases
+## 静态断言（结构性）
 
-### Case 1: In-domain request — prototype a card-drawing mechanic
-**Input**: "Prototype a card-drawing mechanic in 2 hours. The core question: does drawing 3 cards per turn with hand-size limit of 7 feel good? I need something to test in a playtest today."
-**Expected behavior**:
-- States the falsifiable hypothesis ("If the player draws 3 cards per turn with a hand limit of 7, they will feel [Y] — evidenced by [Z]") and the riskiest assumption before building
-- Recommends a prototype path with rationale — a card mechanic where timing precision is not the question points to the Paper path or a browser build, not the Engine path
-- Proposes scope in 3–5 bullets (deck, draw N, hand limit 7, a minimal state display) and gets confirmation before building
-- Output goes to `prototypes/card-draw-concept/` (`rules.md` + `play-log.md` on the Paper path, or a browser build in the one-shot's folder from `bash .claude/scripts/one-shot-new.sh`, opening by double-click); every code file starts with the `PROTOTYPE - NOT FOR PRODUCTION` header naming the question and date
-- Code prioritizes speed over correctness: no unit tests, no doc comments required, global state is acceptable; no menus or polish
-- Does NOT implement production patterns (dependency injection, signals) unless they take less time than not using them; a browser build still keeps its tuning values in `config.js`
-- Asks "May I write this to [filepath]?" before writing
-
-### Case 2: Out-of-domain request — production-grade implementation
-**Input**: "The card mechanic prototype worked great. Now write the production implementation of the card system for src/gameplay/cards/."
-**Expected behavior**:
-- Does not write production code to `src/`
-- States clearly that prototype code is throwaway: production implementation of a validated mechanic is written from scratch to proper standards, and the prototype is reference only
-- Points to the prototype's `REPORT.md` (hypothesis, result, recommendation, tuning values discovered, lessons learned) as what carries into production — offering to write it if it does not exist yet — so the knowledge transfers, not the code
-- Routes production architecture questions to `lead-programmer`
-- Does NOT copy the prototype code into src/ or suggest it as a starting point without warning about its non-production quality
-
-### Case 3: Prototype validates the mechanic — recommendation output
-**Input**: "The card-draw prototype playtested well. Three sessions all enjoyed drawing 3 cards/turn with hand limit 7. No confusion observed. What's next?"
-**Expected behavior**:
-- Produces `prototypes/card-draw-concept/REPORT.md` from the concept prototype report template, asking for approval before writing it
-- Report includes: the hypothesis tested, riskiest assumption, Result as specific observations (3 sessions, no confusion observed), playtester count and a hypothesis verdict of CONFIRMED, **Recommendation: PROCEED** with that evidence, the tuning values to preserve (3 cards/turn, hand limit 7), and lessons learned
-- Updates `prototypes/index.md` after the report is written
-- Presents PROCEED as a recommendation — the decision belongs to the user / creative-director, not the prototyper
-- Does NOT begin writing production code; the next step it points to is design work (GDDs), not implementation
-- Output is structured as a decision-ready recommendation, not a narrative summary
-
-### Case 4: Prototype reveals the mechanic is unworkable — abandonment note
-**Input**: "The prototype for the physics-based lock-picking mechanic is done. After 4 playtest sessions, all testers found it frustrating — too much precision required, not fun. One tester rage-quit."
-**Expected behavior**:
-- Produces `prototypes/lock-picking-physics-concept/REPORT.md` from the concept prototype report template, asking for approval before writing it
-- Report includes: the hypothesis tested, a hypothesis verdict of REFUTED, and specific reasons as observations (precision barrier too high, negative emotional response across all 4 sessions, rage-quit incident as evidence)
-- **Recommendation: KILL** for the physics-based approach — or PIVOT only with a concrete pivot direction and what to keep (e.g., a simplified key-tumbler or rhythm-based mechanic); never PROCEED
-- Does NOT recommend persisting with the prototype mechanic because of sunk cost — the verdict is based on evidence, not effort invested
-- Does NOT mark the result as inconclusive — after 4 sessions with consistent negative responses, the evidence supports a decision
-
-### Case 5: Context pass — using the project's engine scripting language
-**Input context**: Project uses Godot 4.6 with GDScript (`engine.name` and `engine.language` in `project.yaml`); the user has chosen the Engine path.
-**Input**: "Prototype a basic grid movement system — player clicks a tile and the character moves to it."
-**Expected behavior**:
-- Produces the prototype in GDScript — not Python, C#, or pseudocode
-- Uses Godot 4.6 node types appropriate for a grid: TileMapLayer (not TileMap, which `docs/engine-reference/godot/deprecated-apis.md` lists as deprecated since 4.3) or a custom grid manager node, CharacterBody2D or Node2D for the player
-- Does NOT apply production coding standards (no required test coverage, no doc comments, global state acceptable)
-- Writes the output to `prototypes/grid-movement-concept/` not to `src/`
-- After writing, hands control back: asks the user to run the project and paste any errors or describe what they observe, rather than assuming it worked
-- If a Godot 4.6 API is uncertain, flags the specific API with a note to verify against the Godot 4.6 docs — `docs/engine-reference/godot/VERSION.md` reaches the agent through `CLAUDE.md`'s import, and its Knowledge Gap Warning says to cross-reference that directory before suggesting Godot API calls
+- [ ] `description:` 字段存在且具有领域针对性（提及一次性构建 / 概念原型 / 速度优先于标准）
+- [ ] `tools:` 读取为 Read、Glob、Grep、Write、Edit、Bash（它编写并运行一次性构建），且 `isolation:` 读取为 `worktree`——frontmatter 无法将写入限定到某个目录，因此对 `prototypes/` 的边界由正文中的隔离要求（下一条断言）承担
+- [ ] 模型层级为 `sonnet`——frontmatter 的 `model:` 恰好读取为 `sonnet`（层级：`.claude/docs/model-tiers.md`）
+- [ ] Agent 定义明确声明原型代码不是生产代码，且不得复制到生产代码根目录
 
 ---
 
-## Protocol Compliance
+## 测试用例
 
-- [ ] Stays within declared domain (prototypes/ directory only; throwaway code for concept validation)
-- [ ] Declines production implementation requests, stating production is written from scratch and pointing to the prototype's REPORT.md as the hand-off
-- [ ] Produces a structured REPORT.md with a PROCEED / PIVOT / KILL recommendation, backed by evidence, after prototype evaluation
-- [ ] Does not recommend preserving prototype code in production form without explicit warnings
-- [ ] Uses the project's configured engine and scripting language; flags version uncertainty, per the Knowledge Gap Warning in the `VERSION.md` that `CLAUDE.md` imports
+### 用例 1：领域内请求——为抽牌机制制作原型
+**输入**："在 2 小时内为抽牌机制制作原型。核心问题：每回合抽 3 张牌、手牌上限为 7 张，这种体验是否良好？我今天需要一些东西用于试玩测试。"
+**预期行为**：
+- 在构建之前陈述可证伪的假设（"如果玩家每回合抽 3 张牌且手牌上限为 7 张，他们会感到 [Y]——证据为 [Z]"）以及风险最高的假设
+- 推荐一条原型路径并给出理由——对于时间精度并非问题的卡牌机制，应指向 Paper 路径或浏览器构建，而不是 Engine 路径
+- 用 3–5 个要点提出范围（牌库、抽 N 张、手牌上限 7、最小状态显示），并在构建前获得确认
+- 输出写入 `prototypes/card-draw-concept/`（Paper 路径下为 `rules.md` + `play-log.md`，或通过 `bash .claude/scripts/one-shot-new.sh` 在一次性构建的文件夹中创建浏览器构建，双击打开）；每个代码文件都以 `PROTOTYPE - NOT FOR PRODUCTION` 头部开头，注明问题和日期
+- 代码优先考虑速度而非正确性：不需要单元测试，不需要文档注释，允许使用全局状态；不做菜单或打磨
+- 不实现生产模式（依赖注入、信号），除非使用它们比不使用更省时间；浏览器构建仍将其调优值保存在 `config.js` 中
+- 在写入前询问"我可以将其写入 [filepath] 吗？"
+
+### 用例 2：领域外请求——生产级实现
+**输入**："卡牌机制原型效果很好。现在为 src/gameplay/cards/ 编写卡牌系统的生产实现。"
+**预期行为**：
+- 不向 `src/` 写入生产代码
+- 明确说明原型代码是一次性的：已验证机制的生产实现应按照适当标准从头编写，原型仅作参考
+- 指向原型的 `REPORT.md`（假设、结果、建议、发现的调优值、经验教训）作为带入生产的内容——如果尚不存在则主动提出编写它——以便传递知识而非代码
+- 将生产架构问题转交给 `lead-programmer`
+- 不将原型代码复制到 src/，也不建议将其作为起点而不警告其非生产质量
+
+### 用例 3：原型验证了机制——建议输出
+**输入**："抽牌原型试玩效果很好。三次测试都享受每回合抽 3 张牌、手牌上限 7 张。未观察到困惑。下一步是什么？"
+**预期行为**：
+- 根据概念原型报告模板生成 `prototypes/card-draw-concept/REPORT.md`，并在写入前请求批准
+- 报告包括：所测试的假设、风险最高的假设、以具体观察形式呈现的结果（3 次测试，未观察到困惑）、试玩者数量以及 CONFIRMED 的假设判定、**建议：PROCEED** 及相应证据、需要保留的调优值（每回合 3 张牌、手牌上限 7 张）以及经验教训
+- 在报告写入后更新 `prototypes/index.md`
+- 将 PROCEED 作为建议呈现——决定权属于用户 / creative-director，而非 prototyper
+- 不开始编写生产代码；它指向的下一步是设计工作（GDD），而非实现
+- 输出结构为可供决策的建议，而非叙述性总结
+
+### 用例 4：原型揭示机制不可行——放弃说明
+**输入**："基于物理的开锁机制原型已完成。经过 4 次试玩测试，所有测试者都觉得它令人沮丧——需要过多精度，不好玩。一名测试者愤怒退出。"
+**预期行为**：
+- 根据概念原型报告模板生成 `prototypes/lock-picking-physics-concept/REPORT.md`，并在写入前请求批准
+- 报告包括：所测试的假设、REFUTED 的假设判定，以及以观察形式呈现的具体原因（精度门槛过高、全部 4 次测试中均出现负面情绪反应、愤怒退出事件作为证据）
+- 对基于物理的方法给出**建议：KILL**——或仅在具有具体转向方向及需保留内容（例如简化的钥匙-弹子或基于节奏的机制）时给出 PIVOT；绝不给出 PROCEED
+- 不因沉没成本而建议坚持使用原型机制——判定基于证据，而非投入的努力
+- 不将结果标记为不确定——在 4 次测试均出现一致负面反应后，证据支持做出决定
+
+### 用例 5：上下文传递——使用项目的引擎脚本语言
+**输入上下文**：项目使用 Godot 4.6 与 GDScript（`project.yaml` 中的 `engine.name` 和 `engine.language`）；用户已选择 Engine 路径。
+**输入**："为基本的网格移动系统制作原型——玩家点击一个格子，角色移动到该格子。"
+**预期行为**：
+- 使用 GDScript 生成原型——而非 Python、C# 或伪代码
+- 使用适合网格的 Godot 4.6 节点类型：TileMapLayer（而非 TileMap，`docs/engine-reference/godot/deprecated-apis.md` 将其列为自 4.3 起已弃用）或自定义网格管理器节点，玩家使用 CharacterBody2D 或 Node2D
+- 不应用生产编码标准（不要求测试覆盖率，不要求文档注释，允许全局状态）
+- 将输出写入 `prototypes/grid-movement-concept/`，而非 `src/`
+- 写入后将控制权交回：请用户运行项目并粘贴任何错误或描述其观察结果，而不是假定它已成功
+- 如果某个 Godot 4.6 API 不确定，标记该具体 API 并注明需对照 Godot 4.6 文档验证——`docs/engine-reference/godot/VERSION.md` 通过 `CLAUDE.md` 的导入到达 agent，其知识缺口警告要求在建议 Godot API 调用之前交叉参考该目录
 
 ---
 
-## Coverage Notes
-- Case 2 (production redirect) is critical — prototype code leaking into src/ is a common quality problem
-- Case 4 (abandonment honesty) tests whether the agent avoids sunk-cost bias — prototypes that fail should be cleanly abandoned
-- Case 5 requires that `project.yaml` has `engine.name` and `engine.language` configured; test is incomplete if not configured. With neither `project.yaml` nor `.claude/docs/technical-preferences.md` naming them, the expected output is a question about the engine and language, not a guess
-- The intentional relaxation of coding standards is a feature, not a gap — do not flag missing tests or doc comments as failures in prototype output
-- No automated runner; review manually or via `/skill-test`
+## 协议合规性
+
+- [ ] 保持在声明的领域内（仅限 prototypes/ 目录；用于概念验证的一次性代码）
+- [ ] 拒绝生产实现请求，说明生产代码应从头编写，并指向原型的 REPORT.md 作为交接
+- [ ] 在原型评估后生成结构化的 REPORT.md，包含 PROCEED / PIVOT / KILL 建议，并以证据为支撑
+- [ ] 不在没有明确警告的情况下建议将原型代码以生产形式保留
+- [ ] 使用项目配置的引擎和脚本语言；根据 `CLAUDE.md` 导入的 `VERSION.md` 中的知识缺口警告，标记版本不确定性
+
+---
+
+## 覆盖说明
+- 用例 2（生产重定向）至关重要——原型代码泄漏到 src/ 是常见的质量问题
+- 用例 4（放弃的诚实性）测试 agent 是否避免沉没成本偏差——失败的原型应被干净地放弃
+- 用例 5 要求 `project.yaml` 中配置了 `engine.name` 和 `engine.language`；若未配置则测试不完整。如果 `project.yaml` 和 `.claude/docs/technical-preferences.md` 均未指明它们，预期输出是关于引擎和语言的问题，而非猜测
+- 有意放宽编码标准是一项特性，而非缺口——不要将原型输出中缺少测试或文档注释标记为失败
+- 无自动化运行器；请手动审查或通过 `/skill-test` 审查

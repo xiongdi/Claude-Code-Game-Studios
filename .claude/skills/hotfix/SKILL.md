@@ -8,32 +8,32 @@ allowed-tools: Read, Glob, Grep, Write, Edit, Agent, AskUserQuestion, Bash(git r
 model: sonnet
 ---
 
-# Hotfix
+# 热修复
 
-> **Explicit invocation only**: This skill should only run when the user explicitly requests it with `/hotfix`. Do not auto-invoke based on context matching.
+> **仅限显式调用**：本技能只应在用户通过 `/hotfix` 明确请求时运行。不要基于上下文匹配自动调用。
 
-## Phase 1: Assess Severity
+## 阶段 1：评估严重程度
 
-Read the bug description or ID. Assess severity on `/bug-triage`'s scale:
+阅读缺陷描述或 ID。按照 `/bug-triage` 的等级标准评估严重程度：
 
-- **S1 (Critical)**: Crash, data loss, or complete feature failure — the game cannot proceed (rate a security issue by that impact)
-- **S2 (High)**: Major feature broken, but the game is still playable
-- **S3 or lower**: Feature degraded with a workaround, or cosmetic — normal bug fix workflow applies
+- **S1（严重）**：崩溃、数据丢失或功能完全失效——游戏无法继续（按该影响程度评定安全问题）
+- **S2（高）**：主要功能损坏，但游戏仍可游玩
+- **S3 或更低**：功能降级但有变通方案，或仅影响外观——适用常规缺陷修复流程
 
-Confirm with `AskUserQuestion`:
-- Prompt: "I've assessed this as **[assessed severity]** — [brief rationale]. Confirm severity to proceed:"
-- Options:
-  - `[A] S1 (Critical) — crash, data loss, or complete feature failure`
-  - `[B] S2 (High) — major feature broken, game still playable`
-  - `[C] S3 or lower — redirect to normal bug fix workflow`
+使用 `AskUserQuestion` 确认：
+- 提示："我已将其评估为 **[评估的严重程度]** —— [简要理由]。请确认严重程度以继续："
+- 选项：
+  - `[A] S1（严重）—— 崩溃、数据丢失或功能完全失效`
+  - `[B] S2（高）—— 主要功能损坏，游戏仍可游玩`
+  - `[C] S3 或更低 —— 转至常规缺陷修复流程`
 
-If [C]: stop. Verdict: **REDIRECTED** — use the normal bug fix workflow for S3 and below.
+若选择 [C]：停止。结论：**已转交** —— S3 及以下请使用常规缺陷修复流程。
 
 ---
 
-## Phase 2: Create Hotfix Record
+## 阶段 2：创建热修复记录
 
-Draft the hotfix record:
+起草热修复记录：
 
 ```markdown
 ## Hotfix: [Short Description]
@@ -63,134 +63,95 @@ Status: IN PROGRESS
 [How to revert if the fix causes new issues]
 ```
 
-Ask: "May I write this to `production/hotfixes/hotfix-[date]-[short-name].md`?"
+询问："我可以将其写入 `production/hotfixes/hotfix-[date]-[short-name].md` 吗？"
 
-If yes, write the file, creating the directory if needed.
+若同意，则写入该文件，必要时创建目录。
 
 ---
 
-## Phase 3: Create Hotfix Branch
+## 阶段 3：创建热修复分支
 
-Check whether this is a git repository:
+检查这是否为 git 仓库：
 
 `Bash: git rev-parse --is-inside-work-tree 2>/dev/null`
 
-If this command fails or returns empty: note "Not a git repository — create the branch manually." and skip branch creation.
+若该命令失败或返回空：注明"不是 git 仓库——请手动创建分支。"并跳过分支创建。
 
-`[base-ref]` is the release the bug is in. Releases are tags on `main` (the
-trunk), so it is that release's tag (`git tag --list`; the newest is usually
-the live build) — or its `release/*` branch, if one was cut to stabilise that
-release (`git branch --list 'release/*'`). Never the head of `main`: it may carry
-work that has not shipped.
+`[base-ref]` 是缺陷所在的发布版本。发布版本是 `main`（主干）上的标签，因此它就是该发布版本的标签（`git tag --list`；最新的通常就是线上构建）——或者，如果为稳定该发布版本切出了 `release/*` 分支，则是该分支（`git branch --list 'release/*'`）。绝不能是 `main` 的头部：它可能包含尚未发布的工作。
 
-If the check passes, use `AskUserQuestion` before creating the branch:
-- Prompt: "Ready to create hotfix branch 'hotfix/[short-name]' from [base-ref]?"
-- Options:
-  - `[A] Yes — create branch`
-  - `[B] Use a different base ref — I'll specify it`
-  - `[C] Skip — I'll create the branch myself`
+若检查通过，在创建分支前使用 `AskUserQuestion`：
+- 提示："准备从 [base-ref] 创建热修复分支 'hotfix/[short-name]'？"
+- 选项：
+  - `[A] 是 —— 创建分支`
+  - `[B] 使用其他基准引用 —— 我来指定`
+  - `[C] 跳过 —— 我自己创建分支`
 
-Only run `git checkout -b hotfix/[short-name] [base-ref]` if user selects [A]. If [B]: ask the user for the base ref, then run the command with that ref. If [C]: skip branch creation and proceed to Phase 4.
+仅当用户选择 [A] 时才运行 `git checkout -b hotfix/[short-name] [base-ref]`。若选择 [B]：向用户询问基准引用，然后用该引用运行命令。若选择 [C]：跳过分支创建并继续阶段 4。
 
 ---
 
-## Phase 4: Investigate and Propose
+## 阶段 4：调查并提出方案
 
-Find the root cause. Draft the minimal fix: which files change, what the change does, and what it deliberately leaves alone. Do NOT refactor, clean up, or add features alongside the hotfix.
+找出根本原因。起草最小修复方案：哪些文件会改动、改动做什么，以及刻意不改动什么。不要在热修复的同时进行重构、清理或添加功能。
 
-Present the root cause and proposed fix, then ask: "May I implement this fix?" Do not modify any code before this approval — an emergency flow earns its audit trail by approving the change *before* it exists, not after.
-
----
-
-## Phase 4b: Implement (only after approval)
-
-Implement the approved minimal change. Validate the fix by running targeted tests for the affected system, with `commands.test` from `project.yaml` (narrowed to the affected suite where the runner allows) — never a runner line written from memory, which drops the flags the engine needs (gdUnit4 hangs without `--remote-debug tcp://127.0.0.1:0`). Check for regressions in adjacent systems. If `commands.test` is unset, or no test covers the affected system, say so and record `Tests: NOT RUN — [reason]` in the hotfix record's Testing section; the Phase 5b QA gate then carries the verification.
-
-Update the hotfix record with root cause, fix details, and test results.
+呈现根本原因和拟议修复方案，然后询问："我可以实施此修复吗？"在此批准之前不要修改任何代码——紧急流程的审计轨迹靠的是在变更*存在之前*批准它，而不是之后。
 
 ---
 
-## Phase 5: Collect Approvals
+## 阶段 4b：实施（仅在批准后）
 
-Use the `Agent` tool to request sign-off in parallel:
+实施已批准的最小变更。使用 `project.yaml` 中的 `commands.test` 运行针对受影响系统的定向测试来验证修复（在运行器允许的情况下缩小到受影响的测试套件）——绝不要凭记忆编写运行器命令行，那样会丢掉引擎所需的标志（gdUnit4 在没有 `--remote-debug tcp://127.0.0.1:0` 时会挂起）。检查相邻系统是否出现回归。若 `commands.test` 未设置，或没有测试覆盖受影响系统，请说明这一点，并在热修复记录的 Testing 部分记录 `Tests: NOT RUN — [reason]`；随后由阶段 5b 的 QA 关卡承担验证工作。
 
-- `subagent_type: lead-programmer` — Review the fix for correctness and side effects
-- `subagent_type: qa-tester` — Run targeted regression tests on the affected system
-- `subagent_type: producer` — Approve deployment timing and communication plan
-
-All three must return APPROVE before proceeding. If any returns CONCERNS or REJECT, do not deploy — surface the issue and resolve it first.
+用根本原因、修复细节和测试结果更新热修复记录。
 
 ---
 
-## Phase 5b: QA Re-Entry Gate
+## 阶段 5：收集批准
 
-After approvals, determine the QA scope required before deploying the hotfix. Spawn `qa-lead` via `Agent` with:
-- The hotfix description and affected system
-- The regression test results from Phase 5
-- A list of all systems that touch the changed files (use Grep to find callers)
+使用 `Agent` 工具并行请求签核：
 
-Ask qa-lead: **Is a full smoke check sufficient, or does this fix require a targeted team-qa pass?**
+- `subagent_type: lead-programmer` —— 审查修复的正确性和副作用
+- `subagent_type: qa-tester` —— 对受影响系统运行定向回归测试
+- `subagent_type: producer` —— 批准部署时机和沟通计划
 
-Apply the verdict:
-- **Smoke check sufficient** — run `/smoke-check` against the hotfix build. If PASS or
-  PASS WITH WARNINGS, proceed to Phase 6 (carry the warnings into the hotfix record).
-  If **FAIL**, do not deploy: return to Phase 4 with the failing checks, get the
-  revised fix approved there, implement it (Phase 4b), then re-run Phase 5's
-  approvals — qa-tester's regression run among them — and this QA step. A hotfix
-  that breaks the smoke suite is a second incident, not a fix.
-- **Targeted QA pass required** — run `/team-qa feature: [affected-system]` scoped to the changed system only. If QA returns APPROVED or APPROVED WITH CONDITIONS, proceed to Phase 6; if NOT APPROVED or BLOCKED, handle it as a smoke-check FAIL above.
-- **Full QA required** — S1 fixes that touch core systems may require a full `/team-qa sprint`. This delays deployment but prevents a bad patch.
-
-**If the QA step returns `NOT ASSESSED`, the gate did not run — treat it as unmet,
-not as met.** `/smoke-check` returns it when the suite never executed and
-`/team-qa` when a cycle produced no executed evidence. **A NOT ASSESSED result is
-not a pass** — from either skill — and under time pressure the permissive reading
-is the one that will feel reasonable,
-which is exactly why it is written down here. Either obtain the missing result —
-the verdict names what would make it runnable — or take the decision to the
-producer explicitly, as a decision to deploy an unverified hotfix rather than as a
-gate that quietly cleared. Log that decision — who made it, and why — in the
-hotfix record's Testing section.
-
-Do not skip this gate. A hotfix that breaks something else is worse than the original bug.
+三者都必须返回 APPROVE 才能继续。若任何一方返回 CONCERNS 或 REJECT，则不要部署——先暴露问题并解决它。
 
 ---
 
-## Phase 6: Update Bug Status and Deploy
+## 阶段 5b：QA 重新进入关卡
 
-> **STOP — deployment requires explicit approval, unconditionally.** Merging a
-> hotfix and tagging the patch release is the one irreversible act in this skill,
-> so it is gated even though branch creation (reversible) already is. Before any
-> merge, tag, or deploy, use `AskUserQuestion`:
+批准之后，确定部署热修复前所需的 QA 范围。通过 `Agent` 启动 `qa-lead`，提供：
+- 热修复描述和受影响系统
+- 阶段 5 的回归测试结果
+- 所有涉及已改动文件的系统列表（使用 Grep 查找调用方）
+
+询问 qa-lead：**完整冒烟检查是否足够，还是此修复需要定向的 team-qa 检查？**
+
+应用其结论：
+- **冒烟检查足够** —— 对热修复构建运行 `/smoke-check`。若为 PASS 或 PASS WITH WARNINGS，则进入阶段 6（将警告带入热修复记录）。若为 **FAIL**，则不要部署：带着失败的检查返回阶段 4，在那里获得修订后修复的批准，实施它（阶段 4b），然后重新运行阶段 5 的批准——包括 qa-tester 的回归运行——以及本 QA 步骤。破坏冒烟测试套件的热修复是第二次事故，而不是修复。
+- **需要定向 QA 检查** —— 运行 `/team-qa feature: [affected-system]`，范围仅限已改动的系统。若 QA 返回 APPROVED 或 APPROVED WITH CONDITIONS，则进入阶段 6；若为 NOT APPROVED 或 BLOCKED，则按上述冒烟检查 FAIL 处理。
+- **需要完整 QA** —— 触及核心系统的 S1 修复可能需要完整的 `/team-qa sprint`。这会延迟部署，但能防止糟糕的补丁。
+
+**若 QA 步骤返回 `NOT ASSESSED`，说明关卡并未运行——应视为未满足，而非已满足。** 当测试套件从未执行时 `/smoke-check` 会返回该结果，当某个周期未产生已执行的证据时 `/team-qa` 会返回该结果。**NOT ASSESSED 结果不是通过**——无论来自哪个技能——而且在时间压力下，宽松的解读恰恰会显得合理，这正是此处将其写明的原因。要么获取缺失的结果——结论中会说明怎样才能使其可运行——要么将决定明确提交给 producer，作为部署未验证热修复的决定，而不是作为悄然通过的关卡。将该决定——由谁做出、为何做出——记录在热修复记录的 Testing 部分。
+
+不要跳过此关卡。破坏其他东西的热修复比原始缺陷更糟。
+
+---
+
+## 阶段 6：更新缺陷状态并部署
+
+> **停止——部署无条件需要明确批准。** 合并热修复并给补丁发布打标签是本技能中唯一不可逆的操作，因此即使分支创建（可逆）已被设关卡，它同样被设关卡。在任何合并、打标签或部署之前，使用 `AskUserQuestion`：
 >
-> - Prompt: "Hotfix validated and approved. Merge to [targets], tag [patch tag]
->   and deploy?" — `[targets]` is `main`, plus the release's `release/*` branch
->   only if it has one
-> - Options: `[A] Yes — merge and deploy` / `[B] Merge to main only — hold
->   the release` / `[C] Stop here`
+> - 提示："热修复已验证并批准。合并到 [targets]，打标签 [patch tag] 并部署？"——`[targets]` 是 `main`，仅当该发布版本有 `release/*` 分支时才加上它
+> - 选项：`[A] 是 —— 合并并部署` / `[B] 仅合并到 main —— 暂缓发布` / `[C] 到此为止`
 >
-> This holds regardless of `modes.automation`, including `autonomous`. An
-> emergency process is exactly where an unreviewed irreversible step is most
-> likely and least recoverable.
+> 无论 `modes.automation` 为何（包括 `autonomous`），此要求都成立。紧急流程恰恰是最可能出现未经审查的不可逆步骤、且最难恢复的地方。
 
-On `[A]`: merge the hotfix branch to `main`, and to the release's `release/*`
-branch if it has one; tag the patch release (the next patch version, e.g.
-`v1.2.0` → `v1.2.1`) on the fixed build — the `release/*` branch head if there
-is one, else the hotfix branch head — and deploy that tag, not the head of
-`main`. On `[B]`: merge to `main` only — no release-branch merge, no tag, no
-deploy. On `[C]`: stop — no merge, no tag, no deploy and no bug-file update; the
-hotfix record's Status stays IN PROGRESS, and say so.
+选择 `[A]` 时：将热修复分支合并到 `main`，若该发布版本有 `release/*` 分支也合并到它；在修复后的构建上给补丁发布打标签（下一个补丁版本，例如 `v1.2.0` → `v1.2.1`）——若有 `release/*` 分支则打在该分支头部，否则打在热修复分支头部——并部署该标签，而不是 `main` 的头部。选择 `[B]` 时：仅合并到 `main`——不合并发布分支、不打标签、不部署。选择 `[C]` 时：停止——不合并、不打标签、不部署，也不更新缺陷文件；热修复记录的 Status 保持 IN PROGRESS，并说明这一点。
 
-> **Backport is not verified unless you verify it.** The frontmatter advertises
-> "backport verified". After merging, confirm the fix is present on `main` (the
-> trunk) — and on the release's `release/*` branch, if it has one — and state
-> the result. An unbackported hotfix means the bug returns in the next release
-> tagged from `main`, which is the single most common hotfix regression.
+> **除非你验证过，否则回移植不算已验证。** frontmatter 中宣称"backport verified"。合并后，确认修复存在于 `main`（主干）上——以及该发布版本的 `release/*` 分支上（若有）——并说明结果。未回移植的热修复意味着该缺陷会在从 `main` 打标签的下一个发布版本中重现，这是最常见的单一热修复回归。
 
-Update the original bug file if one exists — find it in `production/qa/bugs/`
-by its number, as `/bug-report verify` does. Ask first: "May I update
-`production/qa/bugs/[bug file]` with the fix record below and set its Status to
-`Fixed — Pending Verification`?"
+若存在原始缺陷文件，则更新它——像 `/bug-report verify` 那样，在 `production/qa/bugs/` 中按编号找到它。先询问："我可以将下面的修复记录更新到 `production/qa/bugs/[bug file]` 并将其 Status 设为 `Fixed — Pending Verification` 吗？"
 
 ```markdown
 ## Fix Record
@@ -199,12 +160,9 @@ by its number, as `/bug-report verify` does. Ask first: "May I update
 **Status**: Fixed — Pending Verification
 ```
 
-Set `**Status**: Fixed — Pending Verification` in the bug file header.
+在缺陷文件头部设置 `**Status**: Fixed — Pending Verification`。
 
-Output a deployment summary. Its title follows the Phase 6 answer — `Hotfix
-Deployed: [short-name]` on `[A]`, `Hotfix Merged to main — release held:
-[short-name]` on `[B]` — and on `[B]` the closing line omits the Tag, since none
-was created:
+输出部署摘要。其标题遵循阶段 6 的答案——选择 `[A]` 时为 `Hotfix Deployed: [short-name]`，选择 `[B]` 时为 `Hotfix Merged to main — release held: [short-name]`——并且在 `[B]` 情况下，结尾行省略 Tag，因为未创建标签：
 
 ```
 ## Hotfix Deployed: [short-name]
@@ -223,33 +181,28 @@ Merge to: [targets] · Tag: [patch tag]
 Next: /bug-report verify [BUG-ID] after deploy to confirm resolution
 ```
 
-### Rules
-- Hotfixes must be the MINIMUM change to fix the issue — no cleanup, no refactoring
-- Every hotfix must have a rollback plan documented before deployment
-- A hotfix branch starts from the release it fixes — its tag, or its `release/*`
-  branch if one exists — and merges to `main` (the trunk), and to that
-  `release/*` branch only if it exists; the patch release is tagged
-- All hotfixes require a post-incident review within 48 hours
-- If the fix is complex enough to need more than 4 hours, escalate to `technical-director`
+### 规则
+- 热修复必须是修复问题的最小变更——不清理、不重构
+- 每个热修复在部署前都必须有文档化的回滚计划
+- 热修复分支从它所修复的发布版本开始——其标签，或其 `release/*` 分支（若存在）——并合并到 `main`（主干），仅当该 `release/*` 分支存在时才合并到它；补丁发布被打上标签
+- 所有热修复都需要在 48 小时内进行事后复盘
+- 若修复复杂到需要超过 4 小时，则上报给 `technical-director`
 
 ---
 
-## Phase 7: Post-Deploy Verification
+## 阶段 7：部署后验证
 
-After deploying, run `/bug-report verify [BUG-ID]` to confirm the fix resolved the issue in the deployed build.
+部署后，运行 `/bug-report verify [BUG-ID]` 以确认修复在已部署构建中解决了问题。
 
-If VERIFIED FIXED: run `/bug-report close [BUG-ID]` to formally close it.
-If STILL PRESENT: the hotfix failed — immediately re-open, assess rollback, and escalate.
-If CANNOT VERIFY: the fix is unconfirmed — do not close the bug; play its reproduction steps in the deployed build, then run `/bug-report verify [BUG-ID]` again and answer its manual-play question to settle it.
+若为 VERIFIED FIXED：运行 `/bug-report close [BUG-ID]` 正式关闭它。
+若为 STILL PRESENT：热修复失败——立即重新打开、评估回滚并上报。
+若为 CANNOT VERIFY：修复未确认——不要关闭缺陷；在已部署构建中执行其复现步骤，然后再次运行 `/bug-report verify [BUG-ID]` 并回答其手动游玩问题以确定结果。
 
-Schedule a post-incident review within 48 hours. `/retrospective` reviews a
-sprint or milestone, not an incident: record the review with
-`.claude/docs/templates/incident-response.md`, and raise its lessons at the next
-`/retrospective`.
+在 48 小时内安排事后复盘。`/retrospective` 复盘的是冲刺或里程碑，而不是事故：使用 `.claude/docs/templates/incident-response.md` 记录复盘，并在下一次 `/retrospective` 中提出其经验教训。
 
-Use `AskUserQuestion`:
-- Prompt: "Hotfix complete. What's the next step?"
-- Options:
-  - `[A] Run /smoke-check to verify the fix`
-  - `[B] Run /patch-notes to document this hotfix`
-  - `[C] Stop here`
+使用 `AskUserQuestion`：
+- 提示："热修复完成。下一步是什么？"
+- 选项：
+  - `[A] 运行 /smoke-check 验证修复`
+  - `[B] 运行 /patch-notes 记录本次热修复`
+  - `[C] 到此为止`

@@ -1,134 +1,68 @@
-# Mashups: combine by system ownership
+# 混搭：按系统归属组合
 
-Read this only when the idea joins two or more chipsets (the one-shot card's A mashup). A
-mashup takes every joined genre's lines, then settles each system on its own: one genre need not
-run the whole game. Each sheet's In a mashup paragraph says what that genre leads.
+仅当创意结合了两个或更多类型（一次性卡片的 A 混搭）时才阅读本节。混搭会取用每个结合类型的条目，然后让每个系统各自归属：一个类型不必主导整个游戏。每张卡片的“在混搭中”段落说明该类型主导什么。
 
-## What each parent brings
+## 每个父类型带来什么
 
-The brief's Look and references reads as both parents: what each brings to the look (the
-figures, the ground or the palette its players know it by) and to the screen (the part its
-players reach for first), with a game of each parent among the References. The system each
-leads is on the Leads line.
+简报的“外观与参考”读起来要像两个父类型：各自为外观带来什么（玩家所熟知的角色形象、地面或调色板），以及为屏幕带来什么（其玩家最先伸手去够的部分），并且参考中要各有一个父类型的游戏。每个类型主导的系统写在“主导”行上。
 
-The seam is where the parents meet: the one moment where one parent's verb changes the other's
-system. The brief's First minute ends on it, so the build makes the seam work before either
-parent alone. Where the parents meet, for example:
+接缝是两个父类型相遇之处：一个父类型的动词改变另一个父类型系统的那一瞬间。简报的“第一分钟”以它收尾，因此构建要先让接缝运转起来，再考虑任一父类型单独运转。例如，父类型相遇之处：
 
-- `rhythm` + `action-roguelite`: an attack that lands on the beat fills the meter that picks the
-  run's next song; the beat track and the build's picks share one screen.
-- `platformer` + `grid-puzzle`: a jump lands on a tile that moves the puzzle's pieces; the
-  level's goal and the moves left sit beside the player.
-- `turn-based-strategy` + `management-tycoon`: a worked tile's goods reach a market whose
-  prices a law changes; the map's yields and the market panel are one turn apart.
+- `rhythm` + `action-roguelite`：踩在节拍上的攻击会填充计量条，计量条决定本局下一首曲子；节拍轨道与构建的选取共用一块屏幕。
+- `platformer` + `grid-puzzle`：一次跳跃落在一块会移动谜题棋子的格子上；关卡目标与剩余步数并排显示在玩家身旁。
+- `turn-based-strategy` + `management-tycoon`：一块已开发地块的货物抵达一个市场，而某项法令会改变市场价格；地图产出与市场面板相隔一个回合。
 
-## Who leads which system
+## 谁主导哪个系统
 
-The person's words lead first. Without them:
+以玩家本人的说法为先。若没有：
 
-- **Input and camera:** the genre whose verb the player repeats most.
-- **Death, checkpoints and saving:** the genre whose stakes the idea wants.
-- **Progression, builds and economy:** the genre whose decisions shape the run or the day.
-- **Rules:** what a move does, what wins, undo: the genre that owns the puzzle or the duel.
-- **Enemies and threat:** the genre whose danger the idea is about.
-- **Structure:** levels, runs, days or one open place: the genre that sets the session's shape.
-- **Who acts and who talks**, when more than one person plays: the genre with the social format.
+- **输入与镜头：** 玩家重复其动词最多的类型。
+- **死亡、检查点与存档：** 创意所想要的赌注所属的类型。
+- **成长、构建与经济：** 其决策塑造本局或当天的类型。
+- **规则：** 一步行动做什么、什么算赢、撤销：拥有谜题或对决的类型。
+- **敌人与威胁：** 创意所围绕的危险所属的类型。
+- **结构：** 关卡、局、天或一个开放场所：决定单次游玩形态的类型。
+- **谁行动、谁说话**，当不止一人游玩时：具有社交形式的类型。
 
-A look, a theme or a setting decides none of these.
+外观、主题或设定不决定以上任何一项。
 
-A system named on the brief's Leads line takes that genre's lines; the other genre's lines about
-it are left out. Never drop a genre's lines wholesale.
+简报“主导”行上点名的系统取用该类型的条目；另一类型关于它的条目则略去。绝不要整体丢弃某个类型的条目。
 
-## Known mashups
+## 已知混搭
 
-- `platformer` + `grid-puzzle` or `logic-puzzle`: the platformer leads movement and camera; the
-  puzzle leads rules, level teaching, undo and checking a solution. Watch: forgiving movement
-  never lets a jump skip the puzzle. (`puzzle-platformer` is this blend as one sheet.)
-- `metroidvania` + `detective`: the metroidvania leads traversal and the joined map; the
-  detective leads evidence and what knowing opens. Watch: tell an ability you lack from a rule
-  you could already work out.
-- `action-rpg` or `soulslike` + `character-action`: action leads timing, targeting and camera;
-  the RPG leads builds, levels and gear; the stakes lead checkpoints. Watch: hits and survival
-  still matter after upgrades.
-- `twin-stick-shooter` + `action-roguelite` or `survivors-like`: shooting and movement lead the
-  feel; combinations lead the build; the run leads what is kept and what is lost. Watch: aim and
-  threats stay readable as combinations grow.
-- `roguelike-deckbuilder` + `tactical-rpg`: tactics leads space and enemy intent; the deck leads
-  draw, removal, exhausting and the build. Watch: show exactly what an action does, and tell a
-  card spent for the fight from one gone for good.
-- `city-builder` + `action-roguelite`: the city leads placement, workers, services and what is
-  going wrong; the run leads endings and what carries over. Watch: a clear ending without a
-  throwaway city.
-- `survival-crafting` + `cozy-cleanup` or `sandbox`: survival leads needs and danger out there;
-  cozy building leads placement, decorating and making it yours. Watch: the person chooses how
-  much danger reaches home.
-- `farming-life-sim` + `management-tycoon`: the life sim leads the day and the people;
-  management leads the flow of goods and what is going wrong. Watch: stopping after a day stays
-  safe.
-- `sandbox` or `stealth` + `action-adventure` (an open-world immersive sim): the simulation leads
-  interactions that always work the same and many ways to solve; the open world leads landmarks,
-  how full it is, schedules and what stays changed. Watch: a big map is no stand-in for systems
-  that interact. A systemic idea: the card's Skeleton line applies.
-- `stealth` + `physics-puzzle` (a heist with destruction): stealth leads what is known and being
-  seen; the heist leads planning and committing; destruction leads changing the route. Watch:
-  make the switch from plan to escape clear, and keep what the player broke.
-- `survival-horror` + `first-person-shooter`: horror leads what you can know and the tension;
-  the shooter leads aim and gun feedback; survival leads scarcity and the inventory. Watch: never
-  stack every mercy rule, or every penalty for being noticed.
-- `co-op` + `survival-horror` or `party-game`: horror leads the nearby threat; co-op leads
-  talking, rescue, each player's part and getting back up. Watch: comedy needs consequences
-  everyone can follow.
-- `extraction` + `action-rpg`: extraction leads what is kept or lost; the shooter leads combat;
-  the RPG leads gear and its worth; trusted trades wait for online play (needs a server: not built yet). Watch: owning,
-  losing and getting back are each explained on their own.
-- `racing` + `action-rpg` or `sandbox`: racing leads handling and fair time trials; the RPG
-  leads progression; the sandbox leads things to do in the world. Watch: catch-up rules in races
-  stay out of time trials.
-- `arcade-sports` + `fighting`: sports leads scoring and the flow of play; fighting leads
-  command input, recovery, defence and competing. Watch: help and input tolerance are the same
-  for both sides, and both can see them.
-- `rhythm` + `character-action` or `beat-em-up`: rhythm leads timing judgement; action leads
-  quick input and what a hit does; the sound follows the music's clock. Watch: never delay input
-  so that visuals land on the beat.
-- `logic-puzzle` or `grid-puzzle` + `visual-novel` or `walking-sim`: the puzzle leads rules that
-  hold; the story leads what a repeated action means. Watch: teach a control before its meaning
-  changes.
-- `turn-based-strategy` + `visual-novel` (strategy with character drama): strategy leads economy
-  and territory; the characters lead stress, bonds and events. Watch: what the player knows
-  stays apart from what a character knows, and each consequence can be traced.
-- `level-maker` + `physics-puzzle` or `sandbox`: the editor leads editing, undo, what depends on
-  what, and checking a level before it is shared; physics leads the shared rules; who may edit
-  waits for online play (needs a server: not built yet). Watch: a maker's own clear proves a route exists, not that it is
-  fair.
-- `sailing` + `survival-crafting` + `co-op`: sailing leads wind, floating, the boat's motion and
-  aiming; survival leads exposure and supplies; co-op leads upkeep and talking. Watch: the water
-  the player sees is the water that moves the boat.
-- `cozy-cleanup` + `detective` + `visual-novel`: cozy play leads forgiving handling and finishing
-  without pressure; deduction leads evidence; the story leads what belongings and places mean.
-  Watch: hints keep the reasoning, and a forgiving finish never erases the puzzle.
+- `platformer` + `grid-puzzle` 或 `logic-puzzle`：平台跳跃主导移动与镜头；谜题主导规则、关卡教学、撤销与解的正确性检查。注意：宽容的移动绝不能让一次跳跃跳过谜题。（`puzzle-platformer` 就是这一混合的单一卡片。）
+- `metroidvania` + `detective`：类银河战士恶魔城主导通行与合并后的地图；侦探主导证据以及“知道”能打开什么。注意：要区分你缺少的能力与你能自行推演出的规则。
+- `action-rpg` 或 `soulslike` + `character-action`：动作主导时机、锁定与镜头；RPG 主导构建、等级与装备；赌注主导检查点。注意：升级之后，命中与生存依然重要。
+- `twin-stick-shooter` + `action-roguelite` 或 `survivors-like`：射击与移动主导手感；组合主导构建；本局主导保留什么、失去什么。注意：随着组合增多，瞄准与威胁仍要保持可读。
+- `roguelike-deckbuilder` + `tactical-rpg`：战术主导空间与敌人意图；牌组主导抽牌、移除、消耗与构建。注意：要准确显示一个行动做什么，并区分一张为这场战斗消耗的牌与一张永久失去的牌。
+- `city-builder` + `action-roguelite`：城市主导放置、工人、服务以及哪里出了问题；本局主导结局与什么会延续。注意：要有明确的结局，而不是一座用完即弃的城市。
+- `survival-crafting` + `cozy-cleanup` 或 `sandbox`：生存主导需求与外面的危险；舒适建造主导放置、装饰与让它成为你的。注意：由玩家自己选择有多少危险会到达家中。
+- `farming-life-sim` + `management-tycoon`：生活模拟主导一天与人物；经营主导货物流转以及哪里出了问题。注意：过完一天后停下仍然是安全的。
+- `sandbox` 或 `stealth` + `action-adventure`（开放世界沉浸式模拟）：模拟主导始终如一地运作的交互与多种解法；开放世界主导地标、其充实程度、日程以及什么保持改变。注意：大地图不能替代相互作用的系统。一个系统性的创意：适用卡片的“骨架”行。
+- `stealth` + `physics-puzzle`（带破坏的劫案）：潜行主导已知与是否被看见；劫案主导计划与执行；破坏主导改变路线。注意：让从计划到逃脱的切换清晰，并保留玩家破坏的东西。
+- `survival-horror` + `first-person-shooter`：恐怖主导你能知道什么与紧张感；射击主导瞄准与枪械反馈；生存主导稀缺与物品栏。注意：绝不要叠加所有宽容规则，也不要叠加所有被注意到的惩罚。
+- `co-op` + `survival-horror` 或 `party-game`：恐怖主导近处的威胁；合作主导交谈、救援、每位玩家的分工与重新站起。注意：喜剧需要人人都能跟上的后果。
+- `extraction` + `action-rpg`：撤离主导保留或失去什么；射击主导战斗；RPG 主导装备及其价值；可信的交易等待在线游玩（需要服务器：尚未构建）。注意：拥有、失去与取回各自都要单独解释清楚。
+- `racing` + `action-rpg` 或 `sandbox`：竞速主导操控与公平的计时赛；RPG 主导成长；沙盒主导世界中的可做之事。注意：比赛中的追赶规则不要进入计时赛。
+- `arcade-sports` + `fighting`：体育主导得分与比赛节奏；格斗主导指令输入、恢复、防御与对抗。注意：双方的帮助与输入容差相同，且双方都能看到。
+- `rhythm` + `character-action` 或 `beat-em-up`：节奏主导时机判定；动作主导快速输入与命中效果；声音跟随音乐的时钟。注意：绝不要为了画面踩上节拍而延迟输入。
+- `logic-puzzle` 或 `grid-puzzle` + `visual-novel` 或 `walking-sim`：谜题主导始终成立的规则；故事主导重复行动的含义。注意：在含义改变之前先教会操作。
+- `turn-based-strategy` + `visual-novel`（带人物剧情的策略）：策略主导经济与领土；人物主导压力、羁绊与事件。注意：玩家所知与角色所知保持分离，且每个后果都可追溯。
+- `level-maker` + `physics-puzzle` 或 `sandbox`：编辑器主导编辑、撤销、什么依赖什么，以及在分享前检查关卡；物理主导共享规则；谁可以编辑等待在线游玩（需要服务器：尚未构建）。注意：制作者自己的通关证明存在一条路线，而不是证明它公平。
+- `sailing` + `survival-crafting` + `co-op`：航海主导风、浮力、船的移动与瞄准；生存主导暴露与补给；合作主导维护与交谈。注意：玩家看到的水就是推动船的水。
+- `cozy-cleanup` + `detective` + `visual-novel`：舒适游玩主导宽容的操作与无压力地完成；推理主导证据；故事主导物品与场所的含义。注意：提示要保留推理，宽容的完成绝不能抹去谜题。
 
-## Conflicts
+## 冲突
 
-When two genres want opposite things, the brief settles it in the system's Leads entry: what
-each wanted and what this game does.
+当两个类型想要相反的东西时，简报在系统的“主导”条目中解决：各自想要什么，以及本游戏怎么做。
 
-- **Heavy commitment against instant cancels:** choose per move, and show when a move can be
-  cancelled.
-- **Hidden help against fair competition:** help fitted to the device and the mode, said openly
-  where players compete.
-- **Failure that matters against easy retries:** say what resets, what stays, and how a session
-  can safely end.
-- **Helpers against a party that plays itself:** keep a hit, a save or a finishing blow for the
-  player only where the idea needs it.
-- **Endless growth against readable numbers:** cap the arithmetic and the loops that trigger
-  each other, and keep the big payoff builds.
-- **Not knowing against planning that can be solved:** say what is shown, committed, left to
-  chance, or hidden.
-- **A camera for atmosphere against player control:** framing the player can take over, with
-  every warning still in view.
-- **Spectacle in order against quick replays:** keep the order of events, and let them speed up
-  or skip.
-- **Looking forward to tomorrow against pressure to keep playing:** a clear saved state, and
-  reminders that wait.
-- **Free building against checked challenges:** check completion where finishing is the point;
-  leave free building free.
+- **重度承诺对抗即时取消：** 逐动作选择，并显示何时可以取消一个动作。
+- **隐藏帮助对抗公平竞争：** 帮助按设备与模式适配，并在玩家竞争之处公开说明。
+- **有意义的失败对抗轻松重试：** 说明什么重置、什么保留，以及一次游玩如何安全结束。
+- **辅助对抗自行游玩的队伍：** 仅在创意需要之处，把命中、救援或终结一击留给玩家。
+- **无尽成长对抗可读的数字：** 限制算术与相互触发的循环，并保留高回报的构建。
+- **未知对抗可解的计划：** 说明什么被展示、被承诺、交给运气或被隐藏。
+- **为氛围服务的镜头对抗玩家控制：** 玩家可以接管的取景，且所有警告仍在视野内。
+- **有序的奇观对抗快速重玩：** 保留事件顺序，并允许加速或跳过。
+- **期待明天对抗继续游玩的压力：** 清晰的已保存状态，以及会等待的提醒。
+- **自由建造对抗受检的挑战：** 在完成即目的之处检查完成情况；让自由建造保持自由。

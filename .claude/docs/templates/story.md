@@ -1,110 +1,107 @@
-# Story [NNN]: [title]
+# 故事 [NNN]：[标题]
 
-> **Epic**: [epic name]
-> **Status**: [Ready | Blocked — BLOCKED: <reason>]
-> **Layer**: [Foundation / Core / Feature / Presentation]
-> **Type**: [Logic | Integration | Visual/Feel | UI | Config/Data]
-> **Estimate**: [S | M | L, or hours — /create-stories proposes one]
-> **Build step**: [core | thin — <system> | deepen — <system>; only when the brief lists Your systems, else leave this line out]
-> **Manifest Version**: [date from control-manifest.md header]
-> **Last Updated**: [set by /dev-story when implementation begins]
+> **史诗**：[史诗名称]
+> **状态**：[就绪 | 阻塞 — 阻塞原因：<原因>]
+> **层级**：[基础 / 核心 / 功能 / 表现]
+> **类型**：[逻辑 | 集成 | 视觉/手感 | UI | 配置/数据]
+> **估算**：[S | M | L，或小时数 — /create-stories 会提出一个估算]
+> **构建步骤**：[core | thin — <系统> | deepen — <系统>；仅当简报中列出了“你的系统”时才填写，否则省略此行]
+> **清单版本**：[control-manifest.md 头部中的日期]
+> **最后更新**：[由 /dev-story 在实现开始时设置]
 
-## Context
+## 上下文
 
-**GDD**: `design/gdd/[filename].md`
-**Requirement**: `TR-[system]-NNN`
-*(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+**GDD**：`design/gdd/[filename].md`
+**需求**：`TR-[system]-NNN`
+*（需求文本位于 `docs/architecture/tr-registry.yaml` 中 — 评审时重新读取）*
 
-**ADR Governing Implementation**: [ADR-NNNN: title]
-**ADR Decision Summary**: [1-2 sentence summary of what the ADR decided]
-**ADR Version**: [the ADR's `## Last Verified` date, else its `## Date`, else `unversioned`]
+**管辖实现的 ADR**：[ADR-NNNN：标题]
+**ADR 决策摘要**：[用 1-2 句话概括该 ADR 做出的决策]
+**ADR 版本**：[该 ADR 的 `## Last Verified` 日期，否则为其 `## Date`，否则为 `unversioned`]
 
-**Engine**: [name + version] | **Risk**: [LOW / MEDIUM / HIGH]
-**Engine Notes**: [from ADR Engine Compatibility section — post-cutoff APIs, verification required]
+**引擎**：[名称 + 版本] | **风险**：[低 / 中 / 高]
+**引擎说明**：[来自 ADR 的引擎兼容性部分 — 截止日期后发布的 API、需要验证的内容]
 
-**Control Manifest Rules (this layer)**:
-- Required: [relevant required pattern]
-- Forbidden: [relevant forbidden pattern]
-- Guardrail: [relevant performance guardrail]
-
----
-
-## Acceptance Criteria
-
-*From GDD `design/gdd/[filename].md`, scoped to this story:*
-
-- [ ] [criterion 1 — directly from GDD]
-- [ ] [criterion 2]
-- [ ] [performance criterion if applicable]
+**控制清单规则（本层级）**：
+- 必须：[相关的必须遵循模式]
+- 禁止：[相关的禁止模式]
+- 护栏：[相关的性能护栏]
 
 ---
 
-## Implementation Notes
+## 验收标准
 
-*Derived from ADR-NNNN Implementation Guidelines:*
+*来自 GDD `design/gdd/[filename].md`，范围限定于本故事：*
 
-[Specific, actionable guidance from the ADR. Do not paraphrase in ways that
-change meaning. This is what the programmer reads instead of the ADR.]
-
----
-
-## Out of Scope
-
-*Handled by neighbouring stories — do not implement here:*
-
-- [Story NNN+1]: [what it handles]
+- [ ] [标准 1 — 直接来自 GDD]
+- [ ] [标准 2]
+- [ ] [性能标准（如适用）]
 
 ---
 
-## Files
+## 实现说明
 
-*The code and test files this story creates or changes. `/create-stories` lists the
-planned ones; `/dev-story` replaces the list with the files it changed; `/story-done`
-checks scope against it.*
+*源自 ADR-NNNN 的实现指南：*
 
-- [path under the code root]
-- [test path]
+[来自 ADR 的具体、可操作的指导。不要以改变含义的方式转述。这是程序员阅读的内容，而不是 ADR 本身。]
 
 ---
 
-## QA Test Cases
+## 范围之外
 
-*Written by qa-lead at story creation. The developer implements against these — do not invent new test cases during implementation. (At tiers where the QL-STORY-READY gate is skipped — `minimal`, or `lean`/`solo` review mode — no qa-lead specs exist, and this section reads: N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above.)*
+*由相邻故事处理 — 不要在此实现：*
 
-**[For Logic / Integration stories — automated test specs]:**
-
-- **AC-1**: [criterion text]
-  - Given: [precondition]
-  - When: [action]
-  - Then: [assertion]
-  - Edge cases: [boundary values / failure states]
-
-**[For Visual/Feel / UI stories — manual verification steps]:**
-
-- **AC-1**: [criterion text]
-  - Setup: [how to reach the state]
-  - Verify: [what to look for]
-  - Pass condition: [unambiguous pass description]
+- [故事 NNN+1]：[它处理的内容]
 
 ---
 
-## Test Evidence
+## 文件
 
-*Governed by `qa.level`: at `qa.level: minimal` tests are **waived** (advisory, never "must exist and pass"), but a Visual/Feel or UI story's retained screenshot is not.*
+*本故事创建或修改的代码和测试文件。`/create-stories` 列出计划中的文件；`/dev-story` 用其实际修改的文件替换该列表；`/story-done` 据此检查范围。*
 
-**Story Type**: [type]
-**Required evidence**:
-- Logic: `tests/unit/[system]/[story-slug]_test.[ext]` — must exist and pass (`/story-done` checks that it EXISTS; pass/fail is established by `/gate-check` and `/smoke-check`, both later)
-- Integration: `tests/integration/[system]/[story-slug]_test.[ext]` OR playtest doc
-- Visual/Feel: a retained screenshot in `production/qa/evidence/` + sign-off in `production/qa/evidence/[story-slug]-evidence.md`
-- UI: a retained screenshot of each screen touched, in `production/qa/evidence/`
-- Config/Data: smoke check pass (`production/qa/smoke-*.md`)
-
-**Status**: [ ] Not yet created
+- [代码根目录下的路径]
+- [测试路径]
 
 ---
 
-## Dependencies
+## QA 测试用例
 
-- Depends on: [the path of each story that must be DONE first, e.g. `production/epics/<epic>/story-001-<slug>.md`, or "None"]
-- Unlocks: [the path of each story this one unblocks, or "None"]
+*由 qa-lead 在故事创建时编写。开发者依据这些用例进行实现 — 不要在实现过程中自行发明新的测试用例。（在跳过 QL-STORY-READY 门禁的层级 — `minimal`，或 `lean`/`solo` 评审模式 — 不存在 qa-lead 规格，此时本节内容为：不适用 — 此层级没有 qa-lead 规格；请依据上方的验收标准进行实现。）*
+
+**[适用于逻辑 / 集成故事 — 自动化测试规格]：**
+
+- **AC-1**：[标准文本]
+  - 给定：[前置条件]
+  - 当：[操作]
+  - 则：[断言]
+  - 边界情况：[边界值 / 失败状态]
+
+**[适用于视觉/手感 / UI 故事 — 手动验证步骤]：**
+
+- **AC-1**：[标准文本]
+  - 设置：[如何到达该状态]
+  - 验证：[需要观察的内容]
+  - 通过条件：[明确无歧义的通过描述]
+
+---
+
+## 测试证据
+
+*受 `qa.level` 管辖：在 `qa.level: minimal` 时测试被**豁免**（仅为建议，绝非“必须存在并通过”），但视觉/手感或 UI 故事保留的截图不在此列。*
+
+**故事类型**：[类型]
+**所需证据**：
+- 逻辑：`tests/unit/[system]/[story-slug]_test.[ext]` — 必须存在并通过（`/story-done` 检查其是否存在；通过/失败由之后的 `/gate-check` 和 `/smoke-check` 确定）
+- 集成：`tests/integration/[system]/[story-slug]_test.[ext]` 或试玩文档
+- 视觉/手感：`production/qa/evidence/` 中保留的截图 + `production/qa/evidence/[story-slug]-evidence.md` 中的签核
+- UI：`production/qa/evidence/` 中每个涉及界面的保留截图
+- 配置/数据：冒烟检查通过（`production/qa/smoke-*.md`）
+
+**状态**：[ ] 尚未创建
+
+---
+
+## 依赖关系
+
+- 依赖于：[每个必须先完成的故事的路径，例如 `production/epics/<epic>/story-001-<slug>.md`，或“无”]
+- 解锁：[本故事解除阻塞的每个故事的路径，或“无”]

@@ -6,36 +6,23 @@ paths:
   - "**/*.prefab"
   - "Assets/**/*.asset"
 ---
+# 场景与资源文件规则
 
-# Scene and Asset File Rules
+引擎的编辑器会写入这些文件。手动编辑若破坏了其中一处，可能导致场景无法加载，或在没有任何报错的情况下丢失引用。尽可能在编辑器中进行修改。
 
-The engine's editor writes these files. A hand edit that breaks one can stop a
-scene loading, or drop references without an error. Change them in the editor
-when you can.
+## Godot（`.tscn`、`.tres`、`.uid`）
 
-## Godot (`.tscn`, `.tres`, `.uid`)
+手动编辑文本时：
 
-When you edit the text by hand:
+- 切勿更改 `[gd_scene]` 或 `[gd_resource]` 头部中的 `format=` 值。
+- 切勿复用 `id`：每个 `[ext_resource]` 和 `[sub_resource]` 的 id 在其文件中都是唯一的。
+- 切勿连同 `unique_id=` 一起复制节点块（Godot 4.6+）。复制时请将其去掉。
+- 切勿凭空编造 `uid://` 值。新引用中不要写 `uid=`，让编辑器或 `godot --headless --path . --import` 来分配。
+- 切勿手动编辑 TileMapLayer 或 GridMap 的单元格数据。这些数据是编码过的，请在编辑器中进行修改。
+- 切勿编辑或删除 `.uid` 文件，并应将其与对应的脚本或着色器一同提交。Godot 4.4+ 会在每个脚本或着色器旁写入一个 `.uid` 文件；当你在编辑器之外移动或重命名脚本或着色器时，请一并移动其 `.uid` 文件。
+- 手动编辑后，运行 `godot --headless --path . --import`，并打开或运行一次该场景，以确认其加载时没有错误。
 
-- Never change the `format=` value in the `[gd_scene]` or `[gd_resource]` header.
-- Never reuse an `id`: every `[ext_resource]` and `[sub_resource]` id is unique in its file.
-- Never copy a node block with its `unique_id=` (Godot 4.6+). Drop it from the copy.
-- Never invent a `uid://` value. Leave `uid=` off a new reference and let the
-  editor or `godot --headless --path . --import` assign it.
-- Never hand-edit TileMapLayer or GridMap cell data. It is encoded, so change it in the editor.
-- Never edit or delete a `.uid` file, and commit it with its script or shader.
-  Godot 4.4+ writes one beside each; when you move or rename the script or
-  shader outside the editor, move its `.uid` with it.
-- After a hand edit, run `godot --headless --path . --import` and open or run
-  the scene once to confirm it loads without errors.
+## Unity（`.unity`、`.prefab`、`.asset`）
 
-## Unity (`.unity`, `.prefab`, `.asset`)
-
-- Never hand-edit `.unity`, `.prefab` or `.asset` YAML while a Unity Editor is
-  reachable: open on this project, or reachable through its command-line or MCP
-  tools. The Editor holds its own copy, and its next save can overwrite or
-  conflict with the edit. Make the change through the Editor, or hand the user
-  the steps. If you cannot tell whether an Editor is reachable, treat it as reachable.
-- With no Editor reachable, keep every `fileID` and `guid` reference intact,
-  never invent a GUID, never edit or delete a `.meta` file, and open the scene
-  in the Editor afterwards to confirm it loads.
+- 当 Unity 编辑器可达时（在本项目上打开，或可通过其命令行或 MCP 工具访问），切勿手动编辑 `.unity`、`.prefab` 或 `.asset` 的 YAML。编辑器持有自己的副本，其下一次保存可能会覆盖该编辑或与之冲突。请通过编辑器进行修改，或将操作步骤交给用户。如果你无法判断编辑器是否可达，请将其视为可达。
+- 当没有可达的编辑器时，请保持所有 `fileID` 和 `guid` 引用完整，切勿编造 GUID，切勿编辑或删除 `.meta` 文件，并在之后于编辑器中打开该场景以确认其能够加载。

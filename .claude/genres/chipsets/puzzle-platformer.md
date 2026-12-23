@@ -1,66 +1,42 @@
-# Chipset: puzzle-platformer
+# 芯片组：解谜平台游戏
 
-**Camera:** `follow2d`; `static` when a level fits the window, `fixed` for a 3D level seen from a
-set angle.
+**摄像机：** `follow2d`；当关卡能放进窗口时用 `static`，从固定角度观看的 3D 关卡用 `fixed`。
 
-## Card defaults
+## 卡片默认值
 
-- **one-idea-a-level**: Each level is built around one idea: shown first where it is safe, then
-  used, then twisted with something already learned. Why: the player learns the rule by playing,
-  never from text. Break it when: one big open level of mixed ideas, a world of puzzles to roam.
-- **fair-jumps**: Jumps forgive a late or early press, but a gap the puzzle blocks is always out of
-  reach, and every surface you can stand on looks the same. Why: the player solves with their head,
-  never by a lucky jump. Break it when: the exact jump is the puzzle, a precision platformer.
+- **one-idea-a-level**：每个关卡围绕一个想法构建：先在安全的地方展示它，然后使用它，再用已经学到的东西对它加以变化。原因：玩家通过游玩来学习规则，而不是通过文字。何时打破：一个混合了多种想法的大型开放关卡，一个可以自由漫游的解谜世界。
+- **fair-jumps**：跳跃会宽容稍晚或稍早的按键，但被谜题阻挡的缺口永远无法到达，而且每个可以站立的表面看起来都一样。原因：玩家用头脑来解谜，而不是靠幸运的跳跃。何时打破：精确的跳跃本身就是谜题，一个精准平台游戏。
 
-## Feel
+## 手感
 
-- **undo-anything**: Undo is one key with no limit and takes back a move and all it caused; restart
-  is another key, and undo brings a restart back. Both are taught on the title. Why: trying an idea
-  costs nothing, so the player experiments. Break it when: each try is a whole run through traps,
-  which use instant retry instead.
-- **no-dead-ends**: A level never becomes unsolvable in silence: a stuck position shows a quiet
-  restart prompt, and a death puts you back at the puzzle's start at once. Why: the player is never
-  left trying a level that can no longer be solved. Break it when: the person wants a lost level
-  replayed from the menu, a strict challenge.
-- **rules-visible**: Every object that matters looks like what it does: a switch and the door it
-  opens share a colour or a line, and cause and effect animate. Why: the player reasons from what
-  they see, so the answer is fair when it comes. Break it when: finding out what things do is the
-  discovery, hidden rules learned from clues.
-- **eureka-click**: The solving move lands with a clear sound and the exit lighting at once, and the
-  walk from the idea to the door is short. Why: the insight is the reward, not the chores after it.
-  Break it when: the escape after the idea is the point, a timed run out of the level.
+- **undo-anything**：撤销是一个按键，没有次数限制，会撤回一次移动及其造成的一切；重新开始是另一个按键，而撤销可以把一次重新开始也撤回。两者都在标题界面中教授。原因：尝试一个想法没有任何代价，所以玩家会去实验。何时打破：每次尝试都是穿过陷阱的完整一局，那种情况改用即时重试。
+- **no-dead-ends**：关卡绝不会在无声无息中变得无解：卡住的位置会显示一个安静的重新开始提示，而死亡会立刻把你送回谜题的起点。原因：玩家永远不会被困在一个已经无法解开的关卡里。何时打破：玩家希望从菜单重玩一个失败的关卡，一个严格的挑战。
+- **rules-visible**：每个重要的物体看起来都像它所做的事情：开关和它打开的门共享一种颜色或一条连线，并且因果关系会有动画表现。原因：玩家根据所见进行推理，所以当答案出现时它是公平的。何时打破：弄清事物有什么作用本身就是发现，隐藏的规则需要从线索中学习。
+- **eureka-click**：解开谜题的那一步会伴随着清晰的声音和出口立刻亮起，而从想到主意到走到门口的路很短。原因：顿悟本身就是奖励，而不是之后的琐事。何时打破：想到主意之后的逃脱才是重点，一个限时逃出关卡的玩法。
 
-## Feel variants
+## 手感变体
 
-- **thoughtful**: Calm and thoughtful: no hazards and no clock, time to think, undo on every move.
-- **eerie**: Dark and tense: traps that kill at once, instant retry, a world that teaches by danger.
-- **flowing**: Flowing: momentum and bounces are part of the answer, puzzles solved on the move.
+- **thoughtful**：平静而深思：没有危险，没有计时，有时间思考，每一步都可以撤销。
+- **eerie**：黑暗而紧张：陷阱会立刻致死，即时重试，一个通过危险来教学的世界。
+- **flowing**：流畅：动量和弹跳是答案的一部分，在移动中解开谜题。
 
-## Choices that shape the pitch
+## 塑造提案的选择
 
-- **The twist:** pushing blocks and switches in a side view (default) · turning the world to change
-  what connects · two characters with different moves, swapped with one key · rewinding time as a
-  move.
-- **Failure:** undo and restart, no death (default) · traps that kill and an instant retry · a few
-  lives per level, arcade stakes.
-- **What the player sees:** a side view, `follow2d` (default) · the whole level at once, `static` ·
-  a 3D level from a set angle you can turn, `fixed`.
-- **Feeling:** the player feels eureka by seeing the answer all at once after a few wrong tries,
-  because the rule was taught fairly and undo made trying free.
+- **转折点：** 在侧视角中推动方块和开关（默认）· 转动世界以改变连接关系 · 两个拥有不同动作的角色，用一个按键切换 · 把时间倒回作为一种动作。
+- **失败：** 撤销和重新开始，没有死亡（默认）· 会致死的陷阱和即时重试 · 每关几条命，街机式的风险。
+- **玩家看到什么：** 侧视角，`follow2d`（默认）· 一次看到整个关卡，`static` · 从可转动的固定角度观看的 3D 关卡，`fixed`。
+- **感受：** 玩家在几次错误尝试后一次性看到答案时感受到顿悟，因为规则被公平地教授，而撤销让尝试变得免费。
 
-## Later, never in a one-shot
+## 以后再做，绝不在一次性制作中做
 
-- Hints that nudge without giving the answer → change it after play
-- Hidden extras behind harder optional puzzles → change it after play
-- A level editor with a required clear before sharing → not tested yet: ask for it after play and the AI will try it untested
-- Two-player co-op with tools that only work together → change it after play
-- A story told through the levels → grow it
-- Many worlds of hand-made levels → grow it
-- A speedrun timer → change it after play
+- 只轻推而不给出答案的提示 → 在游玩后修改
+- 藏在更难的可选谜题后面的隐藏额外内容 → 在游玩后修改
+- 一个在分享前需要先通关的关卡编辑器 → 尚未测试：在游玩后提出，AI 会尝试未经测试的版本
+- 双人合作，工具只有配合才能生效 → 在游玩后修改
+- 通过关卡讲述的故事 → 逐步扩展
+- 由手工制作的关卡组成的多个世界 → 逐步扩展
+- 速通计时器 → 在游玩后修改
 
-## In a mashup
+## 在混搭中
 
-The puzzle leads rules, undo, level teaching and the solution check; the platformer leads movement
-and camera, and its forgiveness never lets a jump bypass the puzzle. A story half leads what the
-levels mean. A metroidvania leads the map, and puzzles guard its gates. A physics half leads objects
-that move on their own, and each level is checked by a recorded clear.
+解谜部分主导规则、撤销、关卡教学和解答检查；平台游戏部分主导移动和摄像机，而它的宽容永远不会让一次跳跃绕过谜题。故事部分主导关卡的含义。类银河战士恶魔城部分主导地图，而谜题守卫着它的关卡门。物理部分主导自行移动的物体，而每个关卡都通过一次录制的通关来检查。

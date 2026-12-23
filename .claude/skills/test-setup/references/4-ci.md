@@ -1,11 +1,10 @@
-# /test-setup — Phase 4: Create CI/CD Workflow
+# /test-setup — 阶段 4：创建 CI/CD 工作流
 
-> Part of `/test-setup`. `SKILL.md` names when to read this file; the settings it
-> resolved and the rules under its later headings still apply here.
+> 属于 `/test-setup`。`SKILL.md` 说明了何时读取本文件；它解析出的设置以及其后续标题下的规则在此仍然适用。
 
-## Phase 4: Create CI/CD Workflow
+## 阶段 4：创建 CI/CD 工作流
 
-**In this file:**
+**本文件包含：**
 
 - Godot 4
 - Unity
@@ -14,7 +13,7 @@
 
 ### Godot 4
 
-Create `.github/workflows/tests.yml`:
+创建 `.github/workflows/tests.yml`：
 
 ```yaml
 name: Automated Tests
@@ -68,7 +67,7 @@ jobs:
 
 ### Unity
 
-Create `.github/workflows/tests.yml`:
+创建 `.github/workflows/tests.yml`：
 
 ```yaml
 name: Automated Tests
@@ -114,12 +113,11 @@ jobs:
           path: test-results/
 ```
 
-Note: Unity CI requires a `UNITY_LICENSE` secret. Add to GitHub repository
-secrets before the first CI run.
+注意：Unity CI 需要一个 `UNITY_LICENSE` 密钥。请在首次 CI 运行前将其添加到 GitHub 仓库密钥中。
 
 ### Unreal Engine
 
-Create `.github/workflows/tests.yml`:
+创建 `.github/workflows/tests.yml`：
 
 ```yaml
 name: Automated Tests
@@ -172,18 +170,11 @@ jobs:
           path: Saved/Logs/
 ```
 
-Note: UE CI requires a self-hosted Windows runner with Unreal Editor installed.
-The `windows` label keeps the job off any Linux self-hosted runner the
-repository also has. Set the `UE_ROOT` environment variable on the runner to the engine folder
-(e.g. `C:/Program Files/Epic Games/UE_5.8`). `[ProjectName]Editor` is the
-editor target in `Source/[ProjectName]Editor.Target.cs`. `actions/checkout@v7`
-and `actions/upload-artifact@v7` run on Node.js 24, which needs Actions Runner
-2.327.1 or newer: update the self-hosted runner before the first run
-(https://github.com/actions/checkout/blob/v7.0.1/README.md).
+注意：UE CI 需要一台已安装 Unreal Editor 的自托管 Windows 运行器。`windows` 标签可避免该任务被分配到仓库同时拥有的任何 Linux 自托管运行器上。请在运行器上将 `UE_ROOT` 环境变量设置为引擎文件夹（例如 `C:/Program Files/Epic Games/UE_5.8`）。`[ProjectName]Editor` 是 `Source/[ProjectName]Editor.Target.cs` 中的编辑器目标。`actions/checkout@v7` 和 `actions/upload-artifact@v7` 运行在 Node.js 24 上，这需要 Actions Runner 2.327.1 或更高版本：请在首次运行前更新自托管运行器（https://github.com/actions/checkout/blob/v7.0.1/README.md）。
 
 ### Web
 
-`test-scaffold.sh web` writes it (Phase 3); its text:
+`test-scaffold.sh web` 会写入该文件（阶段 3）；其内容如下：
 
 ```yaml
 name: Automated Tests
@@ -226,10 +217,6 @@ jobs:
           if-no-files-found: ignore
 ```
 
-`npm test` exits non-zero when either half fails, so the job fails with it.
-GitHub's `ubuntu-latest` image has Google Chrome on the `PATH`, which is what
-`page-shot.sh --which` finds there; `.claude/` must be in the repository, as it
-is in every Claude Code Game Studios project. `test-results/` holds Playwright's traces and
-screenshots of a failing test, and is empty when every test passed.
+当任一部分失败时，`npm test` 会以非零状态退出，因此该任务也会随之失败。GitHub 的 `ubuntu-latest` 镜像在 `PATH` 中包含 Google Chrome，这正是 `page-shot.sh --which` 在那里找到的浏览器；`.claude/` 必须位于仓库中，正如每个 Claude Code Game Studios 项目中的情况一样。`test-results/` 保存 Playwright 针对失败测试的跟踪记录和截图，当所有测试都通过时该目录为空。
 
 ---

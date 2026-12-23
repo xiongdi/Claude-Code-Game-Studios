@@ -1,73 +1,49 @@
-# Chipset: survival-crafting
+# 芯片组：生存建造
 
-There is no tested way to build deep simulation yet: a one-shot is one small island or clearing,
-one night and a few materials and recipes, never a whole simulated world.
+目前还没有经过测试的方法来构建深度模拟：一次性生成只是一个小岛或一片空地，一个夜晚和几种材料与配方，从来不是一整个模拟世界。
 
-**Camera:** `topdown`, angled from above; `first` through the eyes, a game like Minecraft or
-Subnautica; `orbit` behind the player, a game like Valheim; `follow2d` for a side view dug
-downward.
+**镜头：** `topdown`，从上方俯视；`first` 透过双眼，类似 Minecraft 或 Subnautica 的游戏；`orbit` 位于玩家身后，类似 Valheim 的游戏；`follow2d` 用于向下挖掘的侧视图。
 
-## Card defaults
+## 卡片默认值
 
-- **needs-in-view**: Health, hunger and one need of the setting, warmth or air under water, sit near
-  the player, fall slowly and are filled by what is gathered and cooked. Why: the player knows at a
-  glance why the next trip matters. Break it when: a peaceful build mode with no needs.
-- **recipes-point-ahead**: The craft list shows what can be made now, and greyed recipes show what
-  is missing and where it is found. Why: the things the player wants to make give them a direction.
-  Break it when: recipes are found by trying combinations, and the discovery is the point.
-- **drop-and-return**: Dying drops what was carried where you fell, and you wake at your bed; going
-  back gets it. Why: death stings without erasing the run. Break it when: hard stakes, one life and
-  the run is over.
+- **needs-in-view**：生命值、饥饿值以及该设定下的一种需求（温暖或水下的空气）位于玩家附近，缓慢下降，并通过采集和烹饪来补充。原因：玩家一眼就能知道下一次出行为何重要。何时打破：没有需求的和平建造模式。
+- **recipes-point-ahead**：制作列表显示现在可以制作什么，灰色的配方显示缺少什么以及在哪里能找到。原因：玩家想要制作的东西给了他们方向。何时打破：配方通过尝试组合来发现，而发现本身就是重点。
+- **drop-and-return**：死亡时，携带的物品会掉落在你倒下的地方，你在床上醒来；回去就能取回。原因：死亡会带来痛感，但不会抹去这一局。何时打破：硬核赌注，一条命，一局结束。
 
-## Feel
+## 手感
 
-- **first-night**: Dusk comes soon and is felt, the light dimming and the sounds changing, and the
-  first recipes are a fire and a shelter that keep the night out. Why: the open world gets one plain
-  first purpose, and the first build matters. Break it when: a creative mode with no danger.
-- **gather-thunk**: Each hit on a tree or rock takes a bite out of it with a material sound and a
-  spray of bits, the last hit topples it, and the pickups fly to you. Why: the hundredth log still
-  feels good to get. Break it when: gathering is from a menu, a survival planner.
-- **snap-build**: Walls and floors snap to a grid with a ghost that shows what they cost and whether
-  they fit. Why: a shelter goes up fast and looks right. Break it when: free placement is the craft,
-  logs laid one by one.
-- **home-is-safe**: Inside walls by a fire the music softens, needs fall slower and a rested bonus
-  shows. Why: home is felt as safe, so building one matters. Break it when: a wanderer with no base,
-  always on the move.
+- **first-night**：黄昏很快到来且能被感受到，光线变暗，声音改变，最初的配方是一堆火和一个能挡住夜晚的庇护所。原因：开放世界获得了一个简单明确的首要目标，而第一次建造很重要。何时打破：没有危险的创造模式。
+- **gather-thunk**：每次敲击树木或岩石都会咬下一块，伴随材质音效和碎屑飞溅，最后一击将其击倒，拾取物会飞向你。原因：第一百根原木采集起来依然感觉良好。何时打破：采集来自菜单，一个生存规划器。
+- **snap-build**：墙壁和地板吸附到网格上，并有一个幽灵预览显示它们的消耗以及是否放得下。原因：庇护所建得又快又整齐。何时打破：自由摆放才是手艺，原木一根根铺设。
+- **home-is-safe**：在墙内、火堆旁，音乐变得柔和，需求下降更慢，并显示休息加成。原因：家被感受为安全，因此建造一个家很重要。何时打破：没有基地的流浪者，始终在移动。
 
-## Feel variants
+## 手感变体
 
-- **gentle**: Gentle: slow hunger, few threats, room to build.
-- **harsh**: Harsh wilds: hunger that bites, a deadly night, every trip a gamble.
-- **deep**: Into the deep: under water, air is the clock, danger from every side.
+- **gentle**：温和：饥饿缓慢，威胁很少，有建造空间。
+- **harsh**：严酷荒野：饥饿咬人，夜晚致命，每次出行都是一场赌博。
+- **deep**：深入深处：在水下，空气就是时钟，危险来自四面八方。
 
-## Choices that shape the pitch
+## 塑造卖点的选择
 
-- **The setting:** a wild clearing or island (default) · under water, air the main need · a side
-  view dug downward, mining for better ore.
-- **Stakes:** drop what you carried and wake at your bed (default) · one life, and the run is over ·
-  none, a creative mode.
-- **The threat:** night creatures (default) · cold and storms · hunger alone.
-- **The world:** a small generated island (default) · a hand-made clearing.
-- **What the player sees:** from above, `topdown` (default) · first person, `first` · behind the
-  player, `orbit` · a side view, `follow2d`.
-- **Feeling:** the player feels creative ownership by turning the first night's shelter into a home,
-  because each build solved a real need and is made of what they gathered.
+- **设定：** 一片荒野空地或小岛（默认）· 水下，空气是主要需求 · 向下挖掘的侧视图，开采更好的矿石。
+- **赌注：** 掉落携带的物品并在床上醒来（默认）· 一条命，一局结束 · 无，创造模式。
+- **威胁：** 夜间生物（默认）· 寒冷与风暴 · 只有饥饿。
+- **世界：** 一个小型生成岛屿（默认）· 一片手工打造的空地。
+- **玩家看到的视角：** 从上方，`topdown`（默认）· 第一人称，`first` · 玩家身后，`orbit` · 侧视图，`follow2d`。
+- **感受：** 玩家通过把第一夜的庇护所变成家而感受到创造的归属感，因为每次建造都解决了一个真实需求，并且由他们采集的东西构成。
 
-## Later, never in a one-shot
+## 以后再做，绝不在一次性生成中
 
-- Weather that soaks, chills and spoils gear → add it as a feature
-- Animals with food and dens that roam on their own → not tested yet: ask for it after play and the AI will try it untested
-- Enemies that hunt by sight and sound → not tested yet: ask for it after play and the AI will try it untested
-- Tool tiers that open new regions → grow it
-- Bosses whose rewards open a new frontier → add it as a feature
-- Machines that take over the chores → add it as a feature
-- Taming and farming → add it as a feature
-- An inventory that is a grid puzzle → change it after play
-- Surviving together with friends → needs a server: not built yet
+- 会浸湿、致冷并损坏装备的天气 → 作为功能添加
+- 有食物和巢穴、自行游荡的动物 → 尚未测试：游玩后提出，AI 会尝试未经测试的实现
+- 靠视觉和声音狩猎的敌人 → 尚未测试：游玩后提出，AI 会尝试未经测试的实现
+- 开启新区域的工具等级 → 逐步扩展
+- 奖励开启新边疆的首领 → 作为功能添加
+- 接管杂务的机器 → 作为功能添加
+- 驯养与耕种 → 作为功能添加
+- 作为网格谜题的物品栏 → 游玩后更改
+- 与朋友一起生存 → 需要服务器：尚未构建
 
-## In a mashup
+## 在混搭中
 
-Survival leads needs, recipes and the day-night threat. A sandbox leads materials and free building.
-A colony sim leads when the player commands others instead of one hero. Horror leads the dread and
-the hunter, and survival leads supplies. Farming leads crops and the day's rhythm when food is
-grown. An action RPG leads the fights.
+生存主导需求、配方和昼夜威胁。沙盒主导材料和自由建造。当玩家指挥他人而非一个英雄时，殖民地模拟主导。恐怖主导恐惧和猎手，生存主导补给。当食物是种植出来时，耕种主导作物和一天的节奏。动作角色扮演主导战斗。

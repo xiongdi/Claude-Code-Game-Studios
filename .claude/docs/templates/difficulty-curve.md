@@ -1,330 +1,246 @@
-# Difficulty Curve: [Game Title]
+# 难度曲线：[游戏标题]
 
-> **Status**: Draft | In Review | Approved
-> **Author**: [game-designer / systems-designer]
-> **Last Updated**: [Date]
-> **Links To**: `design/gdd/game-concept.md` (or `design/game-brief.md`)
-> **Relevant GDDs**: [e.g., `design/gdd/combat.md`, `design/gdd/progression.md`]
-
----
-
-## Difficulty Philosophy
-
-[One paragraph establishing this game's relationship with difficulty. This is
-not a mechanical description — it is a design value statement that all tuning
-decisions must serve.
-
-The four common difficulty philosophies are:
-
-1. **Masochistic challenge as the core fantasy**: Difficulty is the product.
-   Overcoming it is the emotional reward. Reducing difficulty removes the
-   point. (Dark Souls, Celeste at max assist off)
-2. **Accessible entry, optional depth**: The base experience is completable by
-   most players; depth and challenge are opt-in for those who want them.
-   (Hades, Hollow Knight with accessibility modes)
-3. **Difficulty serves narrative pacing**: Challenge rises and falls to match
-   story beats. The player must feel capable during story resolution and
-   threatened during story crisis. (The Last of Us, God of War)
-4. **Relaxed engagement**: Challenge is present but never the focus. Failure
-   is gentle and infrequent. The experience prioritizes comfort and expression
-   over obstacle. (Stardew Valley, Animal Crossing)
-
-State the philosophy explicitly, then add one sentence on what the player is
-permitted to feel: are they allowed to feel frustrated? For how long before the
-design must intervene? What is the acceptable cost of failure?]
+> **状态**：草稿 | 评审中 | 已批准
+> **作者**：[game-designer / systems-designer]
+> **最后更新**：[日期]
+> **链接至**：`design/gdd/game-concept.md`（或 `design/game-brief.md`）
+> **相关 GDD**：[例如 `design/gdd/combat.md`、`design/gdd/progression.md`]
 
 ---
 
-## Difficulty Axes
+## 难度理念
 
-> **Guidance**: Most games have multiple independent dimensions of challenge.
-> Identifying them explicitly prevents the mistake of tuning only one axis
-> (usually execution difficulty) while leaving others unexamined. A game can
-> feel "easy" on execution but overwhelming on decision complexity — players
-> experience this as confusing, not engaging.
+[用一段话确立本游戏与难度的关系。这不是机械性的描述——而是一份设计价值观声明，所有调优决策都必须服务于它。
+
+四种常见的难度理念是：
+
+1. **以受虐式挑战为核心幻想**：难度本身就是产品。克服难度是情感回报。降低难度就失去了意义。（Dark Souls、关闭所有辅助的 Celeste）
+2. **易于入门，深度可选**：基础体验大多数玩家都能完成；深度和挑战由想要的人自行选择。（Hades、带无障碍模式的 Hollow Knight）
+3. **难度服务于叙事节奏**：挑战随故事节拍起伏。玩家在故事解决时必须感到有能力，在故事危机时必须感到受威胁。（The Last of Us、God of War）
+4. **轻松参与**：挑战存在但从不成为焦点。失败温和且不频繁。体验优先考虑舒适与表达，而非障碍。（Stardew Valley、Animal Crossing）
+
+明确陈述该理念，然后补充一句话说明允许玩家产生什么感受：他们是否被允许感到挫败？在设计必须介入之前，这种感受可以持续多久？可接受的失败代价是什么？]
+
+---
+
+## 难度维度
+
+> **指导**：大多数游戏都有多个相互独立的挑战维度。明确识别它们可以避免只调优一个维度（通常是操作难度）而忽略其他维度的错误。一款游戏可能在操作上感觉“简单”，但在决策复杂度上令人不堪重负——玩家会将其体验为困惑，而非投入。
 >
-> For each axis, answer: can the player control or reduce this axis through
-> choices, builds, or settings? If not, it is a forced challenge dimension —
-> be very intentional about how it is used.
+> 对于每个维度，回答：玩家能否通过选择、构筑或设置来控制或降低该维度？如果不能，它就是一个强制挑战维度——对其使用方式要非常审慎。
 
-| Axis | Description | Primary Systems | Player Control? |
+| 维度 | 描述 | 主要系统 | 玩家可控？ |
 |------|-------------|----------------|-----------------|
-| **Execution difficulty** | [The precision and timing demands of core actions. e.g., "Dodging enemy attacks requires correct timing within a 200ms window."] | [e.g., Combat, movement] | [Yes — practice reduces this / No — fixed mechanical threshold] |
-| **Knowledge difficulty** | [The cost of not knowing information. e.g., "Enemy weaknesses are not telegraphed; players who have not discovered them take significantly more damage."] | [e.g., Enemy design, UI, lore] | [Yes — through in-game discovery / No — requires external knowledge] |
-| **Resource pressure** | [How scarce are the resources needed to progress? e.g., "Health consumables are limited; efficient play is required to sustain long dungeon runs."] | [e.g., Economy, loot, crafting] | [Yes — through build optimization / Partially] |
-| **Time pressure** | [Does the player have time to think, or does the game demand rapid decisions? e.g., "Enemy spawn timers and attack windows require real-time response."] | [e.g., Combat pacing, timers] | [Yes — through difficulty settings / No — core to genre] |
-| **Decision complexity** | [How many meaningful choices must the player evaluate simultaneously? e.g., "Build decisions interact across 4 systems; suboptimal combinations create compounding disadvantage."] | [e.g., Progression, inventory, skills] | [Yes — through UI and tutorialization / No — inherent to strategy depth] |
-| **[Add axis]** | [Description] | [Systems] | [Player control] |
+| **操作难度** | [核心动作对精度和时机的要求。例如，“闪避敌人攻击需要在 200ms 窗口内正确把握时机。”] | [例如，战斗、移动] | [是——练习可降低 / 否——固定的机械阈值] |
+| **知识难度** | [不了解信息的代价。例如，“敌人弱点没有提示；未发现弱点的玩家会受到显著更多伤害。”] | [例如，敌人设计、UI、背景故事] | [是——通过游戏内探索 / 否——需要外部知识] |
+| **资源压力** | [推进所需资源的稀缺程度如何？例如，“生命消耗品有限；需要高效游玩才能维持长地下城流程。”] | [例如，经济、掉落、制作] | [是——通过构筑优化 / 部分] |
+| **时间压力** | [玩家是否有时间思考，还是游戏要求快速决策？例如，“敌人刷新计时器和攻击窗口要求实时反应。”] | [例如，战斗节奏、计时器] | [是——通过难度设置 / 否——类型核心] |
+| **决策复杂度** | [玩家必须同时评估多少个有意义的选项？例如，“构筑决策在 4 个系统间相互作用；次优组合会产生累积劣势。”] | [例如，成长、物品栏、技能] | [是——通过 UI 和教学引导 / 否——策略深度的固有属性] |
+| **[添加维度]** | [描述] | [系统] | [玩家可控性] |
 
 ---
 
-## Difficulty Curve Overview
+## 难度曲线概览
 
-> **Guidance**: This table describes the intended challenge arc across the whole
-> game. Difficulty levels use a 1-10 scale where 1 = no meaningful challenge,
-> 10 = maximum challenge the game can produce. The scale is relative to THIS game's
-> design intent — a 6/10 in a soulslike is not the same as a 6/10 in a cozy sim.
+> **指导**：此表描述整个游戏预期的挑战弧线。难度等级使用 1-10 量表，其中 1 = 无有意义的挑战，10 = 游戏能产生的最大挑战。该量表相对于本游戏的设计意图——魂类游戏中的 6/10 与温馨模拟游戏中的 6/10 并不相同。
 >
-> "Primary challenge type" refers to the difficulty axis (from the table above)
-> that is doing the most work in this phase. New systems introduced should list
-> only systems introduced for the FIRST TIME — the cognitive load of learning
-> a new system is itself a form of difficulty.
+> “主要挑战类型”指在此阶段承担最多作用的难度维度（来自上表）。新引入的系统应只列出首次引入的系统——学习新系统的认知负荷本身就是一种难度。
 >
-> "Target player state" is the emotional state the designer intends. If the actual
-> playtested state diverges from the intended state, this column is what needs
-> to be achieved.
+> “目标玩家状态”是设计师意图达到的情感状态。如果实际测试状态偏离预期状态，这一列就是需要达成的目标。
 
-| Phase | Duration | Difficulty Level (1-10) | Primary Challenge Type | New Systems Introduced | Target Player State |
+| 阶段 | 时长 | 难度等级（1-10） | 主要挑战类型 | 新引入系统 | 目标玩家状态 |
 |-------|----------|------------------------|----------------------|----------------------|---------------------|
-| [Prologue / Tutorial] | [e.g., 0-15 min] | [2/10] | [Knowledge] | [Core movement, basic interaction] | [Safe, curious, building confidence] |
-| [Early game] | [e.g., 15 min - 2 hrs] | [3-5/10] | [Execution] | [Combat, inventory, first upgrade path] | [Learning, occasional failure, clear cause-effect] |
-| [Mid game - opening] | [e.g., 2-6 hrs] | [5-7/10] | [Decision complexity] | [Build choices, advanced enemies, crafting] | [Engaged, strategizing, feeling growth] |
-| [Mid game - depth] | [e.g., 6-15 hrs] | [6-8/10] | [Resource pressure] | [Elite enemies, optional hard content, endgame previews] | [Challenged, invested, approaching mastery] |
-| [Late game] | [e.g., 15-25 hrs] | [7-9/10] | [Execution + knowledge] | [Endgame systems, NG+ or equivalent] | [Mastery, confident in build identity, seeking peak challenge] |
-| [Optional / Endgame] | [e.g., 25+ hrs] | [8-10/10] | [All axes combined] | [Mastery challenges, achievement targets] | [Expert play, self-imposed goals, community comparison] |
+| [序章 / 教程] | [例如，0-15 分钟] | [2/10] | [知识] | [核心移动、基础交互] | [安全、好奇、建立信心] |
+| [前期游戏] | [例如，15 分钟 - 2 小时] | [3-5/10] | [操作] | [战斗、物品栏、第一条升级路径] | [学习、偶尔失败、清晰的因果关系] |
+| [中期游戏 - 开端] | [例如，2-6 小时] | [5-7/10] | [决策复杂度] | [构筑选择、高级敌人、制作] | [投入、制定策略、感受到成长] |
+| [中期游戏 - 深入] | [例如，6-15 小时] | [6-8/10] | [资源压力] | [精英敌人、可选高难内容、终局预览] | [受到挑战、投入、接近精通] |
+| [后期游戏] | [例如，15-25 小时] | [7-9/10] | [操作 + 知识] | [终局系统、NG+ 或等效内容] | [精通、对构筑身份有信心、寻求巅峰挑战] |
+| [可选 / 终局] | [例如，25+ 小时] | [8-10/10] | [所有维度结合] | [精通挑战、成就目标] | [专家级游玩、自我设定的目标、社区比较] |
 
 ---
 
-## Onboarding Ramp
+## 入门引导坡道
 
-> **Guidance**: The first hour deserves its own detailed breakdown because it
-> does the most difficult design work: it must teach every foundational skill
-> without feeling like a lesson, and it must create enough investment that the
-> player commits to the journey ahead. Research on player retention shows that
-> most players who leave a game do so in the first 30 minutes — not because
-> the game is bad, but because onboarding failed to connect them.
+> **指导**：第一个小时值得单独详细拆解，因为它承担着最困难的设计工作：它必须教授每一项基础技能，同时不让人感觉像上课，并且必须建立足够的投入感，让玩家承诺踏上后续旅程。关于玩家留存的研究表明，大多数离开游戏的玩家是在前 30 分钟内离开的——不是因为游戏不好，而是因为入门引导未能与他们建立连接。
 >
-> The scaffolding principle (Vygotsky's Zone of Proximal Development, adapted
-> for game design): introduce each mechanic in isolation before combining it
-> with others. A player cannot learn two skills simultaneously under pressure.
+> 脚手架原则（维果茨基的最近发展区，改编用于游戏设计）：在将每个机制与其他机制结合之前，先单独引入它。玩家无法在压力下同时学习两项技能。
 
-### What the Player Knows at Each Stage
+### 玩家在每个阶段知道什么
 
-| Time | What the Player Knows | What They Do Not Know Yet |
+| 时间 | 玩家知道什么 | 玩家还不知道什么 |
 |------|-----------------------|--------------------------|
-| [0 min] | [Literally nothing — treat this row as your most important UX audit. What can a player infer from the title screen alone?] | [Everything] |
-| [5 min] | [Core movement verb, basic world reading] | [All progression systems, all secondary mechanics] |
-| [15 min] | [Core interaction loop, first goal] | [Build depth, advanced mechanics, danger severity] |
-| [30 min] | [Has made at least one strategic choice] | [Whether that choice was optimal] |
-| [60 min] | [Has a working model of the core loop] | [Late-game depth, optional systems] |
+| [0 分钟] | [字面上什么都不知道——把这一行当作你最重要的 UX 审查。玩家仅从标题画面能推断出什么？] | [一切] |
+| [5 分钟] | [核心移动动词、基础世界解读] | [所有成长系统、所有次要机制] |
+| [15 分钟] | [核心交互循环、第一个目标] | [构筑深度、高级机制、危险严重程度] |
+| [30 分钟] | [至少做出过一个策略选择] | [该选择是否最优] |
+| [60 分钟] | [对核心循环有可用的心智模型] | [后期深度、可选系统] |
 
-### Mechanic Introduction Sequence
+### 机制引入顺序
 
-> The order mechanics are introduced is a design decision with real consequences.
-> Introduce the most essential verb first. Introduce mechanics that modify other
-> mechanics AFTER the base mechanic is internalized. Never introduce two new
-> mechanics in the same encounter.
+> 机制引入的顺序是一个具有真实后果的设计决策。先引入最核心的动词。在基础机制内化之后，再引入修改其他机制的机制。绝不在同一场遭遇中引入两个新机制。
 
-| Mechanic | Introduced At | Introduction Method | Stakes at Introduction |
+| 机制 | 引入时间 | 引入方式 | 引入时的风险 |
 |----------|--------------|--------------------|-----------------------|
-| [Core movement / primary verb] | [e.g., First 30 seconds] | [Tutorial prompt / environmental design / NPC instruction] | [None — safe space to experiment] |
-| [Primary interaction / action] | [e.g., First 2 minutes] | [Method] | [Low — reversible, forgiving window] |
-| [First resource mechanic] | [e.g., 5 min] | [Method] | [Low — abundant at introduction] |
-| [First strategic choice] | [e.g., 15 min] | [Method] | [Low — choice can be changed or revisited] |
-| [First real failure risk] | [e.g., 20-30 min] | [Method] | [Moderate — player should feel genuine threat but have fair tools to respond] |
-| [Add mechanic] | [Timing] | [Method] | [Stakes] |
+| [核心移动 / 主要动词] | [例如，前 30 秒] | [教程提示 / 环境设计 / NPC 指示] | [无——安全的实验空间] |
+| [主要交互 / 动作] | [例如，前 2 分钟] | [方式] | [低——可逆、宽容的窗口] |
+| [第一个资源机制] | [例如，5 分钟] | [方式] | [低——引入时资源充足] |
+| [第一个策略选择] | [例如，15 分钟] | [方式] | [低——选择可以更改或重新审视] |
+| [第一个真实失败风险] | [例如，20-30 分钟] | [方式] | [中等——玩家应感到真实威胁，但有公平的应对工具] |
+| [添加机制] | [时机] | [方式] | [风险] |
 
-### The First Failure
+### 第一次失败
 
-[Describe the intended design of the first moment the player can meaningfully
-fail. This is one of the most important beats in the game.
+[描述玩家第一次能够有意义地失败的时刻的预期设计。这是游戏最重要的节拍之一。
 
-A well-designed first failure teaches rather than punishes. The player should
-be able to immediately identify what they did wrong and what they would do
-differently. If the cause of failure is ambiguous, the player blames the game.
+设计良好的第一次失败是教学而非惩罚。玩家应能立即识别自己做错了什么，以及会如何做得不同。如果失败原因含糊不清，玩家会归咎于游戏。
 
-Answer: What causes the first failure? What does the player learn from it?
-How quickly can they retry? What is the cost? Does the game provide any
-feedback that bridges cause and effect?]
+回答：第一次失败由什么引起？玩家从中学习到什么？他们能多快重试？代价是什么？游戏是否提供任何连接因果的反馈？]
 
-### When the Player First Feels Competent
+### 玩家首次感到胜任的时刻
 
-[Identify the specific moment — not a vague window, but a specific beat —
-where the player should shift from "learning" to "doing." This is the moment
-of first competence: the first time their prediction about the game comes true,
-or the first time they execute a plan and it works.
+[确定具体时刻——不是模糊的时间窗口，而是具体的节拍——玩家应从“学习”转向“行动”。这是首次胜任的时刻：他们第一次对游戏的预测成真，或第一次执行计划并成功。
 
-This moment must happen within the first hour. If it does not, the player
-will not reach Phase 3 of the journey (First Mastery). Design this moment
-deliberately — do not leave it to chance.
+这一时刻必须发生在第一个小时内。如果没有，玩家将无法到达旅程的第 3 阶段（首次精通）。要有意设计这一时刻——不要听天由命。
 
-What is the moment? What systems create it? What does the player do to
-trigger it? How does the game communicate that they have succeeded?]
+这一时刻是什么？哪些系统创造了它？玩家做什么来触发它？游戏如何传达他们已经成功？]
 
 ---
 
-## Difficulty Spikes and Valleys
+## 难度尖峰与低谷
 
-> **Guidance**: A healthy difficulty curve follows a sawtooth pattern
-> (Csikszentmihalyi's flow model applied to macro-structure): tension builds
-> through a sequence, then releases at a milestone, then re-engages at a
-> slightly higher baseline. Flat difficulty creates boredom; uninterrupted
-> escalation creates fatigue.
+> **指导**：健康的难度曲线遵循锯齿模式（将契克森米哈赖的心流模型应用于宏观结构）：紧张感通过一系列内容积累，然后在里程碑处释放，再以略高的基线重新投入。平坦的难度会产生无聊；不间断的升级会产生疲劳。
 >
-> Spikes are intentional peaks that test accumulated skills. Valleys are
-> intentional troughs that give the player space to breathe, experiment, and
-> feel powerful before the next escalation. Both are designed, not emergent.
+> 尖峰是有意设置的峰值，用于测试积累的技能。低谷是有意设置的波谷，给玩家喘息、实验的空间，并在下一次升级前感到强大。两者都是设计出来的，而非涌现的。
 >
-> "Recovery design" is critical: what happens immediately after a spike? The
-> player should exit a hard moment feeling accomplished, not depleted. Give
-> them a valley, a reward, or a narrative payoff.
+> “恢复设计”至关重要：尖峰之后立即发生什么？玩家离开困难时刻时应感到有成就感，而非被耗尽。给他们一个低谷、奖励或叙事回报。
 
-| Name | Location in Game | Type | Purpose | Recovery Design |
+| 名称 | 游戏中的位置 | 类型 | 目的 | 恢复设计 |
 |------|-----------------|------|---------|-----------------|
-| [e.g., "The First Boss"] | [e.g., End of Area 1, ~1 hr] | [Spike] | [Tests all skills introduced in Area 1. Acts as a gate confirming the player is ready for increased complexity.] | [Post-boss: safe area, upgrade opportunity, story beat that provides emotional relief before Area 2 escalation begins.] |
-| [e.g., "The Safe Zone"] | [e.g., Hub area between Areas 1 and 2, ~1.5 hrs] | [Valley] | [Player feels powerful from boss win. Space to experiment with build options before stakes rise.] | [N/A — this IS the recovery from the preceding spike.] |
-| [e.g., "The Knowledge Wall"] | [e.g., Area 3 first encounter, ~4 hrs] | [Spike — knowledge type] | [Forces players to engage with a mechanic they may have been avoiding. Survival requires understanding it.] | [Clear feedback on what killed them. Tutorial hint surfaces on third failure. Mechanic becomes standard after this point.] |
-| [e.g., "Pre-Climax Valley"] | [e.g., Just before final act, ~20 hrs] | [Valley] | [Emotional breathing room before the final escalation. Player reflects on how far they have come.] | [N/A — designed as relief before the finale's spike.] |
-| [Add spike/valley] | [Location] | [Type] | [Purpose] | [Recovery] |
+| [例如，“第一个 Boss”] | [例如，区域 1 末尾，约 1 小时] | [尖峰] | [测试区域 1 引入的所有技能。作为关卡确认玩家已准备好迎接增加的复杂度。] | [Boss 战后：安全区域、升级机会、在区域 2 升级开始前提供情感缓解的故事节拍。] |
+| [例如，“安全区”] | [例如，区域 1 和 2 之间的枢纽区域，约 1.5 小时] | [低谷] | [玩家因击败 Boss 而感到强大。在风险上升前有空间实验构筑选项。] | [不适用——这本身就是对前一个尖峰的恢复。] |
+| [例如，“知识之墙”] | [例如，区域 3 首次遭遇，约 4 小时] | [尖峰——知识类型] | [迫使玩家接触他们可能一直在回避的机制。生存需要理解它。] | [清晰反馈是什么杀死了他们。第三次失败时出现教程提示。此后该机制成为标准。] |
+| [例如，“高潮前低谷”] | [例如，最终幕之前，约 20 小时] | [低谷] | [最终升级前的情感喘息空间。玩家反思自己走了多远。] | [不适用——设计为终章尖峰前的缓解。] |
+| [添加尖峰/低谷] | [位置] | [类型] | [目的] | [恢复] |
 
 ---
 
-## Balancing Levers
+## 平衡杠杆
 
-> **Guidance**: Balancing levers are the specific values and parameters that
-> tune difficulty at each phase. Centralizing them here makes it possible to
-> tune the whole-game difficulty curve without hunting through individual GDDs.
-> For each lever, the GDD that owns it should be cross-referenced.
+> **指导**：平衡杠杆是在每个阶段调优难度的具体数值和参数。将它们集中在这里，可以在不翻找各个 GDD 的情况下调优整个游戏的难度曲线。对于每个杠杆，应交叉引用拥有它的 GDD。
 >
-> "Current setting" is the design intent at the time of writing — implementation
-> values live in `assets/data/`. The tuning range is the safe operating range:
-> values outside this range reliably break the intended experience.
+> “当前设置”是撰写时的设计意图——实现值位于 `assets/data/` 中。调优范围是安全操作范围：超出此范围的值会可靠地破坏预期体验。
 
-| Lever | Phase(s) | Effect | Current Setting | Tuning Range | Notes |
+| 杠杆 | 阶段 | 效果 | 当前设置 | 调优范围 | 备注 |
 |-------|----------|--------|----------------|-------------|-------|
-| [Enemy health multiplier] | [All] | [Higher = longer fights = more resource pressure and execution time] | [1.0x] | [0.7x - 1.5x] | [Below 0.7x, fights end before player can read enemy patterns. Above 1.5x, attrition replaces skill.] |
-| [Enemy aggression timer] | [Mid game onward] | [Time between enemy attacks; lower = less time to react] | [e.g., 2.0s] | [1.2s - 3.0s] | [Below 1.2s, reaction window is sub-human. Above 3.0s, encounters feel passive.] |
-| [Resource drop rate] | [Early game] | [Lower = more resource pressure = punishes inefficiency harder] | [e.g., 1.5x baseline] | [0.8x - 2.0x] | [Onboarding generosity; reduces in mid-game as player skill assumed.] |
-| [New mechanic introduction density] | [First hour] | [How many new concepts per minute of play; too high = cognitive overload] | [e.g., 1 new mechanic per 8 min] | [1 per 5 min (max) to 1 per 15 min (slow)] | [Above 1 per 5 min in early game causes retention drop. Below 1 per 15 min causes boredom.] |
-| [Failure cost] | [All] | [Time lost on failure; higher = more punishing = more tension] | [e.g., 2 min setback] | [30s - 8 min] | [Must scale with encounter frequency. Frequent failures need fast recovery.] |
-| [Add lever] | [Phase] | [Effect] | [Setting] | [Range] | [Notes] |
+| [敌人生命值倍率] | [全部] | [越高 = 战斗越长 = 更多资源压力和操作时间] | [1.0x] | [0.7x - 1.5x] | [低于 0.7x，战斗在玩家能读懂敌人模式之前就结束。高于 1.5x，消耗战取代技巧。] |
+| [敌人攻击间隔计时器] | [中期游戏起] | [敌人攻击之间的时间；越低 = 反应时间越少] | [例如，2.0s] | [1.2s - 3.0s] | [低于 1.2s，反应窗口低于人类极限。高于 3.0s，遭遇感觉被动。] |
+| [资源掉落率] | [前期游戏] | [越低 = 资源压力越大 = 更严厉惩罚低效] | [例如，1.5x 基线] | [0.8x - 2.0x] | [入门引导的慷慨；中期游戏随着假定玩家技能提高而降低。] |
+| [新机制引入密度] | [第一个小时] | [每分钟游玩引入多少新概念；过高 = 认知过载] | [例如，每 8 分钟 1 个新机制] | [每 5 分钟 1 个（最大）到每 15 分钟 1 个（慢）] | [前期游戏高于每 5 分钟 1 个会导致留存下降。低于每 15 分钟 1 个会导致无聊。] |
+| [失败代价] | [全部] | [失败损失的时间；越高 = 越惩罚 = 越紧张] | [例如，2 分钟倒退] | [30s - 8 分钟] | [必须随遭遇频率缩放。频繁失败需要快速恢复。] |
+| [添加杠杆] | [阶段] | [效果] | [设置] | [范围] | [备注] |
 
 ---
 
-## Player Skill Assumptions
+## 玩家技能假设
 
-> **Guidance**: Every game implicitly assumes players develop a set of skills
-> over the course of play. Making these assumptions explicit allows the team to
-> verify that each skill is actually taught before it is tested, and that the
-> gap between "introduced" and "tested hard" is long enough for internalization.
+> **指导**：每款游戏都隐含假设玩家会在游玩过程中发展出一组技能。明确这些假设可以让团队验证每项技能在被测试之前确实已被教授，并且“引入”与“高难度测试”之间的间隔足够长以实现内化。
 >
-> A skill introduced and tested in the same encounter is a surprise difficulty
-> spike. A skill assumed but never formally introduced is an undocumented knowledge
-> wall. Both are fixable — but only if they are documented.
+> 在同一场遭遇中引入并测试的技能是意外难度尖峰。被假设但从未正式引入的技能是未记录的知识之墙。两者都可修复——但前提是它们被记录在案。
 >
-> "Taught by" refers to the mechanism: tutorial prompt, environmental design,
-> safe practice opportunity, NPC instruction, or organic discovery.
+> “教授方式”指机制：教程提示、环境设计、安全练习机会、NPC 指示或自然发现。
 >
-> "Tested by" refers to the first encounter that REQUIRES this skill to survive
-> without taking significant damage or cost.
+> “测试方式”指首次要求玩家必须使用该技能才能在不承受显著伤害或代价的情况下生存的遭遇。
 
-| Skill | Introduced In | Expected Mastered By | Taught By | First Hard Test |
+| 技能 | 引入于 | 预期精通于 | 教授方式 | 首次高难测试 |
 |-------|--------------|---------------------|-----------|-----------------|
-| [Core movement / dodging] | [Tutorial area, 0-5 min] | [End of Area 1, ~1 hr] | [Safe practice zone with visible hazards] | [First Elite enemy, ~45 min] |
-| [Resource management] | [First shop encounter, ~10 min] | [Mid game, ~4 hrs] | [Resource scarcity in Area 2 forces planning] | [Boss that requires consumables to survive efficiently] |
-| [Build decision-making] | [First upgrade choice, ~20 min] | [End of mid game, ~10 hrs] | [Multiple playthroughs / community discussion / in-game build advisor] | [Endgame encounters that punish build incoherence] |
-| [Enemy pattern reading] | [Area 1 basic enemies] | [Area 3, ~4 hrs] | [Enemy telegraphs visible and consistent from introduction] | [Elite enemy with 3+ distinct attack patterns] |
-| [Add skill] | [When introduced] | [When mastered] | [Taught by] | [First hard test] |
+| [核心移动 / 闪避] | [教程区域，0-5 分钟] | [区域 1 末尾，约 1 小时] | [带有可见危险的安全练习区] | [第一个精英敌人，约 45 分钟] |
+| [资源管理] | [首次商店遭遇，约 10 分钟] | [中期游戏，约 4 小时] | [区域 2 的资源稀缺迫使规划] | [需要消耗品才能高效生存的 Boss] |
+| [构筑决策] | [首次升级选择，约 20 分钟] | [中期游戏末尾，约 10 小时] | [多次通关 / 社区讨论 / 游戏内构筑顾问] | [惩罚构筑不连贯的终局遭遇] |
+| [敌人模式解读] | [区域 1 基础敌人] | [区域 3，约 4 小时] | [敌人预兆从引入起就可见且一致] | [拥有 3+ 种不同攻击模式的精英敌人] |
+| [添加技能] | [引入时间] | [精通时间] | [教授方式] | [首次高难测试] |
 
 ---
 
-## Accessibility Considerations
+## 无障碍考量
 
-> **Guidance**: Accessibility in difficulty design is not about making the game
-> easier — it is about ensuring players with different needs and skill profiles
-> can reach the intended emotional experience. Be explicit about what CAN be
-> adjusted and what CANNOT, and justify both.
+> **指导**：难度设计中的无障碍不是让游戏更容易——而是确保具有不同需求和技能特征的玩家能够达到预期的情感体验。明确说明什么可以调整、什么不能调整，并为两者提供理由。
 >
-> The principle from Self-Determination Theory: players need to feel competent.
-> Accessibility options that help players feel competent without removing the
-> feeling of agency are always worth including. Options that make competence
-> meaningless undermine the core experience.
+> 自我决定理论的原则：玩家需要感到胜任。帮助玩家感到胜任而不移除自主感的无障碍选项总是值得包含的。让胜任感变得毫无意义的选项会破坏核心体验。
 
-### What Can Be Adjusted
+### 可以调整的内容
 
-| Adjustment | Method | Effect on Experience | Tradeoff |
+| 调整 | 方式 | 对体验的影响 | 权衡 |
 |-----------|--------|---------------------|----------|
-| [e.g., Enemy speed reduction] | [Difficulty setting / accessibility menu] | [Lowers execution difficulty without changing knowledge or decision requirements] | [Reduces the tension of combat timing; acceptable for narrative players] |
-| [e.g., Extended input windows] | [Accessibility menu] | [Allows players with motor impairments to achieve the same skill outcomes with more time] | [Minimal — skill expression preserved, threshold relaxed] |
-| [e.g., Hint frequency] | [Settings toggle] | [Surfaces contextual guidance more or less aggressively based on player preference] | [Higher hints reduce knowledge difficulty; players who want to discover organically may feel over-guided] |
-| [Add option] | [Method] | [Effect] | [Tradeoff] |
+| [例如，敌人速度降低] | [难度设置 / 无障碍菜单] | [降低操作难度而不改变知识或决策要求] | [降低战斗时机的紧张感；对叙事型玩家可接受] |
+| [例如，延长输入窗口] | [无障碍菜单] | [允许有运动障碍的玩家用更多时间达到相同的技能结果] | [极小——保留技能表达，放宽阈值] |
+| [例如，提示频率] | [设置开关] | [根据玩家偏好更激进或更少地显示情境引导] | [更高提示降低知识难度；想要自然发现的玩家可能感到被过度引导] |
+| [添加选项] | [方式] | [效果] | [权衡] |
 
-### What Cannot Be Adjusted (and Why)
+### 不能调整的内容（及原因）
 
-| Fixed Element | Why It Cannot Change | Design Reasoning |
+| 固定元素 | 为什么不能改变 | 设计理由 |
 |--------------|---------------------|-----------------|
-| [e.g., Permadeath in roguelike run] | [Removing it eliminates the resource pressure axis that all encounter balance is built around] | [The weight of each decision comes from permanence; without it, the core loop loses meaning] |
-| [e.g., Core narrative pacing] | [Difficulty valleys are timed to story beats; adjustable pacing would decouple challenge from narrative intention] | [Story and difficulty are designed as one arc, not two independent tracks] |
-| [Add fixed element] | [Why] | [Reasoning] |
+| [例如，Roguelike 流程中的永久死亡] | [移除它会消除所有遭遇平衡所围绕的资源压力维度] | [每个决策的分量来自永久性；没有它，核心循环失去意义] |
+| [例如，核心叙事节奏] | [难度低谷与故事节拍同步；可调整节奏会使挑战与叙事意图脱钩] | [故事和难度被设计为一条弧线，而非两条独立轨道] |
+| [添加固定元素] | [为什么] | [理由] |
 
 ---
 
-## Cross-System Difficulty Interactions
+## 跨系统难度交互
 
-> **Guidance**: When two systems operate simultaneously, their combined
-> difficulty is often greater than the sum of their parts — or sometimes
-> less. These interactions are frequently unintended and only surface during
-> playtesting. Documenting anticipated interactions here creates a checklist
-> for QA and playtest sessions.
+> **指导**：当两个系统同时运行时，它们的组合难度通常大于各部分之和——有时则更小。这些交互往往是无意的，只在游戏测试中浮现。在此记录预期交互为 QA 和游戏测试会话创建检查清单。
 >
-> "Is this intended?" Yes means the interaction is a designed feature.
-> No means it should be mitigated. Partial means the interaction is
-> acceptable in small doses but problematic if it becomes the dominant
-> experience.
+> “是否有意？”是表示该交互是设计特性。否表示应予以缓解。部分表示该交互在小剂量下可接受，但如果成为主导体验则有问题。
 
-| System A | System B | Combined Effect | Intended? |
+| 系统 A | 系统 B | 组合效果 | 是否有意？ |
 |----------|----------|----------------|-----------|
-| [Combat difficulty] | [Resource scarcity] | [Resource-poor players face combat encounters with fewer options, compounding difficulty for players already struggling. Can create a death spiral where failing creates worse conditions.] | [Partial — intended as stakes, not as a trap. Pity mechanics required to prevent unrecoverable states.] |
-| [Build complexity] | [Time pressure] | [Players who are still learning their build take longer to make decisions under time pressure, increasing cognitive load beyond the intended challenge of either system alone.] | [No — reduce decision complexity demand in high time-pressure encounters.] |
-| [New mechanic introduction] | [Resource pressure] | [Introducing a new system while the player is already under resource pressure forces them to learn and optimize simultaneously.] | [No — new mechanics should be introduced in low-resource-pressure environments.] |
-| [Enemy density] | [Execution difficulty] | [High enemy counts with individually demanding enemies produce difficulty that scales exponentially, not linearly.] | [Partial — intended for optional challenge content only; not acceptable on the critical path.] |
-| [Add System A] | [Add System B] | [Combined effect description] | [Yes / No / Partial] |
+| [战斗难度] | [资源稀缺] | [资源匮乏的玩家面对战斗遭遇时选项更少，为已经挣扎的玩家叠加难度。可能产生失败导致更糟条件的死亡螺旋。] | [部分——意图作为风险，而非陷阱。需要怜悯机制以防止不可恢复状态。] |
+| [构筑复杂度] | [时间压力] | [仍在学习构筑的玩家在时间压力下需要更长时间做决策，使认知负荷超出任一系统单独预期的挑战。] | [否——在高时间压力遭遇中降低决策复杂度要求。] |
+| [新机制引入] | [资源压力] | [在玩家已处于资源压力下时引入新系统，迫使他们同时学习和优化。] | [否——新机制应在低资源压力环境中引入。] |
+| [敌人密度] | [操作难度] | [高敌人数量加上单个要求高的敌人会产生指数级而非线性增长的难度。] | [部分——仅意图用于可选挑战内容；在关键路径上不可接受。] |
+| [添加系统 A] | [添加系统 B] | [组合效果描述] | [是 / 否 / 部分] |
 
 ---
 
-## Validation Checklist
+## 验证清单
 
-> **Guidance**: These checkpoints structure playtesting sessions to verify
-> the difficulty curve is achieving its intent. Each item should be checked
-> with at least 3 playtester sessions before being marked complete. Note the
-> playtester profile that revealed issues — difficulty problems are almost
-> always player-profile-specific.
+> **指导**：这些检查点组织游戏测试会话，以验证难度曲线是否达到其意图。每个项目在标记完成前应至少经过 3 次游戏测试会话检查。记录揭示问题的测试者画像——难度问题几乎总是特定于玩家画像。
 
-### Onboarding (0-30 min)
-- [ ] Players with no prior genre experience complete the tutorial area without external help
-- [ ] Zero players cite confusion about what they are supposed to be doing in the first 5 minutes
-- [ ] At least one playtester spontaneously says "I want to see what's next" within 15 minutes
-- [ ] First failure moment produces a visible learning response (player verbalizes what went wrong)
+### 入门引导（0-30 分钟）
+- [ ] 没有类型经验的玩家无需外部帮助即可完成教程区域
+- [ ] 零玩家在前 5 分钟内表示困惑于自己应该做什么
+- [ ] 至少一名测试者在 15 分钟内自发说“我想看看接下来是什么”
+- [ ] 第一次失败时刻产生可见的学习反应（玩家说出哪里出了问题）
 
-### Early Game (30 min - 2 hrs)
-- [ ] Average player reaches the first competence moment within 60 minutes
-- [ ] First major encounter (boss or equivalent) is passed within 3-5 attempts on average
-- [ ] No player cites a mechanic introduced "too suddenly without warning"
-- [ ] Players can describe their current goal without prompting
+### 前期游戏（30 分钟 - 2 小时）
+- [ ] 平均玩家在 60 分钟内到达首次胜任时刻
+- [ ] 首次重大遭遇（Boss 或等效内容）平均在 3-5 次尝试内通过
+- [ ] 没有玩家表示某机制“毫无预警地突然引入”
+- [ ] 玩家无需提示即可描述当前目标
 
-### Mid Game (2-10 hrs)
-- [ ] Players discover at least one depth mechanic through organic play (without guide)
-- [ ] Playtest sessions report "I want to try a different build / strategy next run"
-- [ ] No single difficulty axis dominates player complaints — frustration is distributed
-- [ ] Players who fail a mid-game encounter correctly identify the cause without being told
+### 中期游戏（2-10 小时）
+- [ ] 玩家通过自然游玩（无攻略）发现至少一个深度机制
+- [ ] 游戏测试会话报告“下次流程我想尝试不同的构筑 / 策略”
+- [ ] 没有单一难度维度主导玩家抱怨——挫败感是分散的
+- [ ] 在中期遭遇中失败的玩家无需被告知即可正确识别原因
 
-### Late Game (10+ hrs)
-- [ ] Players report the final challenge feels like a culmination of everything they have learned
-- [ ] Failure at late-game content does not feel unfair (even if it is hard)
-- [ ] Players who complete the main content express a reason to continue playing
+### 后期游戏（10+ 小时）
+- [ ] 玩家报告最终挑战感觉像是所学一切的顶点
+- [ ] 后期内容中的失败不感觉不公平（即使很难）
+- [ ] 完成主线内容的玩家表达了继续游玩的理由
 
-### Accessibility
-- [ ] All listed accessibility options function without breaking encounter intent
-- [ ] Players using accessibility settings report feeling competent, not patronized
-- [ ] Fixed difficulty elements are encountered and accepted without negative reception from accessibility playtesters
+### 无障碍
+- [ ] 所有列出的无障碍选项都能正常运行而不破坏遭遇意图
+- [ ] 使用无障碍设置的玩家报告感到胜任，而非被居高临下对待
+- [ ] 固定难度元素被无障碍测试者遇到并接受，没有负面反馈
 
 ---
 
-## Open Questions
+## 待解决问题
 
-| Question | Owner | Deadline | Resolution |
+| 问题 | 负责人 | 截止日期 | 解决方案 |
 |----------|-------|----------|-----------|
-| [Is the onboarding ramp correctly calibrated for players without prior genre experience?] | [game-designer] | [Date] | [Unresolved — schedule genre-naive playtester sessions] |
-| [Does the first boss represent the correct difficulty spike or is it a wall?] | [game-designer, systems-designer] | [Date] | [Unresolved — requires 5+ playtester sessions to establish average attempt count] |
-| [Do any cross-system interactions produce unrecoverable states?] | [systems-designer] | [Date] | [Unresolved — requires targeted playtest with resource-constrained starting conditions] |
-| [Add question] | [Owner] | [Date] | [Resolution] |
+| [入门引导坡道是否针对没有类型经验的玩家正确校准？] | [game-designer] | [日期] | [未解决——安排类型新手测试者会话] |
+| [第一个 Boss 代表正确的难度尖峰还是一堵墙？] | [game-designer, systems-designer] | [日期] | [未解决——需要 5+ 次测试者会话以确定平均尝试次数] |
+| [是否有任何跨系统交互产生不可恢复状态？] | [systems-designer] | [日期] | [未解决——需要以资源受限的起始条件进行针对性游戏测试] |
+| [添加问题] | [负责人] | [日期] | [解决方案] |

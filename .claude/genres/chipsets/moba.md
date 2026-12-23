@@ -1,69 +1,44 @@
-# Chipset: moba
+# 芯片组：moba
 
-**Camera:** `strategy`, angled from above and kept on your hero; `topdown` for a flat 2D arena.
-**Online:** You play one hero, and bots play your teammates and the other team; two players can
-share one screen on gamepads, on the same side or on opposite sides. Two full teams of people on
-separate machines, matchmaking, ranks and servers need a server: not built yet.
-**Research:** needs primary research: our research on MOBAs is about bots, team pings, shared
-credit, readable roles and ranked play. It has no entry for lanes, towers, minions or gold for the
-last hit.
+**镜头：** `strategy`，从上方斜角俯视并始终跟随你的英雄；`topdown` 用于平面 2D 竞技场。
+**在线：** 你操控一名英雄，机器人操控你的队友和对方队伍；两名玩家可以用手柄共用一块屏幕，在同一方或对立方。两支完整的人类队伍在各自机器上对战、匹配、段位和服务器都需要服务器：尚未构建。
+**研究：** 需要一手研究：我们关于 MOBA 的研究涉及机器人、团队信号、共享功劳、可读的角色定位和排位赛。它没有关于兵线、防御塔、小兵或补刀金币的条目。
 
-## Card defaults
+## 卡牌默认值
 
-- **bot-heroes**: Bots play every other hero at a level picked on the title screen: they push, back
-  off when hurt and come to help when called. Why: one person gets a whole match with a team on each
-  side. Break it when: two people play one hero each on one screen and want no one else in the
-  match.
-- **short-match**: Towers and bases fall fast enough that a match fits one short sitting, and it
-  ends on each hero's kills, assists and gold. Why: the whole arc of lane, fights and push is played
-  in one go, and helpers get credit. Break it when: the person wants the long game, a big map and a
-  slow build.
+- **bot-heroes**：机器人操控其他所有英雄，水平在标题画面选择：它们会推进、受伤时后撤，被呼叫时会来帮忙。原因：一个人就能打完一整场比赛，双方各有一支队伍。何时打破：两个人各操控一名英雄共用一块屏幕，且不想让其他人加入比赛。
+- **short-match**：防御塔和基地陷落得足够快，一场比赛能在一段短暂的游玩时间内打完，并以每名英雄的击杀、助攻和金币结算。原因：兵线、团战和推进的完整过程能一口气打完，帮手也能获得功劳。何时打破：玩家想要长局、大地图和缓慢的发育。
 
-## Feel
+## 手感
 
-- **ability-keys**: A few abilities on fixed keys, each showing its range or shape on the ground
-  while aimed and its cooldown on the bar. Why: a hero is learned in a minute, and a miss is the
-  player's aim, not a surprise. Break it when: a one-button hero brawler, made for people who have
-  never played one.
-- **level-in-match**: Every hero starts weak and levels up during the match with a chime, and each
-  level makes one ability stronger, the player's pick. Why: the hero grows within minutes, and the
-  pick is a plan. Break it when: heroes are fixed and the match is about play alone.
-- **ping-the-team**: One key marks a spot or an enemy with a sound for the team, and bot teammates
-  come, attack or fall back. Why: the player leads the team without typing. Break it when: there are
-  no teammates, a one against one duel.
+- **ability-keys**：几个技能绑定在固定按键上，瞄准时在地面显示其范围或形状，并在技能栏上显示冷却时间。原因：一分钟就能学会一名英雄，未命中是玩家自己的瞄准问题，而不是意外。何时打破：面向从未玩过此类游戏的人的单键英雄乱斗。
+- **level-in-match**：每名英雄开局较弱，在比赛中伴随提示音升级，每升一级由玩家选择强化一个技能。原因：英雄在几分钟内成长，选择即计划。何时打破：英雄是固定的，比赛只关乎操作本身。
+- **ping-the-team**：一个按键用声音为团队标记一个位置或一名敌人，机器人队友会前来、进攻或后撤。原因：玩家无需打字就能指挥团队。何时打破：没有队友，一对一决斗。
 
-## Feel variants
+## 手感变体
 
-- **laning**: Patient and strategic: farm the lane, grow stronger, pick the moment to push.
-- **brawler**: Fast and brawly: a short lane, fights from the first seconds, quick respawns.
+- **laning**：耐心且讲究策略：在兵线发育、变强，挑选推进的时机。
+- **brawler**：快速且好斗：短兵线，从最初几秒就开始交战，复活迅速。
 
-## Choices that shape the pitch
+## 塑造提案的选择
 
-- **Map:** one lane (default) · three short lanes and woods between them · an arena with a point
-  to hold, a hero brawler.
-- **Team:** you and bot teammates against bots (default) · two players on one screen on the same
-  side · two players on opposite sides.
-- **Heroes:** a few heroes who play differently, picked before the match (default) · one hero, the
-  same for everyone.
-- **Items:** gold buys items at the base (default) · no items, levels
-  only.
-- **What the player sees:** angled from above, `strategy` (default) · straight down, `topdown`.
-- **Feeling:** the player feels ongoing planning by farming a lane and choosing the moment to push,
-  because gold and levels grow each wave and the towers show how far the push got.
+- **地图：** 单兵线（默认）· 三条短兵线及中间的树林 · 带占领点的竞技场，英雄乱斗。
+- **队伍：** 你和机器人队友对抗机器人（默认）· 两名玩家共用一块屏幕在同一方 · 两名玩家在对立方。
+- **英雄：** 几名玩法各异的英雄，赛前选择（默认）· 一名英雄，所有人相同。
+- **装备：** 金币在基地购买装备（默认）· 无装备，只有等级。
+- **玩家所见：** 从上方斜角俯视，`strategy`（默认）· 正上方俯视，`topdown`。
+- **感受：** 玩家通过兵线发育并选择推进时机，感受到持续的规划，因为金币和等级随每一波兵增长，防御塔则显示推进到了多远。
 
-## Later, never in a one-shot
+## 以后再做，绝不在一次性构建中
 
-- Two full teams of people on separate machines → needs a server: not built yet
-- Matchmaking and ranks → needs a server: not built yet
-- A big roster of heroes, each with a full kit → grow it
-- Bots that play as a team and adapt to the player → not tested yet: ask for it after play and the AI will try it untested
-- Random critical hits that come at a steadier rhythm → change it after play
-- Neutral monsters in the woods → change it after play
-- Custom games and a map editor → not tested yet: ask for it after play and the AI will try it untested
+- 两支完整的人类队伍在各自机器上对战 → 需要服务器：尚未构建
+- 匹配和段位 → 需要服务器：尚未构建
+- 大量英雄，每名都有完整技能组 → 逐步扩充
+- 能团队协作并适应玩家的机器人 → 尚未测试：游玩后提出，AI 会尝试未经测试的实现
+- 以更稳定节奏出现的随机暴击 → 游玩后修改
+- 树林中的中立怪物 → 游玩后修改
+- 自定义游戏和地图编辑器 → 尚未测试：游玩后提出，AI 会尝试未经测试的实现
 
-## In a mashup
+## 在混搭中
 
-The MOBA leads the lane, the bots, the match and the gold. An action or fighting half leads how
-each hero moves and hits. Tower defense leads the waves and the towers, and the MOBA leads the
-hero who walks among them. An RPG leads progression between matches. A shooter leads aiming when
-the heroes carry guns, and the MOBA keeps the lane.
+MOBA 主导兵线、机器人、比赛和金币。动作或格斗部分主导每名英雄的移动和攻击方式。塔防主导波次和防御塔，而 MOBA 主导行走其间的英雄。RPG 主导比赛之间的成长。当英雄持枪时，射击游戏主导瞄准，而 MOBA 保留兵线。

@@ -11,102 +11,69 @@ model: sonnet
 
 
 
-# Quick Design
+# 快速设计
 
-This is the **lightweight design path** for changes that don't need a full GDD.
-Full GDD authoring via `/design-system` is the heavyweight path. Use this skill
-for work under about one week of implementation — tuning adjustments, minor
-behavioral tweaks, small additions to existing systems, or standalone features too
-small to warrant a full document. Most tweaks are hours; the one-week ceiling is
-the limit for a New Small System (see the categories below).
+这是针对不需要完整 GDD 的变更的**轻量级设计路径**。
+通过 `/design-system` 编写完整 GDD 是重量级路径。对于大约一周以内的实现工作——调参调整、细微的行为调整、对现有系统的小幅补充，或小到不值得编写完整文档的独立功能——请使用本技能。大多数调整只需数小时；一周的上限是“新小型系统”的界限（见下方分类）。
 
-**Output:** `design/quick-specs/[name]-[date].md`
+**输出：** `design/quick-specs/[name]-[date].md`
 
-**When to run:** Anytime a change is too small for `/design-system` but too
-meaningful to implement without a written rationale.
+**何时运行：** 当某项变更小到不适合 `/design-system`，但又重要到不能在没有书面理由的情况下实现时，随时运行。
 
 ---
 
-Every `AskUserQuestion` call follows `.claude/docs/automation-modes.md`
-(collaborative asks always · guided major-only · autonomous logs and proceeds;
-`automation_always_ask` categories always prompt).
+每次 `AskUserQuestion` 调用都遵循 `.claude/docs/automation-modes.md`
+（协作模式始终询问 · 引导模式仅重大事项询问 · 自主模式记录并继续；
+`automation_always_ask` 类别始终提示）。
 
-## 1. Classify the Change
+## 1. 对变更进行分类
 
-First, read the argument and determine which category this change falls into:
+首先，读取参数并确定此变更属于哪个类别：
 
-- **Tuning** — changing numbers or balance values in an existing system with no
-  behavioral change (most minimal path). Example: "increase jump height from 5
-  to 6 units", "reduce enemy patrol speed by 10%".
-- **Tweak** — a small behavioral change to an existing system that introduces no
-  new states, branches, or systems. Example: "make dash invincible on frame 1",
-  "allow combo to cancel into roll".
-- **Addition** — adding a small mechanic to an existing system that may introduce
-  1-2 new states or interactions. Example: "add a parry window to the block
-  mechanic", "add a charge variant to the basic attack".
-- **New Small System** — a standalone feature small enough that it has no
-  existing GDD and is under approximately one week of implementation work.
-  Example: "achievement popup system", "simple day/night visual cycle".
+- **调参（Tuning）**——更改现有系统中的数值或平衡值，不产生行为变化（最精简的路径）。示例：“将跳跃高度从 5 单位提高到 6 单位”、“将敌人巡逻速度降低 10%”。
+- **微调（Tweak）**——对现有系统的小幅行为变更，不引入新的状态、分支或系统。示例：“让冲刺在第 1 帧无敌”、“允许连招取消进入翻滚”。
+- **补充（Addition）**——向现有系统添加一个小机制，可能引入 1-2 个新状态或交互。示例：“为格挡机制添加招架窗口”、“为普通攻击添加蓄力变体”。
+- **新小型系统（New Small System）**——一个独立功能，小到没有现有 GDD，且实现工作量大约在一周以内。示例：“成就弹窗系统”、“简单的昼夜视觉循环”。
 
-If the change does NOT fit these categories — it introduces a new system with
-significant cross-system dependencies, requires more than one week of
-implementation, or fundamentally alters an existing system's core rules — stop
-and redirect to `/design-system` instead. Verdict: **REDIRECTED** — use
-`/design-system` for this change.
+如果该变更不符合这些类别——它引入了一个具有显著跨系统依赖的新系统、需要超过一周的实现工作，或从根本上改变现有系统的核心规则——请停止并重定向到 `/design-system`。结论：**已重定向**——对此变更使用 `/design-system`。
 
-If there is no argument, ask the user to describe the change (plain text prompt), then classify it using the criteria above.
+如果没有参数，请让用户描述该变更（纯文本提示），然后使用上述标准对其进行分类。
 
-Present the inferred classification using `AskUserQuestion`:
-- Prompt: "I've classified this as **[inferred type]** — [brief reason]. Is that correct?"
-- Options:
-  - `[A] Yes — [inferred type] is correct`
-  - `[B] Tuning — changing numbers or balance values only`
-  - `[C] Tweak — small behavioral change to an existing system`
-  - `[D] Addition — adding a small mechanic to an existing system`
-  - `[E] New Small System — standalone feature, under one week of work`
-  - `[F] This is too large — redirect me to /design-system`
+使用 `AskUserQuestion` 呈现推断出的分类：
+- 提示：“我已将其归类为 **[推断类型]**——[简要理由]。这样正确吗？”
+- 选项：
+  - `[A] 是——[推断类型] 正确`
+  - `[B] 调参——仅更改数值或平衡值`
+  - `[C] 微调——对现有系统的小幅行为变更`
+  - `[D] 补充——向现有系统添加一个小机制`
+  - `[E] 新小型系统——独立功能，工作量一周以内`
+  - `[F] 这太大了——将我重定向到 /design-system`
 
-If [F]: stop. Verdict: **REDIRECTED** — use `/design-system` for this change.
-Otherwise: proceed with the selected type.
+如果选择 [F]：停止。结论：**已重定向**——对此变更使用 `/design-system`。
+否则：继续使用所选类型。
 
 ---
 
-## 2. Context Scan
+## 2. 上下文扫描
 
-Before drafting anything, read the relevant context. Read the GDD and the systems
-index by section: find the headings you need with the Grep tool (pattern `^#`,
-content mode) and Read those ranges with offset and limit.
+在起草任何内容之前，先阅读相关上下文。按章节阅读 GDD 和系统索引：使用 Grep 工具查找所需的标题（模式 `^#`，内容模式），并使用 offset 和 limit 读取这些范围。
 
-- Search `design/gdd/` for the GDD most relevant to this change. Read the
-  sections that this change would affect. If no GDD covers this system — usually
-  the case at `workflow: minimal`, where `design/game-brief.md` and the stories are
-  the design record — read the brief's lines for it and the story the change
-  touches instead, report "No GDD for [system] — using the brief and [story
-  path]", and give the brief as the spec's GDD Reference.
-- Check whether `design/gdd/systems-index.md` exists. If it does, read it to
-  understand where this system sits in the dependency graph and what tier it
-  belongs to. If it does not exist, note "No systems index found — skipping
-  dependency tier check." and continue.
-- Check `design/quick-specs/` for any prior quick specs that touched this
-  system — avoid contradicting them.
-- If this is a Tuning change, also check `assets/data/` (`data/config.json` in
-  a web game) for the data file that holds the relevant values, and write that
-  file's path in the spec in place of `assets/data/[file]`.
+- 在 `design/gdd/` 中搜索与此变更最相关的 GDD。阅读此变更会影响的章节。如果没有 GDD 涵盖此系统——通常在 `workflow: minimal` 下就是这种情况，此时 `design/game-brief.md` 和故事就是设计记录——则改为阅读简报中关于它的行以及此变更涉及的故事，报告“没有 [系统] 的 GDD——使用简报和 [故事路径]”，并将简报作为规范的 GDD 参考。
+- 检查 `design/gdd/systems-index.md` 是否存在。如果存在，阅读它以了解此系统在依赖图中的位置以及它属于哪个层级。如果不存在，注明“未找到系统索引——跳过依赖层级检查。”并继续。
+- 检查 `design/quick-specs/` 中是否有任何先前涉及此系统的快速规范——避免与之矛盾。
+- 如果这是调参变更，还要检查 `assets/data/`（Web 游戏中的 `data/config.json`）中保存相关数值的数据文件，并在规范中写入该文件的路径以替代 `assets/data/[file]`。
 
-Report what was found: "Found GDD at [path]. Relevant section: [section name].
-Prior quick specs for this system: [each path, and whether it agrees or
-conflicts with this change — or "none"]." Name a prior spec even when it
-agrees — "no conflicts" alone reads the same as "no prior specs".
+报告发现的内容：“在 [路径] 找到 GDD。相关章节：[章节名称]。此系统的先前快速规范：[每个路径，以及它与本变更一致还是冲突——或“无”]。”即使先前规范一致也要指出其名称——仅说“无冲突”与“无先前规范”读起来是一样的。
 
 ---
 
-## 3. Draft the Quick Design Spec
+## 3. 起草快速设计规范
 
-Use the appropriate spec format for the change category.
+根据变更类别使用适当的规范格式。
 
-### For Tuning changes
+### 对于调参变更
 
-Produce a single table:
+生成单个表格：
 
 ```markdown
 # Quick Design Spec: [Title]
@@ -135,7 +102,7 @@ New value is [within / at the edge of / outside] the documented range.
 - [ ] No regression in [related behavior]
 ```
 
-### For Tweak and Addition changes
+### 对于微调和补充变更
 
 ```markdown
 # Quick Design Spec: [Title]
@@ -189,11 +156,9 @@ new states, list them. If it introduces new parameters, define their ranges.]
 [If yes: which file, which section, and what the update should say.]
 ```
 
-### For New Small System changes
+### 对于新小型系统变更
 
-Use a trimmed GDD structure. Include only the sections that are directly
-necessary — skip Player Fantasy, full Formulas, and Edge Cases unless the
-system specifically requires them.
+使用精简的 GDD 结构。仅包含直接必要的章节——除非系统特别需要，否则跳过玩家幻想、完整公式和边缘情况。
 
 ```markdown
 # Quick Design Spec: [Title]
@@ -239,42 +204,39 @@ tracking threshold — quick spec is sufficient."]
 
 ---
 
-## 4. Approval and Filing
+## 4. 批准与归档
 
-Present the draft to the user in full. Then use `AskUserQuestion`:
-- Prompt: "Here's the Quick Design Spec draft. How do you want to proceed?"
-- Options:
-  - `[A] Approve — write it as shown`
-  - `[B] Revise — I'll describe what to change`
-  - `[C] This grew too large — redirect to /design-system instead`
+向用户完整呈现草稿。然后使用 `AskUserQuestion`：
+- 提示：“这是快速设计规范草稿。你希望如何继续？”
+- 选项：
+  - `[A] 批准——按所示内容写入`
+  - `[B] 修订——我会描述要更改的内容`
+  - `[C] 这变得太大了——改为重定向到 /design-system`
 
-If [B]: collect the requested changes, revise the draft, and re-present this widget.
-If [C]: stop. Verdict: **REDIRECTED** — use `/design-system` for this change.
+如果选择 [B]：收集所请求的更改，修订草稿，并重新呈现此控件。
+如果选择 [C]：停止。结论：**已重定向**——对此变更使用 `/design-system`。
 
-If [A]: ask "May I write this Quick Design Spec to
-`design/quick-specs/[kebab-case-title]-[YYYY-MM-DD].md`?"
+如果选择 [A]：询问“我可以将此快速设计规范写入
+`design/quick-specs/[kebab-case-title]-[YYYY-MM-DD].md` 吗？”
 
-Use today's date in the filename. The title should be a kebab-case description
-of the change (e.g., `jump-height-tuning-2026-03-10`,
-`parry-window-addition-2026-03-10`).
+在文件名中使用今天的日期。标题应为变更的 kebab-case 描述
+（例如 `jump-height-tuning-2026-03-10`、
+`parry-window-addition-2026-03-10`）。
 
-If yes, create the `design/quick-specs/` directory if it does not exist, then
-write the file.
+如果同意，若 `design/quick-specs/` 目录不存在则创建它，然后写入文件。
 
-If a GDD update is required (flagged in the spec), ask separately after
-writing the quick spec:
+如果需要更新 GDD（在规范中标记），请在写入快速规范后单独询问：
 
-"This spec modifies rules in [System Name]. May I update
-`design/gdd/[filename].md` — specifically the [section name] section?"
+“此规范修改了 [系统名称] 中的规则。我可以更新
+`design/gdd/[filename].md`——具体是 [章节名称] 章节吗？”
 
-Show the exact text that would be changed (old vs. new) before asking. Do not
-make GDD edits without explicit approval.
+在询问之前展示将要更改的确切文本（旧 vs. 新）。未经明确批准，不要进行 GDD 编辑。
 
 ---
 
-## 5. Handoff
+## 5. 交接
 
-After writing the file, output:
+写入文件后，输出：
 
 ```
 Quick Design Spec written to: design/quick-specs/[filename].md
@@ -286,29 +248,25 @@ Next step: This spec is ready for `/story-readiness` validation before
 implementation (at `workflow: minimal`, go straight to `/dev-story`). Reference this spec in the story's GDD Reference field.
 ```
 
-### Pipeline Notes
+### 流水线说明
 
-Verdict: **COMPLETE** — quick design spec written and ready for implementation.
+结论：**完成**——快速设计规范已写入，可供实现。
 
-Quick Design Specs **bypass** `/design-review` and `/review-all-gdds` by
-design. They are for small, low-risk, well-scoped changes where the cost of
-the full review pipeline exceeds the risk of the change itself.
+快速设计规范按设计**绕过** `/design-review` 和 `/review-all-gdds`。
+它们适用于小型、低风险、范围明确的变更，此时完整审查流水线的成本超过变更本身的风险。
 
-Redirect to the full pipeline if any of the following are true:
-- The change adds a new system that belongs in the systems index
-- The change significantly alters cross-system behavior or a system's
-  contracts with other systems
-- The change introduces new player-facing mechanics that affect the
-  game's MDA aesthetic balance
-- Implementation is likely to exceed one week of work
+如果以下任一情况为真，请重定向到完整流水线：
+- 该变更添加了一个应纳入系统索引的新系统
+- 该变更显著改变了跨系统行为或系统与其他系统的契约
+- 该变更引入了影响游戏 MDA 美学平衡的新的面向玩家的机制
+- 实现工作可能超过一周
 
-In those cases: "This change has grown beyond quick-spec scope. I recommend
-using `/design-system` to author a full GDD for this."
+在这些情况下：“此变更已超出快速规范的范围。我建议使用 `/design-system` 为此编写完整 GDD。”
 
 ---
 
-## Recommended Next Steps
+## 推荐的后续步骤
 
-- Run `/story-readiness [story-path]` to validate the story before implementation begins (skip at `rigor: minimal` — `/dev-story` directly) — reference this spec in the story's GDD Reference field
-- Run `/dev-story [story-path]` to implement once the story passes readiness checks
-- If the change is larger than expected, run `/design-system [system-name]` to author a full GDD instead
+- 运行 `/story-readiness [story-path]` 在实现开始前验证故事（在 `rigor: minimal` 时跳过——直接使用 `/dev-story`）——在故事的 GDD Reference 字段中引用此规范
+- 故事通过就绪检查后，运行 `/dev-story [story-path]` 进行实现
+- 如果变更比预期更大，运行 `/design-system [system-name]` 改为编写完整 GDD

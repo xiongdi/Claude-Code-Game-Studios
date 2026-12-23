@@ -1,54 +1,51 @@
-# Phase 5: QA lead review (QL-STORY-READY)
+# 阶段 5：QA 负责人审查（QL-STORY-READY）
 
-Read only when the `review_gate` line says `skill-gates=run` (`review_mode: full`).
-Run it after the stories are drafted and before the Phase 6 write ask.
+仅当 `review_gate` 行显示 `skill-gates=run`（`review_mode: full`）时才阅读。
+在故事起草完成之后、阶段 6 的写入询问之前运行此步骤。
 
-**An existing QA plan first.** Look for the newest `production/qa/qa-plan-*.md`. If
-its Automated Tests Required section holds specs for stories in this epic (match by
-title or slug), they can stand in for the agent's specs. Where the two differ, ask:
-"Which test specs should these stories carry?" Options: The QA plan's / The QA
-lead's / None yet. "None yet" writes
-`*Test cases not yet defined — run /qa-plan to generate them.*` This never adds a
-second hand-off.
+**先检查已有的 QA 计划。** 查找最新的 `production/qa/qa-plan-*.md`。如果其
+Automated Tests Required 部分包含本史诗中故事的规格（按标题或 slug 匹配），
+它们可以代替智能体生成的规格。若两者存在差异，询问：
+"这些故事应携带哪些测试规格？" 选项：QA 计划的 / QA 负责人的 / 暂无。
+选择"暂无"会写入
+`*Test cases not yet defined — run /qa-plan to generate them.*`。这绝不会增加
+第二次交接。
 
-**Hand the review to the `qa-lead` agent, once,** with gate **QL-STORY-READY**. The
-agent reads its own gate file; do not read it here. One report carries both the
-verdicts and the specs: never hand it a second job for the specs.
+**将审查交给 `qa-lead` 智能体一次**，门禁为 **QL-STORY-READY**。该智能体
+读取自己的门禁文件；不要在此处读取它。一份报告同时包含判定结果和规格：
+绝不要为规格再交给它第二项任务。
 
-Brief:
-- **Objective:** judge each drafted story's acceptance criteria for testability, and
-  write test specs for the ones that pass.
-- **Give it:** the full story list inline (no story file exists yet, so the stories
-  stand in for the gate's paths), each with its acceptance criteria, type, and
-  TR-IDs with their requirement text from `tr-registry.yaml`; and the epic GDD's
-  acceptance criteria for reference.
-- **Return:** per story, ADEQUATE, GAPS, INADEQUATE, or NOT ASSESSED naming a
-  missing input. For each ADEQUATE story, its spec block in the formats below: one
-  Given/When/Then per criterion for Logic and Integration, manual steps for
-  Visual/Feel and UI.
-- **Boundaries:** it writes no file.
+简报：
+- **目标：** 评判每个已起草故事的验收标准是否可测试，并为通过的故事编写
+  测试规格。
+- **提供给它：** 完整的故事列表（内联提供，因为尚无故事文件，故事本身代替
+  门禁的路径），每个故事包含其验收标准、类型，以及来自 `tr-registry.yaml`
+  的 TR-ID 及其需求文本；以及史诗 GDD 的验收标准供参考。
+- **返回：** 对每个故事给出 ADEQUATE、GAPS、INADEQUATE 或 NOT ASSESSED
+  （并指明缺失的输入）。对每个 ADEQUATE 的故事，按以下格式给出其规格块：
+  Logic 和 Integration 每条标准一个 Given/When/Then，Visual/Feel 和 UI
+  使用手动步骤。
+- **边界：** 它不写入任何文件。
 
-Act on each story's verdict:
+根据每个故事的判定结果采取行动：
 
-- **ADEQUATE:** keep its specs.
-- **GAPS:** ask: "How do you want to handle the flagged criteria?" Options: Revise
-  them / Accept and go on / Discuss further. Revise nothing before the answer. On
-  Revise: draft the new criteria, show them, and send just those stories back to
-  the agent in one follow-up brief. On Accept: the criteria stay, and the story's
-  QA Test Cases read `*Test cases not yet defined — run /qa-plan to generate them.*`
-- **INADEQUATE:** the story is not written as it stands. Revise its criteria with
-  the user (draft, show, confirm), then ask the agent for its specs. If the user
-  will not revise it, drop it from this run and name it as dropped in the Phase 6
-  list.
-- **NOT ASSESSED:** not an ADEQUATE. Name the missing input, then supply it and ask
-  again, or write the story without specs (the `/qa-plan` line) and mark it
-  `QL-STORY-READY: NOT ASSESSED — [input]` in the Phase 6 list.
+- **ADEQUATE：** 保留其规格。
+- **GAPS：** 询问："你希望如何处理被标记的标准？" 选项：修订它们 / 接受并
+  继续 / 进一步讨论。在得到答复之前不做任何修订。选择修订：起草新的标准，
+  展示它们，并在一次后续简报中仅将这些故事发回给智能体。选择接受：标准
+  保持不变，该故事的 QA Test Cases 写为
+  `*Test cases not yet defined — run /qa-plan to generate them.*`
+- **INADEQUATE：** 该故事按现状无法编写。与用户一起修订其标准（起草、展示、
+  确认），然后向智能体索取其规格。如果用户不愿修订，则将其从本次运行中
+  移除，并在阶段 6 列表中将其列为已移除。
+- **NOT ASSESSED：** 不算 ADEQUATE。指明缺失的输入，然后补充它并再次询问，
+  或者在不带规格的情况下编写该故事（使用 `/qa-plan` 行），并在阶段 6 列表
+  中标记为 `QL-STORY-READY: NOT ASSESSED — [input]`。
 
-A story carries specs only once it is ADEQUATE: untestable criteria cannot be built
-correctly. The specs go in the story's `## QA Test Cases`; the user builds
-against them and does not invent new ones.
+故事只有在达到 ADEQUATE 时才携带规格：不可测试的标准无法被正确构建。规格
+写入故事的 `## QA Test Cases`；用户依据它们进行构建，而不自行发明新的规格。
 
-Logic and Integration:
+Logic 和 Integration：
 
 ```
 Test: [criterion text]
@@ -58,7 +55,7 @@ Test: [criterion text]
   Edge cases: [boundary values or failure states]
 ```
 
-Visual/Feel and UI:
+Visual/Feel 和 UI：
 
 ```
 Manual check: [criterion text]

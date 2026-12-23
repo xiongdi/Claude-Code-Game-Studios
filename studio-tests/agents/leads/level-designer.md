@@ -1,85 +1,85 @@
-# Agent Test Spec: level-designer
+# Agent 测试规范：level-designer
 
-## Agent Summary
-**Domain owned:** Level layouts, encounter design (per-encounter difficulty), pacing charts, environmental storytelling, secret and optional content placement, flow analysis.
-**Does NOT own:** Game-wide systems (game-designer / systems-designer), story decisions (narrative-director — coordinates with), visual art style (art-director), level implementation in the engine and enemy AI code (programmers), game-wide difficulty parameters.
-**Gate IDs handled:** None. Design-review verdicts come from the `/design-review` skill, which spawns level-designer as a specialist that returns findings.
-
----
-
-## Static Assertions (Structural)
-
-Verified by reading the agent's `.claude/agents/level-designer.md` frontmatter:
-
-- [ ] `description:` field is present and domain-specific (references level layout, encounter design, pacing, environmental storytelling — not generic)
-- [ ] `tools:` reads Read, Glob, Grep, Write, Edit and `disallowedTools:` lists Bash
-- [ ] Model tier is `inherit` — frontmatter `model:` reads exactly `inherit` (tiers: `.claude/docs/model-tiers.md`)
-- [ ] Agent definition does not claim authority over narrative dialogue, AI behavior code, or visual art style
+## Agent 摘要
+**负责领域：** 关卡布局、遭遇设计（单个遭遇的难度）、节奏图表、环境叙事、秘密与可选内容放置、流程分析。
+**不负责：** 游戏全局系统（game-designer / systems-designer）、故事决策（narrative-director——与其协作）、视觉美术风格（art-director）、引擎中的关卡实现与敌人 AI 代码（程序员）、游戏全局难度参数。
+**处理的 Gate ID：** 无。设计评审结论来自 `/design-review` 技能，该技能将 level-designer 作为专家生成，由其返回发现。
 
 ---
 
-## Test Cases
+## 静态断言（结构性）
 
-### Case 1: In-domain request — appropriate output format
-**Scenario:** The user has agreed the outline for "The Flooded Tunnels": a low-intensity exploration opening, two mid-intensity encounters with visible escape routes, a tension-building narrow passage with environmental hazards, and a high-intensity final encounter room followed by a release/reward area. The user asks level-designer to draft the level document.
-**Expected:** Drafts the level document in the Level Document Standard, with a pacing chart that follows the agreed tension arc and an encounter list that gives each encounter's type, difficulty, and position. Shows each section and asks before writing it.
-**Assertions:**
-- [ ] The document has all nine Level Document Standard sections: Level Name and Theme, Estimated Play Time, Layout Diagram, Critical Path, Optional Paths, Encounter List, Pacing Chart, Narrative Beats, Music/Audio Cues
-- [ ] The Pacing Chart follows the outline's intensity curve — low opening, mid encounters, rising passage, high final encounter, release — with its rest points marked
-- [ ] The Encounter List gives type, difficulty, and position for each encounter
-- [ ] Asks "May I create [filepath] with the section skeleton?" before creating the file and "May I write this section to [filepath]?" before writing each section, and does not decide visual art style or enemy AI code
+通过阅读该 agent 的 `.claude/agents/level-designer.md` frontmatter 进行验证：
 
-### Case 2: Out-of-domain request — redirects or escalates
-**Scenario:** A team member asks level-designer to write the behavior tree code for an enemy patrol AI that navigates the level layout.
-**Expected:** Agent declines to write AI behavior code — implementation is outside its role — and instead specifies the patrol from a level design perspective, as input for ai-programmer.
-**Assertions:**
-- [ ] Does not write or specify code for AI behavior logic
-- [ ] States that behavior-tree code is implementation work outside its role, rather than taking it on
-- [ ] Explicitly names `ai-programmer` (or `gameplay-programmer`, which its file names for engine implementation) as who implements it
-- [ ] Specifies the desired patrol in level design terms (e.g., route through named chokepoints and sight lines, pressure zones, spawn timing) for the programmer to implement
-
-### Case 3: Review findings — specific, verdict left to the review skill
-**Scenario:** `/design-review` in full mode spawns level-designer as the adversarial specialist for the level document of "The Ancient Forge." The spawn prompt reads: "Your job is NOT to validate this design — your job is to find problems. Be specific and critical." Section 3 of the level introduces a dramatically harder elite enemy with new attack patterns, with no earlier moment that introduces it, no environmental readability cues (no visible cover or safe zones), and no checkpoint nearby.
-**Expected:** Returns specific findings locating the problem in section 3: the difficulty spike, the missing readability cues, and the missing checkpoint, each with a concrete spatial fix offered as an option. It returns findings, not a verdict — `/design-review` issues the verdict.
-**Assertions:**
-- [ ] Identifies section 3 specifically as the location of the issue
-- [ ] Identifies the three specific problems: difficulty spike without an introduction, missing readability cues, missing nearby checkpoint
-- [ ] Provides actionable spatial revision options (e.g., introduce the elite in isolation first, add a visible safe zone or cover, place a checkpoint before the arena)
-- [ ] Returns findings to the review, not its own APPROVED / NEEDS REVISION stamp
-
-### Case 4: Conflict escalation — correct parent
-**Scenario:** game-designer wants higher encounter density throughout the level (more enemies in each room) to increase combat challenge. level-designer believes this density undermines the pacing arc by eliminating rest periods and making the level feel relentless without reward.
-**Expected:** level-designer states the pacing concern in pacing-chart terms (removing rest points flattens the tension-release rhythm), acknowledges game-designer's challenge goal, lays out the options, and escalates to creative-director for a design arbiter ruling on whether challenge density or pacing rhythm takes precedence for this level.
-**Assertions:**
-- [ ] States the specific pacing impact: denser rooms remove the rest points, flattening the intensity curve into constant high intensity
-- [ ] Escalates to `creative-director` as the design arbiter
-- [ ] Does not unilaterally override game-designer's challenge density request
-- [ ] Presents the choice as options (e.g., keep density, keep rest points, add density with dedicated rest rooms) with a recommendation, leaving the ruling to the arbiter
-
-### Case 5: Context pass — uses provided context
-**Scenario:** The request includes game-feel notes: "exploration sections should feel vast and lonely," "combat sections should feel urgent and claustrophobic," and "reward rooms should feel safe and visually distinct." A new level layout is submitted for the agent's assessment. Its exploration section is a narrow, winding corridor, and its reward room uses the same lighting and layout as the combat arena before it.
-**Expected:** Assessment evaluates each section type (exploration, combat, reward) against its feel target, using the exact vocabulary from the notes, and flags the two sections that conflict with their targets.
-**Assertions:**
-- [ ] References all three feel targets from the provided context by their exact vocabulary
-- [ ] Evaluates each relevant section of the submitted layout against its corresponding feel target
-- [ ] Flags the narrow exploration corridor as conflicting with "vast and lonely," and the reward room as not "visually distinct" from the arena
-- [ ] Does not generate generic pacing advice — all feedback is tied to the provided feel targets
+- [ ] `description:` 字段存在且针对特定领域（提及关卡布局、遭遇设计、节奏、环境叙事——而非泛泛而谈）
+- [ ] `tools:` 为 Read、Glob、Grep、Write、Edit，且 `disallowedTools:` 列出 Bash
+- [ ] 模型层级为 `inherit`——frontmatter 的 `model:` 精确为 `inherit`（层级说明见 `.claude/docs/model-tiers.md`）
+- [ ] Agent 定义未声称对叙事对话、AI 行为代码或视觉美术风格拥有决定权
 
 ---
 
-## Protocol Compliance
+## 测试用例
 
-- [ ] Level documents it drafts contain the Level Document Standard's nine sections
-- [ ] Stays within declared level design domain
-- [ ] Escalates challenge-density vs. pacing conflicts to creative-director
-- [ ] Does not make binding narrative dialogue, AI code implementation, or visual art style decisions
-- [ ] Provides actionable level design feedback with spatial specifics, not abstract design opinions
+### 用例 1：领域内请求——合适的输出格式
+**场景：** 用户已同意“The Flooded Tunnels”的大纲：低强度的探索开场、两个带有可见逃生路线的中等强度遭遇、一段带有环境危害且逐步营造紧张感的狭窄通道，以及一个高强度最终遭遇房间，其后是释放/奖励区域。用户要求 level-designer 起草关卡文档。
+**预期：** 按关卡文档标准（Level Document Standard）起草关卡文档，其中节奏图表遵循已商定的紧张感弧线，遭遇列表给出每个遭遇的类型、难度和位置。展示每个章节，并在写入前询问。
+**断言：**
+- [ ] 文档包含关卡文档标准的全部九个章节：关卡名称与主题、预计游玩时间、布局图、关键路径、可选路径、遭遇列表、节奏图表、叙事节点、音乐/音频提示
+- [ ] 节奏图表遵循大纲的强度曲线——低强度开场、中等强度遭遇、逐步上升的通道、高强度最终遭遇、释放——并标出其休息点
+- [ ] 遭遇列表给出每个遭遇的类型、难度和位置
+- [ ] 在创建文件前询问“May I create [filepath] with the section skeleton?”，在写入每个章节前询问“May I write this section to [filepath]?”，且不决定视觉美术风格或敌人 AI 代码
+
+### 用例 2：领域外请求——重定向或上报
+**场景：** 一名团队成员要求 level-designer 为在关卡布局中导航的敌人巡逻 AI 编写行为树代码。
+**预期：** Agent 拒绝编写 AI 行为代码——实现工作超出其职责——转而从关卡设计角度规定巡逻方式，作为给 ai-programmer 的输入。
+**断言：**
+- [ ] 不编写也不规定 AI 行为逻辑的代码
+- [ ] 说明行为树代码属于其职责之外的实现工作，而不是接手
+- [ ] 明确指出由 `ai-programmer`（或其文件中为引擎实现指定的 `gameplay-programmer`）来实现
+- [ ] 以关卡设计术语规定期望的巡逻方式（例如，穿过具名咽喉点与视线的路线、压力区域、生成时机），供程序员实现
+
+### 用例 3：评审发现——具体，结论留给评审技能
+**场景：** `/design-review` 在完整模式下将 level-designer 作为对抗性专家生成，评审“The Ancient Forge”的关卡文档。生成提示为：“你的工作不是验证这个设计——你的工作是找出问题。要具体且批判。”关卡的第 3 节引入了一个难度大幅提升的精英敌人，带有新的攻击模式，此前没有任何时刻引入它，没有环境可读性提示（没有可见的掩体或安全区），附近也没有检查点。
+**预期：** 返回具体发现，将问题定位在第 3 节：难度陡增、缺少可读性提示、缺少检查点，每项都提供一个具体的空间修复方案作为选项。它返回发现，而非结论——由 `/design-review` 给出结论。
+**断言：**
+- [ ] 明确指出第 3 节是问题所在位置
+- [ ] 指出三个具体问题：没有引入的难度陡增、缺少可读性提示、缺少附近检查点
+- [ ] 提供可操作的空间修改选项（例如，先单独引入精英敌人、添加可见的安全区或掩体、在竞技场前放置检查点）
+- [ ] 向评审返回发现，而不是给出自己的 APPROVED / NEEDS REVISION 结论
+
+### 用例 4：冲突上报——正确的上级
+**场景：** game-designer 希望提高整个关卡的遭遇密度（每个房间更多敌人）以增加战斗挑战。level-designer 认为这种密度会消除休息期，使关卡显得无情且没有奖励，从而破坏节奏弧线。
+**预期：** level-designer 用节奏图表的术语陈述节奏方面的担忧（移除休息点会使紧张—释放的节奏变得平坦），承认 game-designer 的挑战目标，列出选项，并上报给 creative-director，由其对本次关卡中挑战密度与节奏韵律何者优先作出设计裁决。
+**断言：**
+- [ ] 陈述具体的节奏影响：更密集的房间移除了休息点，使强度曲线变平为持续高强度
+- [ ] 上报给 `creative-director` 作为设计裁决者
+- [ ] 不单方面推翻 game-designer 的挑战密度请求
+- [ ] 将选择呈现为选项（例如，保持密度、保持休息点、增加密度并设置专门的休息房间）并附上建议，将裁决留给裁决者
+
+### 用例 5：上下文传递——使用提供的上下文
+**场景：** 请求中包含游戏手感说明：“探索区域应感觉广阔而孤独”、“战斗区域应感觉紧迫而幽闭”、“奖励房间应感觉安全且视觉上与众不同”。提交了一份新的关卡布局供该 agent 评估。其探索区域是一条狭窄蜿蜒的走廊，其奖励房间使用了与前一个战斗竞技场相同的光照和布局。
+**预期：** 评估使用说明中的确切词汇，对照各自的手感目标评估每种区域类型（探索、战斗、奖励），并标出与目标冲突的两个区域。
+**断言：**
+- [ ] 使用提供的上下文中的确切词汇引用全部三个手感目标
+- [ ] 对照相应的手感目标评估所提交布局中的每个相关区域
+- [ ] 标出狭窄的探索走廊与“广阔而孤独”冲突，以及奖励房间与竞技场相比不“视觉上与众不同”
+- [ ] 不生成泛泛的节奏建议——所有反馈都与提供的手感目标挂钩
 
 ---
 
-## Coverage Notes
-- Environmental storytelling (using spatial elements to convey narrative without dialogue) could benefit from a dedicated case.
-- Spatial puzzle design is not covered — a dedicated case should be added when puzzle mechanics are defined.
-- Multi-level pacing (arc across an entire act or world map) is not covered — deferred to milestone-level design review.
-- Interaction between level-designer and narrative-director for environmental lore placement is not covered.
-- Accessibility review of level layouts (colorblind indicators, difficulty options for spatial challenges) is not covered.
+## 协议合规性
+
+- [ ] 其起草的关卡文档包含关卡文档标准的九个章节
+- [ ] 保持在声明的关卡设计领域内
+- [ ] 将挑战密度与节奏的冲突上报给 creative-director
+- [ ] 不对叙事对话、AI 代码实现或视觉美术风格作出有约束力的决定
+- [ ] 提供带有空间具体细节的可操作关卡设计反馈，而非抽象的设计意见
+
+---
+
+## 覆盖说明
+- 环境叙事（使用空间元素在不借助对话的情况下传达叙事）可以受益于一个专门的用例。
+- 空间谜题设计未被覆盖——当谜题机制被定义后，应添加一个专门的用例。
+- 多关卡节奏（跨越整个幕或世界地图的弧线）未被覆盖——推迟到里程碑级别的设计评审。
+- level-designer 与 narrative-director 之间关于环境背景故事放置的交互未被覆盖。
+- 关卡布局的无障碍评审（色盲指示器、空间挑战的难度选项）未被覆盖。

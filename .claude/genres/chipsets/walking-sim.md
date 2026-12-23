@@ -1,74 +1,47 @@
-# Chipset: walking-sim
+# 芯片组：步行模拟
 
-There is no tested way to build large authored and branching stories yet: a one-shot is one small place
-(a house, a lookout, a shore) and one story found in it.
+目前还没有经过测试的方法来构建大型的、由作者编写的分支故事：一次性体验是一个小地方（一栋房子、一个瞭望点、一片海岸），以及在其中发现的一个故事。
 
-**Camera:** `first`; `orbit` behind a figure you can see, `fixed` for a set angle that follows.
-**Research:** needs primary research: our research has about four walking-sim entries, on reveals,
-travel and small discoveries that chain into a mystery; the other lines lean on environmental
-storytelling, level design and sound. It has no entry for notes, diaries or recorded voices, or for
-the speed of the walk itself.
+**镜头：** `first`；`orbit` 位于你能看到的人形身后，`fixed` 用于跟随的固定角度。
+**研究：** 需要一手研究：我们的研究大约有四个步行模拟条目，涉及揭示、旅行以及串联成谜团的小发现；其他条目则依赖环境叙事、关卡设计和声音。没有关于笔记、日记或录音声音的条目，也没有关于行走本身速度的条目。
 
-## Card defaults
+## 卡片默认值
 
-- **story-trail**: The story is found in order: something wrong is in view from the start, a trail
-  of traces leads on, and the last piece ends the walk on an end screen. Why: the player pieces it
-  together, and the ending lands because they found their way to it. Break it when: the walk is pure
-  mood with no story, a calm stroll.
-- **lines-while-walking**: Narration and voices appear as a line of text at the bottom while you
-  keep walking, never in a box that stops you. Why: the story never stops the walk. Break it when:
-  the story is all in objects and notes, with no voice at all.
+- **story-trail**：故事按顺序被发现：从一开始视野中就有不对劲的东西，一串痕迹引导你继续前行，最后一块拼图在结束画面上结束这次行走。原因：玩家自己把它拼凑起来，而结局之所以有分量，是因为他们自己找到了通往它的路。何时打破：这次行走纯粹是氛围而没有故事，是一次平静的漫步。
+- **lines-while-walking**：旁白和声音以一行文字的形式出现在底部，同时你继续行走，绝不会出现在让你停下的框里。原因：故事从不打断行走。何时打破：故事全在物体和笔记中，完全没有声音。
 
-## Feel
+## 感受
 
-- **gentle-walk**: Walking is slow and smooth, holding a key goes a little faster, and a gentle sway
-  of the view can be turned off in the settings. Why: the place is seen, not rushed, and no one
-  feels sick. Break it when: the walk is a chase, a thriller where speed matters.
-- **lead-the-way**: Light, paths and one landmark seen from the start pull the walk on, and the next
-  room shows from this one. Why: the player never feels lost and never needs an arrow. Break it
-  when: getting lost is the point, a maze or a dream.
-- **pick-up-and-turn**: Things worth a look glow faintly when you look at them; picking one up
-  brings it close to turn over, with its own sound. Why: the story is in the objects, and holding
-  one makes it real. Break it when: nothing is touched, a walk told only by voice.
-- **reveal-the-space**: A narrow way in opens onto a wide view, and the music swells at the opening.
-  Why: the reveal is the walk's reward, felt before it is understood. Break it when: the whole walk
-  is one small room.
-- **footsteps-and-air**: Footsteps sound different on wood, grass and stone, and each room has its
-  own quiet background sound. Why: the place feels solid and lived in with nothing on screen. Break
-  it when: the look is abstract and silent on purpose.
+- **gentle-walk**：行走缓慢而平滑，按住按键会稍微快一点，视角的轻微晃动可以在设置中关闭。原因：这个地方是被观看的，而不是被匆忙赶过的，而且没有人会感到不适。何时打破：这次行走是一场追逐，一场速度至关重要的惊悚片。
+- **lead-the-way**：光线、路径和从一开始就能看到的一个地标牵引着行走继续，下一个房间从当前房间中显现出来。原因：玩家从不感到迷失，也从不需要箭头。何时打破：迷路正是重点，比如迷宫或梦境。
+- **pick-up-and-turn**：值得一看的东西在你看向它们时会微微发光；拿起一件东西会把它带到近处翻转查看，并伴有它自己的声音。原因：故事就在物体之中，而拿着它会让它变得真实。何时打破：什么都不触碰，一个只靠声音讲述的行走。
+- **reveal-the-space**：一条狭窄的入口通向开阔的视野，音乐在开阔处渐强。原因：这种揭示是行走的奖赏，在被理解之前先被感受到。何时打破：整个行走就是一个小房间。
+- **footsteps-and-air**：脚步声在木头、草地和石头上听起来各不相同，每个房间都有自己安静的背景声音。原因：这个地方感觉坚实而有生活气息，而屏幕上什么都没有。何时打破：外观是抽象的，并且有意保持寂静。
 
-## Feel variants
+## 感受变体
 
-- **wistful**: Quiet and wistful: a slow walk through a lived-in home, small objects, soft music.
-- **uneasy**: Uneasy: rooms change a little when you turn back, sounds come from places you left,
-  and nothing ever attacks.
-- **awe**: Wide and awed: a long walk across open land toward a huge landmark, wind and distance.
+- **wistful**：安静而惆怅：缓慢走过一个有人居住的家，小物件，柔和的音乐。
+- **uneasy**：不安：当你回头时房间会有些变化，声音来自你离开的地方，而且没有任何东西会攻击你。
+- **awe**：开阔而敬畏：长途走过开阔的土地，朝向一个巨大的地标，有风和距离感。
 
-## Choices that shape the pitch
+## 塑造提案的选择
 
-- **Where:** one house, room by room (default) · open land walked toward a landmark · a place that
-  loops and changes each time round · the sea floor, open above and below.
-- **How the story comes:** objects and notes you find (default) · lines that play as you reach
-  places · a voice on a radio you answer, for which there is no tested way to build yet.
-- **What the player sees:** your own eyes, `first` (default) · a figure you follow from behind,
-  `orbit`.
-- **Feeling:** the player feels quiet discovery by finding the last piece of a story in a place,
-  because each object they held added a piece.
+- **地点：** 一栋房子，逐个房间（默认）· 朝地标行走的开阔土地 · 一个循环且每轮都会变化的地方 · 海床，上下皆开阔。
+- **故事的呈现方式：** 你找到的物体和笔记（默认）· 当你到达某些地方时播放的文字行 · 你在无线电上回应的声音，目前还没有经过测试的构建方法。
+- **玩家看到什么：** 你自己的眼睛，`first`（默认）· 你从身后跟随的人形，`orbit`。
+- **感受：** 玩家通过在一个地方找到故事的最后一环而感到安静的发现，因为他们拿起的每件物体都增添了一环。
 
-## Later, never in a one-shot
+## 以后，绝不在一次性体验中
 
-- Talking back to a voice, with choices → add it as a feature
-- Many rooms and a long story → grow it
-- A place that changes for what you have already seen → add it as a feature
-- A list of found things to collect → change it after play
-- Sound muffled through walls and doors → change it after play
-- Input from the body, such as blinking → not tested yet: ask for it after play and the AI will try it untested
-- A final action that sums up the story → change it after play
-- A threat that hunts you through the place → add it as a feature
+- 与一个声音对话，带有选择 → 将其作为一项功能添加
+- 许多房间和一个长故事 → 扩展它
+- 一个因你已看过的东西而变化的地方 → 将其作为一项功能添加
+- 一份要收集的已发现物品清单 → 在游玩后更改它
+- 声音透过墙壁和门变得沉闷 → 在游玩后更改它
+- 来自身体的输入，例如眨眼 → 尚未测试：在游玩后提出要求，AI 将尝试未经测试的做法
+- 一个总结故事的最终动作 → 在游玩后更改它
+- 一个在地方中追猎你的威胁 → 将其作为一项功能添加
 
-## In a mashup
+## 在混搭中
 
-The walking sim leads the pace, the place and the order the story is found in. A detective half
-leads the evidence and what the player must work out. A puzzle half leads its rules, and the story
-leads what solving them means. Horror leads the threat and the dread. A cozy or tidying half leads
-gentle handling, and the story leads what the objects mean.
+步行模拟主导节奏、地点以及故事被发现的顺序。侦探部分主导证据以及玩家必须推断出的内容。解谜部分主导其规则，而故事主导解开它们意味着什么。恐怖主导威胁和恐惧。温馨或整理部分主导轻柔的处理，而故事主导物体意味着什么。

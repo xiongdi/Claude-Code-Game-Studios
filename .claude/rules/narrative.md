@@ -3,13 +3,13 @@ paths:
   - "design/narrative/**"
 ---
 
-# Narrative Rules
+# 叙事规则
 
-- All new lore must be cross-referenced against existing lore for contradictions
-- Every lore entry must specify canon level: Established / Provisional / Under Review
-- Character dialogue must match the voice profile defined for that character
-- World rules (what is possible/impossible) must be explicitly documented and consistent
-- Mysteries must have documented "true answers" even if players never learn them
-- Faction motivations, relationships, and power structures must be internally logical
-- All narrative text must be localization-ready: no idioms that don't translate, named placeholders for variables
-- No line of dialogue should exceed 120 characters for dialogue box constraints
+- 所有新增设定必须与现有设定交叉核对，以排查矛盾
+- 每条设定条目都必须标明正典级别：已确立 / 暂定 / 待审查
+- 角色对话必须符合为该角色定义的语音档案
+- 世界规则（什么是可能的/什么是不可能的）必须明确记录并保持一致
+- 谜团必须有记录在案的“真实答案”，即使玩家永远不会得知
+- 派系的动机、关系和权力结构必须在内部逻辑上自洽
+- 所有叙事文本必须做好本地化准备：不使用无法翻译的习语，变量使用具名占位符
+- 受对话框限制，任何一行对话都不得超过 120 个字符

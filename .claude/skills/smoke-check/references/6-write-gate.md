@@ -1,110 +1,74 @@
-# /smoke-check — Phase 6: Write and Gate
+# /smoke-check — 阶段 6：写入与门禁
 
-> Part of `/smoke-check`. `SKILL.md` names when to read this file; the settings it
-> resolved and the rules under its later headings still apply here.
+> 属于 `/smoke-check` 的一部分。`SKILL.md` 说明了何时读取本文件；它解析出的设置以及其后续标题下的规则在此仍然适用。
 
-## Phase 6: Write and Gate
+## 阶段 6：写入与门禁
 
-**In this file:**
+**本文件内容：**
 
-- `qa.level` first
-- Resolve the gate enforcement level
-- Per verdict: FAIL (blocking or advisory), NOT ASSESSED, PASS WITH WARNINGS, PASS
+- 首先应用 `qa.level`
+- 解析门禁执行级别
+- 按判定结果处理：FAIL（阻断或建议性）、NOT ASSESSED、PASS WITH WARNINGS、PASS
 
-Present the full report in conversation, then ask:
+在对话中呈现完整报告，然后询问：
 
-"May I write this smoke check report to `production/qa/smoke-[date].md`?"
+"我可以将此冒烟检查报告写入 `production/qa/smoke-[date].md` 吗？"
 
-Write only after approval.
+仅在获得批准后写入。
 
-**First apply `qa.level` (resolved earlier).** At `qa.level: minimal`, a FAIL is
-**advisory** regardless of `testing.strict.config` — skip the resolution below and
-deliver the advisory-FAIL outcome (smoke-check is optional at minimal and never
-blocks hand-off). Otherwise:
+**首先应用 `qa.level`（此前已解析）。** 在 `qa.level: minimal` 时，无论 `testing.strict.config` 如何，FAIL 都是**建议性**的——跳过下面的解析，直接给出建议性 FAIL 的结果（在 minimal 级别下冒烟检查是可选的，且从不阻断交接）。否则：
 
-**Resolve the gate enforcement level.** A FAIL verdict either *blocks* QA
-hand-off or is *flagged while hand-off proceeds*, governed by the
-`testing.strict` block **resolved in the resolved-config block at the top of this skill** (which merges
-`project.local.yaml` over `project.yaml` — read that block, not the file, or a
-developer's local override is silently ignored):
+**解析门禁执行级别。** FAIL 判定要么*阻断* QA 交接，要么*被标记但交接继续进行*，由**本技能顶部已解析配置块中解析出的** `testing.strict` 块决定（该块将 `project.local.yaml` 合并到 `project.yaml` 之上——请读取该块，而不是文件，否则开发者的本地覆盖会被静默忽略）：
 
-1. Take `testing.strict.config` from that resolved block. If its value is `true`
-   (case-insensitive) → blocking; if `false` → advisory; `unset` → fall through.
-2. Else read `testing.strict` as a plain boolean (legacy single-value form) — if
-   its value is `true` or `false`, it applies.
-3. Else default to **blocking** — an unset `testing.strict.config` keeps
-   smoke-check's FAIL gate blocking. Smoke check is a build-health gate, so its
-   unset default is strict
-   even though the `config` test type defaults to advisory elsewhere. The
-   reciprocal carve-out is recorded in `.claude/skills/story-done/SKILL.md` and
-   `.claude/docs/coding-standards.md`, which own the per-story evidence table.
+1. 从该已解析块中取 `testing.strict.config`。如果其值为 `true`（不区分大小写）→ 阻断；如果为 `false` → 建议性；`unset` → 继续下一步。
+2. 否则将 `testing.strict` 作为普通布尔值读取（旧版单值形式）——如果其值为 `true` 或 `false`，则适用。
+3. 否则默认为**阻断**——未设置的 `testing.strict.config` 会保持冒烟检查的 FAIL 门禁为阻断。冒烟检查是构建健康门禁，因此其未设置时的默认值是严格的，尽管 `config` 测试类型在其他地方默认为建议性。这一对等的例外记录在 `.claude/skills/story-done/SKILL.md` 和 `.claude/docs/coding-standards.md` 中，它们拥有按故事划分的证据表。
 
-Only `true` and `false` (case-insensitive) are recognized at steps 1–2. A key
-that is present but holds any other value — `maybe`, `1`, `yes`, etc. — is
-treated as unset: continue to the next step, and surface the unrecognized value
-to the user.
+在第 1–2 步中，仅识别 `true` 和 `false`（不区分大小写）。存在但持有任何其他值的键——`maybe`、`1`、`yes` 等——被视为未设置：继续下一步，并向用户呈现该无法识别的值。
 
-After writing, deliver the gate verdict:
+写入后，给出门禁判定：
 
-**If verdict is FAIL and the gate is blocking:**
+**如果判定为 FAIL 且门禁为阻断：**
 
-"The smoke check failed. Do not hand off to QA until these failures are
-resolved:
+"冒烟检查失败。在这些失败解决之前，请勿交接给 QA：
 
-[List each failing automated test or smoke check with a one-line description]
+[列出每个失败的自动化测试或冒烟检查，并附一行描述]
 
-Fix the failures and run `/smoke-check` again to re-gate before QA hand-off."
+修复这些失败并再次运行 `/smoke-check`，以便在交接给 QA 之前重新通过门禁。"
 
-**If verdict is FAIL and the gate is advisory** (`testing.strict.config: false`):
+**如果判定为 FAIL 且门禁为建议性**（`testing.strict.config: false`）：
 
-"The smoke check failed, but `testing.strict.config` is set to advisory — QA
-hand-off is not blocked. Resolve these before release:
+"冒烟检查失败，但 `testing.strict.config` 设置为建议性——QA 交接未被阻断。请在发布前解决这些问题：
 
-[List each failing automated test or smoke check with a one-line description]
+[列出每个失败的自动化测试或冒烟检查，并附一行描述]
 
-QA hand-off: share `production/qa/qa-plan-[sprint].md` with the qa-tester
-agent to begin manual verification. Re-run `/smoke-check` once the failures
-are fixed."
+QA 交接：将 `production/qa/qa-plan-[sprint].md` 分享给 qa-tester agent 以开始手动验证。修复失败后重新运行 `/smoke-check`。"
 
-**If verdict is NOT ASSESSED:**
+**如果判定为 NOT ASSESSED：**
 
-"The smoke check could not establish build health — it did not fail, it did not
-run. Do not hand off to QA on this result:
+"冒烟检查无法确定构建健康状况——它没有失败，它没有运行。请勿基于此结果交接给 QA：
 
-[Name each check that could not execute, and why: suite unconfirmed NOT RUN,
-`PlayMode: NOT RUN`, zero tests executed, runner not installed, engine
-executable not found, no build, build not launched this session, platform
-unavailable]
+[列出每个无法执行的检查及其原因：套件未确认 NOT RUN、`PlayMode: NOT RUN`、执行了零个测试、未安装运行器、未找到引擎可执行文件、无构建、本会话未启动构建、平台不可用]
 
-[For each, the one thing that would make it runnable — e.g. 'confirm the suite
-result from your IDE or CI', 'run `/setup-engine`', 'set `engine.path`',
-'produce a build', 'launch the build and play the checks'.]
+[对于每一项，给出使其可运行所需的一件事——例如 '从你的 IDE 或 CI 确认套件结果'、'运行 `/setup-engine`'、'设置 `engine.path`'、'生成构建'、'启动构建并运行检查'。]
 
-Re-run `/smoke-check` once any of those is resolved."
+一旦上述任何一项得到解决，请重新运行 `/smoke-check`。"
 
-This outcome is **not governed by `testing.strict.config`**. That setting decides
-whether a *failure* blocks hand-off; it has nothing to say about a check that
-never produced a result, and reading an unrun check as advisory-therefore-fine is
-the exact substitution this verdict exists to prevent. Say what could not be
-checked and let the user decide — do not resolve it to either pass or FAIL on
-their behalf.
+此结果**不受 `testing.strict.config` 管辖**。该设置决定的是*失败*是否阻断交接；它对于从未产生结果的检查无话可说，而将未运行的检查解读为建议性因而没问题，正是此判定存在所要防止的那种替换。说明哪些内容无法检查，让用户自行决定——不要替他们将其解析为通过或 FAIL。
 
-**If verdict is PASS WITH WARNINGS:**
+**如果判定为 PASS WITH WARNINGS：**
 
-"Smoke check passed with warnings. The build is ready for manual QA.
+"冒烟检查通过，但有警告。构建已准备好进行手动 QA。
 
-Advisory items to resolve before running `/story-done` on affected stories:
-[list MISSING test evidence entries, and any runner warning — e.g. the orphan
-count]
+在对受影响的故事运行 `/story-done` 之前需要解决的建议性事项：
+[列出 MISSING 测试证据条目，以及任何运行器警告——例如孤立项计数]
 
-QA hand-off: share `production/qa/qa-plan-[sprint].md` with the qa-tester
-agent to begin manual verification."
+QA 交接：将 `production/qa/qa-plan-[sprint].md` 分享给 qa-tester agent 以开始手动验证。"
 
-**If verdict is PASS:**
+**如果判定为 PASS：**
 
-"Smoke check passed cleanly. The build is ready for manual QA.
+"冒烟检查干净通过。构建已准备好进行手动 QA。
 
-QA hand-off: share `production/qa/qa-plan-[sprint].md` with the qa-tester
-agent to begin manual verification."
+QA 交接：将 `production/qa/qa-plan-[sprint].md` 分享给 qa-tester agent 以开始手动验证。"
 
 ---

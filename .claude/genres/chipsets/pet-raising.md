@@ -1,60 +1,42 @@
-# Chipset: pet-raising
+# 芯片组：宠物养成
 
-**Camera:** `static`, one room or garden that fits the window; `topdown` for a garden to walk
-around.
-**Research:** needs primary research: our research has one creature-raising entry, a Later one, and
-a few entries on caring for an animal or a companion. It has no entry for a pet that grows through
-stages shaped by its care, or for a pet's mood shown in its face and body.
+**镜头：** `static`，一个房间或花园，正好填满窗口；`topdown` 用于可以四处走动花园。
+**调研：** 需要一手调研：我们的调研中有一条生物养成条目，一条 Later 条目，以及几条关于照料动物或伙伴的条目。没有关于宠物通过受照料塑造的阶段成长的条目，也没有关于宠物情绪通过面部和身体表现的条目。
 
-## Card defaults
+## 卡片默认值
 
-- **few-needs**: A pet has a few needs, food, play and rest, each a bar that falls slowly, and one
-  care action fills each. Why: the player always knows what the pet wants. Break it when: the
-  creature has no needs, one to watch and pose.
-- **sad-not-lost**: A neglected pet turns sad and grows slower, but never falls sick or leaves. Why:
-  the player can step away and come back without guilt. Break it when: the person wants the old
-  pocket-pet stakes, a pet that can be lost.
+- **few-needs**：宠物有少量需求，食物、玩耍和休息，每项都是一条缓慢下降的进度条，每个照料动作填满其中一项。原因：玩家始终知道宠物想要什么。何时打破：生物没有需求，只是用来观赏和摆姿势。
+- **sad-not-lost**：被忽视的宠物会变得难过、成长变慢，但绝不会生病或离开。原因：玩家可以离开再回来，而不必感到愧疚。何时打破：玩家想要老式电子宠物的风险，一只可能失去的宠物。
 
-## Feel
+## 感受
 
-- **pet-answers**: Petting, feeding or playing gets an instant answer, a hop, a purr, a burst of
-  hearts, different for each action and each mood. Why: care feels returned, so the player wants to
-  give more. Break it when: the aloof pet is the joke, a cat that ignores you.
-- **alive-when-idle**: Left alone, the pet wanders, naps, plays with a toy and watches the cursor.
-  Why: it seems alive, not a menu waiting for clicks. Break it when: a tiny pocket-pet screen of a
-  few pixels is the look.
+- **pet-answers**：抚摸、喂食或玩耍都会得到即时回应，一次跳跃、一声呼噜、一阵爱心，每种动作和每种情绪各不相同。原因：照料感觉有回报，所以玩家想给予更多。何时打破：高冷的宠物本身就是笑点，一只无视你的猫。
+- **alive-when-idle**：独处时，宠物会四处游荡、打盹、玩玩具并注视光标。原因：它看起来是活的，而不是一个等待点击的菜单。何时打破：外观是只有几个像素的迷你电子宠物屏幕。
 
-## Feel variants
+## 感受变体
 
-- **doting**: Doting: one pet, lots of petting and play, a reaction to everything.
-- **visitors**: Visitors: put out food and toys, and creatures drop by while you are away.
-- **garden**: Garden: plant the right things, and the creatures that like them move in.
+- **doting**：宠爱：一只宠物，大量抚摸和玩耍，对一切都做出反应。
+- **visitors**：访客：摆出食物和玩具，你不在时会有生物来访。
+- **garden**：花园：种下合适的东西，喜欢它们的生物就会搬进来。
 
-## Choices that shape the pitch
+## 塑造提案的选择
 
-- **The creature:** one pet raised from an egg (default) · visitors drawn by what you leave out, as
-  in Neko Atsume · a garden of creatures that move in, as in Viva Pinata.
-- **Stakes:** a sad pet, never a lost one (default) · a pet that falls sick and needs a cure · a
-  pet that runs off if neglected long enough.
-- **Time:** only while the game is open (default) · on the real clock while you are away, capped
-  (away time).
-- **What the player sees:** one room, `static` (default) · a garden to walk, `topdown`.
-- **Feeling:** the player feels affection by caring for the pet and seeing it answer, because every
-  action gets a reaction and the pet grows from their care.
+- **生物：** 一只从蛋养起的宠物（默认）· 由你留下的东西吸引来的访客，如 Neko Atsume · 一个生物搬进来的花园，如 Viva Pinata。
+- **风险：** 一只难过的宠物，绝不会失去（默认）· 一只会生病并需要治疗的宠物 · 一只被忽视足够久就会跑掉的宠物。
+- **时间：** 仅在游戏打开时（默认）· 你不在时按真实时钟运行，有上限（离开时间）。
+- **玩家看到什么：** 一个房间，`static`（默认）· 一个可以走动的花园，`topdown`。
+- **感受：** 玩家通过照料宠物并看到它回应而感到喜爱，因为每个动作都有反应，宠物因他们的照料而成长。
 
-## Later, never in a one-shot
+## Later，绝不用于一次性生成
 
-- Breeding and passing looks on → add it as a feature
-- Many pets with their own wants that meet and squabble → not tested yet: ask for it after play and the AI will try it untested
-- Creatures whose own legs find their way over any ground → not tested yet: ask for it after play and the AI will try it untested
-- A shop of food, toys and outfits → change it after play
-- Mini-games to play with the pet → change it after play
-- Pets shown to friends or entered in contests → needs a server: not built yet
-- Where the pet came from, told as a story → grow it
+- 繁殖并遗传外观 → 作为功能添加
+- 许多各有自己需求的宠物，它们会相遇并争吵 → 尚未测试：游玩后提出，AI 会尝试未测试的实现
+- 生物用自己的腿在任何地面上找到路 → 尚未测试：游玩后提出，AI 会尝试未测试的实现
+- 食物、玩具和服装商店 → 游玩后修改
+- 与宠物一起玩的小游戏 → 游玩后修改
+- 向朋友展示宠物或参加比赛 → 需要服务器：尚未构建
+- 宠物的来历，以故事形式讲述 → 逐步扩展
 
-## In a mashup
+## 在混搭中
 
-Pet raising leads care, needs and growth. A creature collector leads catching and battles, and care
-fills the time between them. A farming half leads the day, and the creatures help with the work. An
-idle game leads the real clock and time away. A racing or fighting half leads its contest, and care
-sets the pet's strengths.
+宠物养成主导照料、需求和成长。生物收集主导捕捉和对战，照料填补两者之间的时间。农场部分主导一天，生物帮助干活。放置游戏主导真实时钟和离开时间。竞速或战斗部分主导其比赛，照料决定宠物的强项。

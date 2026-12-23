@@ -1,72 +1,42 @@
 # Chipset: grid-puzzle
 
-**Camera:** `static`, the whole level in the window; `follow2d` for a level bigger than the
-window; `fixed` for a 3D grid seen from a set angle.
+**Camera:** `static`，整个关卡都在窗口内；`follow2d` 用于比窗口更大的关卡；`fixed` 用于从固定角度观看的 3D 网格。
 
 ## Card defaults
 
-- **few-teaching-levels**: A handful of hand-made levels in order: the first teaches the push where
-  nothing can go wrong, each next one adds or twists one thing, the last combines them, and solved
-  levels are kept. Why: the player learns every rule by pushing, never from text. Break it when: one
-  big level to work through, or a fresh generated puzzle each day.
-- **board-shows-rules**: Walls, pieces that can be pushed and targets each look like what they are,
-  and a target lights up when it is covered. Why: the player plans from what they see, so the answer
-  is fair when it comes. Break it when: finding out what things do is the discovery, hidden rules
-  learned by trying.
+- **few-teaching-levels**：按顺序排列的少量手工关卡：第一关教推，且不会出错；之后每一关增加或变化一个要素；最后一关将它们组合起来；已解开的关卡会被保留。原因：玩家通过推来学习每一条规则，从不靠文字。何时打破：只有一个大关卡需要攻克，或者每天生成一个新的谜题。
+- **board-shows-rules**：墙、可推动的棋子以及目标各自看起来就是它们本身，目标被覆盖时会亮起。原因：玩家根据所见来规划，因此答案出现时是公平的。何时打破：发现事物的作用是探索本身，隐藏的规则靠尝试来学习。
 
 ## Feel
 
-- **crisp-steps**: Each press moves one square in a quick slide that lands with a soft thud, a held
-  key repeats steadily, and a press made during a move is kept for the next. Why: moves come as fast
-  as the player thinks them. Break it when: slowness is the theme, a heavy stone that takes effort
-  to shove.
-- **undo-every-push**: Undo is one key with no limit and takes back one move with all it pushed;
-  restart is another key, and undo brings a restart back. Both are taught on the title. Why: a bad
-  push costs nothing, so the player tries ideas. Break it when: the person wants a strict move limit
-  with no take-backs.
-- **dead-end-shown**: A push that makes the level unsolvable, a box shoved into a corner, is
-  noticed: the box dims and a quiet prompt offers undo. Why: the player never keeps pushing in a
-  level that can no longer be won. Break it when: spotting your own dead end is the challenge, a
-  strict mode the person asked for.
-- **eureka-solve**: Each level turns on one fair surprise about a rule the player thought they knew,
-  and once it is seen the solution is a few moves, not a chore; the last box landing rings and the
-  next level opens at once. Why: the insight is the reward. Break it when: the levels are calm
-  tidying with no trick, pushing for its own sake.
+- **crisp-steps**：每次按键都会以快速的滑动移动一格，落地时伴随一声轻柔的闷响；按住按键会稳定地重复；移动过程中按下的键会保留到下一次。原因：移动速度与玩家的思考速度一样快。何时打破：缓慢是主题，一块需要费力推动的沉重石头。
+- **undo-every-push**：撤销是一个按键，没有次数限制，会撤回一步移动及其推动的所有东西；重新开始是另一个按键，而撤销可以把一次重新开始也撤回。两者都在标题画面上教授。原因：一次糟糕的推动没有任何代价，所以玩家会尝试各种想法。何时打破：对方想要严格的步数限制且不允许反悔。
+- **dead-end-shown**：会让关卡变得无解的推动，比如把箱子推进角落，会被察觉：箱子变暗，并出现一个安静的提示提供撤销。原因：玩家永远不会在一个已经无法获胜的关卡里继续推动。何时打破：发现自己的死路本身就是挑战，或者对方要求了严格模式。
+- **eureka-solve**：每个关卡都会揭示一个关于玩家自以为已经掌握的规则的公平惊喜，一旦看穿，解法只需几步，而不是苦差事；最后一个箱子落位时响起提示音，下一关立刻打开。原因：顿悟就是奖励。何时打破：关卡是平静的整理，没有花招，只是单纯地推动。
 
 ## Feel variants
 
-- **clever**: Clever and sparse: small boards, few pieces, one surprising move a level.
-- **wordplay**: Rule-bending: the rules are word tiles on the board, and pushing them into new
-  sentences changes what things do.
-- **cozy**: Calm and cozy: gentle levels about putting things where they belong, each push tidying a
-  little more.
+- **clever**：巧妙而稀疏：小棋盘、少量棋子，每关一个出人意料的移动。
+- **wordplay**：规则弯曲：规则是棋盘上的文字方块，把它们推成新的句子会改变事物的作用。
+- **cozy**：平静而温馨：温和的关卡，关于把东西放到它们该在的地方，每次推动都让一切更整洁一点。
 
 ## Choices that shape the pitch
 
-- **The pieces:** boxes pushed onto targets (default) · rules as word tiles you push · pieces longer
-  than one square that roll and turn as you push · ice, where whatever moves slides until it hits
-  something.
-- **Failure:** undo and restart, no death (default) · a move limit per level, with stars for fewer
-  moves · hazards that end the level, taken back with one undo.
-- **What the player sees:** the whole level at once, `static` (default) · a bigger level that
-  scrolls, `follow2d` · a 3D grid from a set angle, `fixed`.
-- **Feeling:** the player feels eureka by seeing that a rule they trusted works another way, because
-  the levels taught it fairly and undo made every try free.
+- **棋子：** 被推到目标上的箱子（默认）· 作为文字方块被推动的规则 · 比一格更长、推动时会滚动和转向的棋子 · 冰面，任何移动的东西都会一直滑到撞上东西为止。
+- **失败：** 撤销和重新开始，没有死亡（默认）· 每关有步数限制，步数越少星星越多 · 会结束关卡的陷阱，可用一次撤销撤回。
+- **玩家看到什么：** 一次看到整个关卡，`static`（默认）· 更大的、可滚动的关卡，`follow2d` · 从固定角度观看的 3D 网格，`fixed`。
+- **感受：** 玩家通过看到自己信任的规则以另一种方式生效而感受到顿悟，因为关卡公平地教授了它，而撤销让每次尝试都毫无代价。
 
 ## Later, never in a one-shot
 
-- Hints that nudge without giving the answer → change it after play
-- A move count and a par per level → change it after play
-- Optional harder levels hidden in plain sight → change it after play
-- Many worlds of hand-made levels → grow it
-- A story told through the levels → grow it
-- A level editor where a level is saved only once cleared → not tested yet: ask for it after play and the AI will try it untested
-- Two players pushing together with different moves → change it after play
+- 只给出提示而不给出答案的暗示 → 试玩后修改
+- 每关的步数和标准步数 → 试玩后修改
+- 藏在明处的可选更难关卡 → 试玩后修改
+- 许多由手工关卡组成的世界 → 逐步扩展
+- 通过关卡讲述的故事 → 逐步扩展
+- 只有通关后才保存关卡的关卡编辑器 → 尚未测试：试玩后提出要求，AI 会尝试未经测试的实现
+- 两名玩家以不同的移动方式一起推动 → 试玩后修改
 
 ## In a mashup
 
-The grid puzzle leads the rules, undo, the order of levels and the solver's proof that each level
-can be won. A platformer half makes it a puzzle-platformer, where movement serves the grid and never
-skips it. A dungeon or roguelike half leads the run, and each room's lock is a small push puzzle. A
-story half leads what the levels mean. A cozy half leads theme and pace, and the puzzles turn to
-tidying.
+网格谜题主导规则、撤销、关卡顺序以及求解器对每个关卡可获胜的证明。平台跳跃的一半使它成为谜题平台游戏，其中移动服务于网格，且永远不会跳过网格。地牢或 roguelike 的一半主导整局流程，每个房间的锁都是一个小型推动谜题。故事的一半主导关卡的含义。温馨的一半主导主题和节奏，谜题则转向整理。

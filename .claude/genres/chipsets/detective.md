@@ -1,71 +1,45 @@
-# Chipset: detective
+# 芯片组：侦探
 
-A one-shot is one case: one scene or a few rooms, a handful of clues and one deduction. The
-case is kept fair and solvable; there is no tested way to build many cases or suspects who talk back yet.
+一次性的案件就是一个案子：一个场景或几个房间，少量线索和一次推理。案件保持公平且可解；目前还没有经过验证的方法来构建多个案件或会回话的嫌疑人。
 
-**Camera:** `static`, one drawn scene; `first` for a room you walk through in 3D.
+**镜头：** `static`，一个绘制好的场景；`first`用于你以 3D 方式走动的房间。
 
-## Card defaults
+## 卡片默认值
 
-- **notebook**: Every clue you find goes into a notebook you can open at any time with the Notes
-  button, in the words you will need for the answer. Why: nothing found is lost, and clues are
-  compared side by side. Break it when: the whole case fits on one screen, every clue in view at
-  once.
-- **fill-the-blanks**: The answer is built, not picked from a list: fill blanks such as who did
-  what, to whom and how, from names and words you found. Why: a right answer proves the player
-  worked it out. Break it when: the person wants an accuse-the-suspect finale, one pick from a
-  line-up.
-- **hints-on-ask**: A Hint button points to where to look, never to what it means. Why: a stuck
-  player gets moving and the deduction stays theirs. Break it when: the person wants it hard, with
-  no help.
+- **notebook**：你找到的每条线索都会进入一个笔记本，你可以随时用 Notes 按钮打开它，线索以你作答时需要的措辞呈现。原因：找到的东西不会丢失，线索可以并排比较。何时打破：整个案件能放在一屏内，所有线索同时可见。
+- **fill-the-blanks**：答案是被构建出来的，而不是从列表中挑选的：用你找到的名字和词语填写空白，例如谁对谁做了什么、如何做的。原因：正确答案证明玩家是自己推理出来的。何时打破：玩家想要一个指认嫌疑人的结局，从一排人中挑一个。
+- **hints-on-ask**：Hint 按钮指向该看哪里，从不指向它意味着什么。原因：卡住的玩家能继续前进，而推理仍然属于他们自己。何时打破：玩家想要高难度，不要任何帮助。
 
-## Feel
+## 感受
 
-- **look-closely**: Any spot in the scene can be looked at closer; the view eases in, and a real
-  clue chimes and flies into the notebook. Why: the player is the one who spots it, and the find is
-  felt at once. Break it when: the clues are all in testimony, an interrogation with nothing to look
-  at.
-- **confirm-in-groups**: The game says correct only when a few linked answers are right together,
-  and that moment plays a clear sting. Why: guessing one at a time does not work, so a confirmation
-  is a real eureka. Break it when: the case is one question with one answer.
-- **case-retold**: Solving the case ends on a results screen that retells what really happened, step
-  by step, and ends on who did it. Why: the player sees their reasoning come true, a high to end on.
-  Break it when: the mystery is meant to stay open, a story that never explains.
+- **look-closely**：场景中的任何位置都可以凑近查看；视角会平滑推近，真正的线索会发出提示音并飞入笔记本。原因：是玩家自己发现了它，而且发现的感觉立刻就能体会到。何时打破：所有线索都在证词中，是一场没什么可看的审讯。
+- **confirm-in-groups**：只有当几个相互关联的答案同时正确时，游戏才会判定正确，而那一刻会播放一段清晰的音效。原因：一次猜一个行不通，所以确认才是一次真正的顿悟。何时打破：案件只有一个问题、一个答案。
+- **case-retold**：解开案件后，会进入一个结果画面，逐步重述真正发生了什么，并以谁干的收尾。原因：玩家看到自己的推理成真，以一个高潮收尾。何时打破：谜团本意就是保持开放，一个从不解释的故事。
 
-## Feel variants
+## 感受变体
 
-- **cozy**: Cozy and puzzling: no clock, no penalty, a tidy case at your own pace.
-- **tense**: Tense, a thriller: a clock runs, a suspect may get away, and the sound tightens as time
-  runs out.
-- **loop**: Time loop: the same few minutes repeat, and only what you learned carries into the next
-  loop.
+- **cozy**：温馨而烧脑：没有计时，没有惩罚，按自己的节奏处理一个整洁的案件。
+- **tense**：紧张，惊悚：计时器在走，嫌疑人可能逃脱，随着时间耗尽，声音越来越紧绷。
+- **loop**：时间循环：同样的几分钟不断重复，只有你学到的东西会带入下一次循环。
 
-## Choices that shape the pitch
+## 塑造提案的选择
 
-- **The case:** one scene frozen at the moment it happened, read for who did what (default) · a time
-  loop where knowledge opens the way · recorded interviews searched by word.
-- **How it is solved:** fill in the blanks from found words (default) · accuse one suspect at the
-  end · catch a lie by showing the clue that breaks it.
-- **Stakes:** no penalty, try as often as you like, answers confirm in groups (default) · a few
-  wrong accusations, then the case goes cold · a clock.
-- **What the player sees:** one drawn scene, `static` (default) · walk the room in your own
-  eyes, `first`.
-- **Feeling:** the player feels independent deduction by naming who did it from clues no one
-  explained, because the game confirms only when the reasoning is right.
+- **案件：** 一个定格在事发瞬间的场景，解读谁做了什么（默认） · 一个时间循环，知识能打开通路 · 按词搜索的录音访谈。
+- **如何解开：** 用找到的词语填空（默认） · 最后指认一名嫌疑人 · 通过展示能戳破谎言的线索来抓住谎言。
+- **风险：** 没有惩罚，想试多少次都行，答案成组确认（默认） · 几次错误指认后，案件就冷掉了 · 一个计时器。
+- **玩家看到什么：** 一个绘制好的场景，`static`（默认） · 用自己的眼睛在房间里走动，`first`。
+- **感觉：** 玩家通过从无人解释过的线索中说出是谁干的，感受到独立推理，因为游戏只在推理正确时才确认。
 
-## Later, never in a one-shot
+## 以后再做，绝不在一次性案件里
 
-- A case that turns midway into a different problem → add it as a feature
-- Several cases and a story across them → grow it
-- Suspects who answer questions, and lie → add it as a feature
-- A board of leads that links places and clues → add it as a feature
-- Revisiting a place that has changed → add it as a feature
-- A city of suspects who live their own lives → not tested yet: ask for it after play and the AI will try it untested
-- Endings that depend on when you face the culprit → add it as a feature
+- 中途转变成另一个问题的案件 → 作为功能添加
+- 多个案件以及贯穿其中的故事 → 扩展它
+- 会回答问题、还会撒谎的嫌疑人 → 作为功能添加
+- 连接地点和线索的线索板 → 作为功能添加
+- 重访一个已经改变的地方 → 作为功能添加
+- 一座嫌疑人各自过着自己生活的城市 → 尚未测试：试玩后提出要求，AI 会尝试未经测试的做法
+- 取决于你何时面对罪犯的结局 → 作为功能添加
 
-## In a mashup
+## 在混搭中
 
-The detective leads the evidence, the notebook and what counts as solved. A metroidvania or an
-action adventure leads movement and the map, and knowledge can open a door the way a tool does. A
-visual novel leads the talks with suspects. A cozy half leads gentle handling, and hints never give
-the answer away. A walking sim leads the place and the order it is explored in.
+侦探主导证据、笔记本以及什么算作已解开。类银河战士恶魔城或动作冒险主导移动和地图，而知识可以像工具一样打开一扇门。视觉小说主导与嫌疑人的对话。温馨的一半主导温和的处理方式，提示从不泄露答案。步行模拟主导地点以及探索它的顺序。

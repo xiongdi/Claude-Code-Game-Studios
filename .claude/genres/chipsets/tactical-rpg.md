@@ -1,68 +1,45 @@
-# Chipset: tactical-rpg
+# 芯片组：tactical-rpg
 
-**Camera:** `static`, one battle grid that fits the window; `strategy` for a larger map with pan
-and zoom.
+**镜头：** `static`，一个适配窗口的战斗网格；`strategy` 用于更大的地图，支持平移和缩放。
 
-## Card defaults
+## 卡牌默认值
 
-- **reach-shown**: Picking a unit lights the tiles it can reach and the enemies it can hit from
-  there, and a move can be taken back until the unit acts. Why: the plan is made on the board, not
-  in the head. Break it when: hidden ground is the point, a fog where enemies are unseen.
-- **odds-shown**: Before an attack, the damage both ways and the chance to hit are shown, the chance
-  shown is the real one, and a run of misses is softened. Why: a risk is taken with open eyes, and
-  luck never feels like cheating. Break it when: every attack lands, a puzzle with no dice.
-- **battle-goal**: The battle's goal and the turn number are always on screen: beat every enemy,
-  hold out a few turns, or reach a tile. Why: every move is weighed against the goal. Break it when:
-  a single skirmish where beating everyone is plain.
-- **between-battles**: After a battle each surviving unit gains experience, a level-up shows what
-  grew, and a fallen unit sits out the next battle. Why: the party grows, and losing a unit costs
-  something without ending the game. Break it when: one battle alone, or permadeath the person asked
-  for.
+- **reach-shown**：选中一个单位时，会点亮它能到达的格子以及从那里能攻击到的敌人，并且在单位行动之前可以撤销移动。原因：计划是在棋盘上制定的，而不是在脑子里。何时打破：隐藏地形才是重点，即敌人不可见的迷雾。
+- **odds-shown**：攻击之前，会显示双方的伤害和命中几率，显示的几率是真实的，并且连续未命中会被缓和。原因：冒险是在睁大眼睛的情况下进行的，运气永远不会让人觉得是在作弊。何时打破：每次攻击都命中，一个没有骰子的谜题。
+- **battle-goal**：战斗的目标和回合数始终显示在屏幕上：击败所有敌人、坚持若干回合，或到达某个格子。原因：每一步行动都对照目标来权衡。何时打破：一场简单的遭遇战，击败所有人是显而易见的。
+- **between-battles**：战斗结束后，每个存活的单位获得经验，升级会显示成长了什么，倒下的单位会缺席下一场战斗。原因：队伍会成长，失去一个单位会付出代价但不会结束游戏。何时打破：只有一场战斗，或者用户要求永久死亡。
 
-## Feel
+## 手感
 
-- **intent-shown**: Every enemy marks the tiles it will hit next turn and for how much, and what is
-  marked is exactly what happens. Why: a loss is a misread, and one good move can save several
-  units. Break it when: the person wants fog and surprise, enemies found rather than read.
-- **push-combos**: Some attacks push or pull a unit a tile; an enemy pushed into another, into water
-  or into its ally's attack takes the hit the same way every time, and the preview shows where
-  everyone ends up. Why: one clever move solves several threats at once. Break it when: units hold
-  their ground, and position matters only for reach.
-- **quick-enemy-turn**: The enemy turn plays one unit at a time with the view following each, and a
-  key speeds it up with the same result. Why: the player sees what happened, and waiting never
-  drags. Break it when: both sides move at once, a plan-then-play game.
+- **intent-shown**：每个敌人都会标出它下一回合将攻击的格子以及伤害数值，并且标出的内容与实际发生的完全一致。原因：失败是因为误读，而一步好棋可以拯救多个单位。何时打破：用户想要迷雾和惊喜，敌人是被发现的而不是被读出来的。
+- **push-combos**：某些攻击会将单位推开或拉近一格；被推入另一个敌人、水中或盟友攻击范围内的敌人，每次都会以同样的方式受到伤害，并且预览会显示所有人最终的位置。原因：一步巧妙的行动可以同时解决多个威胁。何时打破：单位坚守阵地，位置只对攻击距离有意义。
+- **quick-enemy-turn**：敌方回合一次播放一个单位，视角跟随每个单位，按一个键可以加速且结果相同。原因：玩家能看到发生了什么，等待永远不会拖沓。何时打破：双方同时行动，一个先计划后执行的游戏。
 
-## Feel variants
+## 手感变体
 
-- **puzzle**: Puzzle-tight: a small grid, every enemy move shown, no dice, a few turns to hold out.
-- **odds**: Odds and nerve: cover, hit chances, a risky shot that might miss, a close call.
-- **army**: Army: more units a side, terrain that defends, a leader to protect.
+- **puzzle**：谜题般的紧凑：小网格，显示每个敌人的行动，没有骰子，坚持几个回合。
+- **odds**：几率与胆量：掩体、命中几率、可能失手的高风险射击、千钧一发。
+- **army**：军队：每方更多单位，提供防御的地形，一个需要保护的首领。
 
-## Choices that shape the pitch
+## 塑造提案的选择
 
-- **Luck:** odds shown, misses softened (default) · no dice, every enemy move shown, a puzzle.
-- **A fallen unit:** sits out the next battle (default) · gone for good · the battle is lost if the
-  leader falls.
-- **The party:** a few units of different jobs, told apart at a glance (default) · a squad of named
-  recruits · cards as the moves, a deckbuilder on a board.
-- **What the player sees:** one grid that fits, `static` (default) · angled pan and zoom,
-  `strategy`.
-- **Feeling:** the player feels clever by one move that saves several units, pushing an enemy into
-  another's attack, because every threat was on the board.
+- **运气：** 显示几率，缓和未命中（默认）· 没有骰子，显示每个敌人的行动，一个谜题。
+- **倒下的单位：** 缺席下一场战斗（默认）· 永久消失 · 如果首领倒下则战斗失败。
+- **队伍：** 几个不同职业的单位，一眼就能区分（默认）· 一队有名字的新兵 · 卡牌作为行动，棋盘上的构筑游戏。
+- **玩家看到什么：** 一个适配的网格，`static`（默认）· 倾斜的平移和缩放，`strategy`。
+- **感受：** 玩家通过一步拯救多个单位的行动感到聪明，把敌人推入另一个敌人的攻击范围，因为每个威胁都在棋盘上。
 
-## Later, never in a one-shot
+## 以后再做，绝不在一次性制作中
 
-- Soldiers with names, histories and a memorial → add it as a feature
-- Stress and breakdowns under pressure → not tested yet: ask for it after play and the AI will try it untested
-- A campaign map of battles with a story → grow it
-- A base, research and gear between battles → add it as a feature
-- Classes and promotions → add it as a feature
-- A rival who escapes and comes back → not tested yet: ask for it after play and the AI will try it untested
-- Fire, rain and lightning on the battlefield → change it after play
-- Moves queued and played together in real time → change it after play
+- 有名字、历史和纪念碑的士兵 → 作为功能添加
+- 压力下的紧张和崩溃 → 尚未测试：在游玩后提出要求，AI 会尝试未测试的内容
+- 带有故事的战斗战役地图 → 逐步扩展
+- 战斗之间的基地、研究和装备 → 作为功能添加
+- 职业和晋升 → 作为功能添加
+- 一个逃脱又回来的对手 → 尚未测试：在游玩后提出要求，AI 会尝试未测试的内容
+- 战场上的火、雨和闪电 → 在游玩后更改
+- 行动排队并实时一起执行 → 在游玩后更改
 
-## In a mashup
+## 在混搭中
 
-Tactics leads the board: positions, reach, pushes and enemy intent. A deckbuilder leads the draw,
-and the cards are the moves. An RPG leads the party's growth between battles. A stealth half leads
-sight and a quiet scouting phase before the fight. A management half leads the base between battles.
+战术主导棋盘：位置、攻击距离、推挤和敌人意图。构筑游戏主导抽牌，卡牌就是行动。RPG 主导战斗之间队伍的成长。潜行部分主导视野和战斗前的安静侦察阶段。管理部分主导战斗之间的基地。

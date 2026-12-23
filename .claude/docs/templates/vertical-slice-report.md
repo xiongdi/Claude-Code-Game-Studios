@@ -1,183 +1,172 @@
-# Vertical Slice Report: [Concept Name]
+# 垂直切片报告：[概念名称]
 
-> **Date**: [YYYY-MM-DD]
-> **Slice Duration**: [N days]
-> **Target Scope**: 3–5 minutes of polished, continuous gameplay
-> **Source GDD**: design/gdd/game-concept.md (or design/game-brief.md)
-
----
-
-## Validation Question
-
-[The full game loop question this build was proving — both experience AND feasibility:
-"Does a player, starting from nothing, experience [core fantasy] within [N] minutes,
-without developer guidance — and can we build one such loop in [X] days at
-representative quality?"]
+> **日期**：[YYYY-MM-DD]
+> **切片时长**：[N 天]
+> **目标范围**：3–5 分钟打磨完善、连续的游戏体验
+> **源 GDD**：design/gdd/game-concept.md（或 design/game-brief.md）
 
 ---
 
-## Scope Built
+## 验证问题
 
-[Systems implemented, art quality level, what was intentionally omitted.]
+[本次构建所要证明的完整游戏循环问题——既包括体验，也包括可行性：
+“一名玩家从零开始，能否在 [N] 分钟内、在没有开发者引导的情况下体验到[核心幻想]——
+并且我们能否在 [X] 天内以代表性质量构建出这样一个循环？”]
 
-**Systems included:**
-- [System 1]
-- [System 2]
+---
+
+## 已构建范围
+
+[已实现的系统、美术质量水平、有意省略的内容。]
+
+**包含的系统：**
+- [系统 1]
+- [系统 2]
 - [...]
 
-**Art/audio quality level:** [Placeholder / Representative / Near-shipping]
-**Shortcuts taken deliberately:** [List]
-**What was cut from original scope:** [List]
+**美术/音频质量水平：**[占位 / 代表性 / 接近发行]
+**有意采取的捷径：**[列表]
+**从原始范围中削减的内容：**[列表]
 
 ---
 
-## Build Velocity Log
+## 构建速度日志
 
-[Day-by-day record of what was completed. This is your real production rate data —
-use it in sprint planning.]
+[逐日记录已完成的内容。这是你真实的制作速率数据——在冲刺规划中使用它。]
 
-| Day | Completed |
+| 天数 | 已完成 |
 |-----|-----------|
-| Day 1 | [What was built] |
-| Day 2 | [What was built] |
-| Day 3 | [What was built] |
+| 第 1 天 | [构建了什么] |
+| 第 2 天 | [构建了什么] |
+| 第 3 天 | [构建了什么] |
 | ... | ... |
 
-**Total elapsed:** [N days] for [scope summary]
-**Velocity estimate:** [N hours per equivalent scope unit — e.g., "1 day per combat
-encounter, 0.5 days per UI screen"]
+**总耗时：**[N 天] 完成 [范围摘要]
+**速度估算：**[每等效范围单位 N 小时——例如“每个战斗遭遇 1 天，每个 UI 界面 0.5 天”]
 
 ---
 
-## Playtest Results
+## 试玩测试结果
 
-| Attribute | Value |
+| 属性 | 值 |
 |-----------|-------|
-| Total sessions | [N] |
-| Internal testers | [N] |
-| External testers | [N — people who had not seen the game, if available] |
-| Avg session length | [N minutes (target: [N] minutes)] |
-| Time to first meaningful action | [N seconds (target: [N] seconds)] |
+| 总会话数 | [N] |
+| 内部测试者 | [N] |
+| 外部测试者 | [N——此前未见过该游戏的人，如有] |
+| 平均会话时长 | [N 分钟（目标：[N] 分钟）] |
+| 首次有意义行动所需时间 | [N 秒（目标：[N] 秒）] |
 
 ---
 
-## Observations
+## 观察记录
 
-[Specific, non-opinion observations from playtest sessions. Quote testers where useful.]
+[来自试玩测试会话的具体、非主观的观察。在有帮助的地方引用测试者的话。]
 
-**Where testers succeeded without guidance:**
+**测试者在无引导情况下成功的地方：**
 - [...]
 
-**Where testers were confused or stuck:**
+**测试者感到困惑或卡住的地方：**
 - [...]
 
-**Emotional reactions observed:**
+**观察到的情绪反应：**
 - [...]
 
 ---
 
-## Metrics
+## 指标
 
-| Metric | Target | Actual |
+| 指标 | 目标 | 实际 |
 |--------|--------|--------|
-| Time to first meaningful action | [N sec] | [N sec] |
-| Session length | [N min] | [N min] |
-| Critical fun blockers found | 0 | [N] |
-| Pipeline blockers found | 0 | [N] |
-| Architecture surprises | 0 | [N] |
+| 首次有意义行动所需时间 | [N 秒] | [N 秒] |
+| 会话时长 | [N 分钟] | [N 分钟] |
+| 发现的严重趣味阻碍 | 0 | [N] |
+| 发现的管线阻碍 | 0 | [N] |
+| 架构意外 | 0 | [N] |
 
-**Feel assessment:** [Specific — "combat feedback weak; no impact sound on hit" not "felt rough"]
-
----
-
-## Recommendation: [PROCEED / PIVOT / KILL / NOT ASSESSED — the slice was built but nobody has played it]
-
-[One paragraph with evidence — reference the validation question directly. Did a
-player experience the core fantasy within the target time, without developer guidance?
-Can the team build at this quality on the projected schedule?]
-
-**Creative Director review (CD-PLAYTEST):** [APPROVE / CONCERNS / REJECT / NOT ASSESSED — the director's reason; or "not run — [review mode]"]
+**手感评估：**[具体——例如“战斗反馈薄弱；命中时没有打击音效”，而不是“感觉粗糙”]
 
 ---
 
-## If Proceeding
+## 建议：[继续 / 转向 / 终止 / 未评估——切片已构建但尚无人试玩]
 
-**Production requirements** (what must change from slice to production):
-- [e.g., "Replace placeholder art with shipped assets"]
-- [e.g., "Combat system needs 2 more weapon types"]
+[一段带证据的说明——直接引用验证问题。玩家是否在目标时间内、在没有开发者引导的情况下体验到了核心幻想？团队能否按预计进度以该质量进行构建？]
 
-**Architecture adjustments needed:**
-- [ADR to update or create]
-
-**Sprint velocity estimate based on slice data:**
-- [e.g., "1 day per enemy type, 2 days per level section, 0.5 days per UI screen"]
-
-**Scope adjustments from original design:**
-- [What the slice revealed about the true production scope]
-
-**Performance targets:** [Confirmed / Revised — list changes if revised]
-
-**Playtest note:** Run `/playtest-report` to structure additional session data
-before running `/gate-check production`.
-
-**Next steps:**
-1. `/create-epics layer:foundation` — plan Foundation layer epics
-2. `/create-epics layer:core` — plan Core layer epics
-3. `/create-stories [epic-slug]` — break each epic into stories
-4. `/sprint-plan` — use velocity data from this report in the estimate
-5. `/gate-check production` — formally advance to Production
+**创意总监评审（CD-PLAYTEST）：**[批准 / 有顾虑 / 驳回 / 未评估——总监的理由；或“未运行——[评审模式]”]
 
 ---
 
-## If Not Assessed
+## 如果继续
 
-[The slice was built but nobody has played it through, so there is no evidence
-for PROCEED, PIVOT or KILL yet.]
+**制作要求**（从切片到制作阶段必须改变的内容）：
+- [例如“用发行资产替换占位美术”]
+- [例如“战斗系统需要再增加 2 种武器类型”]
 
-**Next step:** play the slice unguided (at least one documented session), then
-re-run `/vertical-slice` — it resumes from the checkpoint in
-`production/session-state/active.md`.
+**所需的架构调整：**
+- [需要更新或创建的 ADR]
 
----
+**基于切片数据的冲刺速度估算：**
+- [例如“每种敌人类型 1 天，每个关卡区段 2 天，每个 UI 界面 0.5 天”]
 
-## If Pivoting
+**相对原始设计的范围调整：**
+- [切片揭示了真实制作范围的哪些情况]
 
-[Which GDDs need revision and why — be specific about the failure mode observed.]
+**性能目标：**[已确认 / 已修订——如已修订请列出变更]
 
-**Systems requiring GDD revision:** [List]
-**Architecture decisions to revisit:** [List — use `/architecture-decision` to update]
-**Core loop change needed:** [What specifically to change]
+**试玩测试说明：**在运行 `/gate-check production` 之前，先运行 `/playtest-report` 来整理额外的会话数据。
 
-**Next steps:**
-1. `/design-system [mechanic]` — revise affected GDDs
-2. `/architecture-decision [decision]` — address architecture issues
-3. `/vertical-slice` — re-validate after revisions
-
----
-
-## If Killing
-
-[Why the full game loop does not work at this quality level. What specifically
-prevented the player from experiencing the core fantasy. What to do instead.]
-
-**Next step:** `/brainstorm` to explore a new direction, or `/prototype [new-concept]`
-to test a different concept cheaply before investing in another vertical slice.
+**后续步骤：**
+1. `/create-epics layer:foundation`——规划基础层史诗
+2. `/create-epics layer:core`——规划核心层史诗
+3. `/create-stories [epic-slug]`——将每个史诗拆分为故事
+4. `/sprint-plan`——在估算中使用本报告中的速度数据
+5. `/gate-check production`——正式推进到制作阶段
 
 ---
 
-## Lessons Learned
+## 如果未评估
 
-- **What assumptions were broken by building to near-production quality?**
+[切片已构建，但尚无人完整试玩，因此目前还没有支持继续、转向或终止的证据。]
+
+**下一步：**在无引导的情况下试玩切片（至少一次有记录的会话），然后重新运行 `/vertical-slice`——它会从 `production/session-state/active.md` 中的检查点继续。
+
+---
+
+## 如果转向
+
+[哪些 GDD 需要修订以及原因——具体说明观察到的失败模式。]
+
+**需要修订 GDD 的系统：**[列表]
+**需要重新审视的架构决策：**[列表——使用 `/architecture-decision` 进行更新]
+**需要改变的核心循环：**[具体要改变什么]
+
+**后续步骤：**
+1. `/design-system [mechanic]`——修订受影响的 GDD
+2. `/architecture-decision [decision]`——解决架构问题
+3. `/vertical-slice`——修订后重新验证
+
+---
+
+## 如果终止
+
+[为什么完整游戏循环在该质量水平下无法成立。具体是什么阻碍了玩家体验核心幻想。接下来该做什么。]
+
+**下一步：**运行 `/brainstorm` 探索新方向，或运行 `/prototype [new-concept]` 在投入另一个垂直切片之前低成本地测试不同的概念。
+
+---
+
+## 经验教训
+
+- **以接近制作质量进行构建打破了哪些假设？**
   [...]
 
-- **What surprised us about the pipeline or architecture?**
+- **管线或架构中有什么让我们感到意外？**
   [...]
 
-- **What would we change about the slice scope if we ran this again?**
+- **如果再次进行，我们会如何改变切片范围？**
   [...]
 
 ---
 
-> *Vertical slice code location: `prototypes/[concept-name]-vertical-slice/`*
-> *This code is reference material only. Production implementation is written from scratch.*
-> *Never import or refactor this code into production.*
+> *垂直切片代码位置：`prototypes/[concept-name]-vertical-slice/`*
+> *此代码仅供参考。制作实现将从零开始编写。*
+> *切勿将此代码导入或重构进制作代码。*

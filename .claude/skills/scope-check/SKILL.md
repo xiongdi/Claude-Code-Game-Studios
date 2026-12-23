@@ -7,46 +7,42 @@ allowed-tools: Read, Glob, Grep, Bash(git log *)
 model: haiku
 ---
 
-# Scope Check
+# 范围检查
 
-This skill is read-only — it reports findings but writes no files.
+此技能为只读——它报告发现但不写入任何文件。
 
-Compares original planned scope against current state to detect, quantify, and triage
-scope creep.
+将原始计划范围与当前状态进行对比，以检测、量化并分诊范围蔓延。
 
-**Argument:** `$ARGUMENTS` — the whole string: a feature name (it may be several words), sprint number, or milestone name.
-
----
-
-## Phase 1: Find the Original Plan
-
-Locate the baseline scope document for the given argument:
-
-- **Feature name** → read `design/gdd/[feature].md` or matching file in `design/`
-- **Sprint number** (e.g., `sprint-3`) → read `production/sprints/sprint-003.md` (the name `/sprint-plan` writes) or similar
-- **Milestone** → read `production/milestones/[name].md`
-
-If the document is not found, report the missing file and stop. Do not proceed without
-a baseline to compare against. Read a GDD by section: find the headings you need with
-the Grep tool (pattern `^#`, content mode) and Read those ranges with offset and
-limit.
+**参数：** `$ARGUMENTS` — 整个字符串：功能名称（可能包含多个单词）、冲刺编号或里程碑名称。
 
 ---
 
-## Phase 2: Read the Current State
+## 阶段 1：查找原始计划
 
-Check what has actually been implemented or is in progress:
+为给定参数定位基线范围文档：
 
-- Scan the codebase for files related to the feature/sprint
-- Read git log for commits related to this work (`git log --oneline --since=[start-date]`)
-- Check for TODO/FIXME comments that indicate unfinished scope additions
-- Check active sprint plan if the feature is mid-sprint
+- **功能名称** → 读取 `design/gdd/[feature].md` 或 `design/` 中的匹配文件
+- **冲刺编号**（例如 `sprint-3`）→ 读取 `production/sprints/sprint-003.md`（`/sprint-plan` 写入的名称）或类似文件
+- **里程碑** → 读取 `production/milestones/[name].md`
+
+如果未找到文档，报告缺失的文件并停止。没有可对比的基线时不要继续。按章节读取 GDD：使用 Grep 工具（模式 `^#`，内容模式）找到所需标题，然后用 offset 和 limit 读取这些范围。
 
 ---
 
-## Phase 3: Compare Original vs Current Scope
+## 阶段 2：读取当前状态
 
-Produce the comparison report:
+检查实际已实现或正在进行的内容：
+
+- 扫描代码库中与该功能/冲刺相关的文件
+- 读取与此工作相关的提交的 git log（`git log --oneline --since=[start-date]`）
+- 检查指示未完成范围新增的 TODO/FIXME 注释
+- 如果该功能处于冲刺中期，检查当前冲刺计划
+
+---
+
+## 阶段 3：对比原始范围与当前范围
+
+生成对比报告：
 
 ```markdown
 ## Scope Check: [Feature/Sprint Name]
@@ -97,37 +93,26 @@ Generated: [Date]
 
 ---
 
-## Phase 4: Verdict
+## 阶段 4：判定
 
-Assign a canonical verdict based on net scope change:
+根据净范围变化分配一个规范判定：
 
-| Net Change | Verdict | Meaning |
+| 净变化 | 判定 | 含义 |
 |-----------|---------|---------|
-| ≤10% | **PASS** | On Track — within acceptable variance |
-| >10–25% | **CONCERNS** | Minor Creep — manageable with targeted cuts |
-| >25–50% | **FAIL** | Significant Creep — must cut or formally extend timeline |
-| >50% | **FAIL** | Out of Control — stop, re-plan, escalate to producer |
+| ≤10% | **PASS** | 正常推进——在可接受的偏差范围内 |
+| >10–25% | **CONCERNS** | 轻微蔓延——可通过有针对性的削减来管理 |
+| >25–50% | **FAIL** | 显著蔓延——必须削减或正式延长时间线 |
+| >50% | **FAIL** | 失控——停止、重新规划、上报给制作人 |
 
-**Before applying that table, check that the percentage means something.** Emit
-**NOT ASSESSED** instead — never a computed percentage — when any of:
+**在应用该表格之前，先检查该百分比是否有意义。** 在以下任一情况下，改为输出 **NOT ASSESSED**——绝不输出计算出的百分比：
 
-- The **baseline document exists but enumerates no scope items** (all headings,
-  placeholders, or `[TO BE CONFIGURED]`). Phase 1 stops when the file is *absent*;
-  this is the case where it is present and empty, and it is the more dangerous
-  one, because zero items yields a 0% net change that renders as **PASS — On
-  Track**. Nothing was compared. Nothing was on track.
-- The **current state cannot be determined** — no related source files, no commits
-  in the window, nothing in progress to read. Comparing a real baseline against an
-  unreadable present is not a 0% change, and not the −100% that zero current
-  items computes — the table reads both as PASS.
-- The denominator would be zero for any other reason. A percentage computed from
-  no baseline items is not a small number; it is not a number.
+- **基线文档存在但未列举任何范围条目**（全是标题、占位符或 `[TO BE CONFIGURED]`）。阶段 1 在文件*缺失*时停止；这里是文件存在但为空的情况，而且它更危险，因为零条目会得出 0% 的净变化，渲染为 **PASS——正常推进**。什么都没比较。什么都没在正轨上。
+- **无法确定当前状态**——没有相关源文件、窗口内没有提交、没有正在进行的内容可读。将真实基线与无法读取的现状对比，不是 0% 的变化，也不是零个当前条目计算出的 −100%——表格会把两者都读作 PASS。
+- 分母因任何其他原因而为零。从零个基线条目计算出的百分比不是一个小数字；它根本不是一个数字。
 
-`NOT ASSESSED` **outranks PASS** (a comparison that never happened has not shown
-scope is on track) and **ranks below CONCERNS and FAIL** (measured creep is more
-actionable than an unmeasurable baseline).
+`NOT ASSESSED` **优先于 PASS**（从未发生的对比并未证明范围在正轨上），且**低于 CONCERNS 和 FAIL**（可测量的蔓延比不可测量的基线更具可操作性）。
 
-Output the verdict prominently:
+醒目地输出判定：
 
 ```
 **Scope Verdict: [PASS / CONCERNS / NOT ASSESSED / FAIL]**
@@ -137,29 +122,25 @@ Net change: [+X%] — [On Track / Minor Creep / Significant Creep / Out of Contr
 
 ---
 
-## Phase 5: Next Steps
+## 阶段 5：后续步骤
 
-After presenting the report, offer concrete follow-up:
+呈现报告后，提供具体的后续行动：
 
-- **PASS** → no action required. Suggest re-running before next milestone.
-- **NOT ASSESSED** → say which side was unreadable and what would fix it (populate
-  the baseline document, or point the skill at where the work actually lives).
-  Do not offer a re-run against the same inputs — it will produce the same
-  non-answer.
-- **CONCERNS** → offer to identify the 2–3 additions with best cut ratio. Reference `/sprint-plan update` to formally re-scope (if the project has no sprint plan, as on the default minimal workflow, re-scope by editing the brief's build order).
-- **FAIL** → recommend escalating to producer. Reference `/sprint-plan update` for re-planning (if the project has no sprint plan, as on the default minimal workflow, edit the brief's build order) or `/estimate` to re-baseline timeline.
+- **PASS** → 无需操作。建议在下一个里程碑前重新运行。
+- **NOT ASSESSED** → 说明哪一侧无法读取以及如何修复（填充基线文档，或将技能指向工作实际所在的位置）。不要针对相同输入提供重新运行——它会产生同样的非答案。
+- **CONCERNS** → 提供识别削减比最佳的 2–3 项新增内容。引用 `/sprint-plan update` 以正式重新确定范围（如果项目没有冲刺计划，如默认最小工作流，则通过编辑简报的构建顺序来重新确定范围）。
+- **FAIL** → 建议上报给制作人。引用 `/sprint-plan update` 进行重新规划（如果项目没有冲刺计划，如默认最小工作流，则编辑简报的构建顺序）或 `/estimate` 重新建立时间线基线。
 
-End every verdict except NOT ASSESSED with:
+除 NOT ASSESSED 外，每个判定都以以下内容结尾：
 > "Run `/scope-check [name]` again after cuts are made to verify the verdict improves."
 
-(NOT ASSESSED ends with what would make it assessable, above — a re-run against
-the same inputs would repeat the non-answer.)
+（NOT ASSESSED 以上述可使它可评估的内容结尾——针对相同输入重新运行会重复该非答案。）
 
 ---
 
-### Rules
+### 规则
 
-- Scope creep is additions without corresponding cuts or timeline extensions
-- Not all additions are bad — some are discovered requirements. But they must be acknowledged and accounted for
-- When recommending cuts, prioritize preserving the core player experience over nice-to-haves
-- Always quantify scope changes — "it feels bigger" is not actionable, "+35% items" is
+- 范围蔓延是没有相应削减或时间线延长的新增内容
+- 并非所有新增都是坏事——有些是发现的需求。但它们必须被承认并计入
+- 在建议削减时，优先保留核心玩家体验而非锦上添花的内容
+- 始终量化范围变化——"感觉变大了"不可操作，"+35% 条目"才可操作

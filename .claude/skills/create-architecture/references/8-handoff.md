@@ -1,65 +1,64 @@
-# /create-architecture — Phase 8: Handoff
+# /create-architecture — 阶段 8：交接
 
-> Part of `/create-architecture`. `SKILL.md` names when to read this file; the settings it
-> resolved and the rules under its later headings still apply here.
+> 属于 `/create-architecture` 的一部分。`SKILL.md` 指明了何时读取本文件；它所解析的设置以及其后续标题下的规则在此仍然适用。
 
-## Phase 8: Handoff
+## 阶段 8：交接
 
-**Step 1 — Update session state**: Write a summary to `production/session-state/active.md` covering: artifact written, TD/LP sign-off verdicts, any blockers, required ADRs remaining, and next step.
+**步骤 1 — 更新会话状态**：向 `production/session-state/active.md` 写入一份摘要，涵盖：已写入的产物、TD/LP 签核结论、任何阻塞项、仍需完成的 ADR，以及下一步。
 
-**Step 2 — Output the handoff** using exactly this template (no freeform prose, no rephrasing of section titles):
-
----
-
-## Architecture Complete
-
-`docs/architecture/architecture.md` v[N] — [TD-ARCHITECTURE: APPROVE / CONCERNS (accepted) / REVISED after CONCERNS / REVISED after REJECT / NOT ASSESSED / skipped — [mode] mode]. [One sentence on what the architecture covers.]
+**步骤 2 — 输出交接内容**，严格使用以下模板（不得使用自由格式的散文，不得改写章节标题）：
 
 ---
 
-## Run These ADRs Next
+## 架构已完成
+
+`docs/architecture/architecture.md` v[N] — [TD-ARCHITECTURE: APPROVE / CONCERNS (accepted) / REVISED after CONCERNS / REVISED after REJECT / NOT ASSESSED / skipped — [mode] mode]。 [用一句话说明该架构涵盖的内容。]
+
+---
+
+## 接下来运行这些 ADR
 
 **1. `/architecture-decision "[Title]"` → ADR-[XXXX]**
-[One sentence: what it defines and what it unblocks.]
+[一句话：它定义了哪些内容，以及它解除了哪些阻塞。]
 
 **2. `/architecture-decision "[Title]"` → ADR-[XXXX]**
-[One sentence.]
+[一句话。]
 
 **3. `/architecture-decision "[Title]"` → ADR-[XXXX]**
-[One sentence.]
+[一句话。]
 
-**Then:** `/architecture-review`, and `/create-control-manifest` once it passes and those ADRs are Accepted — it turns them into the layer rules manifest.
+**然后：** `/architecture-review`，并在其通过且这些 ADR 被接受后运行 `/create-control-manifest` —— 它会将这些 ADR 转换为层规则清单。
 
-List top 3 from Phase 6 in priority order. If fewer than 3 remain, list only what's outstanding.
+按优先级顺序列出阶段 6 中的前 3 项。如果剩余不足 3 项，则只列出尚未完成的事项。
 
 ---
 
-## Gate-Check Readiness
+## 门禁检查就绪情况
 
-> **Required before `/gate-check pre-production`:**
-> - [ ] Accept ADRs: [list Proposed ADR IDs that must be Accepted]
-> - [ ] Write ADRs: [list ADR IDs that must still be written]
-> - [ ] Run `/architecture-review` — writes the review report and the traceability index (`docs/architecture/requirements-traceability.md`) the gate reads
-> - [ ] Run `/test-setup` — scaffolds `tests/unit/`, `tests/integration/`, CI workflow, and an example test file
-> - [ ] Run `/ux-design` — creates `design/ux/interaction-patterns.md` and `design/accessibility-requirements.md`
+> **在运行 `/gate-check pre-production` 之前必须完成：**
+> - [ ] 接受 ADR：[列出必须被接受的 Proposed ADR ID]
+> - [ ] 编写 ADR：[列出仍需编写的 ADR ID]
+> - [ ] 运行 `/architecture-review` —— 写入评审报告以及门禁所读取的可追溯性索引（`docs/architecture/requirements-traceability.md`）
+> - [ ] 运行 `/test-setup` —— 搭建 `tests/unit/`、`tests/integration/`、CI 工作流以及一个示例测试文件
+> - [ ] 运行 `/ux-design` —— 创建 `design/ux/interaction-patterns.md` 和 `design/accessibility-requirements.md`
 >
-> Run `/gate-check pre-production` when all boxes are checked.
+> 当所有复选框都勾选后，运行 `/gate-check pre-production`。
 
-If nothing is blocking, write instead:
-> No blockers — run `/gate-check pre-production` now.
+如果没有任何阻塞项，则改为写入：
+> 无阻塞项 —— 现在运行 `/gate-check pre-production`。
 
 ---
 
-## Open Questions to Watch
+## 需要关注的问题
 
-| ID | Summary | Priority | Resolution Path |
+| ID | 摘要 | 优先级 | 解决路径 |
 |----|---------|----------|-----------------|
-| QQ-XX | [short description] | High / Medium / Low | [ADR or system that resolves it] |
+| QQ-XX | [简短描述] | High / Medium / Low | [解决该问题的 ADR 或系统] |
 
-Omit this section entirely if there are no open QQs.
+如果没有未解决的 QQ，则完全省略本节。
 
 ---
 
-(End of handoff. Do not add trailing commentary after the closing rule.)
+（交接结束。不要在结束分隔线之后添加任何结尾评论。）
 
 ---

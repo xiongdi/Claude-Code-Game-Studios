@@ -1,72 +1,46 @@
-# Chipset: colony-sim
+# 芯片组：殖民地模拟
 
-There is no tested way to build deep simulation yet: a one-shot colony is a few colonists, one small
-base and a day or two, with needs and moods kept few and readable, never a deep simulation.
+目前还没有经过测试的方法来构建深度模拟：一次性殖民地只有几个殖民者、一个小基地和一两天时间，需求和心情保持少量且易读，绝不进行深度模拟。
 
-**Camera:** `strategy`, flat from above with pan and zoom; `static` for a small base that fits
-the window.
+**镜头：** `strategy`，从上方平视，可平移和缩放；`static` 用于能放进窗口的小基地。
 
-## Card defaults
+## 卡片默认值
 
-- **named-colonists**: A few colonists, each with a name, a face and one or two traits that change
-  how they act. Why: events happen to people the player knows, and that is where the stories come
-  from. Break it when: the workers are a faceless swarm, an ant farm.
-- **orders-not-steering**: You mark jobs, dig here, build that, carry this, and colonists take them
-  by priority; the clock can be paused or sped up while you plan. Why: the player plans and the
-  colony works, the heart of the genre. Break it when: one colonist is a hero you steer by hand, a
-  survival game.
-- **setbacks-not-endings**: A bad turn changes the game rather than ending it: the injured rest in
-  bed, a burnt room is rebuilt, a lost fight costs supplies, and the run ends only when no one is
-  left. Why: the colony's trouble is the story, not a reload. Break it when: the person asks for one
-  life that ends the run.
+- **named-colonists**：几个殖民者，每人都有名字、一张脸和一到两个会改变其行为方式的特质。原因：事件发生在玩家认识的人身上，故事正是由此而来。何时打破：工人是无面目的群体，一个蚂蚁农场。
+- **orders-not-steering**：你标记工作，在这里挖、在那里建、搬运这个，殖民者按优先级领取任务；规划时时钟可以暂停或加速。原因：玩家规划，殖民地干活，这是该类型的核心。何时打破：一个殖民者是你亲手操控的英雄，一款生存游戏。
+- **setbacks-not-endings**：一次糟糕的转折会改变游戏而非结束它：受伤的人卧床休息，烧毁的房间被重建，一场失败的战斗损失补给，而这一局只有在无人幸存时才结束。原因：殖民地的麻烦就是故事，而不是读档重来。何时打破：用户要求一条命就结束这一局。
 
-## Feel
+## 感受
 
-- **mood-with-reasons**: Each colonist's mood shows on them and lists its reasons, a good meal, a
-  cold night, a friend hurt, each small and named. Why: the player reads how the colony feels and
-  can act on it. Break it when: the workers are robots with no moods, a logistics colony.
-- **watch-them-live**: Colonists walk to work, eat at the table, chat on breaks and sleep in their
-  beds where you can watch, and clicking one shows what they are doing and why. Why: the colony runs
-  on its own, and the cause of a problem is one click away. Break it when: the colony is run from
-  reports.
-- **stories-happen**: Small events start on their own, a quarrel between two who dislike each other,
-  a breakdown at low mood, a stranger at the gate, and a log line names each one. Why: the colony
-  writes its own stories, the reason the genre is played. Break it when: a calm build with no
-  events.
+- **mood-with-reasons**：每个殖民者的心情都显示在其身上并列出原因，一顿好饭、一个寒夜、一位朋友受伤，每项都小而具体。原因：玩家能读懂殖民地的感受并据此行动。何时打破：工人是没有心情的机器人，一个物流殖民地。
+- **watch-them-live**：殖民者走到工作岗位、在桌边吃饭、休息时聊天、在自己的床上睡觉，你都能看到；点击一个人会显示他们在做什么以及为什么。原因：殖民地自行运转，问题的原因只需点击一下即可得知。何时打破：殖民地通过报告来管理。
+- **stories-happen**：小事件会自行发生，两个互相讨厌的人之间的争吵、心情低落时的崩溃、门口出现的陌生人，日志中的一行会记录每一件。原因：殖民地书写自己的故事，这正是人们玩这个类型的原因。何时打破：一个平静的建造过程，没有任何事件。
 
-## Feel variants
+## 感受变体
 
-- **gentle**: Gentle: kind colonists, rare events, the slow build of a home.
-- **harsh**: Harsh: raids, hunger and cold, a colony on the edge.
-- **chaotic**: Chaotic: many events and odd traits, and the fun is in what goes wrong.
+- **gentle**：温和：善良的殖民者，罕见的事件，缓慢地建起一个家。
+- **harsh**：严酷：袭击、饥饿与寒冷，一个处于边缘的殖民地。
+- **chaotic**：混乱：大量事件和古怪特质，乐趣就在于出错的地方。
 
-## Choices that shape the pitch
+## 塑造提案的选择
 
-- **The setting:** a crash-landed crew on a strange world (default) · dwarves digging into a
-  mountain · a base under the sea or in space, where air is the need.
-- **The pressure:** a raid warned ahead, with time to prepare (default) · winter coming and food
-  running short · none, a gentle build.
-- **Stakes:** setbacks first, and the run ends when no one is left (default) · a goal to reach, a
-  ship to build and leave on · none.
-- **The map:** a small generated patch (default) · a hand-made one.
-- **What the player sees:** flat from above with pan and zoom, `strategy` (default) · a small
-  base that fits the window, `static`.
-- **Feeling:** the player feels responsible for a few lives by planning around their moods and
-  needs, because each colonist is named and the reasons for their mood are shown.
+- **设定：** 一支迫降在陌生世界上的船员（默认） · 矮人向山中挖掘 · 海底或太空中的基地，那里空气是必需品。
+- **压力：** 提前预警的袭击，有时间准备（默认） · 冬天将至且食物短缺 · 无，一个温和的建造过程。
+- **赌注：** 挫折优先，无人幸存时这一局结束（默认） · 一个要达成的目标，建造一艘飞船并离开 · 无。
+- **地图：** 一小块生成的地块（默认） · 一块手工制作的地块。
+- **玩家看到什么：** 从上方平视，可平移和缩放，`strategy`（默认） · 能放进窗口的小基地，`static`。
+- **感受：** 玩家通过围绕几个人的心情和需求进行规划，感到对这几条生命负有责任，因为每个殖民者都有名字，且其心情的原因被显示出来。
 
-## Later, never in a one-shot
+## 以后再说，绝不在一次性版本中
 
-- Relationships, rivalries and gossip that spread → not tested yet: ask for it after play and the AI will try it untested
-- Deep needs: temperature, air, sickness, wounds by body part → not tested yet: ask for it after play and the AI will try it untested
-- A world map with several colonies → not tested yet: ask for it after play and the AI will try it untested
-- Colonists who come back changed by what happened → not tested yet: ask for it after play and the AI will try it untested
-- A storyteller that paces the events → add it as a feature
-- Research and new buildings → grow it
-- Trade with visitors and other settlements → add it as a feature
+- 传播开来的关系、竞争与流言 → 尚未测试：玩过之后提出要求，AI 会尝试未经测试的版本
+- 深度需求：温度、空气、疾病、按身体部位划分的伤口 → 尚未测试：玩过之后提出要求，AI 会尝试未经测试的版本
+- 包含多个殖民地的世界地图 → 尚未测试：玩过之后提出要求，AI 会尝试未经测试的版本
+- 因所经历之事而改变的殖民者 → 尚未测试：玩过之后提出要求，AI 会尝试未经测试的版本
+- 为事件安排节奏的讲述者 → 作为一项功能添加
+- 研究与新建筑 → 扩展它
+- 与访客及其他定居点贸易 → 作为一项功能添加
 
-## In a mashup
+## 在混搭中
 
-The colony sim leads needs, moods and jobs. A city builder leads zones and roads when the colony
-grows into a town. Survival-crafting leads one hero's hunger when the player steers a single
-colonist. A tactics half leads the fight when a raid arrives. Management leads the money when the
-colony trades.
+殖民地模拟主导需求、心情和工作。当殖民地发展成城镇时，城市建造主导区域和道路。当玩家操控单个殖民者时，生存制作主导一个英雄的饥饿。当袭击到来时，战术部分主导战斗。当殖民地贸易时，管理主导金钱。

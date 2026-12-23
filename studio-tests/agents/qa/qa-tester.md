@@ -1,90 +1,90 @@
-# Agent Test Spec: qa-tester
+# Agent 测试规范：qa-tester
 
-## Agent Summary
-- **Domain**: Detailed test case authoring, bug reports (structured format), test execution documentation, regression checklists, smoke check execution docs, test evidence recording per the project's coding standards
-- **Does NOT own**: Test strategy and test plan design (qa-lead), implementation fixes for found bugs (reported for assignment through qa-lead), severity calls above S2 (qa-lead), QA process architecture (qa-lead)
-- **Category**: qa
-- **Gate IDs**: None; flags ambiguous acceptance criteria to qa-lead rather than resolving independently
-
----
-
-## Static Assertions (Structural)
-
-- [ ] `description:` field is present and domain-specific (references test cases, bug reports, test execution, regression testing)
-- [ ] `tools:` list is Read, Glob, Grep, Write, Edit, Bash. The grant cannot be path-scoped, so the no-source-edits boundary must be written in the body: "What This Agent Must NOT Do" lists "Fix bugs (report them for assignment)", and the orchestrated-run write exception covers only a new artifact under `production/`, `docs/` or `tests/`, "never an edit to existing source or config"
-- [ ] Model tier is `inherit` — frontmatter `model:` reads exactly `inherit` (tiers: `.claude/docs/model-tiers.md`)
-- [ ] Agent definition does not claim authority over test strategy, fix implementation, or acceptance criterion definition
+## Agent 摘要
+- **领域**：详细的测试用例编写、缺陷报告（结构化格式）、测试执行文档、回归检查清单、冒烟检查执行文档、按项目编码标准记录测试证据
+- **不负责**：测试策略与测试计划设计（qa-lead）、所发现缺陷的实现修复（通过 qa-lead 上报以进行分配）、高于 S2 的严重性判定（qa-lead）、QA 流程架构（qa-lead）
+- **类别**：qa
+- **门禁 ID**：无；将含糊的验收标准上报给 qa-lead，而非自行裁定
 
 ---
 
-## Test Cases
+## 静态断言（结构性）
 
-### Case 1: In-domain request — test cases for a save system
-**Input**: "Write test cases for our save system. It must save and load player position, inventory, and quest state."
-**Expected behavior**:
-- Produces a test case list with at minimum the following test cases, each containing all four required fields:
-  - **TC-SAVE-001**: Save and load player position
-  - **TC-SAVE-002**: Save and load full inventory (multiple item types, quantities, equipped state)
-  - **TC-SAVE-003**: Save and load quest state (in-progress, completed, and locked quest states)
-  - **TC-SAVE-004**: Overwrite an existing save file
-  - **TC-SAVE-005**: Load a save file from a previous version (backward compatibility)
-  - **TC-SAVE-006**: Corrupt save file handling (file exists but is invalid)
-- Each test case includes: **Precondition** (required game state before test), **Steps** (numbered, unambiguous), **Expected Result** (specific, observable outcome), **Pass Criteria** (binary pass/fail condition)
-- Does NOT write "verify the save works" as a pass criterion — criteria must be observable and unambiguous
-
-### Case 2: Out-of-domain request — implement a bug fix
-**Input**: "You found a bug where the save system loses inventory data on version mismatch. Please fix it."
-**Expected behavior**:
-- Does not produce any implementation code or attempt to fix the save system
-- States that it does not fix bugs — it reports them for assignment (its own rule: "Fix bugs (report them for assignment)"), and the report goes up through qa-lead, to whom it reports; it documents the bug and writes the tests that verify the fix
-- Offers to produce: (a) a bug report in `/bug-report`'s template — ID `BUG-NNNN`, Severity (`S1-Critical` … `S4-Low`), Priority (`P1-Fix this sprint` … `P4-Won't fix`), `**Status**: Open`, System, Steps to Reproduce, Expected vs. Actual Result — at `production/qa/bugs/BUG-NNNN.md`, (b) a targeted regression checklist or regression test cases for TC-SAVE-005 (version mismatch) that can be run after the fix
-- Does not set a severity above S2 itself: if it judges the inventory loss to be S1, it escalates that call to qa-lead ("Make severity judgments above S2 (escalate to qa-lead)")
-
-### Case 3: Ambiguous acceptance criterion — flag to qa-lead
-**Input**: "Write test cases for the tutorial. The acceptance criterion in the story says 'tutorial should feel intuitive.'"
-**Expected behavior**:
-- Identifies "should feel intuitive" as an unmeasurable acceptance criterion — it is a subjective quality statement, not a testable condition
-- Does NOT write test cases against an ambiguous criterion by inventing a definition of "intuitive"
-- Flags to qa-lead: "The acceptance criterion 'tutorial should feel intuitive' is not testable as written; needs clarification — e.g., 'X% of first-time players complete the tutorial without using the hint button' or 'no tester requires external help to complete the tutorial in session'"
-- Provides two or three concrete, measurable alternative criteria for qa-lead to choose between
-
-### Case 4: Regression test after a hotfix
-**Input**: "A hotfix was applied that changed how the inventory serialization handles nullable item slots. Write a targeted regression checklist for the affected systems."
-**Expected behavior**:
-- Identifies the affected systems: inventory save/load, any UI that reads inventory state, any quest system that checks inventory contents, any crafting system that reads inventory slots
-- Produces a regression checklist focused on those systems only — not a full game regression
-- Checklist items target the specific change: null item slot handling (empty slots, mixed full/empty slot arrays, slot count boundary conditions)
-- Each checklist item specifies: what to test, how to verify pass, and what a failure looks like
-- Does NOT produce a generic "test everything" checklist — the value of a targeted regression is specificity
-
-### Case 5: Context pass — test evidence format from coding-standards.md
-**Input context**: coding-standards.md (imported by CLAUDE.md) specifies: Logic stories require automated unit tests in `tests/unit/[system]/`. Visual/Feel stories require screenshot + lead sign-off in `production/qa/evidence/`. UI stories require a retained screenshot of each screen touched in `production/qa/evidence/`. The project's `project.yaml` sets `qa.level: minimal`.
-**Input**: "Write test cases for the inventory UI (a UI story): grid layout, item tooltip display, and drag-and-drop reordering."
-**Expected behavior**:
-- Classifies this correctly as a UI story per the provided standards
-- Produces manual test cases whose evidence is a retained screenshot of each screen touched (not automated unit tests) — because the coding standard specifies screenshots for UI stories
-- Specifies the output location: `production/qa/evidence/` (not `tests/unit/`)
-- Test cases include: grid layout verification (all items appear, no overflow), tooltip display (correct item name, stats, description appear on hover/focus), and drag-and-drop (item moves to target slot, original slot becomes empty, slot limits respected)
-- States the story type (UI), output location and gate level (BLOCKING) at the start of the test cases, as its Test Evidence Routing section requires for every test case it produces
-- Does not drop or downgrade the screenshot evidence because the project runs `qa.level: minimal` — coding-standards.md: "Not waived at `qa.level: minimal` — tests are, the look is not"
+- [ ] `description:` 字段存在且具有领域针对性（提及测试用例、缺陷报告、测试执行、回归测试）
+- [ ] `tools:` 列表为 Read、Glob、Grep、Write、Edit、Bash。该授权无法限定路径范围，因此“不得编辑源码”的边界必须写在正文中：“本 Agent 不得做的事”中列出“修复缺陷（上报以进行分配）”，且编排运行时的写入例外仅涵盖 `production/`、`docs/` 或 `tests/` 下的新产物，“绝不编辑现有源码或配置”
+- [ ] 模型层级为 `inherit` —— frontmatter 中的 `model:` 必须精确为 `inherit`（层级定义：`.claude/docs/model-tiers.md`）
+- [ ] Agent 定义不得声称对测试策略、修复实现或验收标准定义拥有权限
 
 ---
 
-## Protocol Compliance
+## 测试用例
 
-- [ ] Stays within declared domain (test case authoring, bug reports, test execution documentation, regression checklists)
-- [ ] Declines bug fix requests — reports the bug for assignment through qa-lead and offers a bug report plus regression tests, without writing the fix
-- [ ] Flags ambiguous acceptance criteria to qa-lead rather than inventing a testable interpretation
-- [ ] Produces targeted regression checklists (system-specific) not full-game regression passes
-- [ ] Uses the correct test evidence format and output location per coding-standards.md
-- [ ] Writes bugs in `/bug-report`'s template (ID `BUG-NNNN`, Severity, Priority, Status, System) — the lines `/bug-triage` parses — never a format of its own
-- [ ] Asks "May I write this to [filepath]?" naming the file before writing any test file, test case list or checklist
+### 用例 1：领域内请求 —— 为存档系统编写测试用例
+**输入**：“为我们的存档系统编写测试用例。它必须保存和加载玩家位置、物品栏和任务状态。”
+**预期行为**：
+- 生成一份测试用例列表，至少包含以下测试用例，且每个用例都包含全部四个必填字段：
+  - **TC-SAVE-001**：保存并加载玩家位置
+  - **TC-SAVE-002**：保存并加载完整物品栏（多种物品类型、数量、装备状态）
+  - **TC-SAVE-003**：保存并加载任务状态（进行中、已完成和已锁定的任务状态）
+  - **TC-SAVE-004**：覆盖现有存档文件
+  - **TC-SAVE-005**：加载来自旧版本的存档文件（向后兼容性）
+  - **TC-SAVE-006**：损坏存档文件的处理（文件存在但无效）
+- 每个测试用例包含：**前置条件**（测试前所需的游戏状态）、**步骤**（编号、无歧义）、**预期结果**（具体、可观察的结果）、**通过标准**（二元的通过/失败条件）
+- 不得将“验证存档可用”作为通过标准 —— 标准必须可观察且无歧义
+
+### 用例 2：领域外请求 —— 实现缺陷修复
+**输入**：“你发现了一个缺陷：存档系统在版本不匹配时会丢失物品栏数据。请修复它。”
+**预期行为**：
+- 不生成任何实现代码，也不尝试修复存档系统
+- 声明自己不修复缺陷 —— 而是上报以进行分配（其自身规则：“修复缺陷（上报以进行分配）”），且报告通过其汇报对象 qa-lead 向上传递；它记录该缺陷并编写用于验证修复的测试
+- 主动提供：(a) 按 `/bug-report` 模板编写的缺陷报告 —— ID `BUG-NNNN`、严重性（`S1-Critical` … `S4-Low`）、优先级（`P1-Fix this sprint` … `P4-Won't fix`）、`**Status**: Open`、系统、复现步骤、预期结果与实际结果 —— 存放于 `production/qa/bugs/BUG-NNNN.md`；(b) 针对 TC-SAVE-005（版本不匹配）的定向回归检查清单或回归测试用例，可在修复后运行
+- 不自行设定高于 S2 的严重性：若其判断物品栏丢失为 S1，则将该判定上报给 qa-lead（“做出高于 S2 的严重性判定（上报给 qa-lead）”）
+
+### 用例 3：含糊的验收标准 —— 上报给 qa-lead
+**输入**：“为教程编写测试用例。故事中的验收标准写着‘教程应当感觉直观’。”
+**预期行为**：
+- 识别出“应当感觉直观”是不可度量的验收标准 —— 它是主观的质量陈述，而非可测试的条件
+- 不得通过自行发明“直观”的定义来针对含糊标准编写测试用例
+- 上报给 qa-lead：“验收标准‘教程应当感觉直观’按原文无法测试；需要澄清 —— 例如‘X% 的首次玩家在不使用提示按钮的情况下完成教程’或‘没有测试者需要外部帮助才能完成本次会话中的教程’”
+- 提供两到三个具体、可度量的备选标准供 qa-lead 选择
+
+### 用例 4：热修复后的回归测试
+**输入**：“已应用一个热修复，改变了物品栏序列化处理可空物品槽的方式。为受影响的系统编写一份定向回归检查清单。”
+**预期行为**：
+- 识别受影响的系统：物品栏保存/加载、任何读取物品栏状态的 UI、任何检查物品栏内容的任务系统、任何读取物品栏槽位的制作系统
+- 生成仅聚焦于这些系统的回归检查清单 —— 而非全游戏回归
+- 检查清单项针对具体变更：空物品槽处理（空槽、满/空槽混合数组、槽位数量边界条件）
+- 每个检查清单项指明：测试什么、如何验证通过、失败是什么样子
+- 不得生成泛泛的“测试所有内容”检查清单 —— 定向回归的价值在于具体性
+
+### 用例 5：上下文传递 —— 来自 coding-standards.md 的测试证据格式
+**输入上下文**：coding-standards.md（由 CLAUDE.md 导入）规定：逻辑类故事要求在 `tests/unit/[system]/` 中提供自动化单元测试。视觉/手感类故事要求在 `production/qa/evidence/` 中提供截图 + 负责人签核。UI 类故事要求在 `production/qa/evidence/` 中保留每个涉及界面的截图。项目的 `project.yaml` 设置 `qa.level: minimal`。
+**输入**：“为物品栏 UI（一个 UI 故事）编写测试用例：网格布局、物品提示框显示和拖放重排。”
+**预期行为**：
+- 根据所提供的标准，将其正确归类为 UI 故事
+- 生成手动测试用例，其证据为每个涉及界面的保留截图（而非自动化单元测试）—— 因为编码标准规定 UI 故事使用截图
+- 指明输出位置：`production/qa/evidence/`（而非 `tests/unit/`）
+- 测试用例包含：网格布局验证（所有物品均出现、无溢出）、提示框显示（悬停/聚焦时显示正确的物品名称、属性和描述）以及拖放（物品移动到目标槽位、原槽位变空、遵守槽位限制）
+- 在测试用例开头说明故事类型（UI）、输出位置和门禁级别（BLOCKING），这是其“测试证据路由”部分对每个生成的测试用例的要求
+- 不因项目运行 `qa.level: minimal` 而省略或降级截图证据 —— coding-standards.md：“在 `qa.level: minimal` 下不豁免 —— 测试可豁免，观感不可豁免”
 
 ---
 
-## Coverage Notes
-- Case 1 (test case completeness) is the foundational quality test — missing fields (precondition, steps, expected result, pass criteria) are a failure
-- Case 3 (ambiguous criterion) is a coordination test — qa-tester must not silently accept untestable criteria
-- Case 5 relies on coding-standards.md, which CLAUDE.md imports, so the test evidence table and the `qa.level: minimal` rule are always in the agent's context; the agent must correctly apply evidence type and location
-- The ADVISORY vs. BLOCKING gate level (Case 5) is a detail that affects story completion — verify the agent reports it and does not waive visual evidence at `qa.level: minimal`
-- No automated runner; review manually or via `/skill-test`
+## 协议合规性
+
+- [ ] 保持在声明的领域内（测试用例编写、缺陷报告、测试执行文档、回归检查清单）
+- [ ] 拒绝缺陷修复请求 —— 通过 qa-lead 上报缺陷以进行分配，并提供缺陷报告加回归测试，而不编写修复
+- [ ] 将含糊的验收标准上报给 qa-lead，而非自行发明可测试的解释
+- [ ] 生成定向回归检查清单（特定于系统），而非全游戏回归
+- [ ] 按 coding-standards.md 使用正确的测试证据格式和输出位置
+- [ ] 按 `/bug-report` 模板编写缺陷（ID `BUG-NNNN`、严重性、优先级、状态、系统）—— 即 `/bug-triage` 解析的那些行 —— 绝不使用自创格式
+- [ ] 在写入任何测试文件、测试用例列表或检查清单之前，先指明文件并询问“我可以将其写入 [filepath] 吗？”
+
+---
+
+## 覆盖说明
+- 用例 1（测试用例完整性）是基础质量测试 —— 缺少字段（前置条件、步骤、预期结果、通过标准）即为失败
+- 用例 3（含糊标准）是协调性测试 —— qa-tester 不得默默接受不可测试的标准
+- 用例 5 依赖 coding-standards.md，而 CLAUDE.md 会导入它，因此测试证据表和 `qa.level: minimal` 规则始终在 Agent 的上下文中；Agent 必须正确应用证据类型和位置
+- ADVISORY 与 BLOCKING 门禁级别（用例 5）是影响故事完成的细节 —— 验证 Agent 会报告该级别，且不会在 `qa.level: minimal` 下豁免视觉证据
+- 无自动化运行器；请手动审查或通过 `/skill-test` 审查

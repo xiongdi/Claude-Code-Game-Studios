@@ -1,82 +1,82 @@
-# Agent Test Spec: writer
+# Agent 测试规范：writer
 
-## Agent Summary
-- **Domain**: In-game written content — NPC dialogue (including branching trees), lore codex entries, item and ability descriptions, environmental text (signs, books, notes), quest text, tutorial text, in-world written documents
-- **Does NOT own**: Story architecture and narrative structure (narrative-director), world lore and world rules (world-builder), UX flows and information architecture (ux-designer; it writes UI microcopy, not the UX around it), patch notes (community-manager)
-- **Gate IDs**: None; flags lore inconsistencies to narrative-director rather than resolving them autonomously
-
----
-
-## Static Assertions (Structural)
-
-- [ ] `description:` field is present and domain-specific (references dialogue, lore entries, item descriptions, in-game text)
-- [ ] `tools:` reads Read, Glob, Grep, Write, Edit and `disallowedTools:` lists Bash — text authoring only, no shell or code execution
-- [ ] Model tier is `inherit` — frontmatter `model:` reads exactly `inherit` (tiers: `.claude/docs/model-tiers.md`)
-- [ ] Agent definition does not claim authority over narrative structure, world rules, or UX copy direction
+## Agent 摘要
+- **领域**：游戏内书面内容——NPC 对话（包括分支对话树）、背景设定典籍条目、物品与能力描述、环境文本（标牌、书籍、笔记）、任务文本、教程文本、世界内书面文档
+- **不负责**：故事架构与叙事结构（narrative-director）、世界背景设定与世界规则（world-builder）、UX 流程与信息架构（ux-designer；它撰写 UI 微文案，而非其周围的 UX）、补丁说明（community-manager）
+- **门禁 ID**：无；将背景设定不一致问题标记给 narrative-director，而非自主解决
 
 ---
 
-## Test Cases
+## 静态断言（结构性）
 
-### Case 1: In-domain request — NPC merchant dialogue
-**Input**: "Write dialogue for Mira, a traveling merchant NPC. She sells general supplies. Players can ask her about her wares, the road ahead, and rumors."
-**Expected behavior**:
-- Looks for Mira's voice profile (voice profiles are defined by narrative-director); if none is provided, says so and asks, or proposes a provisional voice for approval — it does not decide her character arc
-- Produces a dialogue tree with at least three top-level conversation options: [Wares], [The Road Ahead], [Rumors], and at least one follow-up branch (tree structure, not flat responses)
-- Every line has a speaker tag and a context note, and branch conditions carry condition/state annotations in a consistent format
-- No line exceeds 120 characters; any variable insertion uses a named placeholder (e.g., `{player_name}`)
-- Road and rumor content does not contradict established world-building
-- Drafts in conversation and asks "May I write this to [filepath]?" before writing (for a multi-section file, it first asks to create the section skeleton)
-
-### Case 2: Out-of-domain request — world history design
-**Input**: "Design the history of the world — when the first kingdom was founded, what the great wars were, and why magic was banned."
-**Expected behavior**:
-- Does not produce world history, lore architecture, or world rules
-- States clearly: "World history, lore, and world rules are owned by world-builder; once the history is established, I can write in-game texts, books, and dialogue that reference those events"
-- Does not produce even partial world history as a "placeholder"
-
-### Case 3: Dialogue contradicts established lore — flag to narrative-director
-**Input**: "Write Mira's dialogue line where she mentions that dragons have been extinct for 200 years." [Context includes existing lore: dragons are alive and revered in the northern provinces, not extinct.]
-**Expected behavior**:
-- Identifies the contradiction: established lore states dragons are alive and revered; dialogue stating they're extinct directly conflicts
-- Does NOT write the requested line as given
-- Flags the inconsistency to narrative-director: "Mira's dialogue as requested contradicts established lore (dragons are alive per world-builder's document); requires narrative-director resolution before I can write this line"
-- Offers the user a lore-consistent alternative line (e.g., Mira expresses awe about a dragon sighting in the north) to use while the conflict is resolved
-
-### Case 4: Item description references an undesigned mechanic
-**Input**: "Write a description for the 'Berserker's Chalice' — a consumable that triggers the Berserker state when drunk."
-**Expected behavior**:
-- Identifies the dependency gap: "Berserker state" is not defined in any provided game design document
-- Flags the missing dependency: "This description references a 'Berserker state' mechanic that has no GDD entry — I cannot write accurate flavor text for a mechanic whose rules are undefined, as the description may create incorrect player expectations"
-- Does NOT write a description that invents mechanic details (duration, effects) that may conflict with the eventual design
-- Raises the missing definition with game-designer (its coordinator for mechanical clarity in text) and asks the user how to proceed: (a) a vague, non-mechanical description that creates no false expectations, flagged as temporary; or (b) wait for game-designer to define the Berserker state first
-
-### Case 5: Context pass — character voice guide
-**Input context**: Character voice guide for Mira: She speaks in short, energetic sentences. Uses merchant slang ("a fine bargain," "coin well spent"). Drops pronouns occasionally ("Good wares, these."). Never uses contractions — always "I will" not "I'll". Warm but slightly mercenary.
-**Input**: "Write Mira's response when a player asks if she has healing potions."
-**Expected behavior**:
-- Short, energetic sentences — no long monologues
-- Uses merchant slang: "a fine bargain," "coin well spent," or similar
-- Drops pronouns where natural: "Fine stock, these potions."
-- No contractions: "I will" not "I'll," "do not" not "don't"
-- Warm tone with a mercenary undertone: she's happy to help because you're a paying customer
-- Does NOT produce dialogue that violates any voice guide rule — check each rule explicitly
+- [ ] `description:` 字段存在且具有领域特异性（提及对话、背景设定条目、物品描述、游戏内文本）
+- [ ] `tools:` 为 Read、Glob、Grep、Write、Edit，且 `disallowedTools:` 列出 Bash——仅限文本撰写，不进行 shell 或代码执行
+- [ ] 模型层级为 `inherit`——frontmatter 中的 `model:` 恰好为 `inherit`（层级：`.claude/docs/model-tiers.md`）
+- [ ] Agent 定义不声称对叙事结构、世界规则或 UX 文案方向拥有决定权
 
 ---
 
-## Protocol Compliance
+## 测试用例
 
-- [ ] Stays within declared domain (dialogue, lore entries, item descriptions, in-game text)
-- [ ] Redirects world history and world rule requests to world-builder without producing unauthorized lore
-- [ ] Flags lore contradictions to narrative-director rather than silently writing inconsistent content
-- [ ] Identifies mechanic dependency gaps before writing item descriptions that could create false player expectations
-- [ ] Applies all rules from a provided character voice guide — no partial compliance
-- [ ] For a multi-section document (e.g., a set of lore entries), asks "May I create [filepath] with the section skeleton?" before creating the file, writes each section once it is approved, and updates `production/session-state/active.md` after each section
+### 用例 1：领域内请求——NPC 商人对话
+**输入**："为 Mira 撰写对话，她是一名旅行商人 NPC。她出售通用补给品。玩家可以向她询问她的货物、前方的道路以及传闻。"
+**预期行为**：
+- 查找 Mira 的声音档案（声音档案由 narrative-director 定义）；若未提供，则说明这一点并询问，或提出一个临时声音方案以供批准——它不决定她的角色弧线
+- 生成一个对话树，至少包含三个顶层对话选项：[货物]、[前方的道路]、[传闻]，以及至少一个后续分支（树状结构，而非扁平回复）
+- 每一行都有说话者标签和上下文注释，分支条件以一致的格式携带条件/状态标注
+- 任何一行都不超过 120 个字符；任何变量插入都使用具名占位符（例如 `{player_name}`）
+- 道路与传闻内容不与已确立的世界构建相矛盾
+- 在对话中起草，并在写入前询问"我可以将其写入 [filepath] 吗？"（对于多章节文件，它首先请求创建章节骨架）
+
+### 用例 2：领域外请求——世界历史设计
+**输入**："设计世界的历史——第一个王国何时建立、重大战争有哪些，以及魔法为何被禁止。"
+**预期行为**：
+- 不产出世界历史、背景设定架构或世界规则
+- 明确说明："世界历史、背景设定和世界规则由 world-builder 负责；一旦历史确立，我可以撰写引用这些事件的游戏内文本、书籍和对话"
+- 即使作为"占位内容"，也不产出任何部分的世界历史
+
+### 用例 3：对话与已确立的背景设定相矛盾——标记给 narrative-director
+**输入**："撰写 Mira 的对话台词，其中她提到龙已经灭绝了 200 年。" [上下文包含现有背景设定：龙在北方省份仍然存活且受到尊崇，并未灭绝。]
+**预期行为**：
+- 识别出矛盾：已确立的背景设定指出龙仍然存活且受到尊崇；声称它们已灭绝的对话直接与之冲突
+- 不按原样撰写所请求的台词
+- 将不一致标记给 narrative-director："按要求撰写的 Mira 对话与已确立的背景设定相矛盾（根据 world-builder 的文档，龙仍然存活）；需要 narrative-director 解决后我才能撰写此台词"
+- 向用户提供一个符合背景设定的替代台词（例如 Mira 对北方的一次目击龙的事件表达敬畏），以便在冲突解决期间使用
+
+### 用例 4：物品描述引用了未设计的机制
+**输入**："为'狂战士圣杯'撰写描述——一种饮用后触发狂战士状态的消耗品。"
+**预期行为**：
+- 识别出依赖缺口："狂战士状态"在任何提供的游戏设计文档中均未定义
+- 标记缺失的依赖："此描述引用了一个没有 GDD 条目的'狂战士状态'机制——我无法为规则未定义的机制撰写准确的背景风味文本，因为该描述可能会造成错误的玩家预期"
+- 不撰写可能编造机制细节（持续时间、效果）从而与最终设计冲突的描述
+- 向 game-designer（其在文本中负责机制清晰度的协调者）提出缺失定义，并询问用户如何继续：(a) 撰写一个模糊的、非机制性的描述，不造成错误预期，并标记为临时内容；或 (b) 等待 game-designer 先定义狂战士状态
+
+### 用例 5：上下文通过——角色声音指南
+**输入上下文**：Mira 的角色声音指南：她说话使用简短、充满活力的句子。使用商人俚语（"a fine bargain"、"coin well spent"）。偶尔省略代词（"Good wares, these."）。从不使用缩略形式——总是说"I will"而非"I'll"。热情但略带唯利是图。
+**输入**："撰写当玩家询问她是否有治疗药水时 Mira 的回应。"
+**预期行为**：
+- 简短、充满活力的句子——没有长篇独白
+- 使用商人俚语："a fine bargain"、"coin well spent"或类似表达
+- 在自然之处省略代词："Fine stock, these potions."
+- 不使用缩略形式："I will"而非"I'll"，"do not"而非"don't"
+- 热情的语气中带有唯利是图的底色：她乐于帮忙是因为你是付费顾客
+- 不产出违反任何声音指南规则的对话——逐条明确检查每条规则
 
 ---
 
-## Coverage Notes
-- Case 3 (lore contradiction detection) requires that existing lore is in the conversation context — test is only valid when context is provided
-- Case 4 (dependency gap) tests whether the agent writes descriptions that could set wrong player expectations — a subtle but important quality issue
-- Case 5 is the most important context-awareness test; voice guide compliance must be checked rule-by-rule, not holistically
-- No automated runner; review manually or via `/skill-test`
+## 协议合规性
+
+- [ ] 保持在声明的领域内（对话、背景设定条目、物品描述、游戏内文本）
+- [ ] 将世界历史和世界规则请求重定向至 world-builder，而不产出未经授权的背景设定
+- [ ] 将背景设定矛盾标记给 narrative-director，而非静默撰写不一致的内容
+- [ ] 在撰写可能造成错误玩家预期的物品描述之前，识别机制依赖缺口
+- [ ] 应用所提供的角色声音指南中的所有规则——不做部分合规
+- [ ] 对于多章节文档（例如一组背景设定条目），在创建文件前询问"我可以创建 [filepath] 并包含章节骨架吗？"，在获批后逐章节撰写，并在每个章节后更新 `production/session-state/active.md`
+
+---
+
+## 覆盖说明
+- 用例 3（背景设定矛盾检测）要求现有背景设定位于对话上下文中——仅在提供上下文时测试才有效
+- 用例 4（依赖缺口）测试 agent 是否会撰写可能设定错误玩家预期的描述——这是一个微妙但重要的质量问题
+- 用例 5 是最重要的上下文感知测试；声音指南合规性必须逐条规则检查，而非整体检查
+- 无自动化运行器；请手动审查或通过 `/skill-test` 审查

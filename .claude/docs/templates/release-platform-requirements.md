@@ -1,33 +1,30 @@
-# Platform Requirements
+# 平台要求
 
-One block per device the release checklist's platform argument names (`pc`,
-`console`, `mobile`; `all` is all three). Copy only the blocks named. They hold
-no certification or store-SDK rows: those are in the `certification-<tier>.md`
-templates, chosen by `platform.cert_tier`, not by the device.
+发布检查清单的 platform 参数所指定的每个设备对应一个区块（`pc`、`console`、`mobile`；`all` 表示三者全部）。仅复制被指定的区块。这些区块不包含认证或商店 SDK 相关条目：那些条目位于 `certification-<tier>.md` 模板中，由 `platform.cert_tier` 选择，而非由设备决定。
 
-### Platform Requirements: PC
-- [ ] Minimum and recommended specs verified and documented
-- [ ] Keyboard+mouse controls fully functional
-- [ ] Controller support tested (Xbox, PlayStation, generic)
-- [ ] Resolution scaling tested (1080p, 1440p, 4K, ultrawide)
-- [ ] Windowed, borderless, and fullscreen modes working
-- [ ] Graphics settings save and load correctly
+### 平台要求：PC
+- [ ] 最低配置和推荐配置已验证并记录在文档中
+- [ ] 键盘+鼠标控制完全可用
+- [ ] 手柄支持已测试（Xbox、PlayStation、通用手柄）
+- [ ] 分辨率缩放已测试（1080p、1440p、4K、超宽屏）
+- [ ] 窗口化、无边框和全屏模式均可正常工作
+- [ ] 图形设置可正确保存和加载
 
-### Platform Requirements: Console
-- [ ] Platform-specific controller prompts display correctly
-- [ ] Suspend/resume works correctly
-- [ ] User switching handled properly
-- [ ] Network connectivity loss handled gracefully
-- [ ] Storage full scenario handled
+### 平台要求：主机
+- [ ] 平台专属手柄按键提示显示正确
+- [ ] 挂起/恢复功能正常工作
+- [ ] 用户切换处理得当
+- [ ] 网络连接中断得到妥善处理
+- [ ] 存储空间已满场景得到处理
 
-### Platform Requirements: Mobile
-- [ ] App store guidelines compliance verified
-- [ ] All required device permissions justified and documented
-- [ ] Privacy policy linked and accurate
-- [ ] Data safety/nutrition labels completed
-- [ ] Touch controls tested on multiple screen sizes
-- [ ] Battery usage within acceptable range
-- [ ] Background behavior correct (pause, resume, terminate)
-- [ ] Push notification permissions handled correctly
-- [ ] In-app purchase flow tested (if applicable)
-- [ ] App size within store limits
+### 平台要求：移动端
+- [ ] 已验证符合应用商店指南
+- [ ] 所有必需的设备权限均已说明理由并记录在文档中
+- [ ] 隐私政策已链接且内容准确
+- [ ] 数据安全/营养标签已填写完成
+- [ ] 触控操作已在多种屏幕尺寸上测试
+- [ ] 电池消耗在可接受范围内
+- [ ] 后台行为正确（暂停、恢复、终止）
+- [ ] 推送通知权限处理正确
+- [ ] 应用内购买流程已测试（如适用）
+- [ ] 应用大小在商店限制范围内

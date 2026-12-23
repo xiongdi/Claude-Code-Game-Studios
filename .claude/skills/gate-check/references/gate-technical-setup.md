@@ -1,38 +1,29 @@
-> Gate definition, loaded by `/gate-check` for the target stage only.
-> Never load the other five — one gate applies per invocation.
+> 门禁定义，仅由 `/gate-check` 针对目标阶段加载。
+> 切勿加载其他五个——每次调用只适用一个门禁。
 
 
-# Gate: Systems Design → Technical Setup
+# 门禁：系统设计 → 技术设置
 
 
-**Required Artifacts:**
-- [ ] Systems index exists at `design/gdd/systems-index.md` with at least MVP systems enumerated
-- [ ] All MVP-tier GDDs exist in `design/gdd/` and individually pass `/design-review`
-- [ ] A cross-GDD review report exists in `design/gdd/` (from `/review-all-gdds`)
+**必需产物：**
+- [ ] 系统索引存在于 `design/gdd/systems-index.md`，且至少枚举了 MVP 系统
+- [ ] 所有 MVP 层级的 GDD 均存在于 `design/gdd/` 中，且各自通过 `/design-review`
+- [ ] `design/gdd/` 中存在跨 GDD 审查报告（来自 `/review-all-gdds`）
 
-**Quality Checks:**
-- [ ] All MVP GDDs pass individual design review (8 required sections, no MAJOR REVISION NEEDED verdict)
-- [ ] `/review-all-gdds` verdict is not FAIL (cross-GDD consistency and design theory checks pass). A NOT ASSESSED verdict does not satisfy this: that review could not compare the GDDs, so this item is NOT ASSESSED for the gate. Nor does a focus-run report (its `Focus:` line names one pass only): the other pass never ran, so the item stays open until a review runs both
-- [ ] All cross-GDD consistency issues flagged by `/review-all-gdds` are resolved or explicitly accepted
-- [ ] System dependencies are mapped in the systems index and are bidirectionally consistent
-- [ ] MVP priority tier is defined
-- [ ] No stale GDD references flagged (older GDDs updated to reflect decisions made in later GDDs)
+**质量检查：**
+- [ ] 所有 MVP GDD 均通过单独的设计审查（8 个必需章节，无 MAJOR REVISION NEEDED 结论）
+- [ ] `/review-all-gdds` 的结论不是 FAIL（跨 GDD 一致性与设计理论检查通过）。NOT ASSESSED 结论不满足此项：该审查无法比较各 GDD，因此本项在门禁中为 NOT ASSESSED。聚焦运行报告也不满足（其 `Focus:` 行只指明一次检查）：另一项检查从未运行，因此本项保持未完成，直到一次审查同时运行两项检查
+- [ ] `/review-all-gdds` 标记的所有跨 GDD 一致性问题均已解决或被明确接受
+- [ ] 系统依赖已在系统索引中映射，且双向一致
+- [ ] 已定义 MVP 优先级层级
+- [ ] 未标记过时的 GDD 引用（较旧的 GDD 已更新以反映后续 GDD 中做出的决策）
 
-## Workflow tier reductions
+## 工作流层级缩减
 
-The checklist above is the **`full` baseline**. At lower tiers apply the
-reduction for the resolved tier; items not named keep their status above.
-Reductions only ever *relax* a requirement — `workflow_overrides` is the
-only thing that adds one.
+上述检查清单是 **`full` 基线**。在较低层级，应用已解析层级的缩减；未提及的项保持上述状态。缩减只会*放宽*要求——`workflow_overrides` 是唯一会添加要求的东西。
 
-- **`full`** — systems-index + all MVP GDDs at 8 sections + cross-GDD review report all required
-- **`standard`** — MVP GDDs validated at the **5 standard sections** (+ conditional Formulas); cross-GDD review report → recommended
-- **`minimal`** — **gate not applicable** — no gate between brief and code; auto-PASS with a note (see below)
+- **`full`** — 系统索引 + 所有 MVP GDD 达到 8 个章节 + 跨 GDD 审查报告均为必需
+- **`standard`** — MVP GDD 按 **5 个标准章节**（+ 条件性 Formulas）验证；跨 GDD 审查报告 → 推荐
+- **`minimal`** — **门禁不适用** — 简报与代码之间没有门禁；自动 PASS 并附注（见下文）
 
-> **`minimal` "not applicable" gate.** The Systems Design → Technical Setup gate
-> has no meaning at `minimal` (no GDDs exist by design). Return a PASS verdict
-> with the note: *"No design gate at minimal workflow — minimal skips the
-> Systems Design phase; advancing brief → code."* The Section 6 stage write still
-> applies on user confirmation. Do NOT flag absent GDDs as blockers. This is the
-> named exception to Section 2b's rule that a gate with no required artifacts left
-> may not PASS; the director panel does not run for it.
+> **`minimal` 的“不适用”门禁。** 系统设计 → 技术设置门禁在 `minimal` 下没有意义（按设计不存在 GDD）。返回 PASS 结论并附注：*“minimal 工作流下无设计门禁——minimal 跳过系统设计阶段；推进 简报 → 代码。”* 第 6 节的阶段写入在用户确认后仍然适用。切勿将缺失的 GDD 标记为阻塞项。这是第 2b 节规则（没有剩余必需产物的门禁不得 PASS）的具名例外；总监小组不会为其运行。

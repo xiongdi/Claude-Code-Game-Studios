@@ -4,91 +4,57 @@ paths:
   - ".claude/agents/**"
 ---
 
-# Skill and Gate Authoring
+# Skill 与 Gate 编写
 
-**A check that cannot report that it did not run is not a check.**
+**一个无法报告自己未运行的检查，就不是检查。**
 
-The same shape recurs across unrelated subsystems, so treat it as the default
-risk in any check you write, not as an unusual mistake.
+同样的形态会在互不相关的子系统中反复出现，因此请把它当作你编写的任何检查中的默认风险，而不是一种罕见的错误。
 
-The failure is always the same trade: a step that could not run produces output
-indistinguishable from a step that ran and found nothing. Nobody reading the
-output can tell which happened, and the permissive reading is the one that gets
-believed, because it is the one that lets work proceed.
+失败总是同一种交换：一个无法运行的步骤所产生的输出，与一个运行了却什么也没发现的步骤所产生的输出无法区分。阅读输出的人无法分辨究竟发生了哪一种，而宽松的那种解读会被相信，因为正是它让工作得以继续推进。
 
-## The five obligations
+## 五项义务
 
-### 1. Every gating verdict needs a "could not assess" value
+### 1. 每个门控裁决都需要一个“无法评估”值
 
-If a skill emits a verdict something else depends on, its vocabulary must include
-one — `NOT ASSESSED`, or the local equivalent — and the report must say *which*
-of the reasons applied. A vocabulary of three confident verdicts forces every
-unknown into a claim.
+如果一个 skill 会输出某个其他东西所依赖的裁决，那么它的词汇表中必须包含这样一个值——`NOT ASSESSED`，或本地等价物——并且报告必须说明适用的是*哪一条*原因。只有三个自信裁决的词汇表会迫使每一个未知项都变成一项断言。
 
-**Rank it deliberately.** It must outrank the pass value: a run that could not
-assess part of its scope has not established that the scope is good. It must
-**not** outrank the failure values: a known problem is more actionable than an
-unknown, and demoting a real failure behind an access problem buries it.
+**要有意地安排它的排序。** 它必须排在通过值之上：一次无法评估其部分范围的运行，并没有确立该范围是好的。它**不得**排在失败值之上：已知的问题比未知的问题更可操作，而把真正的失败排在访问问题之后会将其掩埋。
 
-**`NOT ASSESSED` is not a gentler failure verdict.** "I looked and found nothing"
-and "I could not look" have different fixes — one needs work done, the other
-needs access granted or an input classified. Collapsing them sends the reader to
-the wrong fix.
+**`NOT ASSESSED` 不是一种更温和的失败裁决。**“我看了，什么也没发现”和“我无法查看”需要不同的修复方式——一个需要完成工作，另一个需要授予访问权限或对输入进行分类。把它们混为一谈会把读者引向错误的修复方式。
 
-### 2. An absent value may not default to the permissive one
+### 2. 缺失的值不得默认为宽松的那个
 
-Especially when **nothing in the framework writes that key**. Before defaulting,
-check who sets it: a key with a reader and no writer takes its default branch on
-every project that ever runs, so that branch is not an edge case — it is the
-behaviour.
+尤其是当**框架中没有任何东西写入该键**时。在取默认值之前，先检查是谁设置它：一个只有读取者而没有写入者的键，会在每个运行过的项目上走它的默认分支，因此那个分支不是边缘情况——它就是实际行为。
 
-Over-running a check costs minutes. Under-running one ships the category unrun.
+过度运行一项检查的代价是几分钟。运行不足则会让整个类别未经运行就发布出去。
 
-### 3. A skipped step announces itself
+### 3. 被跳过的步骤要自我声明
 
-In the output, not only in the source. If a phase, category, or agent did not run
-— wrong engine, missing config, unavailable input, a `team.size` that collapses
-the pipeline — the artifact must say so by name. A silent skip and a successful
-one are the same artifact.
+在输出中声明，而不仅仅在源码中。如果一个阶段、类别或 agent 没有运行——引擎不对、缺少配置、输入不可用、某个 `team.size` 使流水线坍缩——那么产物必须点名说明这一点。静默跳过和成功运行产生的是同一个产物。
 
-A rule enforced in the body and never surfaced in the output is, to the reader,
-identical to no rule at all.
+一条在正文中强制执行却从未在输出中显现的规则，对读者而言与根本没有规则毫无区别。
 
-### 4. Never assert what you cannot source — and wire the gap to the verdict
+### 4. 绝不断言你无法溯源的内容——并把缺口接入裁决
 
-Where the project pins external facts (`docs/engine-reference/**`), do not fill a
-gap from training data. Write the gap down instead: `NOT SOURCEABLE — <what> is
-not covered by <path>`.
+在项目固定了外部事实的地方（`docs/engine-reference/**`），不要用训练数据填补缺口。而是把缺口写下来：`NOT SOURCEABLE — <what> is not covered by <path>`。
 
-**Flagging alone is not enough.** A named gap that does not reach the verdict is
-just a comment. Wire it: a category with no sourced inputs must force obligation
-1's value, so the gap makes the pass unreachable rather than sitting beside it.
+**仅仅标记是不够的。** 一个没有到达裁决的具名缺口只是一条注释。要把它接入：一个没有已溯源输入的类别必须强制产生义务 1 中的那个值，这样缺口就会使通过变得不可达，而不是与通过并列存在。
 
-A confidently wrong pattern list is worse than an absent one — it produces a scan
-that looks thorough, finds nothing, and reads as a pass.
+一个自信但错误的模式列表比缺失的列表更糟——它会产生一次看起来彻底、什么也没发现、并被读作通过的扫描。
 
-### 5. Gates derive their covered set; they do not enumerate it
+### 5. Gate 推导其覆盖集合；它们不枚举它
 
-An allowlist pins what was known when it was written and is silent about
-everything added since. Derive the set from what the repo actually contains, so a
-new skill or agent cannot ship outside coverage by simply not being on a list.
+白名单固定了编写时已知的内容，而对之后新增的一切保持沉默。要从仓库实际包含的内容推导出该集合，这样新的 skill 或 agent 就无法仅仅因为不在列表上而落在覆盖范围之外。
 
-**If the category is not mechanically crisp, say so in the gate and keep the
-list.** A gate that fires on forty files does not get fixed, it gets muted — and
-a muted gate is worse than a narrow one, because it reads as coverage. When you
-keep a list, record *why* derivation failed and state the obligation to extend it.
+**如果该类别在机械上并不清晰，就在 gate 中说明这一点并保留列表。** 一个对四十个文件都触发的 gate 不会被修复，它会被静音——而一个被静音的 gate 比一个范围狭窄的 gate 更糟，因为它读起来像是覆盖。当你保留列表时，记录*为什么*推导失败，并说明扩展它的义务。
 
-Two further gate rules:
+另外两条 gate 规则：
 
-- **Assert something that cannot be true by accident.** A check for the word
-  "unity" is satisfied by a file path, and case-insensitively by "community".
-  Assert a distinctive token instead.
-- **A gate you have not watched fail is not a gate.** Break the thing it guards,
-  confirm it fails, then restore it.
+- **断言一些不可能偶然为真的东西。** 对单词“unity”的检查会被一个文件路径满足，并且在忽略大小写时会被“community”满足。改为断言一个独特的标记。
+- **一个你从未看着它失败的 gate 就不是 gate。** 破坏它所守护的东西，确认它失败，然后恢复它。
 
-## The test to apply
+## 要应用的测试
 
-Before shipping a skill or gate, ask: **if this step silently did not run, what
-would the output look like?**
+在发布一个 skill 或 gate 之前，问：**如果这一步静默地没有运行，输出会是什么样子？**
 
-If the answer is "the same", it is not finished.
+如果答案是“一样”，那它就还没完成。

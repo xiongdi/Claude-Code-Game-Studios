@@ -1,71 +1,43 @@
-# Chipset: shoot-em-up
+# 芯片组：纵版射击游戏
 
-**Camera:** `static`: the screen holds still and the stage scrolls past; `follow2d` for a stage
-the craft flies through freely.
+**镜头：** `static`：屏幕保持静止，关卡从旁滚过；`follow2d` 用于战机可自由飞行的关卡。
 
-## Card defaults
+## 卡片默认值
 
-- **waves-then-boss**: One stage of enemy waves, each new or a little harder, never a sudden spike,
-  then a boss with a named bar whose named attacks change as it weakens. Why: the stage builds to a
-  peak the player sees coming. Break it when: an endless score attack, waves until the last life.
-  [nex-machina-1], [zun-2]
-- **readable-patterns**: Enemy shots come in a few bright colours drawn over every effect, each
-  pattern leaves a way through, and no spot on the screen is safe from all of them. Why: a hit comes
-  from a misread, never from a shot the player could not see or a wall with no gap. Break it when: a
-  few slow shots, where there is nothing to read. [nex-machina-1], [dodonpachi-1], [gungeon-1]
-- **graze-pays**: Passing close to a shot without touching it scores, with a spark and a tick, so
-  flying near danger is worth it. Why: the player is paid for the risk they take. Break it when:
-  score does not matter, a gentle shooter about surviving. [graze-counter-1]
+- **先波次后首领**：一个关卡由敌人波次组成，每一波都是新的或稍难一些，绝不出现突然的难度飙升，然后是一个首领，带有具名血条，其具名攻击会随着它变弱而变化。原因：关卡逐步推向一个玩家能预见的高潮。何时打破：无尽得分攻击，波次持续到最后一命。[nex-machina-1], [zun-2]
+- **可读弹幕**：敌方子弹以几种明亮颜色绘制在所有特效之上，每种弹幕都留有一条通路，且屏幕上没有任何位置能同时避开所有弹幕。原因：被击中源于误读，绝不源于玩家看不见的子弹或没有缺口的弹墙。何时打破：只有几发慢速子弹，没有什么可读的。[nex-machina-1], [dodonpachi-1], [gungeon-1]
+- **擦弹有奖**：贴近子弹而不触碰即可得分，伴随火花和提示音，因此飞近危险是值得的。原因：玩家因承担的风险而获得回报。何时打破：分数无关紧要，一款关于生存的温和射击游戏。[graze-counter-1]
 
-## Feel
+## 手感
 
-- **tiny-hitbox**: Only a small core at the centre of the craft can be hit, and enemy shots are
-  bright and drawn on top of everything. Why: a near miss looks like one, so a dense pattern is
-  something to thread. Break it when: few, slow shots, a gentle shooter where the whole craft is
-  fair to hit. [significant-bits-1]
-- **steady-stream**: Holding fire shoots a steady stream, and the craft moves the moment a key is
-  pressed and stops when it is let go. Why: the hands stay free for dodging, and the craft goes
-  exactly where the player meant. Break it when: shots are few and charged, a game about timing each
-  one.
-- **blink-on-respawn**: After a hit the craft comes back where it was, blinks and cannot be hurt for
-  a moment, and the bullets near it vanish. Why: one mistake costs one life, never two in a row, and
-  never a stretch to replay. Break it when: one hit ends the run on purpose, a one-life score
-  attack. [zun-1], [sine-mora-1]
+- **极小判定点**：只有战机中心的一小块核心会被击中，敌方子弹明亮且绘制在所有内容之上。原因：擦身而过看起来就像擦身而过，因此密集弹幕是可以穿行的。何时打破：子弹少而慢，一款温和的射击游戏，整个战机被击中才算公平。[significant-bits-1]
+- **稳定弹流**：按住开火会射出稳定的弹流，战机在按键按下的瞬间移动，松开即停。原因：双手可以专注于闪避，战机精确地前往玩家想去的位置。何时打破：子弹少且需要蓄力，一款讲究把握每一发的时机的游戏。
+- **重生闪烁**：被击中后战机在原地重生，闪烁且短时间内无法被伤害，附近的子弹消失。原因：一次失误只损失一条命，绝不会连续损失两条，也绝不会需要重玩一段。何时打破：一次击中就故意结束本局，一条命的得分攻击。[zun-1], [sine-mora-1]
 
-## Feel variants
+## 手感变体
 
-- **classic**: Classic: a few aimed shots at a time, enemies in set formations, power-ups that carry
-  the run.
-- **bullet-hell**: Bullet hell: dense, patterned walls of shots, a tiny core, a slow key to weave
-  through.
-- **score-chase**: Score chase: quick chains of kills raise a multiplier, so you fly close and fast.
+- **经典**：经典：每次几发瞄准射击，敌人以固定编队出现，道具支撑整局。
+- **弹幕地狱**：弹幕地狱：密集、有规律的弹墙，极小的核心，一个用于穿行的慢速键。
+- **分数追逐**：分数追逐：快速的连续击杀提升倍率，因此你要贴近并快速飞行。
 
-## Choices that shape the pitch
+## 塑造提案的选择
 
-- **Direction:** scrolls upward, the craft at the bottom (default) · scrolls sideways · one
-  screen where the enemies come to you (the arcade-classic chipset).
-- **Shot:** pickups that power it up (default) · a colour switch that absorbs shots of
-  your colour · weapons picked before the stage.
-- **Dodging:** a tiny core (default) · a slow key that also shows the core, for dense bullet hell.
-- **Failure:** a few lives, then game over (default) · a health bar and checkpoints · one life,
-  for a score attack.
-- **Feeling:** the player feels clutch survival by threading a gap in a wall of bullets, because the
-  core is tiny and the bomb is there if it fails.
+- **方向：** 向上滚动，战机在底部（默认）· 横向滚动 · 单屏，敌人向你而来（街机经典芯片组）。
+- **射击：** 可强化火力的道具（默认）· 吸收同色子弹的颜色切换 · 关卡前选择的武器。
+- **闪避：** 极小的核心（默认）· 一个同时显示核心的慢速键，用于密集弹幕地狱。
+- **失败：** 几条命，然后游戏结束（默认）· 血条和检查点 · 一条命，用于得分攻击。
+- **感受：** 玩家通过穿过弹墙中的缝隙感受到绝境求生，因为核心极小，而失败时还有炸弹可用。
 
-## Later, never in a one-shot
+## 后续，绝不在一次性构建中
 
-- Several stages, each with its own boss → grow it
-- Score systems: grazing, chains and rank → add it as a feature
-- Two players on one screen → change it after play
-- Ships with different shots, picked at the start → change it after play
-- A high-score table with initials → change it after play
-- A playable credits finale → change it after play
-- Online leaderboards → needs a server: not built yet
+- 多个关卡，每个都有自己的首领 → 逐步扩展
+- 分数系统：擦弹、连击和等级 → 作为功能添加
+- 同屏双人 → 试玩后更改
+- 不同射击方式的战机，开局时选择 → 试玩后更改
+- 带首字母的高分榜 → 试玩后更改
+- 可玩的制作人员名单终章 → 试玩后更改
+- 在线排行榜 → 需要服务器：尚未构建
 
-## In a mashup
+## 在混搭中
 
-The shoot-em-up leads the craft, the shots and the patterns, and keeps aim and threats readable as
-anything else grows. A roguelite leads the run and the upgrades between stages, and combinatorial
-pieces lead the build. Rhythm leads timing, and patterns fire on the beat. A survivors-like leads
-the build and the horde, and the shoot-em-up keeps the aimed fire. A story leads the scenes between
-stages.
+纵版射击游戏主导战机、射击和弹幕，并在其他任何内容增长时保持瞄准和威胁的可读性。Roguelite 主导整局流程和关卡间的升级，组合式部件主导构筑。节奏主导时机，弹幕按节拍发射。类幸存者主导构筑和敌群，纵版射击游戏保持瞄准射击。故事主导关卡之间的场景。

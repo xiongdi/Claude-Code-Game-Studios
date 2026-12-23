@@ -1,67 +1,44 @@
-# Chipset: arcade-sports
+# Chipset：arcade-sports
 
-Our research has no entries on a sport's own rules or opponents: its sports lines are timing, input
-and impact feel, so the match and the AI lean on those and on racing's catch-up entries. There is no
-tested way to build opponents that act in real time yet: the AI side is simple, chasing the ball and
-playing the same moves as you.
+我们的研究没有关于某项运动自身规则或对手的条目：它的运动条目是时机、输入和击打手感，因此比赛和 AI 依赖这些条目以及竞速类的追赶条目。目前还没有经过测试的方法来构建实时行动的对手：AI 一侧很简单，追球并和你做同样的动作。
 
-**Camera:** `static` when the whole court or pitch fits; `follow2d` for a side view that scrolls
-with the ball, `fixed` for a 3D court.
+**相机：** 当整个球场或场地都能容纳时用 `static`；侧视图随球滚动时用 `follow2d`，3D 球场用 `fixed`。
 
-## Card defaults
+## 卡片默认值
 
-- **short-match**: A match is short, first to a few points or a short clock, with the score and the
-  time big on screen, then a results screen. Why: a match is one sitting, and the score says who is
-  winning at a glance. Break it when: a season or a league is the point.
-- **catch-up**: Whoever trails gets a small boost they can see, a hotter shot or a quicker player,
-  which ends when the score is level. Why: the match stays a match to the final whistle. Break it
-  when: the person wants a strict, even contest, a duel of pure skill.
+- **short-match**：比赛很短，先得几分或短计时，比分和时间在屏幕上显示得很大，然后是结果画面。原因：一场比赛就是一次坐下来玩完，比分让人一眼看出谁在领先。何时打破：赛季或联赛才是重点时。
+- **catch-up**：落后的一方获得一个他们能看见的小幅加成，更猛的射门或更快的球员，比分持平时结束。原因：比赛一直保持到终场哨响都还是比赛。何时打破：玩家想要严格、公平的较量，一场纯粹技巧的对决。
 
-## Feel
+## 手感
 
-- **sweet-spot**: A hit or shot timed to the right moment goes stronger and straighter, and the
-  moment shows as the ball meets the hand, foot or racket. Why: timing wins points, not button
-  mashing. Break it when: the sport has no timed hit, a game of running and tackling.
-- **buffered-actions**: A pass or shot pressed a moment early fires when the ball arrives, and a
-  block or dive pressed near the right moment counts. Why: the player's intent wins, not an exact
-  frame. Break it when: exact timing is the whole challenge, a hardcore sim.
-- **power-shot**: Holding the button charges a power shot that glows and hums, and letting go sends
-  the ball fast with a trail and a whoosh. Why: the big exaggerated shot is what makes it arcade.
-  Break it when: the person wants a grounded sim, every shot realistic.
-- **instant-pose**: A press snaps the player straight into the swing, jump or dive, before the rest
-  of the move plays out. Why: the press is seen at once, so a late hit is the player's timing, not
-  the game's. Break it when: slow floppy bodies are the joke, a physics sport.
+- **sweet-spot**：在正确时机击打或射门会更强更直，这个时机表现为球与手、脚或球拍接触的瞬间。原因：时机赢得分数，而不是狂按按钮。何时打破：这项运动没有定时击打，比如跑动和擒抱的游戏。
+- **buffered-actions**：提前一点按下的传球或射门会在球到达时触发，在接近正确时机按下的格挡或扑救也算数。原因：玩家的意图获胜，而不是精确到某一帧。何时打破：精确时机就是全部挑战，硬核模拟游戏。
+- **power-shot**：按住按钮蓄力一记会发光并嗡嗡作响的强力射门，松开后球带着拖尾和呼啸声飞速射出。原因：夸张的大射门正是让它有街机感的东西。何时打破：玩家想要接地气的模拟，每一次射门都写实。
+- **instant-pose**：按下时玩家立刻进入挥击、跳跃或扑救的姿势，然后才播放动作的其余部分。原因：按下立刻可见，所以迟到的击打是玩家的时机问题，而不是游戏的问题。何时打破：软塌塌的身体就是笑点，物理运动游戏。
 
-## Feel variants
+## 手感变体
 
-- **flowing**: Flowing: passes and moves link into one long play, a combo you keep alive.
-- **duel**: Tight duel: one against one, reads and counters, every shot answered.
-- **slapstick**: Floppy and silly: tackles that send players tumbling, a ball that surprises.
+- **flowing**：流畅：传球和移动连成一次长进攻，一个你一直保持的连击。
+- **duel**：紧凑对决：一对一，读招与反击，每一次射门都有回应。
+- **slapstick**：软塌塌又傻气：擒抱把球员撞得翻滚，球会出人意料。
 
-## Choices that shape the pitch
+## 塑造场地的选择
 
-- **The sport:** a ball over a net, tennis or volleyball (default) · a goal at each end,
-  football or basketball, a few players a side · a made-up sport with one strange rule.
-- **Players:** you against the AI (default) · two on one keyboard or two gamepads (local
-  co-op) · two of you against the AI.
-- **What the player sees:** the whole court at once, `static` (default) · a side view that
-  follows the ball, `follow2d` · a 3D court from a set angle, `fixed`.
-- **Feeling:** the player feels kinetic flow by stringing passes and shots into one play, because
-  each press lands at once and a well-timed hit pays off.
+- **运动项目：** 隔网击球，网球或排球（默认）· 两端各有一个球门，足球或篮球，每边几名球员 · 一项带有一条奇怪规则的虚构运动。
+- **玩家：** 你对战 AI（默认）· 两人共用一个键盘或两个手柄（本地合作）· 你们两人对战 AI。
+- **玩家看到什么：** 一次看到整个球场，`static`（默认）· 随球移动的侧视图，`follow2d` · 从固定角度看的 3D 球场，`fixed`。
+- **感受：** 玩家通过把传球和射门串成一次进攻来感受动感流畅，因为每次按下都立刻生效，而时机恰当的击打会有回报。
 
-## Later, never in a one-shot
+## 以后再做，绝不在一次生成中做
 
-- Real teams, leagues and seasons → grow it
-- Ranked online matches → needs a server: not built yet
-- Teammates who play positions and tactics → not tested yet: ask for it after play and the AI will try it untested
-- Bodies that tumble and get up with physics → not tested yet: ask for it after play and the AI will try it untested
-- A commentator → grow it
-- Players who improve with practice → add it as a feature
-- A replay of a great point → change it after play
+- 真实的球队、联赛和赛季 → 逐步扩展
+- 排位在线比赛 → 需要服务器：尚未构建
+- 按位置和战术踢球的队友 → 尚未测试：玩过之后提出要求，AI 会尝试未测试的实现
+- 用物理翻滚并起身的身体 → 尚未测试：玩过之后提出要求，AI 会尝试未测试的实现
+- 解说员 → 逐步扩展
+- 随练习而进步的球员 → 作为功能添加
+- 精彩一分的回放 → 玩过之后修改
 
-## In a mashup
+## 在混搭中
 
-Sports leads scoring, the field and the match clock. Fighting leads command reads, recovery and
-defence, and any help for one side is the same for both and shown. Racing leads catch-up, and it
-ends when the score is level. A party game leads silly rules between matches. An RPG half leads
-players who grow between matches.
+运动类主导计分、场地和比赛计时。格斗类主导指令读取、恢复和防守，对一方的任何帮助对双方都相同并显示出来。竞速类主导追赶，比分持平时结束。派对游戏主导比赛之间的傻气规则。RPG 一半主导比赛之间成长的球员。

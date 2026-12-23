@@ -1,10 +1,10 @@
 <p align="center">
   <h1 align="center">Claude Code Game Studios</h1>
   <p align="center">
-    Describe a game. Claude Code asks a few questions, writes a one-page brief,
-    and builds a playable browser game from it.
+    描述一款游戏。Claude Code 会问几个问题，写一份单页简报，
+    并据此构建一款可玩的浏览器游戏。
     <br />
-    Then you change it, grow it and finish it, one step at a time.
+    然后你一步步地修改它、扩展它并完成它。
   </p>
 </p>
 
@@ -17,184 +17,119 @@
 
 ---
 
-## Make me a game
+## 给我做一款游戏
 
-Open Claude Code in a copy of this repository and say what you want:
+在此仓库的副本中打开 Claude Code，说出你想要什么：
 
 ```
 /prototype a fishing game where the rare fish only bite at dusk
 ```
 
-1. **A few questions.** One round, picked from the genre: the choices that
-   shape the game, how it should feel, how it looks, how hard it is, the goal.
-   Each has a usual answer, so "you pick" works. A vague idea ("a racing game")
-   gets two or three one-line pitches to choose from first.
-2. **A one-page brief.** `design/game-brief.md`: your words kept as you typed
-   them, the look, the first minute, the challenge, the features and what is
-   left for later. You read it and say Build it, or change something first.
-3. **A first build.** A browser game in `prototypes/<name>/` that opens with a
-   double-click: every figure drawn, no emoji art, no copy of another game, and
-   not trivially easy. Your session builds it at its own effort ("build it at
-   medium" is cheaper and thinner).
-4. **Checked before you get it.** A few scripted key presses in a headless
-   browser show it opens with no errors and responds; text that is too small,
-   overlapping or off screen and screens that freeze are fixed in one round; and
-   every line of the brief is marked built, missing or broken from the
-   screenshots and the code, or not assessed when it could not be checked. Your
-   play is the real test: the handover card says what passed, what is still broken
-   and what was guessed, and ends "Not yet played by a person".
+1. **几个问题。** 一轮提问，根据类型挑选：塑造游戏的选择、它应有的手感、它的外观、它的难度、目标。每个问题都有常规答案，所以“你来定”也行。模糊的想法（“一款赛车游戏”）会先得到两到三个一句话的提案供你选择。
+2. **一份单页简报。** `design/game-brief.md`：保留你输入的原文、外观、第一分钟、挑战、功能以及留待以后的内容。你读一遍，然后说“构建它”，或者先改点什么。
+3. **首次构建。** `prototypes/<name>/` 中的一款浏览器游戏，双击即可打开：所有图形都是绘制出来的，没有 emoji 美术，没有抄袭其他游戏，而且不会简单到无聊。你的会话会按自身的努力程度来构建它（“以中等程度构建”更便宜也更单薄）。
+4. **交付前已检查。** 在无头浏览器中模拟几次按键，证明它能无错误地打开并响应；文字过小、重叠或超出屏幕以及画面卡死的问题会在一轮内修复；简报中的每一行都会根据截图和代码标记为已构建、缺失或损坏，无法检查时则标记为未评估。你的游玩才是真正的测试：交接卡片会说明哪些通过了、哪些仍然损坏、哪些是猜测的，并以“尚未由真人游玩”结尾。
 
-Then it is yours to play. After that:
+然后它就归你玩了。之后：
 
-- **Change it by asking.** Each change is checked against what you said to
-  keep and to avoid, and each one you accept is a checkpoint you can go back
-  to. Ask to tune it and it gains a tweak panel with a slider for every value.
-- **Share it.** A clean copy without the panel and the working files, ready
-  for itch.io or a link.
-- **Grow it.** When you like it, it becomes a real web project (Vite and
-  TypeScript, its values in data files, tests and a build), and you add to it
-  one feature a sitting: say the next feature, and it is built, checked and
-  committed. After every feature the same seeded run is played again and any
-  change is shown to you. Stories (`/create-stories`, `/dev-story`,
-  `/story-done`) only when you ask for them.
-- **Finish it.** `/cut` proposes what to cut and a polish list, and a date
-  when the game is to sell.
+- **通过提问来修改。** 每次修改都会对照你要求保留和避免的内容进行检查，你接受的每次修改都是一个可以回退的检查点。要求调优时，它会获得一个调整面板，每个数值都有一个滑块。
+- **分享它。** 一份不含面板和工作文件的干净副本，可直接用于 itch.io 或链接分享。
+- **扩展它。** 当你喜欢它时，它会变成一个真正的 Web 项目（Vite 和 TypeScript，数值放在数据文件中，有测试和构建），你每次坐下来添加一个功能：说出下一个功能，它就会被构建、检查并提交。每个功能之后都会重放同一次带种子的运行，并把任何变化展示给你。故事（`/create-stories`、`/dev-story`、`/story-done`）仅在你要求时才使用。
+- **完成它。** `/cut` 会提出要砍掉的内容和一份打磨清单，以及游戏要发售时的日期。
 
-Already have a browser game? `/prototype --from <path>` brings a copy in as it
-is, so it can be changed and grown the same way.
+已经有浏览器游戏了？`/prototype --from <path>` 会按原样引入一份副本，这样它就能以同样的方式被修改和扩展。
 
-## What it has been shown to do
+## 已被证明能做到的事
 
-- **The first build.** In a blind comparison on three game ideas, the brief
-  made from its questions was picked over a hand-written brief all three
-  times. All six games built from the two kinds of brief were ones the tester
-  said they would build on, so on the games themselves the two kinds of brief
-  tied.
-- **Growing.** One game was grown from its first build through six stories
-  into a game the tester would keep building. That is one game, not yet a
-  pattern.
-- **Not yet shown:** the engine route (Godot, Unity, Unreal) and deepening one
-  system with a design document. Both are built and pass the framework's own
-  checks, but neither has had a test like the two above.
+- **首次构建。** 在针对三个游戏创意的盲测对比中，由其问题生成的简报三次都被选中，胜过手写的简报。由两种简报构建的全部六款游戏都是测试者表示愿意继续构建的，所以就游戏本身而言，两种简报打成了平手。
+- **扩展。** 一款游戏从首次构建开始，经过六个故事，成长为测试者愿意继续构建的游戏。这只是一款游戏，还不足以构成规律。
+- **尚未证明：** 引擎路线（Godot、Unity、Unreal）以及用设计文档深化某个系统。两者都已构建并通过框架自身的检查，但都还没有像上面两项那样的测试。
 
-The games themselves are deliberately **not** shipped here: this is a template
-you clone to start your own project, and somebody else's game in your repo is
-clutter, not evidence.
+这些游戏本身是刻意**不**随仓库发布的：这是一个供你克隆以开始自己项目的模板，别人的游戏放在你的仓库里是杂物，而不是证据。
 
 ---
 
-## Table of Contents
+## 目录
 
-- [Getting Started](#getting-started)
-- [Engines](#engines)
-- [Configuration](#configuration)
-- [Upgrading](#upgrading)
-- [Project Structure](#project-structure)
-- [Hooks, Permissions and Rules](#hooks-permissions-and-rules)
-- [Studio Mode](#studio-mode)
-- [Design Philosophy](#design-philosophy)
-- [Customization](#customization)
-- [Platform Support](#platform-support)
-- [Community](#community)
-- [Supporting This Project](#supporting-this-project)
-- [License](#license)
+- [入门](#getting-started)
+- [引擎](#engines)
+- [配置](#configuration)
+- [升级](#upgrading)
+- [项目结构](#project-structure)
+- [钩子、权限与规则](#hooks-permissions-and-rules)
+- [工作室模式](#studio-mode)
+- [设计理念](#design-philosophy)
+- [自定义](#customization)
+- [平台支持](#platform-support)
+- [社区](#community)
+- [支持本项目](#supporting-this-project)
+- [许可证](#license)
 
 ---
 
-## Getting Started
+## 入门
 
-### Prerequisites
+### 前置条件
 
 - [Git](https://git-scm.com/)
-- [Claude Code](https://code.claude.com/docs/en/setup) — the native installer is recommended (`npm install -g @anthropic-ai/claude-code` also works, on Node.js 22+)
-- [Python 3](https://www.python.org/) — reads `project.yaml` for every skill and hook; without it every setting silently falls back to its default
-- Bash — runs every hook; built into macOS and Linux, and on Windows it comes with [Git for Windows](https://git-scm.com/downloads/win). Without it on Windows the hooks skip themselves, and session start says their checks are off
-- **Chrome, Edge or Chromium** — `/prototype` plays and screenshots each game in it; without one, those checks say they were not assessed
-- **Recommended**: [Node.js](https://nodejs.org/) (to grow a game into a web project, for a 3D game's three.js, and for the web engine's build and tests) and [jq](https://jqlang.github.io/jq/) (for hook validation)
+- [Claude Code](https://code.claude.com/docs/en/setup) — 推荐使用原生安装程序（`npm install -g @anthropic-ai/claude-code` 也可以，需要 Node.js 22+）
+- [Python 3](https://www.python.org/) — 每个技能和钩子都会读取 `project.yaml`；没有它，每项设置都会静默回退到默认值
+- Bash — 运行所有钩子；macOS 和 Linux 内置，Windows 上随 [Git for Windows](https://git-scm.com/downloads/win) 提供。Windows 上没有它时，钩子会自行跳过，会话启动时会提示其检查已关闭
+- **Chrome、Edge 或 Chromium** — `/prototype` 会在其中游玩并截图每款游戏；没有它，这些检查会说明未评估
+- **推荐**：[Node.js](https://nodejs.org/)（用于把游戏扩展为 Web 项目、3D 游戏的 three.js，以及 Web 引擎的构建和测试）和 [jq](https://jqlang.github.io/jq/)（用于钩子校验）
 
-Hooks fail gracefully if optional tools are missing — you just lose validation — with one deliberate exception: a commit that stages data JSON is blocked when there is no Python to validate it.
+缺少可选工具时钩子会优雅地失败——你只是失去校验——但有一个刻意的例外：当没有 Python 来校验时，暂存了数据 JSON 的提交会被阻止。
 
-### Setup
+### 设置
 
-1. **Clone or use as template**:
+1. **克隆或用作模板**：
    ```bash
    git clone https://github.com/Donchitos/Claude-Code-Game-Studios.git my-game
    cd my-game
    ```
 
-2. **Open Claude Code in the project's root folder** (the one holding
-   `CLAUDE.md` and `project.yaml`) and start a session:
+2. **在项目根文件夹中打开 Claude Code**（即包含 `CLAUDE.md` 和 `project.yaml` 的那个文件夹）并启动会话：
    ```bash
    claude
    ```
-   Starting it in a subfolder such as `src/` skips the project's hooks, deny
-   rules and ask-first permission mode.
+   在 `src/` 这样的子文件夹中启动会跳过项目的钩子、拒绝规则和先询问权限模式。
 
-3. **Type `/prototype` and your idea**, or **run `/start`**, which asks where
-   you are (make me a game, an idea or none yet, clear design, existing work)
-   and guides you to the right workflow. No assumptions.
+3. **输入 `/prototype` 和你的想法**，或者**运行 `/start`**，它会询问你处于什么状态（给我做一款游戏、有想法或还没有、设计清晰、已有作品）并引导你进入正确的工作流程。不做任何假设。
 
-   Other ways in:
-   - `/next-step` — names the one next step wherever you are
-   - `/brainstorm` — explore game ideas from scratch
-   - `/setup-engine godot 4.7` — configure an engine if you already know you want one
-   - `/project-stage-detect` — analyze an existing project
+   其他入口：
+   - `/next-step` — 无论你在哪里，都会指出下一步
+   - `/brainstorm` — 从零开始探索游戏创意
+   - `/setup-engine godot 4.7` — 如果你已经知道自己想要某个引擎，就配置它
+   - `/project-stage-detect` — 分析现有项目
 
-## Engines
+## 引擎
 
-| Engine | `engine.name` | Code root | Notes |
+| 引擎 | `engine.name` | 代码根目录 | 说明 |
 |--------|---------------|-----------|-------|
-| **Web** | `Web` | `src/` | The default for a new project. A one-shot needs no engine at all; a grown game is a web project. `/setup-engine web` offers a starter: nothing extra, three.js, Phaser or PixiJS |
-| **Godot 4** | `Godot` | `src/` | GDScript, C# or GDExtension |
-| **Unity** | `Unity` | `Assets/` | Unity compiles only `Assets/` and `Packages/` |
-| **Unreal Engine 5** | `Unreal` | `Source/<Module>/` | C++ and Blueprints |
+| **Web** | `Web` | `src/` | 新项目的默认选项。一次性原型完全不需要引擎；扩展后的游戏是一个 Web 项目。`/setup-engine web` 提供一个起步方案：无额外依赖、three.js、Phaser 或 PixiJS |
+| **Godot 4** | `Godot` | `src/` | GDScript、C# 或 GDExtension |
+| **Unity** | `Unity` | `Assets/` | Unity 只编译 `Assets/` 和 `Packages/` |
+| **Unreal Engine 5** | `Unreal` | `Source/<Module>/` | C++ 和蓝图 |
 
-`/setup-engine` pins the engine version and writes its reference docs
-(`docs/engine-reference/<engine>/`). With no engine set, `/prototype` builds
-in the browser first; you pick an engine after you have played the game. Each
-engine's folders and default commands come from one table,
-`.claude/engines/engines.tsv`. If your code or tests live somewhere else, set
-`engine.code_root` or `engine.test_root` in `project.yaml`.
+`/setup-engine` 会固定引擎版本并写入其参考文档（`docs/engine-reference/<engine>/`）。未设置引擎时，`/prototype` 会先在浏览器中构建；你在玩过游戏之后再选择引擎。每个引擎的文件夹和默认命令都来自一张表，`.claude/engines/engines.tsv`。如果你的代码或测试位于别处，请在 `project.yaml` 中设置 `engine.code_root` 或 `engine.test_root`。
 
-## Configuration
+## 配置
 
-`project.yaml` at the repo root is the single source of truth for how the
-studio behaves on your project — engine, naming conventions, and a `modes`
-block that controls how much process every skill enforces. `/start` writes it
-for you; you rarely need to hand-edit it.
+仓库根目录的 `project.yaml` 是工作室在你的项目上如何行为的唯一事实来源——引擎、命名约定，以及一个控制每个技能强制执行多少流程的 `modes` 块。`/start` 会为你写入它；你很少需要手动编辑。
 
-The one question that matters most is **`modes.rigor`** — `minimal`, `standard`,
-or `full`. It's a single front door over six separate knobs (`workflow` —
-which GDD sections are required, `docs.density`, `qa.level`,
-`story_granularity`, `review_mode` — how many director agents review your work,
-and `team.size`), so `/start` asks it once instead of six times:
+最重要的问题是 **`modes.rigor`** —— `minimal`、`standard` 或 `full`。它是六个独立旋钮之上的单一入口（`workflow` —— 需要哪些 GDD 章节、`docs.density`、`qa.level`、`story_granularity`、`review_mode` —— 有多少总监代理审查你的工作，以及 `team.size`），所以 `/start` 只问一次而不是六次：
 
-- **`minimal`** (default) — the light path. No GDDs required, terse docs, minimal QA evidence, solo review. `/prototype` (questions, a brief, a first build) → play and change it → grow it on PROCEED → one feature a sitting: name it, and it is built, checked and committed. Stories (`/create-stories` → `/dev-story` ↔ `/story-done`) only when you ask.
-- **`standard`** — 5 required GDD sections, balanced doc depth, standard QA evidence, lean review.
-- **`full`** — all 8 GDD sections, thorough docs, full QA evidence on every story type, full director review.
+- **`minimal`**（默认）—— 轻量路径。不需要 GDD，文档简洁，QA 证据最少，单人审查。`/prototype`（问题、简报、首次构建）→ 游玩并修改 → 在 PROCEED 时扩展 → 每次坐下来一个功能：说出它，它就会被构建、检查并提交。故事（`/create-stories` → `/dev-story` ↔ `/story-done`）仅在你要求时使用。
+- **`standard`** —— 5 个必需的 GDD 章节，均衡的文档深度，标准 QA 证据，精简审查。
+- **`full`** —— 全部 8 个 GDD 章节，详尽的文档，每种故事类型都有完整 QA 证据，完整的总监审查。
 
-`minimal` is the default because the heavier tier costs more to reach working
-code without producing a better result, and gives nothing back when someone new
-picks the project up. Raise it in one `/project-settings` call when your project grows
-— `/next-step` and `/gate-check` will suggest it when they see the signs.
+`minimal` 是默认值，因为更重的层级要花更多成本才能得到可运行的代码，却不会产生更好的结果，而且当新人接手项目时也毫无回报。当你的项目成长时，用一次 `/project-settings` 调用提高它——`/next-step` 和 `/gate-check` 在看到迹象时会建议你这么做。
 
-Two escape hatches keep one setting from being a blunt instrument.
-**`system_overrides`** holds a single system to a higher standard than the rest
-of the project — your combat system gets the full treatment while everything
-else stays light. **`testing.strict`** sets, per test type (logic, integration,
-visual, UI, config), whether missing evidence blocks a story or merely warns.
+两个逃生口让单一设置不至于成为钝器。**`system_overrides`** 让单个系统比项目其余部分保持更高的标准——你的战斗系统得到完整待遇，而其他一切保持轻量。**`testing.strict`** 按测试类型（逻辑、集成、视觉、UI、配置）设置缺失证据是阻止故事还是仅发出警告。
 
-Any of the six underlying knobs can still be set individually if you want a mix
-(e.g. `workflow: full` with `docs.density: terse` — comprehensive but compact).
-Two of them — `review_mode` (`full` / `lean` / `solo`) and `team.size` — are
-also **personal**: rigor sets the team-wide default, but you can override them
-per-developer in a gitignored `project.local.yaml` without touching the shared
-config. `modes.automation` (how often the AI pauses to ask before it acts) sits
-outside rigor and is likewise personally overridable. `project.goal` (a jam
-game, a hobby, a game to sell, and so on) is what you want from the game;
-`/start` guesses it, and `/cut` reads it.
+如果你想要混合搭配，六个底层旋钮中的任何一个仍然可以单独设置（例如 `workflow: full` 搭配 `docs.density: terse` —— 全面但紧凑）。其中两个——`review_mode`（`full` / `lean` / `solo`）和 `team.size`——也是**个人**设置：rigor 设置团队范围的默认值，但你可以在被 gitignore 的 `project.local.yaml` 中按开发者覆盖它们，而不触碰共享配置。`modes.automation`（AI 在行动前多久暂停询问一次）位于 rigor 之外，同样可以个人覆盖。`project.goal`（一个 game jam 游戏、一个爱好、一款要卖的游戏等等）是你想从游戏中得到什么；`/start` 会猜测它，`/cut` 会读取它。
 
-View or change any setting with the `/project-settings` skill:
+用 `/project-settings` 技能查看或更改任何设置：
 
 ```
 /project-settings                              # view effective config
@@ -203,15 +138,13 @@ View or change any setting with the `/project-settings` skill:
 /project-settings --local modes.review_mode=solo   # write to project.local.yaml (just you)
 ```
 
-Full schema and per-setting behavior: `.claude/docs/effects-map.md`.
+完整模式与每项设置的行为：`.claude/docs/effects-map.md`。
 
-## Upgrading
+## 升级
 
-Already using an older version of this template? See [UPGRADING.md](UPGRADING.md)
-for step-by-step migration instructions, a breakdown of what changed between
-versions, and which files are safe to overwrite vs. which need a manual merge.
+已经在使用此模板的旧版本？请参阅 [UPGRADING.md](UPGRADING.md)，了解分步迁移说明、各版本之间变化的分解，以及哪些文件可以安全覆盖、哪些需要手动合并。
 
-## Project Structure
+## 项目结构
 
 ```
 CLAUDE.md                           # Master configuration
@@ -246,12 +179,9 @@ production/                         # Sprint plans, milestones, release tracking
 studio-tests/                       # QA for the skills and agents themselves — see below
 ```
 
-### Testing your customizations
+### 测试你的自定义内容
 
-Claude Code Game Studios is a template you are meant to edit. `studio-tests/` is how
-you check that an edited or newly written skill still holds up — a catalog of all
-75 skills and 49 agents, per-category quality rubrics, behavioral specs, and
-templates for writing specs of your own.
+Claude Code Game Studios 是一个供你编辑的模板。`studio-tests/` 是你检查编辑过或新写的技能是否仍然可靠的方式——包含全部 75 个技能和 49 个代理的目录、按类别的质量评分标准、行为规范，以及编写你自己规范的模板。
 
 ```
 /skill-test static [name]     # structural linter — 7 compliance checks
@@ -261,81 +191,70 @@ templates for writing specs of your own.
 /skill-improve [name]         # test-fix-retest loop; keeps or reverts on score change
 ```
 
-It tests the *framework*, never your game — game tests live in `tests/`.
+它测试的是*框架*，绝不是你的游戏——游戏测试位于 `tests/`。
 
-## Hooks, Permissions and Rules
+## 钩子、权限与规则
 
-**Hooks** run automatically on every session:
+**钩子**在每个会话中自动运行：
 
-| Hook | Trigger | What It Does |
+| 钩子 | 触发条件 | 作用 |
 |------|---------|--------------|
-| `validate-commit.sh` | PreToolUse (Bash, PowerShell) | Checks for hardcoded values, TODO format, JSON validity, design doc sections — exits early if the command is not `git commit` |
-| `validate-push.sh` | PreToolUse (Bash, PowerShell) | Warns on pushes to protected branches, and on `git tag`, `git merge`, `gh release`, `butler push` and `steamcmd +run_app_build` — exits early for any other command |
-| `validate-read.sh` | PreToolUse (Read) | Refuses a whole-file read of a design doc over 40 KB and answers with its headings, so the retry reads one section (`features.read_guard`) |
-| `validate-write.sh` | PreToolUse (Write/Edit) | Warns, never blocks, when a write would break a rule the skills state: a file they never overwrite, the config guard, the prototype boundary, a localization freeze |
-| `validate-registry.sh` | PreToolUse (Write/Edit) | Warns when a write to the entity or TR-ID registry would delete or renumber an entry, or set a status its header does not list |
-| `validate-assets.sh` | PostToolUse (Write/Edit) | Checks data-file JSON under `assets/`, `Assets/` or `Content/`, and asset naming in Godot's `assets/` only — exits early if the file is under none of them |
-| `session-start.sh` | Session open | Shows current branch and recent commits for orientation |
-| `detect-gaps.sh` | Session open | Detects fresh projects (suggests `/start`) and missing design docs when code or prototypes exist |
-| `pre-compact.sh` | Before compaction | Logs the compaction (its output does not reach Claude — `session-start.sh` restores context afterwards) |
-| `notify.sh` | Permission prompt, or idle about a minute | Shows Windows toast notification via PowerShell |
-| `session-stop.sh` | Every response end, in the background | Archives `active.md` to session log and records git activity |
-| `log-agent.sh` | Agent spawned | Audit trail start — logs subagent invocation |
-| `log-agent-stop.sh` | Agent stops | Audit trail stop — completes subagent record |
-| `validate-agent-artifact.sh` | Agent stops | Warns when a subagent stops without writing the file its brief named |
-| `validate-skill-change.sh` | PostToolUse (Write/Edit) | Advises running `/skill-test` after any `.claude/skills/` change |
+| `validate-commit.sh` | PreToolUse (Bash, PowerShell) | 检查硬编码值、TODO 格式、JSON 有效性、设计文档章节——如果命令不是 `git commit` 则提前退出 |
+| `validate-push.sh` | PreToolUse (Bash, PowerShell) | 对推送到受保护分支，以及 `git tag`、`git merge`、`gh release`、`butler push` 和 `steamcmd +run_app_build` 发出警告——对其他任何命令提前退出 |
+| `validate-read.sh` | PreToolUse (Read) | 拒绝整文件读取超过 40 KB 的设计文档，并以其标题作答，以便重试时只读取一个章节（`features.read_guard`） |
+| `validate-write.sh` | PreToolUse (Write/Edit) | 当写入会破坏技能声明的规则时发出警告，从不阻止：技能永不覆盖的文件、配置守卫、原型边界、本地化冻结 |
+| `validate-registry.sh` | PreToolUse (Write/Edit) | 当对实体或 TR-ID 注册表的写入会删除或重新编号条目，或设置其表头未列出的状态时发出警告 |
+| `validate-assets.sh` | PostToolUse (Write/Edit) | 检查 `assets/`、`Assets/` 或 `Content/` 下的数据文件 JSON，以及仅 Godot 的 `assets/` 中的资源命名——如果文件不在其中任何一个下则提前退出 |
+| `session-start.sh` | 会话打开 | 显示当前分支和最近的提交以便定位 |
+| `detect-gaps.sh` | 会话打开 | 检测全新项目（建议 `/start`）以及代码或原型存在时缺失的设计文档 |
+| `pre-compact.sh` | 压缩前 | 记录压缩（其输出不会到达 Claude——之后由 `session-start.sh` 恢复上下文） |
+| `notify.sh` | 权限提示，或空闲约一分钟 | 通过 PowerShell 显示 Windows 弹出通知 |
+| `session-stop.sh` | 每次响应结束，在后台 | 将 `active.md` 归档到会话日志并记录 git 活动 |
+| `log-agent.sh` | 代理被生成 | 审计追踪开始——记录子代理调用 |
+| `log-agent-stop.sh` | 代理停止 | 审计追踪结束——完成子代理记录 |
+| `validate-agent-artifact.sh` | 代理停止 | 当子代理停止时未写入其简报指定的文件时发出警告 |
+| `validate-skill-change.sh` | PostToolUse (Write/Edit) | 在任何 `.claude/skills/` 更改后建议运行 `/skill-test` |
 
-> **Note**: `validate-commit.sh`, `validate-push.sh`, `validate-read.sh`, `validate-write.sh`, `validate-registry.sh`, `validate-assets.sh` and `validate-skill-change.sh` fire on every Bash, PowerShell, Read, Write or Edit tool call and exit immediately (exit 0) when the command or file path is not relevant. This is normal hook behavior — not a performance concern.
+> **注意**：`validate-commit.sh`、`validate-push.sh`、`validate-read.sh`、`validate-write.sh`、`validate-registry.sh`、`validate-assets.sh` 和 `validate-skill-change.sh` 会在每次 Bash、PowerShell、Read、Write 或 Edit 工具调用时触发，并在命令或文件路径不相关时立即退出（退出码 0）。这是正常的钩子行为——不是性能问题。
 
-**Permission rules** in `settings.json` auto-allow test runs and the framework's read-only helper scripts, and block dangerous operations (force push, `rm -rf`, reading `.env` files) in both the Bash and PowerShell tools. Read-only commands such as `git status`, `git log` and `ls` need no rule: Claude Code runs them without asking. The `git` rules match anywhere after `git`, so a git command whose text only mentions `push` followed later by ` +` or ` -f`, `clean` followed by ` -f`, or `reset` followed by `--hard` — a commit message such as `git commit -m "push + pull"` included — is denied too: reword the message.
+`settings.json` 中的**权限规则**会自动允许测试运行和框架的只读辅助脚本，并在 Bash 和 PowerShell 工具中阻止危险操作（强制推送、`rm -rf`、读取 `.env` 文件）。`git status`、`git log` 和 `ls` 等只读命令不需要规则：Claude Code 会直接运行它们而不询问。`git` 规则在 `git` 之后的任何位置匹配，因此一条 git 命令只要其文本中提到了 `push` 且后面跟着 ` +` 或 ` -f`、`clean` 后面跟着 ` -f`，或 `reset` 后面跟着 `--hard`——包括像 `git commit -m "push + pull"` 这样的提交信息——也会被拒绝：请改写信息。
 
-### Path-Scoped Rules
+### 按路径生效的规则
 
-Coding standards are automatically enforced based on file location. The paths
-below are Godot's. Each rule also matches the Unity and Unreal layouts: the code
-rules match C# under `Assets/**/Gameplay/` and C++ under `Source/**/Gameplay/` (and `Core`,
-`AI`, `Networking`, `UI`), data matches JSON under `Assets/**/Data/` and
-`Content/**/Data/`, shaders match by file type, and tests match
-C# under `Assets/Tests/` and C++ under `Source/**/Tests/`.
+编码标准会根据文件位置自动强制执行。下面的路径是 Godot 的。每条规则也匹配 Unity 和 Unreal 的布局：代码规则匹配 `Assets/**/Gameplay/` 下的 C# 和 `Source/**/Gameplay/` 下的 C++（以及 `Core`、`AI`、`Networking`、`UI`），数据匹配 `Assets/**/Data/` 和 `Content/**/Data/` 下的 JSON，着色器按文件类型匹配，测试匹配 `Assets/Tests/` 下的 C# 和 `Source/**/Tests/` 下的 C++。
 
-| Path | Enforces |
+| 路径 | 强制执行 |
 |------|----------|
-| `src/gameplay/**` | Data-driven values, delta time usage, no UI references |
-| `src/core/**` | Zero allocations in hot paths, thread safety, API stability |
-| `src/ai/**` | Performance budgets, debuggability, data-driven parameters |
-| `src/networking/**` | Server-authoritative, versioned messages, security |
-| `src/ui/**` | No game state ownership, localization-ready, accessibility |
-| `design/gdd/**` | Required sections per `modes.workflow`, formula format, edge cases |
-| `design/narrative/**` | Lore consistency, character voice, canon levels |
-| `assets/data/**/*.json` | JSON validity, naming conventions, schema rules |
-| `assets/shaders/**` | Naming conventions, performance targets, cross-platform rules |
-| `**/*.tscn`, `**/*.tres` | Scene and resource files changed in the editor where possible; safe hand-edit rules |
-| `tests/**` | Test naming, coverage requirements, fixture patterns |
-| `prototypes/**` | A one-shot's tuning values in `config.js` and seeded randomness; relaxed standards for engine and paper prototypes |
+| `src/gameplay/**` | 数据驱动的数值、delta time 的使用、不引用 UI |
+| `src/core/**` | 热路径零分配、线程安全、API 稳定性 |
+| `src/ai/**` | 性能预算、可调试性、数据驱动参数 |
+| `src/networking/**` | 服务器权威、带版本的消息、安全性 |
+| `src/ui/**` | 不拥有游戏状态、可本地化、无障碍 |
+| `design/gdd/**` | 按 `modes.workflow` 要求的章节、公式格式、边界情况 |
+| `design/narrative/**` | 设定一致性、角色口吻、正典等级 |
+| `assets/data/**/*.json` | JSON 有效性、命名约定、模式规则 |
+| `assets/shaders/**` | 命名约定、性能目标、跨平台规则 |
+| `**/*.tscn`, `**/*.tres` | 尽可能在编辑器中更改场景和资源文件；安全的手动编辑规则 |
+| `tests/**` | 测试命名、覆盖率要求、夹具模式 |
+| `prototypes/**` | 一次性原型的调优数值放在 `config.js` 中并使用带种子的随机性；对引擎原型和纸面原型放宽标准 |
 
-## Studio Mode
+## 工作室模式
 
-Everything above is the light path: one brief, a game you play, one feature a
-sitting as it grows. For a team, a long project, or a person who wants the paperwork, the
-same project also has **studio mode**: 49 specialized agents in a studio
-hierarchy, a design document per system, architecture decisions, epics and
-sprints, phase gates, and `team-*` pipelines that coordinate several agents on
-one feature. `/next-step` suggests it once when a grown game gets big (about
-nine stories or features).
+以上一切都是轻量路径：一份简报、一款你玩的游戏、扩展时每次坐下来一个功能。对于团队、长期项目，或想要文书工作的人，同一个项目也有**工作室模式**：49 个专业代理组成的工作室层级、每个系统一份设计文档、架构决策、史诗和冲刺、阶段门禁，以及协调多个代理处理单个功能的 `team-*` 流水线。当扩展后的游戏变得很大时（大约九个故事或功能），`/next-step` 会建议一次。
 
-### What's Included
+### 包含的内容
 
-| Category | Count | Description |
+| 类别 | 数量 | 描述 |
 |----------|-------|-------------|
-| **Agents** | 49 | Specialized subagents across design, programming, art, audio, narrative, QA, and production |
-| **Skills** | 75 | Slash commands for every workflow phase (`/prototype`, `/start`, `/design-system`, `/create-epics`, `/create-stories`, `/dev-story`, `/story-done`, etc.) |
-| **Hooks** | 15 | Automated validation on commits, pushes, asset changes, design-doc reads, writes and registries, session lifecycle, agent audit trail, and gap detection |
-| **Rules** | 14 | Path-scoped coding standards enforced when editing gameplay, engine, AI, UI, network code, scene and asset files, and more |
-| **Templates** | 62 | Document templates for GDDs, UX specs, ADRs, sprint plans, HUD design, accessibility, and more |
+| **代理** | 49 | 覆盖设计、编程、美术、音频、叙事、QA 和制作的专业子代理 |
+| **技能** | 75 | 每个工作流程阶段的斜杠命令（`/prototype`、`/start`、`/design-system`、`/create-epics`、`/create-stories`、`/dev-story`、`/story-done` 等） |
+| **钩子** | 15 | 对提交、推送、资源更改、设计文档读取、写入和注册表、会话生命周期、代理审计追踪和缺口检测的自动校验 |
+| **规则** | 14 | 编辑玩法、引擎、AI、UI、网络代码、场景和资源文件等时强制执行的按路径生效的编码标准 |
+| **模板** | 62 | 用于 GDD、UX 规范、ADR、冲刺计划、HUD 设计、无障碍等的文档模板 |
 
-### Studio Hierarchy
+### 工作室层级
 
-Agents are organized into three tiers, matching how real studios operate:
+代理分为三个层级，与真实工作室的运作方式一致：
 
 ```
 Tier 1 — Directors
@@ -357,155 +276,137 @@ Tier 3 — Specialists
   live-ops-designer    community-manager
 ```
 
-Each agent declares a model in its frontmatter: the three directors ask for
-Opus, `lead-programmer` and fifteen specialists name Sonnet, and the remaining thirty
-**inherit your session's model**. Treat the tiers as seniority of role, not as
-a billing plan — most of the studio runs on whatever model you are already using.
+每个代理都在其 frontmatter 中声明一个模型：三位总监要求 Opus，`lead-programmer` 和十五位专家指定 Sonnet，其余三十位**继承你会话的模型**。请把层级视为角色的资历，而不是计费方案——工作室的大部分都运行在你已经在使用的模型上。
 
-### Engine Specialists
+### 引擎专家
 
-The template includes agent sets for the three major engines. Use the set that
-matches your project (a web project uses the general programmers):
+模板包含针对三大引擎的代理集。使用与你项目匹配的那一套（Web 项目使用通用程序员）：
 
-| Engine | Lead Agent | Sub-Specialists |
+| 引擎 | 主导代理 | 子专家 |
 |--------|-----------|-----------------|
-| **Godot 4** | `godot-specialist` | GDScript, Shaders, GDExtension |
-| **Unity** | `unity-specialist` | DOTS/ECS, Shaders/VFX, Addressables, UI Toolkit |
-| **Unreal Engine 5** | `unreal-specialist` | GAS, Blueprints, Replication, UMG/CommonUI |
+| **Godot 4** | `godot-specialist` | GDScript、着色器、GDExtension |
+| **Unity** | `unity-specialist` | DOTS/ECS、着色器/VFX、Addressables、UI Toolkit |
+| **Unreal Engine 5** | `unreal-specialist` | GAS、蓝图、复制、UMG/CommonUI |
 
-### Slash Commands
+### 斜杠命令
 
-Type `/` in Claude Code to access all 75 skills (plus three old names that point to their new ones):
+在 Claude Code 中输入 `/` 即可访问全部 75 个技能（外加三个指向其新名称的旧名称）：
 
-**Make a Game**
+**制作游戏**
 `/prototype` `/cut`
 
-**Onboarding & Navigation**
+**入门与导航**
 `/start` `/next-step` `/project-stage-detect` `/setup-engine` `/adopt` `/project-settings`
 
-**Game Design**
+**游戏设计**
 `/brainstorm` `/map-systems` `/design-system` `/quick-design` `/review-all-gdds` `/propagate-design-change`
 
-**Art & Assets**
+**美术与资源**
 `/art-bible` `/asset-spec` `/asset-audit`
 
-**UX & Interface Design**
+**UX 与界面设计**
 `/ux-design` `/ux-review`
 
-**Architecture**
+**架构**
 `/create-architecture` `/architecture-decision` `/architecture-review` `/create-control-manifest`
 
-**Stories & Sprints**
+**故事与冲刺**
 `/create-epics` `/create-stories` `/dev-story` `/sprint-plan` `/sprint-status` `/story-readiness` `/story-done` `/estimate`
 
-**Reviews & Analysis**
+**审查与分析**
 `/design-review` `/code-review` `/balance-check` `/content-audit` `/scope-check` `/perf-profile` `/tech-debt` `/gate-check` `/consistency-check` `/security-audit`
 
-**QA & Testing**
+**QA 与测试**
 `/qa-plan` `/smoke-check` `/soak-test` `/regression-suite` `/test-setup` `/test-helpers` `/test-evidence-review` `/test-flakiness` `/skill-test` `/skill-improve`
 
-**Production**
+**制作**
 `/milestone-review` `/retrospective` `/bug-report` `/bug-triage` `/reverse-document` `/playtest-report`
 
-**Release**
+**发布**
 `/release-checklist` `/launch-checklist` `/write-changelog` `/patch-notes` `/hotfix` `/day-one-patch`
 
-**Creative & Content**
+**创意与内容**
 `/vertical-slice` `/onboard` `/localize`
 
-**Team Orchestration** (coordinate multiple agents on a single feature)
+**团队编排**（协调多个代理处理单个功能）
 `/team-combat` `/team-narrative` `/team-ui` `/team-release` `/team-polish` `/team-audio` `/team-level` `/team-live-ops` `/team-qa`
 
-### Does studio mode produce games, or documents?
+### 工作室模式产出的是游戏，还是文档？
 
-A fair question, and the answer is a measurement. Games were built from one
-brief at different `modes.rigor` levels, and the documents each wrote
-**before its first line of game code** were counted. The lightest and the
-heaviest:
+这是个合理的问题，而答案是一次测量。用同一份简报在不同的 `modes.rigor` 级别下构建游戏，并统计每个级别在**第一行游戏代码之前**写出的文档数量。最轻的和最重的：
 
-| `modes.rigor` | Docs before first line of game code | Time |
+| `modes.rigor` | 第一行游戏代码之前的文档 | 时间 |
 |---|---:|---:|
-| `minimal` | **1** (the one-page brief) | 0 min |
-| `standard` | 30 | 58 min |
+| `minimal` | **1**（单页简报） | 0 分钟 |
+| `standard` | 30 | 58 分钟 |
 
-All of them produced a running, tested game. Two blind reviewers and a human
-playtest then ranked the `standard` build **last** — the extra 29 documents
-bought traceability, not a better game. That is why the light path is the
-default.
+它们都产出了可运行、经过测试的游戏。随后两位盲审者和一次真人试玩把 `standard` 构建排在**最后**——多出的 29 份文档换来的是可追溯性，而不是更好的游戏。这就是轻量路径成为默认值的原因。
 
-### It runs the game and looks at it
+### 它会运行游戏并查看它
 
-A passing test says nothing about a menu drawn off-screen, so a story that
-changes anything the player sees is not closed until the game has been
-launched, observed, and a screenshot retained in `production/qa/evidence/`. A
-parse check is not a run. This holds at every rigor level, including
-`minimal`, where automated tests are waived but the look is not.
+通过的测试并不能说明菜单被画到了屏幕外，所以任何改变玩家所见内容的故事，在游戏被启动、观察并保留截图到 `production/qa/evidence/` 之前都不会关闭。解析检查不等于运行。这在每个 rigor 级别都成立，包括 `minimal`——在那里自动化测试被豁免，但外观不是。
 
-### Agent Coordination
+### 代理协调
 
-Agents follow a structured delegation model:
+代理遵循结构化的委派模型：
 
-1. **Vertical delegation** — directors delegate to leads, leads delegate to specialists
-2. **Horizontal consultation** — same-tier agents can consult each other but can't make binding cross-domain decisions
-3. **Conflict resolution** — disagreements escalate up to the shared parent (`creative-director` for design, `technical-director` for technical)
-4. **Change propagation** — cross-department changes are coordinated by `producer`
-5. **Domain boundaries** — agents don't modify files outside their domain without explicit delegation
+1. **纵向委派** — 总监委派给负责人，负责人委派给专家
+2. **横向咨询** — 同层代理可以互相咨询，但不能做出有约束力的跨领域决策
+3. **冲突解决** — 分歧向上升级到共同的父级（设计方面是 `creative-director`，技术方面是 `technical-director`）
+4. **变更传播** — 跨部门变更由 `producer` 协调
+5. **领域边界** — 未经明确委派，代理不会修改其领域之外的文件
 
-### Collaborative, Not Autonomous
+### 协作，而非自主
 
-This is **not** an auto-pilot system. Every agent follows a strict collaboration protocol:
+这**不是**自动驾驶系统。每个代理都遵循严格的协作协议：
 
-1. **Ask** — agents ask questions before proposing solutions
-2. **Present options** — agents show 2-4 options with pros/cons
-3. **You decide** — the user always makes the call
-4. **Draft** — agents show work before finalizing
-5. **Approve** — nothing gets written without your sign-off
+1. **询问** — 代理在提出解决方案之前先提问
+2. **呈现选项** — 代理展示 2-4 个选项及其优缺点
+3. **你来决定** — 始终由用户做决定
+4. **草稿** — 代理在定稿前展示工作成果
+5. **批准** — 没有你的签字，什么都不会写入
 
-You stay in control. The agents provide structure and expertise, not autonomy.
+你始终掌控局面。代理提供结构和专业知识，而不是自主权。
 
-That is how a terminal session started at the project root behaves out of the
-box. The `guided` and `autonomous` automation settings, and Claude Code's own
-auto mode, trade some of these prompts for speed; see
-[setup-requirements.md](.claude/docs/setup-requirements.md) for the routes into
-auto mode.
+这就是在项目根目录启动的终端会话的默认行为。`guided` 和 `autonomous` 自动化设置，以及 Claude Code 自身的自动模式，会用一些提示换取速度；关于进入自动模式的途径，请参阅 [setup-requirements.md](.claude/docs/setup-requirements.md)。
 
-## Design Philosophy
+## 设计理念
 
-This template is grounded in professional game development practices:
+此模板立足于专业的游戏开发实践：
 
-- **Playable first** — a game you can play before documents about it
-- **MDA Framework** — Mechanics, Dynamics, Aesthetics analysis for game design
-- **Self-Determination Theory** — Autonomy, Competence, Relatedness for player motivation
-- **Flow State Design** — Challenge-skill balance for player engagement
-- **Bartle Player Types** — Audience targeting and validation
-- **Verification-Driven Development** — Tests first, then implementation
+- **可玩优先** — 先有一款你能玩的游戏，再谈关于它的文档
+- **MDA 框架** — 用于游戏设计的机制、动态、美学分析
+- **自我决定理论** — 用于玩家动机的自主、胜任、归属
+- **心流状态设计** — 用于玩家投入的挑战-技能平衡
+- **Bartle 玩家类型** — 受众定位与验证
+- **验证驱动开发** — 先测试，再实现
 
-## Customization
+## 自定义
 
-This is a **template**, not a locked framework. Everything is meant to be customized:
+这是一个**模板**，而不是锁定的框架。一切都可以自定义：
 
-- **Add/remove agents** — delete agent files you don't need, add new ones for your domains
-- **Edit agent prompts** — tune agent behavior, add project-specific knowledge
-- **Modify skills** — adjust workflows to match your team's process
-- **Add rules** — create new path-scoped rules for your project's directory structure
-- **Tune hooks** — adjust validation strictness, add new checks
-- **Pick your engine** — web, Godot, Unity or Unreal (see [Engines](#engines)); use the matching agent set, or none
-- **Tune process weight** — `modes.rigor` and its underlying knobs in `project.yaml` (see [Configuration](#configuration)). Override per-run with `--review solo` on any skill that runs a review gate.
+- **添加/删除代理** — 删除你不需要的代理文件，为你的领域添加新的
+- **编辑代理提示词** — 调整代理行为，添加项目特定的知识
+- **修改技能** — 调整工作流程以匹配你团队的流程
+- **添加规则** — 为你的项目目录结构创建新的按路径生效的规则
+- **调整钩子** — 调整校验严格程度，添加新的检查
+- **选择你的引擎** — Web、Godot、Unity 或 Unreal（见[引擎](#engines)）；使用匹配的代理集，或者不用
+- **调整流程权重** — `project.yaml` 中的 `modes.rigor` 及其底层旋钮（见[配置](#configuration)）。在任何运行审查门禁的技能上用 `--review solo` 按次覆盖。
 
-## Platform Support
+## 平台支持
 
-Primary development on **Windows 10** with Git Bash. The hooks and scripts are also tested on **macOS** — its stock bash 3.2 and BSD tools, with and without `jq` — and on **Linux**. All hooks use POSIX-compatible patterns (`grep -E`, not `grep -P`) and include fallbacks for missing tools. The `notify.sh` hook uses PowerShell for Windows toast notifications and is a no-op elsewhere — desktop notifications on macOS/Linux are not yet wired. Please file issues for any platform-specific breakage.
+主要在 **Windows 10** 上使用 Git Bash 开发。钩子和脚本也在 **macOS** 上测试过——其自带的 bash 3.2 和 BSD 工具，有和没有 `jq` 都测过——以及在 **Linux** 上。所有钩子都使用 POSIX 兼容的模式（`grep -E`，而不是 `grep -P`），并为缺失的工具提供回退。`notify.sh` 钩子使用 PowerShell 显示 Windows 弹出通知，在其他平台上为空操作——macOS/Linux 上的桌面通知尚未接入。任何平台特定的故障请提交 issue。
 
-## Community
+## 社区
 
-- **Discussions** — [GitHub Discussions](https://github.com/Donchitos/Claude-Code-Game-Studios/discussions) for questions, ideas, and showcasing what you've built
-- **Issues** — [Bug reports and feature requests](https://github.com/Donchitos/Claude-Code-Game-Studios/issues)
+- **讨论** — [GitHub Discussions](https://github.com/Donchitos/Claude-Code-Game-Studios/discussions)，用于提问、分享想法和展示你构建的作品
+- **问题** — [Bug 报告和功能请求](https://github.com/Donchitos/Claude-Code-Game-Studios/issues)
 
 ---
 
-## Supporting This Project
+## 支持本项目
 
-Claude Code Game Studios is free and open source. If it saves you time or helps you ship your game, consider supporting continued development:
+Claude Code Game Studios 是免费且开源的。如果它为你节省了时间或帮助你发布了游戏，请考虑支持持续开发：
 
 <p>
   <a href="https://www.buymeacoffee.com/donchitos3"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black" alt="Buy Me a Coffee"></a>
@@ -513,15 +414,15 @@ Claude Code Game Studios is free and open source. If it saves you time or helps 
   <a href="https://github.com/sponsors/Donchitos"><img src="https://img.shields.io/badge/GitHub%20Sponsors-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="GitHub Sponsors"></a>
 </p>
 
-- **[Buy Me a Coffee](https://www.buymeacoffee.com/donchitos3)** — one-time support
-- **[GitHub Sponsors](https://github.com/sponsors/Donchitos)** — recurring support through GitHub
+- **[Buy Me a Coffee](https://www.buymeacoffee.com/donchitos3)** — 一次性支持
+- **[GitHub Sponsors](https://github.com/sponsors/Donchitos)** — 通过 GitHub 的定期支持
 
-Sponsorships help fund time spent maintaining skills, adding new agents, keeping up with Claude Code and engine API changes, and responding to community issues.
+赞助有助于资助维护技能、添加新代理、跟进 Claude Code 和引擎 API 变化以及回应社区问题所花费的时间。
 
 ---
 
-*Built for Claude Code. Maintained and extended — contributions welcome via [GitHub Discussions](https://github.com/Donchitos/Claude-Code-Game-Studios/discussions).*
+*为 Claude Code 构建。持续维护与扩展——欢迎通过 [GitHub Discussions](https://github.com/Donchitos/Claude-Code-Game-Studios/discussions) 贡献。*
 
-## License
+## 许可证
 
-MIT License. See [LICENSE](LICENSE) for details.
+MIT 许可证。详情见 [LICENSE](LICENSE)。

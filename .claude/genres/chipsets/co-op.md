@@ -1,75 +1,47 @@
-# Chipset: co-op
+# 芯片组：合作
 
-**Camera:** `topdown`, kept on every player and zooming out as they spread; `static` for one
-room that fits the window; `follow2d` for a side view.
-**Online:** Two players share one screen, on one keyboard or on gamepads; played alone, a bot
-partner takes the second seat. A friend on another machine, drop-in over the internet and
-matchmaking need a server: not built yet.
+**相机：** `topdown`，保留在每个玩家身上，并随着他们分散而拉远；`static` 用于一个能放进窗口的房间；`follow2d` 用于侧视图。
+**在线：** 两名玩家共用一块屏幕，使用一个键盘或游戏手柄；单人游玩时，由机器人搭档占据第二个座位。与另一台机器上的朋友联机、通过互联网随时加入以及匹配都需要服务器：尚未构建。
 
-## Card defaults
+## 卡片默认值
 
-- **bot-partner**: Played alone, a bot partner follows, helps and never ruins the plan: it cannot
-  get you caught, does not block a door, and revives you. Why: one person can try a co-op game, and
-  the partner feels like help, not a burden. Break it when: each player holds half of every puzzle,
-  and the game means nothing without two people at the keys.
-- **split-the-work**: The job is split so players need each other: one chops while one cooks, one
-  holds the light while one shoots, and handing over is quick. Why: the team wins by working
-  together, not by each doing everything. Break it when: a horde shooter where everyone does the
-  same job side by side.
-- **down-not-out**: A fallen player is down, not out: a partner revives them by holding a button
-  beside them, and a short slip of the button does not reset it. The mission fails only when
-  everyone is down. Why: nobody sits out watching, and saving a friend is a moment. Break it when:
-  co-op horror, where a lost friend stays lost until the next round.
+- **bot-partner**：单人游玩时，机器人搭档会跟随、帮忙，且绝不会破坏计划：它不会让你被抓，不会堵住门口，还会复活你。原因：一个人也能尝试合作游戏，而且搭档感觉像是帮手，而不是负担。何时打破：每个玩家都掌握每个谜题的一半，没有两个人坐在键盘前游戏就毫无意义。
+- **split-the-work**：工作被拆分，因此玩家需要彼此：一人切菜，一人烹饪；一人举灯，一人射击，而且交接很快。原因：团队通过合作获胜，而不是各自包揽一切。何时打破：所有人并排做同样工作的尸潮射击游戏。
+- **down-not-out**：倒下的玩家是倒地，而不是出局：搭档在他们旁边按住按钮即可复活他们，短暂松开按钮不会重置进度。只有所有人都倒下时任务才会失败。原因：没有人只能坐着旁观，而拯救朋友是一个难忘的时刻。何时打破：合作恐怖游戏，失去的朋友会一直失去，直到下一轮。
 
-## Feel
+## 手感
 
-- **rise-and-rest**: Pressure builds in waves to a peak, then lets go for a quiet moment to regroup,
-  refill and laugh about it. Why: the team gets excitement without wearing out. Break it when: a
-  calm puzzle co-op, two players solving rooms with no clock.
-- **shared-credit**: A kill or a save counts for everyone who helped, not only the last hit, and the
-  end screen shows each player's part. Why: teammates welcome help instead of racing each other for
-  it. Break it when: a friendly rivalry inside the team is the hook, with a score each.
-- **team-signals**: One key cheers and every character cheers with you; another marks a spot or an
-  enemy with a sound and a marker, and a bot partner goes there. Why: players say "nice one" and
-  "over here" without stopping to talk. Break it when: a horror game where every sound draws the
-  monster.
+- **rise-and-rest**：压力一波波累积到顶峰，然后释放，留出安静的时刻来重整、补充和一笑置之。原因：团队获得兴奋感而不会精疲力竭。何时打破：平静的谜题合作游戏，两名玩家在没有时钟的情况下解房间。
+- **shared-credit**：一次击杀或一次救援都算在所有提供帮助的人头上，而不只是最后一击，结束画面会显示每个玩家的贡献。原因：队友欢迎帮助，而不是争抢帮助。何时打破：团队内部的友好竞争就是卖点，每人各有分数。
+- **team-signals**：一个键用来欢呼，所有角色都会和你一起欢呼；另一个键用声音和标记标出一个地点或敌人，机器人搭档会前往那里。原因：玩家无需停下来交谈就能说“干得好”和“这边”。何时打破：每个声音都会引来怪物的恐怖游戏。
 
-## Feel variants
+## 手感变体
 
-- **slapstick**: Chaotic and funny: a busy job, things dropped and bumped, mistakes the team laughs
-  at.
-- **squad**: A tight squad: clear jobs, calls and pings, a mission against waves.
-- **dread**: Dread together: the dark, few tools, the team splitting up and calling out.
+- **slapstick**：混乱而搞笑：忙碌的工作，东西掉落和碰撞，团队会为之大笑的失误。
+- **squad**：一支紧密的小队：明确的任务、呼叫和标记，对抗一波波敌人的任务。
+- **dread**：共同恐惧：黑暗、工具稀少，团队分头行动并互相呼喊。
 
-## Choices that shape the pitch
+## 塑造提案的选择
 
-- **Work:** a busy job split into handoffs, a kitchen or a moving van (default) · a mission against
-  waves of enemies · rooms where each player holds half of the puzzle.
-- **Players:** two on one screen, a bot partner when alone (default) · up to four on gamepads ·
-  one player and a bot partner only.
-- **Stakes:** revive a down partner, fail only when all are down (default) · a score at the end,
-  no way to fail · a lost friend stays lost until the next round.
-- **What the player sees:** from above, `topdown` (default) · one room, `static` · side view,
-  `follow2d`.
-- **Feeling:** the player feels camaraderie by reviving a partner just in time and getting a cheer
-  back, because helping is easy and each player's part shows on the end screen.
+- **工作：** 拆分为交接的忙碌工作，厨房或搬家货车（默认） · 对抗一波波敌人的任务 · 每个玩家掌握一半谜题的房间。
+- **玩家：** 一块屏幕上两人，单人时有机器人搭档（默认） · 最多四人使用游戏手柄 · 仅一名玩家和一名机器人搭档。
+- **风险：** 复活倒地的搭档，只有所有人都倒下才失败（默认） · 结束时计分，无法失败 · 失去的朋友会一直失去，直到下一轮。
+- **玩家看到什么：** 俯视，`topdown`（默认） · 一个房间，`static` · 侧视图，`follow2d`。
+- **感受：** 玩家通过及时复活搭档并得到一声欢呼来感受到情谊，因为帮助很容易，而且每个玩家的贡献都会显示在结束画面上。
 
-## Later, never in a one-shot
+## 以后再做，绝不在一次性构建中
 
-- Co-op with a friend on another machine, drop-in and matchmaking
-  → needs a server: not built yet
-- Voice through the game space, and voices that change or cut out in trouble
-  → needs a server: not built yet
-- Split screen, each player with their own view → change it after play
-- Monsters that hear the players' microphones → not tested yet: ask for it after play and the AI will try it untested
-- New shared tools chapter by chapter → grow it
-- A director that reads how the team is doing and changes the pressure
-  → not tested yet: ask for it after play and the AI will try it untested
-- Help left for strangers who play later → needs a server: not built yet
+- 与另一台机器上的朋友合作、随时加入和匹配
+  → 需要服务器：尚未构建
+- 通过游戏空间进行语音交流，以及在遇到麻烦时变化或中断的声音
+  → 需要服务器：尚未构建
+- 分屏，每个玩家有自己的视角 → 在游玩后更改
+- 能听到玩家麦克风的怪物 → 尚未测试：在游玩后提出要求，AI 会尝试未经测试的实现
+- 逐章新增共享工具 → 逐步扩展
+- 读取团队状态并改变压力的导演
+  → 尚未测试：在游玩后提出要求，AI 会尝试未经测试的实现
+- 留给后来游玩的陌生人的帮助 → 需要服务器：尚未构建
 
-## In a mashup
+## 在混搭中
 
-Co-op leads the team: roles, revives, the bot partner and shared credit. A shooter leads aiming and
-the enemies. Horror leads the threat and what the team cannot see, and co-op leads rescue and
-recovery. Management leads the orders and the clock in a kitchen job. A platformer or puzzle half
-leads movement or rules, and co-op gives each player half of the tools.
+合作主导团队：角色、复活、机器人搭档和共享功劳。射击主导瞄准和敌人。恐怖主导威胁和团队看不到的东西，合作主导救援和恢复。管理主导厨房工作中的订单和时钟。平台游戏或谜题主导移动或规则，合作则给每个玩家一半的工具。

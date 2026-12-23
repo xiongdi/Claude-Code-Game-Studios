@@ -1,73 +1,46 @@
-# Chipset: turn-based-strategy
+# 芯片组：回合制策略
 
-**Camera:** `strategy`, an angled pan and zoom; `topdown` for a flat map of tiles, `static` for a
-small map that fits the window.
+**镜头：** `strategy`，带角度的平移与缩放；`topdown` 用于平铺的瓦片地图，`static` 用于能放进窗口的小地图。
 
-## Card defaults
+## 卡片默认值
 
-- **yields-shown**: Each tile shows what it gives, and the income per turn is on screen with where
-  it comes from, a pointer away. Why: the player sees why a city grows fast or slow. Break it when:
-  one resource only, and the map itself is the economy. [johnson-4]
-- **forecast**: Before an attack, the result is shown: the damage both ways and who would fall. Why:
-  a war is planned, not gambled. Break it when: dice and luck are the point, a game of chance.
-- **explore-first**: The map starts dark except around the first city, and scouts reveal it tile by
-  tile. Why: exploring is the most fun part, and what lies past the edge pulls the player on. Break
-  it when: a known map is the point, a wargame on a set board. [civ-manual-1], [amplitude-1]
-- **game-that-ends**: The game ends at a turn limit with a score, or sooner by a plain win shown
-  from the start, on a map small enough to finish in one sitting. Why: a decided game never drags on
-  for turns of clicking. Break it when: an endless sandbox empire the person asked for. [johnson-3],
-  [civ-manual-1], [polytopia-1]
-- **turn-summary**: Each turn opens with a short list of what changed that needs a decision, and
-  each kind of alert can be turned off. Why: many systems stay readable without a wall of messages.
-  Break it when: a tiny map where everything is in view. [victoria-3-1], [johnson-4]
+- **yields-shown**：每块瓦片都显示它产出什么，每回合的收入显示在屏幕上并标明来源，指针移开即可查看。原因：玩家能看到一座城市为何增长得快或慢。何时打破：只有一种资源，且地图本身就是经济。[johnson-4]
+- **forecast**：攻击之前显示结果：双方的伤害以及谁会倒下。原因：战争是规划出来的，不是赌出来的。何时打破：骰子和运气才是重点，一款靠运气的游戏。
+- **explore-first**：地图一开始除第一座城市周围外都是黑的，侦察兵逐块揭示它。原因：探索是最有趣的部分，边缘之外的东西吸引着玩家继续前进。何时打破：已知地图才是重点，在固定棋盘上的兵棋游戏。[civ-manual-1], [amplitude-1]
+- **game-that-ends**：游戏在回合上限时以分数结束，或更早地以从一开始就明示的明确胜利条件结束，地图小到能一口气打完。原因：胜负已定的游戏绝不会拖成好几回合的点击。何时打破：用户要求的是无尽的沙盒帝国。[johnson-3], [civ-manual-1], [polytopia-1]
+- **turn-summary**：每回合开始时以简短列表列出需要决策的变化，每种提醒都可以关闭。原因：众多系统保持可读，而不会堆满消息。何时打破：一切尽收眼底的极小地图。[victoria-3-1], [johnson-4]
 
-## Feel
+## 手感
 
-- **one-more-turn**: Every city shows what it is making and in how many turns, and something always
-  finishes soon, so ending a turn brings a new choice. Why: near and far goals overlap, so there is
-  always one more turn. Break it when: a single battle with nothing to build. [johnson-2]
-- **rivals-readable**: Rival turns play quickly and show only what your units can see, and a rival
-  army massing near your border is pointed out before it strikes. Why: a war never comes from
-  nowhere, and waiting is short. Break it when: hidden armies are the point, a game of bluff and
-  surprise.
-- **teach-then-look-up**: The first turns bring in one system at a time, and afterwards every number
-  and icon explains itself under the pointer, with the full detail in a panel the player opens. Why:
-  many systems are learned in play without a wall of rules. Break it when: a map so small there is
-  one system to learn. [johnson-4]
+- **one-more-turn**：每座城市都显示它正在建造什么以及还需几回合，总有东西即将完成，因此结束回合会带来新的选择。原因：近期与远期目标相互重叠，所以总有“再来一回合”。何时打破：只有一场战斗，没什么可建造的。[johnson-2]
+- **rivals-readable**：对手的回合进行得很快，只显示你的单位能看到的内容，而在你的边境附近集结的敌军会在发动攻击前被指出。原因：战争绝不会凭空而来，等待也很短暂。何时打破：隐藏的军队才是重点，一款虚张声势与出其不意的游戏。
+- **teach-then-look-up**：最初几回合一次引入一个系统，之后每个数字和图标在指针悬停时都能自我解释，完整细节在玩家打开的面板中。原因：众多系统在游玩中学会，而无需堆满规则。何时打破：地图小到只有一个系统要学。[johnson-4]
 
-## Feel variants
+## 手感变体
 
-- **empire**: Empire: cities, research and a slow climb to a big win.
-- **skirmish**: Skirmish: a tiny map, a short turn limit, a score, a game in a few minutes.
-- **war**: Wargame: no cities to build, armies on terrain, a front line to hold.
+- **empire**：帝国：城市、研究，以及缓慢攀升至宏大胜利。
+- **skirmish**：遭遇战：极小的地图、很短的回合上限、一个分数，几分钟一局。
+- **war**：兵棋：没有可建造的城市，军队占据地形，有一条要守住的战线。
 
-## Choices that shape the pitch
+## 塑造提案的选择
 
-- **How to win:** take every rival capital (default) · the best score when the turns run out ·
-  the first to a goal, a wonder or a discovery.
-- **Rivals:** a few AI rivals, each with a plain leaning, one warlike and one a builder
-  (default) · one rival, a duel · two players taking turns on one
-  device.
-- **The map:** a small generated map with a fair start for each side (default) · a
-  hand-made scenario.
-- **What the player sees:** angled pan and zoom, `strategy` (default) · flat from above,
-  `topdown` · one map that fits, `static`.
-- **Feeling:** the player feels ongoing planning by finishing one project and choosing the next,
-  because near and far goals stay connected.
+- **如何获胜：** 占领所有对手的首都（默认）· 回合耗尽时分数最高 · 最先达成目标、奇观或发现。
+- **对手：** 几个 AI 对手，各有简单的倾向，一个好战、一个建设者（默认）· 一个对手，一场对决 · 两名玩家在同一设备上轮流行动。
+- **地图：** 一张为各方提供公平开局的小型生成地图（默认）· 一个手工制作的剧本。
+- **玩家看到什么：** 带角度的平移与缩放，`strategy`（默认）· 从上方平视，`topdown` · 一张能放下的地图，`static`。
+- **感受：** 玩家通过完成一个项目并选择下一个来感受持续的规划，因为近期与远期目标保持相连。
 
-## Later, never in a one-shot
+## 以后再做，绝不在一次性构建中
 
-- Diplomacy, trade and alliances with rivals → not tested yet: ask for it after play and the AI will try it untested
-- Rising costs for wide empires → add it as a feature
-- Catch-up research for trailing sides → add it as a feature
-- A research tree → grow it
-- Rulers with traits and families → not tested yet: ask for it after play and the AI will try it untested
-- Events written for the setting, with choices → add it as a feature
-- Peoples with their own units and timing → grow it
-- Online games with other players → needs a server: not built yet
+- 与对手的外交、贸易和结盟 → 尚未测试：游玩之后再要求，AI 会尝试未经测试的做法
+- 庞大帝国的成本上升 → 作为功能添加
+- 落后方的追赶研究 → 作为功能添加
+- 研究树 → 逐步扩展
+- 带有特质和家族的统治者 → 尚未测试：游玩之后再要求，AI 会尝试未经测试的做法
+- 为设定撰写的事件，带有选择 → 作为功能添加
+- 拥有各自单位和节奏的民族 → 逐步扩展
+- 与其他玩家的在线游戏 → 需要服务器：尚未构建
 
-## In a mashup
+## 在混搭中
 
-Strategy leads the map, the turn and the rivals' turns. Tactics leads a battle when armies meet, on
-its own grid. Character drama leads rulers, stress and events, and strategy leads land and money. A
-city builder leads a city's own layout. A card game leads actions as cards.
+策略主导地图、回合和对手的回合。战术在军队相遇时主导战斗，使用它自己的网格。角色戏剧主导统治者、压力和事件，而策略主导土地和金钱。城市建造主导城市自身的布局。卡牌游戏主导以卡牌形式呈现的行动。

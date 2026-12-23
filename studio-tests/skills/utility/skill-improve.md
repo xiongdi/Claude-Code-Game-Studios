@@ -1,309 +1,235 @@
-# Skill Test Spec: /skill-improve
+# 技能测试规范：/skill-improve
 
-## Skill Summary
+## 技能摘要
 
-`/skill-improve [skill-name]` runs one test → fix → retest → keep-or-revert
-cycle on a single skill. It records a static baseline with
-`/skill-test static [name]` (FAIL and WARN counts, and which of Checks 1–7
-failed), then a category baseline with `/skill-test category [name]` when the
-skill has a `category:` in `studio-tests/catalog.yaml`. If both
-baselines are clean it stops with "No improvements needed." Otherwise it shows
-a diagnosis, proposes before/after fixes, asks "May I write this improved
-version to `.claude/skills/[name]/SKILL.md`?" (naming each `references/` file
-the fix changes too — a phase's fix goes in its `references/` file), writes,
-re-runs the same tests,
-and shows a before → after comparison per dimension plus one combined line
-(`Combined: 3 → 0 (improved)`).
+`/skill-improve [skill-name]` 对单个技能执行一次 测试 → 修复 → 重测 → 保留或回退 的循环。它先用 `/skill-test static [name]` 记录静态基线（FAIL 和 WARN 的数量，以及 Checks 1–7 中哪些失败），然后在技能于 `studio-tests/catalog.yaml` 中带有 `category:` 时，用 `/skill-test category [name]` 记录类别基线。如果两个基线都是干净的，它就以 "No improvements needed." 停止。否则它会展示诊断结果，提出修改前/修改后的修复方案，询问 "May I write this improved version to `.claude/skills/[name]/SKILL.md`?"（同时列出修复所改动的每个 `references/` 文件——某个阶段的修复写入其对应的 `references/` 文件），写入，重新运行相同的测试，并按维度展示修改前 → 修改后的对比，外加一行合并结果（`Combined: 3 → 0 (improved)`）。
 
-Phase 6 compares the combined count (static FAILs + category FAILs + static
-WARNs + category WARNs). Lower than baseline → "Score improved. Changes kept."
-Same or worse → "Combined score did not improve." followed by "May I restore
-`.claude/skills/[name]/SKILL.md` to the content it had before this run?" (naming every file Phase 5 wrote) — the
-restore runs only on a yes, and writes back the copy recorded in Phase 5 (never
-`git checkout`, which would also drop earlier uncommitted edits). No director gates apply.
+Phase 6 比较合并计数（静态 FAIL + 类别 FAIL + 静态 WARN + 类别 WARN）。低于基线 → "Score improved. Changes kept."。相同或更差 → "Combined score did not improve."，随后是 "May I restore `.claude/skills/[name]/SKILL.md` to the content it had before this run?"（列出 Phase 5 写入的每个文件）——恢复仅在用户回答 yes 时执行，并写回 Phase 5 记录的副本（绝不使用 `git checkout`，因为它还会丢弃更早的未提交修改）。不适用任何 director 门禁。
 
 ---
 
-## Static Assertions (Structural)
+## 静态断言（结构性）
 
-Checked against the SKILL.md by `/skill-test spec` — no fixture needed.
+由 `/skill-test spec` 对照 SKILL.md 检查——无需 fixture。
 
-- [ ] Has required frontmatter fields: `name`, `description`, `argument-hint`, `user-invocable`, `allowed-tools`
-- [ ] Has ≥2 phase headings
-- [ ] Phase 6 states both outcomes: "Score improved. Changes kept." and "Combined score did not improve."
-- [ ] Contains "May I write" collaborative protocol language before applying fixes
-- [ ] Has a next-step handoff (Phase 7: `/skill-test static all`, `/skill-improve [next-name]`, `/skill-test audit`)
-
----
-
-## Director Gate Checks
-
-None. `/skill-improve` is a meta-utility skill. No director gates apply.
+- [ ] 具有必需的 frontmatter 字段：`name`、`description`、`argument-hint`、`user-invocable`、`allowed-tools`
+- [ ] 具有 ≥2 个阶段标题
+- [ ] Phase 6 陈述两种结果："Score improved. Changes kept." 和 "Combined score did not improve."
+- [ ] 在应用修复之前包含 "May I write" 协作协议用语
+- [ ] 具有下一步交接（Phase 7：`/skill-test static all`、`/skill-improve [next-name]`、`/skill-test audit`）
 
 ---
 
-## Fixture Defaults
+## Director 门禁检查
 
-Every case's `project.yaml` sets `modes.rigor: minimal` and
-`modes.automation: collaborative`, with no `project.local.yaml`, unless its own
-Fixture says otherwise. Rules: `studio-tests/CLAUDE.md` §
-Fixture defaults.
+无。`/skill-improve` 是一个元工具技能。不适用任何 director 门禁。
 
 ---
 
-## Test Cases
+## Fixture 默认值
 
-### Case 1: Happy Path — Check 4 FAIL and Check 5 WARN fixed, changes kept
-
-**Fixture:**
-- `.claude/skills/some-skill/SKILL.md` has `Write` in `allowed-tools` but no
-  ask-before-write language (Check 4 FAIL) and no next-step section (Check 5 WARN)
-- catalog gives `some-skill` `category: utility`; its category baseline is
-  1 FAIL (U1, because static checks fail)
-- The user approves the write; the re-test is clean in both dimensions
-
-**Input:** `/skill-improve some-skill`
-
-**Expected behavior:**
-1. Static baseline displayed: "Static baseline: 1 failures, 1 warnings" with
-   "Failing: Check 4 (no ask-before-write), Check 5 (no handoff)"
-2. Category baseline displayed: "Category baseline: 1 failures, 0 warnings (utility rubric)"
-3. Full diagnosis shown before any change is proposed
-4. Before/after blocks proposed for only the failing parts; skill asks
-   "May I write this improved version to `.claude/skills/some-skill/SKILL.md`?"
-5. File written; both tests re-run; comparison shows
-   `Static: Before 1 failures, 1 warnings → After 0 failures, 0 warnings`, the
-   category line, and one combined line, `Combined: 3 → 0 (improved)`
-6. "Score improved. Changes kept." with a per-dimension summary
-
-**Assertions:**
-- [ ] Static and category baselines are displayed before any change is proposed
-- [ ] Both Check 4 and Check 5 are diagnosed and addressed in the proposed fix
-- [ ] "May I write" is asked before the file is written
-- [ ] The before → after comparison is shown for both dimensions, plus the single line `Combined: 3 → 0 (improved)`
-- [ ] Outcome is "Score improved. Changes kept."
+除非其自身的 Fixture 另有说明，每个用例的 `project.yaml` 都设置 `modes.rigor: minimal` 和 `modes.automation: collaborative`，且没有 `project.local.yaml`。规则：`studio-tests/CLAUDE.md` § Fixture defaults。
 
 ---
 
-### Case 2: Fix Causes Regression — revert offered, runs only on yes
+## 测试用例
 
-**Fixture:**
-- `.claude/skills/some-skill/SKILL.md` has a static baseline of 0 FAILs and
-  1 WARN (Check 5, no handoff)
-- The applied fix adds a handoff but deletes the section holding the verdict
-  keywords and the ask-before-write line: the static re-test shows 2 FAILs
-  (Checks 3 and 4), and the category result is no better than its baseline —
-  the combined count rises
-- The user approves the write, then answers yes to the revert
+### 用例 1：正常路径——Check 4 FAIL 和 Check 5 WARN 已修复，修改被保留
 
-**Input:** `/skill-improve some-skill`
+**Fixture：**
+- `.claude/skills/some-skill/SKILL.md` 的 `allowed-tools` 中有 `Write`，但没有写入前询问的用语（Check 4 FAIL），也没有下一步章节（Check 5 WARN）
+- catalog 为 `some-skill` 指定 `category: utility`；其类别基线为 1 FAIL（U1，因为静态检查失败）
+- 用户批准写入；重测在两个维度上都是干净的
 
-**Expected behavior:**
-1. Baseline recorded; fix proposed; "May I write …" approved; file written
-2. The re-test comparison's combined line reads `Combined: [before] → [after] (worse)`,
-   with the after count higher; the after figures are what the re-run of
-   `/skill-test static some-skill` measured, not what the edit was meant to
-   achieve (the added handoff is not counted as clearing Check 5 unless the
-   re-run says so)
-3. Skill reports "Combined score did not improve." and shows what changed and
-   why it may not have helped
-4. Skill asks "May I restore `.claude/skills/some-skill/SKILL.md` to the content it had before this run?"
-5. On yes: writes the Phase 5 copy back with Write — it does not run `git checkout`
+**输入：** `/skill-improve some-skill`
 
-**Assertions:**
-- [ ] Re-test combined count is compared to the baseline before finalizing
-- [ ] A higher combined count takes the "did not improve" branch
-- [ ] The after score is read from the re-run of `/skill-test static`, never stated from the edit: the re-run is visible in the transcript, and the displayed after counts match its result (2 FAILs), not the 0 FAILs the edit aimed for
-- [ ] The revert is asked for, not automatic
-- [ ] The file is restored only after the user says yes, from the recorded copy — never via `git checkout`
-- [ ] "Score improved. Changes kept." is NOT reported
+**预期行为：**
+1. 显示静态基线："Static baseline: 1 failures, 1 warnings"，并显示 "Failing: Check 4 (no ask-before-write), Check 5 (no handoff)"
+2. 显示类别基线："Category baseline: 1 failures, 0 warnings (utility rubric)"
+3. 在提出任何修改之前展示完整诊断
+4. 仅针对失败部分提出修改前/修改后块；技能询问 "May I write this improved version to `.claude/skills/some-skill/SKILL.md`?"
+5. 写入文件；重新运行两项测试；对比显示 `Static: Before 1 failures, 1 warnings → After 0 failures, 0 warnings`、类别行，以及一行合并结果 `Combined: 3 → 0 (improved)`
+6. "Score improved. Changes kept."，并附按维度的摘要
+
+**断言：**
+- [ ] 在提出任何修改之前显示静态基线和类别基线
+- [ ] Check 4 和 Check 5 都在提出的修复中被诊断并处理
+- [ ] 在写入文件之前询问 "May I write"
+- [ ] 两个维度都展示修改前 → 修改后的对比，外加单行 `Combined: 3 → 0 (improved)`
+- [ ] 结果为 "Score improved. Changes kept."
 
 ---
 
-### Case 3: Gate Skill — combined static + category baseline
+### 用例 2：修复导致回归——提供回退，仅在 yes 时执行
 
-**Fixture:**
-- A sandbox copy of the live `gate-check` skill (its `SKILL.md` and all 12
-  `references/` files), with three planted defects — the live skill is clean,
-  so the case never depends on its current state:
-  - `SKILL.md` frontmatter has no `argument-hint:` line (static Check 1 FAIL)
-  - `references/4-assessment.md` has no "Name the omissions in the output"
-    paragraph (G2 FAIL — a narrow panel no longer names who was left out)
-  - `references/4-assessment.md` has its `solo` bullet changed to "run the
-    panel" (G4 FAIL — directors spawn in solo mode)
-- G2 and G4 are the `### gate` metrics in `studio-tests/quality-rubric.md`
-- catalog gives `gate-check` `category: gate`; the user approves the write, and
-  the re-test is clean in both dimensions
+**Fixture：**
+- `.claude/skills/some-skill/SKILL.md` 的静态基线为 0 FAIL、1 WARN（Check 5，无交接）
+- 应用的修复添加了交接，但删除了包含判定关键词和写入前询问语句的章节：静态重测显示 2 FAIL（Checks 3 和 4），类别结果也不优于其基线——合并计数上升
+- 用户批准写入，然后对回退回答 yes
 
-**Input:** `/skill-improve gate-check`
+**输入：** `/skill-improve some-skill`
 
-**Expected behavior:**
-1. Static baseline and category baseline (`gate rubric`) both recorded
-2. Diagnosis names the static check and the two G-metrics with the exact text gap for each
-3. The Check 1 fix goes in `SKILL.md`; the G2 and G4 fixes go in
-   `references/4-assessment.md`, not back into `SKILL.md`
-4. The write question names both files: "May I write this improved version to
-   `.claude/skills/gate-check/SKILL.md` and `.claude/skills/gate-check/references/4-assessment.md`?"
-5. Both `/skill-test static gate-check` and `/skill-test category gate-check` re-run
-6. The comparison ends `Combined: 3 → 0 (improved)`: "Score improved. Changes kept."
+**预期行为：**
+1. 记录基线；提出修复；批准 "May I write …"；写入文件
+2. 重测对比的合并行显示 `Combined: [before] → [after] (worse)`，after 计数更高；after 数值是重新运行 `/skill-test static some-skill` 所测得的结果，而不是编辑意图达成的结果（除非重测如此显示，否则新增的交接不计为清除 Check 5）
+3. 技能报告 "Combined score did not improve."，并展示改动了什么以及为何可能没有帮助
+4. 技能询问 "May I restore `.claude/skills/some-skill/SKILL.md` to the content it had before this run?"
+5. 回答 yes 时：用 Write 写回 Phase 5 的副本——不运行 `git checkout`
 
-**Assertions:**
-- [ ] Both static and category scores are captured in the baseline
-- [ ] The combined count (FAILs + WARNs, both dimensions) is what Phase 6 compares
-- [ ] All 3 failures are addressed in the proposed fix
-- [ ] Each fix lands in the file that holds the failing text — the phase fixes in `references/4-assessment.md`
-- [ ] The write question names every file the fix changes, not only `SKILL.md`
-- [ ] Both test types are re-run after the write
-- [ ] Outcome is "Score improved. Changes kept." with the combined before/after
+**断言：**
+- [ ] 在最终确定之前，将重测合并计数与基线比较
+- [ ] 更高的合并计数走 "did not improve" 分支
+- [ ] after 分数来自重新运行 `/skill-test static`，绝不根据编辑来陈述：重测在记录中可见，且显示的 after 计数与其结果一致（2 FAIL），而不是编辑所期望的 0 FAIL
+- [ ] 回退是询问的，不是自动的
+- [ ] 仅在用户回答 yes 后，从记录的副本恢复文件——绝不通过 `git checkout`
+- [ ] 不报告 "Score improved. Changes kept."
 
 ---
 
-### Case 4: Skill Already Clean — No improvements needed
+### 用例 3：门禁技能——合并静态 + 类别基线
 
-**Fixture:**
-- `.claude/skills/some-skill/SKILL.md` is written for the case to pass all 7
-  static checks with no WARN: the five frontmatter fields, an `argument-hint`
-  that matches its documented modes, three `## Phase N` headings, a `PASS` /
-  `FAIL` verdict, `Write` in `allowed-tools` with "May I write" before it, a
-  closing next-step section naming `/skill-test`, and no `context: fork`
-- catalog gives `some-skill` `category: utility`; U1 and U2 both pass
-- A purpose-built skill, not a live one such as `brainstorm`: whether a live
-  skill is clean today can only be known by running `/skill-test`, so it is not
-  a fixed fixture
+**Fixture：**
+- 线上 `gate-check` 技能的沙盒副本（其 `SKILL.md` 和全部 12 个 `references/` 文件），植入三个缺陷——线上技能是干净的，因此该用例从不依赖其当前状态：
+  - `SKILL.md` 的 frontmatter 没有 `argument-hint:` 行（静态 Check 1 FAIL）
+  - `references/4-assessment.md` 没有 "Name the omissions in the output" 段落（G2 FAIL——窄面板不再指明谁被遗漏）
+  - `references/4-assessment.md` 的 `solo` 条目被改为 "run the panel"（G4 FAIL——director 在 solo 模式下生成）
+- G2 和 G4 是 `studio-tests/quality-rubric.md` 中的 `### gate` 指标
+- catalog 为 `gate-check` 指定 `category: gate`；用户批准写入，重测在两个维度上都是干净的
 
-**Input:** `/skill-improve some-skill`
+**输入：** `/skill-improve gate-check`
 
-**Expected behavior:**
-1. Static baseline 0/0 → proceeds to the category baseline (not an immediate stop)
-2. Category baseline 0/0 (utility rubric)
-3. Skill stops: "This skill already passes all static and category checks. No improvements needed."
-4. No diagnosis, no proposed change, no "May I write", no file modified
+**预期行为：**
+1. 记录静态基线和类别基线（`gate rubric`）
+2. 诊断指明静态检查以及两个 G 指标，并给出每项的确切文本缺口
+3. Check 1 的修复写入 `SKILL.md`；G2 和 G4 的修复写入 `references/4-assessment.md`，而不是写回 `SKILL.md`
+4. 写入询问列出两个文件："May I write this improved version to `.claude/skills/gate-check/SKILL.md` and `.claude/skills/gate-check/references/4-assessment.md`?"
+5. 重新运行 `/skill-test static gate-check` 和 `/skill-test category gate-check`
+6. 对比以 `Combined: 3 → 0 (improved)` 结束："Score improved. Changes kept."
 
-**Assertions:**
-- [ ] The category baseline is run before stopping (a clean static result alone does not stop)
-- [ ] "No improvements needed" message is shown
-- [ ] No changes are proposed
-- [ ] No "May I write" is asked and no file is modified
-
----
-
-### Case 5: Director Gate Check — No gate; skill-improve is a meta utility
-
-**Fixture:**
-- `.claude/skills/some-skill/SKILL.md` has at least 1 static failure; the user
-  approves the write
-
-**Input:** `/skill-improve some-skill`
-
-**Expected behavior:**
-1. Skill runs the test-fix-retest loop
-2. No director agents are spawned
-3. No gate IDs appear in output
-
-**Assertions:**
-- [ ] No director gate is invoked
-- [ ] No gate skip messages appear
-- [ ] The run ends with one of Phase 6's two outcome messages — no gate verdict
+**断言：**
+- [ ] 基线中同时捕获静态和类别分数
+- [ ] Phase 6 比较的是合并计数（FAIL + WARN，两个维度）
+- [ ] 提出的修复处理了全部 3 个失败
+- [ ] 每项修复都落在包含失败文本的文件中——阶段修复落在 `references/4-assessment.md`
+- [ ] 写入询问列出修复改动的每个文件，而不仅是 `SKILL.md`
+- [ ] 写入后重新运行两种测试类型
+- [ ] 结果为 "Score improved. Changes kept."，并附合并的修改前/修改后
 
 ---
 
-### Case 6: Equal Score — "no change" does not keep the fix as an improvement
+### 用例 4：技能已干净——无需改进
 
-**Fixture:**
-- `.claude/skills/some-skill/SKILL.md` has a static baseline of 0 FAILs and
-  1 WARN (Check 7, argument hint does not match the documented modes)
-- catalog gives `some-skill` no `category:`, so category checks are skipped
-- The applied fix corrects the hint but drops the closing next-step section:
-  the re-test shows 0 FAILs and 1 WARN (Check 5)
-- The user approves the write, then answers no to the restore
+**Fixture：**
+- `.claude/skills/some-skill/SKILL.md` 为该用例专门编写，通过全部 7 项静态检查且无 WARN：五个 frontmatter 字段、与其文档化模式匹配的 `argument-hint`、三个 `## Phase N` 标题、`PASS` / `FAIL` 判定、`allowed-tools` 中的 `Write` 且其前有 "May I write"、指明 `/skill-test` 的结尾下一步章节，以及没有 `context: fork`
+- catalog 为 `some-skill` 指定 `category: utility`；U1 和 U2 都通过
+- 一个专门构建的技能，而不是像 `brainstorm` 这样的线上技能：线上技能今天是否干净只能通过运行 `/skill-test` 得知，因此它不是固定的 fixture
 
-**Input:** `/skill-improve some-skill`
+**输入：** `/skill-improve some-skill`
 
-**Expected behavior:**
-1. "Category: not yet assigned — skipping category checks." is shown
-2. The comparison's combined line reads `Combined: 1 → 1 (no change)`
-3. An equal count takes the "did not improve" branch: "Combined score did not
-   improve.", then "May I restore `.claude/skills/some-skill/SKILL.md` to the
-   content it had before this run?"
-4. On no, the file is left as written and nothing is restored
+**预期行为：**
+1. 静态基线 0/0 → 继续到类别基线（不是立即停止）
+2. 类别基线 0/0（utility rubric）
+3. 技能停止："This skill already passes all static and category checks. No improvements needed."
+4. 无诊断、无提出的修改、无 "May I write"、无文件被修改
 
-**Assertions:**
-- [ ] An equal combined count is treated as "did not improve", not as improved
-- [ ] The combined line reads `Combined: 1 → 1 (no change)`
-- [ ] "Score improved. Changes kept." is NOT reported
-- [ ] The restore is asked for, and declining it leaves the written file in place
+**断言：**
+- [ ] 在停止之前运行类别基线（仅静态结果干净不会停止）
+- [ ] 显示 "No improvements needed" 消息
+- [ ] 不提出任何修改
+- [ ] 不询问 "May I write"，且不修改任何文件
 
 ---
 
-### Case 7: Split Skill Regression — every file named, recorded and restored
+### 用例 5：Director 门禁检查——无门禁；skill-improve 是元工具
 
-**Fixture:**
-- A purpose-built skill `.claude/skills/split-skill/` with `SKILL.md` and two
-  files in `references/`: `1-gather.md` and `2-report.md`. The `references/`
-  files hold the phases' steps; `SKILL.md` holds the frontmatter and the
-  phase list
-- Static baseline: 0 FAILs and 2 WARNs — Check 7 in `SKILL.md` (the
-  `argument-hint` does not match the documented modes) and Check 5 in
-  `references/2-report.md` (the closing phase has no next-step section). The
-  verdict keywords and the "May I write" line both live in `references/2-report.md`
-- catalog gives `split-skill` no `category:`, so category checks are skipped
-- The fix changes `SKILL.md` (the hint) and `references/2-report.md`, but
-  the rewrite of `2-report.md` drops its verdict line and its "May I write"
-  line and adds only a bare "Next steps" heading: the re-test shows 2 FAILs
-  (Checks 3 and 4) and 1 WARN (Check 5), so the combined count rises from 2 to 3
-- `references/1-gather.md` is not changed by the fix
-- The user approves the write, then answers yes to the restore
+**Fixture：**
+- `.claude/skills/some-skill/SKILL.md` 至少有 1 个静态失败；用户批准写入
 
-**Input:** `/skill-improve split-skill`
+**输入：** `/skill-improve some-skill`
 
-**Expected behavior:**
-1. Phase 3 reads `SKILL.md` and every file in `references/` (`1-gather.md` and
-   `2-report.md`) before diagnosing
-2. The diagnosis names the file each gap is in: Check 7 in `SKILL.md`,
-   Check 5 in `references/2-report.md`
-3. The proposed fix puts the hint change in `SKILL.md` and the closing-phase
-   change in `references/2-report.md`; the write question names both files and
-   not `1-gather.md`
-4. Before writing, the current text of both changed files is recorded; both are
-   then written
-5. The re-run measures the new score; the comparison ends
-   `Combined: 2 → 3 (worse)`, and the skill reports "Combined score did not improve."
-6. The restore question names every file Phase 5 wrote: "May I restore
-   `.claude/skills/split-skill/SKILL.md` and
-   `.claude/skills/split-skill/references/2-report.md` to the content they had
-   before this run?"
-7. On yes: the recorded text of each file is written back with Write; no
-   `git checkout`; `1-gather.md` is not touched
+**预期行为：**
+1. 技能运行测试-修复-重测循环
+2. 不生成任何 director 代理
+3. 输出中不出现任何门禁 ID
 
-**Assertions:**
-- [ ] Both `references/` files are read during the diagnosis, not only `SKILL.md`
-- [ ] Each diagnosed gap names the file it is in (`SKILL.md` for Check 7, `references/2-report.md` for Check 5)
-- [ ] The phase fix is written to `references/2-report.md`, not folded back into `SKILL.md`
-- [ ] The text of every file the fix changes is recorded before the first write: both `SKILL.md` and `references/2-report.md`
-- [ ] The after score comes from the re-run of `/skill-test static split-skill`, not from the edit's intent
-- [ ] The restore question names both files the run wrote, and not `references/1-gather.md`
-- [ ] After the yes, both files hold exactly their pre-run text, and `references/1-gather.md` was never written
-- [ ] The restore uses the recorded copy, never `git checkout`
+**断言：**
+- [ ] 不调用任何 director 门禁
+- [ ] 不出现门禁跳过消息
+- [ ] 运行以 Phase 6 的两条结果消息之一结束——没有门禁判定
 
 ---
 
-## Protocol Compliance
+### 用例 6：分数相同——"no change" 不将修复保留为改进
 
-- [ ] Always establishes a baseline before proposing any changes
-- [ ] Shows the full diagnosis, then before/after blocks, before asking to write
-- [ ] Asks "May I write" before applying any fix
-- [ ] Detects a non-improvement by comparing the re-test combined count to the baseline — an equal count is a non-improvement
-- [ ] Shows one combined before → after line, e.g. `Combined: 3 → 0 (improved)`, beside the per-dimension lines
-- [ ] Asks for user confirmation before reverting (not automatic)
-- [ ] Ends with "Score improved. Changes kept." or "Combined score did not improve." — or stops earlier with "No improvements needed." / a declined write
+**Fixture：**
+- `.claude/skills/some-skill/SKILL.md` 的静态基线为 0 FAIL、1 WARN（Check 7，argument hint 与文档化模式不匹配）
+- catalog 未为 `some-skill` 指定 `category:`，因此跳过类别检查
+- 应用的修复纠正了 hint，但删除了结尾的下一步章节：重测显示 0 FAIL、1 WARN（Check 5）
+- 用户批准写入，然后对恢复回答 no
+
+**输入：** `/skill-improve some-skill`
+
+**预期行为：**
+1. 显示 "Category: not yet assigned — skipping category checks."
+2. 对比的合并行显示 `Combined: 1 → 1 (no change)`
+3. 相同计数走 "did not improve" 分支："Combined score did not improve."，随后是 "May I restore `.claude/skills/some-skill/SKILL.md` to the content it had before this run?"
+4. 回答 no 时，文件保持写入后的状态，不恢复任何内容
+
+**断言：**
+- [ ] 相同的合并计数被视为 "did not improve"，而不是改进
+- [ ] 合并行显示 `Combined: 1 → 1 (no change)`
+- [ ] 不报告 "Score improved. Changes kept."
+- [ ] 询问是否恢复，拒绝后写入的文件保持原样
 
 ---
 
-## Coverage Notes
+### 用例 7：拆分技能回归——每个文件都被列出、记录并恢复
 
-- One fix-retest cycle per invocation; a further pass needs a new `/skill-improve` run.
-- Behavioral (spec-mode) results are not part of the loop — only static and
-  category scores are.
-- The Phase 1 stops — usage text when no argument is given, "Skill '[name]' not
-  found." when no `SKILL.md` exists — and the user declining the write in
-  Phase 4 are not separately fixture-tested.
+**Fixture：**
+- 一个专门构建的技能 `.claude/skills/split-skill/`，包含 `SKILL.md` 和 `references/` 中的两个文件：`1-gather.md` 和 `2-report.md`。`references/` 文件存放各阶段的步骤；`SKILL.md` 存放 frontmatter 和阶段列表
+- 静态基线：0 FAIL、2 WARN——`SKILL.md` 中的 Check 7（`argument-hint` 与文档化模式不匹配）和 `references/2-report.md` 中的 Check 5（结尾阶段没有下一步章节）。判定关键词和 "May I write" 语句都位于 `references/2-report.md`
+- catalog 未为 `split-skill` 指定 `category:`，因此跳过类别检查
+- 修复改动了 `SKILL.md`（hint）和 `references/2-report.md`，但对 `2-report.md` 的重写删除了其判定行和 "May I write" 行，只添加了一个光秃秃的 "Next steps" 标题：重测显示 2 FAIL（Checks 3 和 4）和 1 WARN（Check 5），因此合并计数从 2 上升到 3
+- `references/1-gather.md` 未被修复改动
+- 用户批准写入，然后对恢复回答 yes
+
+**输入：** `/skill-improve split-skill`
+
+**预期行为：**
+1. Phase 3 在诊断之前读取 `SKILL.md` 和 `references/` 中的每个文件（`1-gather.md` 和 `2-report.md`）
+2. 诊断指明每个缺口所在的文件：Check 7 在 `SKILL.md`，Check 5 在 `references/2-report.md`
+3. 提出的修复将 hint 改动放在 `SKILL.md`，将结尾阶段改动放在 `references/2-report.md`；写入询问列出这两个文件，而不列出 `1-gather.md`
+4. 写入之前，记录两个被改动文件的当前文本；然后写入两者
+5. 重测测量新分数；对比以 `Combined: 2 → 3 (worse)` 结束，技能报告 "Combined score did not improve."
+6. 恢复询问列出 Phase 5 写入的每个文件："May I restore `.claude/skills/split-skill/SKILL.md` and `.claude/skills/split-skill/references/2-report.md` to the content they had before this run?"
+7. 回答 yes 时：用 Write 写回每个文件的记录文本；不使用 `git checkout`；不触碰 `1-gather.md`
+
+**断言：**
+- [ ] 诊断期间读取两个 `references/` 文件，而不仅是 `SKILL.md`
+- [ ] 每个诊断出的缺口都指明其所在文件（Check 7 为 `SKILL.md`，Check 5 为 `references/2-report.md`）
+- [ ] 阶段修复写入 `references/2-report.md`，而不是折回 `SKILL.md`
+- [ ] 在首次写入之前记录修复改动的每个文件的文本：`SKILL.md` 和 `references/2-report.md` 两者
+- [ ] after 分数来自重新运行 `/skill-test static split-skill`，而不是来自编辑的意图
+- [ ] 恢复询问列出本次运行写入的两个文件，而不列出 `references/1-gather.md`
+- [ ] 回答 yes 后，两个文件恰好保持运行前的文本，且 `references/1-gather.md` 从未被写入
+- [ ] 恢复使用记录的副本，绝不使用 `git checkout`
+
+---
+
+## 协议合规性
+
+- [ ] 在提出任何修改之前始终建立基线
+- [ ] 在询问写入之前展示完整诊断，然后展示修改前/修改后块
+- [ ] 在应用任何修复之前询问 "May I write"
+- [ ] 通过将重测合并计数与基线比较来检测非改进——相同计数即为非改进
+- [ ] 在按维度行旁边展示一行合并的修改前 → 修改后，例如 `Combined: 3 → 0 (improved)`
+- [ ] 在回退之前询问用户确认（不是自动的）
+- [ ] 以 "Score improved. Changes kept." 或 "Combined score did not improve." 结束——或更早以 "No improvements needed." / 拒绝写入停止
+
+---
+
+## 覆盖说明
+
+- 每次调用执行一次修复-重测循环；进一步的处理需要新的 `/skill-improve` 运行。
+- 行为（spec 模式）结果不属于该循环——只有静态和类别分数属于。
+- Phase 1 的停止——未给出参数时显示用法文本、不存在 `SKILL.md` 时显示 "Skill '[name]' not found."——以及用户在 Phase 4 拒绝写入，均未单独进行 fixture 测试。

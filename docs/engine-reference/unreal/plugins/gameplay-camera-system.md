@@ -1,62 +1,54 @@
 # Unreal Engine 5.8 — Gameplay Camera System
 
-**Last verified:** 2026-10-17 (UE 5.8 changes block); 2026-02-13 (rest of file, written against 5.7)
-**Status:** ⚠️ Experimental (introduced in UE 5.5; still flagged Experimental in 5.8)
-**Plugin:** `GameplayCameras` (built-in, enable in Plugins)
+**最后验证时间：** 2026-10-17（UE 5.8 变更部分）；2026-02-13（文件其余部分，基于 5.7 编写）
+**状态：** ⚠️ 实验性（UE 5.5 引入；在 5.8 中仍标记为实验性）
+**插件：** `GameplayCameras`（内置，在 Plugins 中启用）
 
-> **UE 5.8 changes:** The camera component can run its own camera system
-> ("standalone" mode, the default) or only a camera evaluation context. The
-> player camera manager now runs whatever is the view target as a "blackbox";
-> for blending or child directors a procedural camera must be activated with
-> dedicated new methods such as "Activate Gameplay Camera". Rig/modifier
-> activation and shake start/stop methods were moved; there is a new "aim-at"
-> camera action and a camera action service. `GameplayCameras.uplugin` (5.8.1)
-> is flagged Experimental and enabled by default. Source: UE 5.8 release notes,
-> https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-5-8-release-notes?application_version=5.8
+> **UE 5.8 变更：** 相机组件可以运行自己的相机系统（“独立”模式，默认），也可以仅作为相机求值上下文。玩家相机管理器现在将任何视图目标作为“黑盒”运行；对于混合或子导演，必须使用诸如“Activate Gameplay Camera”等专用新方法来激活程序化相机。Rig/修改器的激活以及震动的启动/停止方法已被移动；新增了“aim-at”相机动作和相机动作服务。`GameplayCameras.uplugin`（5.8.1）被标记为实验性并默认启用。来源：UE 5.8 发行说明，https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-5-8-release-notes?application_version=5.8
 
 ---
 
-## Overview
+## 概述
 
-**Gameplay Camera System** is a modular camera management framework introduced in UE 5.5.
-It replaces traditional camera setups with a flexible, node-based system that handles
-camera modes, blending, and context-aware camera behavior.
+**Gameplay Camera System** 是 UE 5.5 引入的模块化相机管理框架。
+它用灵活、基于节点的系统取代了传统的相机设置，该系统负责处理
+相机模式、混合以及上下文感知的相机行为。
 
-**Use Gameplay Cameras for:**
-- Dynamic camera behavior (3rd person, aiming, vehicles, cinematic)
-- Context-aware camera switching (combat, exploration, dialogue)
-- Smooth camera blending between modes
-- Procedural camera motion (camera shake, lag, offset)
+**在以下场景中使用 Gameplay Cameras：**
+- 动态相机行为（第三人称、瞄准、载具、过场动画）
+- 上下文感知的相机切换（战斗、探索、对话）
+- 模式之间的平滑相机混合
+- 程序化相机运动（相机震动、延迟、偏移）
 
-**⚠️ Warning:** This plugin is experimental in UE 5.5-5.8. Expect API changes in future versions.
+**⚠️ 警告：** 该插件在 UE 5.5-5.8 中为实验性。未来版本中 API 可能会发生变化。
 
 ---
 
-## Core Concepts
+## 核心概念
 
 ### 1. **Camera Rig**
-- Defines camera configuration (position, rotation, FOV, etc.)
-- Modular node graph (similar to Material Editor)
+- 定义相机配置（位置、旋转、FOV 等）
+- 模块化节点图（类似于材质编辑器）
 
 ### 2. **Camera Director**
-- Manages which camera rig is active
-- Handles blending between camera rigs
+- 管理哪个相机 rig 处于激活状态
+- 处理相机 rig 之间的混合
 
 ### 3. **Camera Nodes**
-- Building blocks for camera behavior:
-  - **Position Nodes**: Orbit, Follow, Fixed Position
-  - **Rotation Nodes**: Look At, Match Actor Rotation
-  - **Modifiers**: Camera Shake, Lag, Offset
+- 相机行为的构建块：
+  - **位置节点**：Orbit、Follow、Fixed Position
+  - **旋转节点**：Look At、Match Actor Rotation
+  - **修改器**：Camera Shake、Lag、Offset
 
 ---
 
-## Setup
+## 设置
 
-### 1. Enable Plugin
+### 1. 启用插件
 
 `Edit > Plugins > Gameplay Cameras > Enabled > Restart`
 
-### 2. Add Camera Component
+### 2. 添加相机组件
 
 ```cpp
 #include "GameplayCameras/Public/GameplayCameraComponent.h"
@@ -80,16 +72,16 @@ protected:
 
 ---
 
-## Create Camera Rig
+## 创建相机 Rig
 
-### 1. Create Camera Rig Asset
+### 1. 创建相机 Rig 资产
 
 1. Content Browser > Gameplay > Gameplay Camera Rig
-2. Open Camera Rig Editor (node-based graph)
+2. 打开 Camera Rig Editor（基于节点的图）
 
-### 2. Build Camera Rig (Example: Third Person)
+### 2. 构建相机 Rig（示例：第三人称）
 
-**Node Setup:**
+**节点设置：**
 ```
 Actor Position (Character)
   ↓
@@ -104,64 +96,64 @@ Camera Output
 
 ---
 
-## Camera Nodes
+## 相机节点
 
-### Position Nodes
+### 位置节点
 
-#### Orbit Node (Third Person)
-- Orbits around target actor
-- Configure:
-  - **Orbit Distance**: Distance from target (e.g., 300 units)
-  - **Pitch Range**: Min/Max pitch angles
-  - **Yaw Range**: Min/Max yaw angles
+#### Orbit 节点（第三人称）
+- 围绕目标 actor 旋转
+- 配置：
+  - **Orbit Distance**：与目标的距离（例如 300 单位）
+  - **Pitch Range**：最小/最大俯仰角
+  - **Yaw Range**：最小/最大偏航角
 
-#### Follow Node (Smooth Follow)
-- Follows target with lag
-- Configure:
-  - **Lag Speed**: How quickly camera catches up
-  - **Offset**: Fixed offset from target
+#### Follow 节点（平滑跟随）
+- 带延迟地跟随目标
+- 配置：
+  - **Lag Speed**：相机追上目标的速度
+  - **Offset**：相对于目标的固定偏移
 
-#### Fixed Position Node
-- Static camera position in world space
+#### Fixed Position 节点
+- 世界空间中的静态相机位置
 
 ---
 
-### Rotation Nodes
+### 旋转节点
 
-#### Look At Node
-- Points camera at target
-- Configure:
-  - **Target**: Actor or component to look at
-  - **Offset**: Look-at offset (e.g., aim at head instead of feet)
+#### Look At 节点
+- 将相机指向目标
+- 配置：
+  - **Target**：要注视的 actor 或组件
+  - **Offset**：注视偏移（例如瞄准头部而非脚部）
 
 #### Match Actor Rotation
-- Matches target actor's rotation
-- Useful for first-person or vehicle cameras
+- 匹配目标 actor 的旋转
+- 适用于第一人称或载具相机
 
 ---
 
-### Modifier Nodes
+### 修改器节点
 
 #### Camera Shake
-- Adds procedural shake (e.g., footsteps, explosions)
-- Configure:
-  - **Shake Pattern**: Perlin noise, sine wave, custom
-  - **Amplitude**: Shake strength
+- 添加程序化震动（例如脚步声、爆炸）
+- 配置：
+  - **Shake Pattern**：Perlin 噪声、正弦波、自定义
+  - **Amplitude**：震动强度
 
 #### Camera Lag
-- Smooth dampening of camera movement
-- Configure:
-  - **Lag Speed**: Damping factor (0 = instant, higher = more lag)
+- 对相机运动进行平滑阻尼
+- 配置：
+  - **Lag Speed**：阻尼系数（0 = 即时，值越高 = 延迟越大）
 
-#### Offset Node
-- Static offset from calculated position
-- Useful for shoulder camera offset
+#### Offset 节点
+- 相对于计算位置的静态偏移
+- 适用于肩部相机偏移
 
 ---
 
-## Camera Director (Switching Between Rigs)
+## Camera Director（在 Rig 之间切换）
 
-### Assign Camera Rig
+### 指定相机 Rig
 
 ```cpp
 #include "GameplayCameras/Public/GameplayCameraComponent.h"
@@ -173,7 +165,7 @@ void AMyCharacter::SetCameraMode(UGameplayCameraRig* NewRig) {
 }
 ```
 
-### Blend Between Camera Rigs
+### 在相机 Rig 之间混合
 
 ```cpp
 // Blend to aiming camera over 0.5 seconds
@@ -182,21 +174,21 @@ CameraComponent->BlendToCameraRig(AimingCameraRig, 0.5f);
 
 ---
 
-## Example: Third Person + Aiming
+## 示例：第三人称 + 瞄准
 
-### 1. Create Two Camera Rigs
+### 1. 创建两个相机 Rig
 
-**Third Person Rig:**
+**第三人称 Rig：**
 ```
 Actor Position → Orbit (distance: 300) → Look At → Output
 ```
 
-**Aiming Rig:**
+**瞄准 Rig：**
 ```
 Actor Position → Orbit (distance: 150) → Offset (shoulder) → Look At → Output
 ```
 
-### 2. Switch on Aim
+### 2. 瞄准时切换
 
 ```cpp
 UPROPERTY(EditAnywhere, Category = "Camera")
@@ -216,9 +208,9 @@ void StopAiming() {
 
 ---
 
-## Common Patterns
+## 常见模式
 
-### Over-the-Shoulder Camera
+### 越肩相机
 
 ```
 Actor Position
@@ -234,7 +226,7 @@ Output
 
 ---
 
-### Vehicle Camera
+### 载具相机
 
 ```
 Vehicle Position
@@ -250,7 +242,7 @@ Output
 
 ---
 
-### First Person Camera
+### 第一人称相机
 
 ```
 Character Head Socket
@@ -262,9 +254,9 @@ Output
 
 ---
 
-## Camera Shake
+## 相机震动
 
-### Trigger Camera Shake
+### 触发相机震动
 
 ```cpp
 #include "GameplayCameras/Public/GameplayCameraShake.h"
@@ -280,17 +272,17 @@ void TriggerExplosionShake() {
 
 ---
 
-## Performance Tips
+## 性能提示
 
-- Limit camera shake frequency (don't trigger every frame)
-- Use camera lag sparingly (expensive for high lag values)
-- Cache camera rig references (don't search every frame)
+- 限制相机震动频率（不要每帧都触发）
+- 谨慎使用相机延迟（高延迟值开销较大）
+- 缓存相机 rig 引用（不要每帧搜索）
 
 ---
 
-## Debugging
+## 调试
 
-### Camera Debug Visualization
+### 相机调试可视化
 
 ```cpp
 // Console commands:
@@ -300,9 +292,9 @@ void TriggerExplosionShake() {
 
 ---
 
-## Migration from Legacy Cameras
+## 从旧版相机迁移
 
-### Old Spring Arm + Camera Component
+### 旧的 Spring Arm + Camera Component
 
 ```cpp
 // ❌ OLD: Spring Arm Component
@@ -316,16 +308,16 @@ UGameplayCameraComponent* CameraComponent;
 
 ---
 
-## Limitations (Experimental Status)
+## 限制（实验性状态）
 
-- **API Instability**: Expect breaking changes in later releases (5.8 already reworked component and activation APIs)
-- **Limited Documentation**: Official docs still evolving
-- **Blueprint Support**: Primarily C++ focused (Blueprint support improving)
-- **Production Risk**: Test thoroughly before shipping
+- **API 不稳定**：后续版本中预计会有破坏性变更（5.8 已经重构了组件和激活 API）
+- **文档有限**：官方文档仍在完善中
+- **蓝图支持**：主要以 C++ 为主（蓝图支持正在改进）
+- **生产风险**：发布前请充分测试
 
 ---
 
-## Sources
+## 来源
 - https://docs.unrealengine.com/5.7/en-US/gameplay-cameras-in-unreal-engine/
 - UE 5.5+ Release Notes
-- **Note:** This system is experimental. Always check latest official docs for API changes.
+- **注意：** 该系统为实验性。请始终查看最新的官方文档以了解 API 变更。

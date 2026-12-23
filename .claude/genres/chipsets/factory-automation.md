@@ -1,72 +1,45 @@
-# Chipset: factory-automation
+# 芯片组：工厂自动化
 
-There is no tested way to build deep simulation yet: a one-shot factory is a small grid of a few
-machines and belts on one steady tick, making one or two products, never a simulated world.
+目前还没有经过测试的方法来构建深度模拟：一次性工厂只是一个小网格，上面有几台机器和几条传送带，在一个稳定的时钟周期内运转，生产一两种产品，而不是一个模拟的世界。
 
-**Camera:** `topdown`, flat from above with pan and zoom; `static` for a small map that fits
-the window; `strategy` for an angled view.
+**镜头：** `topdown`，从正上方平视，可平移和缩放；`static` 用于能放进窗口的小地图；`strategy` 用于斜角视图。
 
-## Card defaults
+## 卡片默认值
 
-- **goal-to-deliver**: One product to deliver, with the count delivered and the target on screen;
-  meeting it opens the next goal and a new machine. Why: the factory has a reason to exist, and each
-  goal brings something new to build. Break it when: a sandbox with no goals the person asked for.
-- **ratios-to-balance**: Machines work at different speeds, so one kind feeds a few of the next, and
-  each machine's rate shows when you point at it. Why: the layout becomes a puzzle of balance, not
-  rows copied over. Break it when: a transport game where the routes are the puzzle, not the
-  machines.
+- **goal-to-deliver**：要交付一种产品，屏幕上显示已交付数量和目标数量；达成目标后会开启下一个目标和新机器。原因：工厂有了存在的理由，而且每个目标都会带来新的可建造内容。何时打破：用户要求的是没有目标的沙盒。
+- **ratios-to-balance**：机器以不同速度工作，所以一种机器要供给下一级的几台机器，指向某台机器时会显示它的速率。原因：布局变成了平衡的谜题，而不是照抄成排的机器。何时打破：一款运输游戏，谜题在于路线，而不是机器。
 
-## Feel
+## 手感
 
-- **hand-then-machine**: The first ore is mined by hand with a click, and the first drill placed
-  takes the job over and keeps going while you build. Why: the player feels work turn automatic, the
-  genre's first pleasure. Break it when: there is no hand work, a puzzle of belts and shapes from
-  the start.
-- **drag-and-snap**: Belts lay by dragging a line, machines snap to the grid with a ghost that shows
-  their in and out sides, and picking one up refunds it whole. Why: building is quick and a change
-  of mind costs nothing. Break it when: rebuilding has a price on purpose, a tight budget the person
-  asked for.
-- **see-the-flow**: Every item rides the belt where you can see it; a machine short of input or
-  blocked on output shows a sign, and a backed-up belt bunches up. Why: the player finds the
-  bottleneck by looking. Break it when: the factory is run from menus and reports.
-- **fix-drains**: Fixing a bottleneck shows at once: the jam drains, the idle machine starts and the
-  rate at the output climbs. Why: the fix is a pleasure to watch, not a number to read. Break it
-  when: a level puzzle judged only by its final product, with no running rate.
+- **hand-then-machine**：第一块矿石靠点击手动开采，放置的第一台钻机接管这项工作，并在你建造时持续运转。原因：玩家能感受到工作变得自动化，这是该类型的第一种乐趣。何时打破：没有手动工作，从一开始就是传送带和形状的谜题。
+- **drag-and-snap**：拖动一条线来铺设传送带，机器会吸附到网格上，并有一个幽灵预览显示其输入和输出侧，拾起机器会全额退还。原因：建造很快，改变主意没有代价。何时打破：重建是有意要付出代价的，用户要求的是紧张的预算。
+- **see-the-flow**：每件物品都在传送带上运行，你能看到它；缺少输入或被输出阻塞的机器会显示标志，堵塞的传送带会堆积起来。原因：玩家通过观察就能找到瓶颈。何时打破：工厂通过菜单和报告来运行。
+- **fix-drains**：修复瓶颈会立刻显现：堵塞疏通，闲置的机器开始运转，输出端的速率上升。原因：修复是一种观赏的乐趣，而不是一个要读的数字。何时打破：一个只以最终产品评判、没有运行速率的关卡谜题。
 
-## Feel variants
+## 手感变体
 
-- **sprawl**: Busy and growing: more ore patches, more products, a factory that spreads across the
-  map.
-- **tidy**: Calm and tidy: a small set board, each level one product to make with the fewest
-  machines.
-- **rush**: Under pressure: stations appear over time, lines carry passengers, and one station
-  overflowing ends the run.
+- **sprawl**：繁忙且不断扩张：更多矿脉、更多产品，工厂遍布整张地图。
+- **tidy**：平静而整洁：一个小型固定棋盘，每一关用一种产品，用最少的机器完成。
+- **rush**：压力之下：车站随时间出现，线路运送乘客，一个车站溢出就会结束本局。
 
-## Choices that shape the pitch
+## 塑造卖点的选择
 
-- **What you build:** belts and machines making goods (default) · lines between stations carrying
-  passengers · trains on tracks between towns.
-- **Stakes:** goals met at your own pace, no way to fail (default) · a run that ends when one
-  station overflows, with a warning first · money from each delivery and costs to build.
-- **What the player sees:** flat from above, `topdown` (default) · the whole map at once,
-  `static` · an angled view, `strategy`.
-- **Feeling:** the player feels in charge of something bigger than themself by watching a line they
-  built run on its own, because every item can be followed and every jam traced.
+- **你建造什么：** 传送带和机器生产货物（默认）· 车站之间的线路运送乘客 · 城镇之间轨道上的列车。
+- **风险：** 按自己的节奏达成目标，无法失败（默认）· 一个车站溢出时结束的一局，并会先给出警告 · 每次交付获得金钱，建造需要花费。
+- **玩家看到什么：** 从正上方平视，`topdown`（默认）· 一次看到整张地图，`static` · 斜角视图，`strategy`。
+- **感受：** 玩家通过观看自己建造的线路自行运转，感到自己掌控着比自己更大的事物，因为每件物品都能被追踪，每个堵塞都能被追溯。
 
-## Later, never in a one-shot
+## 以后再做，绝不在一次性版本中
 
-- Power, fluids and a second network to feed → add it as a feature
-- Research that unlocks machines → grow it
-- Long chains that keep early materials in use → grow it
-- Copying a built line as a blueprint → change it after play
-- Trains, drones and robots that carry goods → add it as a feature
-- Creatures that attack the factory → not tested yet: ask for it after play and the AI will try it untested
-- Regional prices and hauling between towns → not tested yet: ask for it after play and the AI will try it untested
-- Workers and vehicles with routes of their own → not tested yet: ask for it after play and the AI will try it untested
+- 电力、流体和第二条供给网络 → 作为功能添加
+- 解锁机器的研究 → 逐步扩展
+- 让早期材料持续使用的长链条 → 逐步扩展
+- 将已建成的线路复制为蓝图 → 在游玩后更改
+- 运送货物的列车、无人机和机器人 → 作为功能添加
+- 攻击工厂的生物 → 尚未测试：游玩后提出要求，AI 会尝试未经测试的实现
+- 地区价格和城镇之间的运输 → 尚未测试：游玩后提出要求，AI 会尝试未经测试的实现
+- 拥有自己路线的工人和车辆 → 尚未测试：游玩后提出要求，AI 会尝试未经测试的实现
 
-## In a mashup
+## 在混搭中
 
-The factory leads production, belts and the signs that show a jam. A survival half leads needs and
-threats, and the factory takes over the chores. A tower-defense half leads the waves, and the
-factory feeds the towers. A management half leads prices and customers. A puzzle half leads set
-levels with a best answer.
+工厂主导生产、传送带和显示堵塞的标志。生存部分主导需求和威胁，工厂接管杂务。塔防部分主导波次，工厂为塔提供补给。管理部分主导价格和顾客。解谜部分主导带有最佳答案的固定关卡。

@@ -1,65 +1,44 @@
-# Chipset: parkour
+# 芯片组：跑酷
 
-**Camera:** `first`; `orbit` for a runner or climber seen from behind.
+**相机：** `first`；对于从背后看到的奔跑者或攀爬者，使用 `orbit`。
 
-## Card defaults
+## 卡片默认值
 
-- **course-and-clock**: A route from a start to a finish you can see from the start, with a run
-  timer on screen and your best time on the finish screen. Why: a clear line and a time to beat make
-  every attempt count. Break it when: the city is free to roam, with no route and no clock.
-- **runner-vision**: Everything you can climb, vault or run along shares one bright colour, and the
-  rest of the world stays plain. Why: the route is read at speed, without stopping to look. Break it
-  when: finding the way is the puzzle, a climb where each hold is searched for.
-- **quick-restart**: A fall puts you back at the last checkpoint at once, with the clock still
-  running. Why: a missed jump costs seconds, so the hard line gets tried again. Break it when: each
-  run is one attempt, a single try at a dangerous climb.
+- **course-and-clock**：一条从起点到终点的路线，从起点就能看见终点，屏幕上显示跑步计时器，终点屏幕上显示你的最佳时间。原因：清晰的路线和可供超越的时间让每一次尝试都有意义。何时打破：城市可以自由漫游，没有路线也没有计时。
+- **runner-vision**：所有可以攀爬、翻越或沿其奔跑的东西都共享一种明亮的颜色，世界的其余部分保持朴素。原因：路线在高速中被读取，无需停下来观察。何时打破：寻找道路本身就是谜题，比如每次抓握点都需要搜寻的攀爬。
+- **quick-restart**：跌落会立刻把你送回上一个检查点，计时器仍在运行。原因：一次跳跃失误只损失几秒钟，因此困难的路线可以再次尝试。何时打破：每次奔跑只有一次机会，比如危险攀爬中的单次尝试。
 
-## Feel
+## 手感
 
-- **keep-momentum**: Speed builds while you run clean; a vault, a wall run, a slide or a roll
-  pressed on a hard landing keeps it, and running into a wall loses it. Why: a clean line is felt as
-  rising speed. Break it when: the game is a slow, careful climb where speed never matters.
-- **forgiving-reach**: A ledge just out of reach is still caught, a jump pressed a moment after the
-  edge still counts, and a gap almost wide enough is slipped through. Why: a near miss becomes a
-  save, and the run keeps flowing. Break it when: exact reach is the challenge, a climb where every
-  hold is measured.
-- **speed-shows**: The view widens and the wind rises as you go faster, and reduced motion turns it
-  down. Why: speed is felt without the controls changing. Break it when: the camera is far behind,
-  where the world moving past shows the speed.
-- **body-in-view**: In first person your hands reach out on vaults and climbs, and the view dips a
-  little on a landing, with a setting to calm it. Why: the player feels a body, not a floating
-  camera. Break it when: the camera is behind the runner, where the whole body shows.
+- **keep-momentum**：干净地奔跑时速度会累积；翻越、跑墙、滑铲或在重重落地时翻滚会保持速度，而撞墙会失去速度。原因：干净的路线会让人感受到速度的提升。何时打破：游戏是缓慢、谨慎的攀爬，速度从不重要。
+- **forgiving-reach**：刚好够不到的边缘仍会被抓住，在边缘之后片刻按下的跳跃仍然算数，几乎足够宽的间隙也能滑过去。原因：差一点失误变成一次挽救，奔跑得以继续流畅进行。何时打破：精确的触及距离就是挑战，比如每个抓握点都要精确衡量的攀爬。
+- **speed-shows**：速度越快，视野越宽，风声越响，而减少动态效果会将其调低。原因：无需改变操控就能感受到速度。何时打破：相机远在后方，此时世界从身旁掠过就能表现速度。
+- **body-in-view**：在第一人称中，翻越和攀爬时你的手会伸出，落地时视野会略微下沉，并有一个设置可以使其平缓。原因：玩家感受到的是一个身体，而不是一台漂浮的相机。何时打破：相机位于奔跑者身后，整个身体都能看到。
 
-## Feel variants
+## 手感变体
 
-- **flowing**: Flowing: speed builds and carries, wall runs chain into slides, one long line.
-- **precise**: Tight and precise: short exact jumps, quick stops, a time trial of clean inputs.
-- **climber**: Slow and grounded: a climb where grip runs out and each hold is chosen with care.
+- **flowing**：流畅：速度累积并延续，跑墙衔接滑铲，一条连贯的长线。
+- **precise**：紧凑而精确：短促精准的跳跃，快速停下，一场干净输入的计时赛。
+- **climber**：缓慢而扎实：一场抓握力会耗尽的攀爬，每个抓握点都需谨慎选择。
 
-## Choices that shape the pitch
+## 塑造提案的选择
 
-- **What you do:** a run from start to finish against the clock (default) · a climb to the top with
-  grip that runs out · deliveries across the rooftops, racing the weather.
-- **Stakes:** a quick restart at checkpoints (default) · a chase, with a pursuer close behind ·
-  none, roam and explore.
-- **What the player sees:** through the runner's eyes, `first` (default) · from behind, `orbit`.
-- **Feeling:** the player feels kinetic flow by chaining a vault into a wall run into a slide
-  without losing speed, because each clean move carries its speed into the next.
+- **你做什么：** 与时间赛跑，从起点跑到终点（默认）· 抓握力会耗尽的登顶攀爬 · 穿越屋顶的递送，与天气赛跑。
+- **风险：** 在检查点快速重启（默认）· 一场追逐，追捕者紧随其后 · 没有风险，自由漫游和探索。
+- **玩家看到什么：** 通过奔跑者的眼睛，`first`（默认）· 从背后看，`orbit`。
+- **感受：** 玩家通过将翻越衔接为跑墙再衔接为滑铲而不损失速度，感受到动感的流畅，因为每个干净的动作都会把速度带入下一个动作。
 
-## Later, never in a one-shot
+## 后续，绝不在一次性构建中
 
-- A ghost of your best run to race → change it after play
-- A grapple and swinging → add it as a feature
-- A city in layers from the sewers to the roofs → grow it
-- Fights and guns between the moves, a movement shooter → add it as a feature
-- Rain that makes holds slippery → add it as a feature
-- Ropes and anchors on a climb → add it as a feature
-- Advanced tricks kept as techniques → add it as a feature
-- Times shared online, with a ranking → needs a server: not built yet
+- 与你最佳奔跑的幽灵竞速 → 在游玩后更改
+- 抓钩与摆荡 → 作为功能添加
+- 从下水道到屋顶的分层城市 → 逐步扩展
+- 动作之间的战斗与枪械，一款移动射击游戏 → 作为功能添加
+- 让抓握点变滑的雨 → 作为功能添加
+- 攀爬中的绳索与锚点 → 作为功能添加
+- 作为技巧保留的高级招式 → 作为功能添加
+- 在线分享的时间与排名 → 需要服务器：尚未构建
 
-## In a mashup
+## 在混搭中
 
-Parkour leads movement, the camera and the route. A shooter half leads weapons and aim, and movement
-keeps its momentum through the fight. A stealth half leads guards and sight, and parkour gives it
-rooftop routes. A racing half leads rivals and the race, and the course stays a line to run. A
-survival or delivery half leads what is carried and the weather.
+跑酷主导移动、相机和路线。射击部分主导武器和瞄准，移动在战斗中保持其动量。潜行部分主导守卫和视野，跑酷为其提供屋顶路线。竞速部分主导对手和比赛，赛道保持为一条可供奔跑的路线。生存或递送部分主导携带的物品和天气。

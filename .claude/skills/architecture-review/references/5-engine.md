@@ -1,38 +1,37 @@
-# /architecture-review — Phases 5 and 5b: Engine Cross-Check and Design Revision Flags
+# /architecture-review — 阶段 5 和 5b：引擎交叉核对与设计修订标记
 
-> Part of `/architecture-review`. `SKILL.md` names when to read this file; the settings it
-> resolved and the rules under its later headings still apply here.
+> 属于 `/architecture-review` 的一部分。`SKILL.md` 说明了何时阅读本文件；它所解析的设置以及其后续标题下的规则在此仍然适用。
 
-## Phase 5: Engine Compatibility Cross-Check
+## 阶段 5：引擎兼容性交叉核对
 
-**In this file:**
+**本文件内容：**
 
-- Version Consistency
-- Post-Cutoff API Consistency
-- Deprecated API Check
-- Missing Engine Compatibility Sections
-- Engine Specialist Look
+- 版本一致性
+- 截止日期后 API 一致性
+- 已弃用 API 检查
+- 缺失的引擎兼容性章节
+- 引擎专家视角
 
-Across all ADRs, check for engine consistency:
+在所有 ADR 中检查引擎一致性：
 
-### Version Consistency
-- Do all ADRs that mention an engine version agree on the same version?
-- If any ADR was written for an older engine version, flag it as potentially stale
+### 版本一致性
+- 所有提及引擎版本的 ADR 是否一致认同同一版本？
+- 如果任何 ADR 是针对较旧的引擎版本编写的，将其标记为可能已过时
 
-### Post-Cutoff API Consistency
-- Collect all "Post-Cutoff APIs Used" fields from all ADRs
-- For each, verify against the relevant module reference doc
-- Check that no two ADRs make contradictory assumptions about the same post-cutoff API
+### 截止日期后 API 一致性
+- 收集所有 ADR 中的全部“Post-Cutoff APIs Used”字段
+- 对每一项，对照相关模块参考文档进行验证
+- 检查是否有两个 ADR 对同一个截止日期后 API 做出相互矛盾的假设
 
-### Deprecated API Check
-- Grep all ADRs for API names listed in `deprecated-apis.md`
-- Flag any ADR referencing a deprecated API
+### 已弃用 API 检查
+- 在所有 ADR 中搜索 `deprecated-apis.md` 中列出的 API 名称
+- 标记任何引用了已弃用 API 的 ADR
 
-### Missing Engine Compatibility Sections
-- List all ADRs that are missing the Engine Compatibility section entirely
-- These are blind spots — their engine assumptions are unknown
+### 缺失的引擎兼容性章节
+- 列出所有完全缺失引擎兼容性章节的 ADR
+- 这些是盲点——它们的引擎假设未知
 
-Output format:
+输出格式：
 ```
 ### Engine Audit Results
 Engine: [name + version]
@@ -50,37 +49,30 @@ Post-Cutoff API Conflicts:
 
 ---
 
-### Engine Specialist Look
+### 引擎专家视角
 
-After completing the engine audit above, take the **primary engine specialist's** second look yourself, here. Spawn no agent for it, even when the person asks for "the Godot specialist's" view: what the specialist checked is in `references/lens-engine.md`.
-- Resolve the engine from `engine.name` in `project.yaml` (Godot, Unity, Unreal, or Web, which uses the lead programmer's section); if `engine.name` is absent or empty, read the Primary line of the `## Engine Specialists` section in `.claude/docs/technical-preferences.md`
-- If no engine is configured (neither source yields an engine), skip this look **Record ``Engine validation: NOT ASSESSED — no engine configured (`engine.name` unset in `project.yaml`)`` in this run's output.** A skipped check that says nothing is indistinguishable from a check that passed; the reader cannot tell engine guidance was never sought.
-- Otherwise read `references/lens-engine.md` and apply its section for the engine to all ADRs that contain engine-specific decisions or `Post-Cutoff APIs Used` fields, with the engine reference docs and the audit findings: confirm or challenge each finding, find the engine anti-patterns the audit missed (e.g., using the wrong Godot node type, Unity component coupling, Unreal subsystem misuse), and flag ADRs that assume engine behaviour the pinned version does not have.
+完成上述引擎审计后，在此处亲自进行**主引擎专家**的二次审视。即使对方要求“Godot 专家的”视角，也不要为此启动代理：专家所检查的内容在 `references/lens-engine.md` 中。
+- 从 `project.yaml` 中的 `engine.name` 解析引擎（Godot、Unity、Unreal 或 Web，其中 Web 使用主程序员的章节）；如果 `engine.name` 缺失或为空，则读取 `.claude/docs/technical-preferences.md` 中 `## Engine Specialists` 章节的 Primary 行
+- 如果未配置引擎（两个来源均未给出引擎），跳过此审视，**在本次运行的输出中记录 ``Engine validation: NOT ASSESSED — no engine configured (`engine.name` unset in `project.yaml`)``。** 一个什么都不说的跳过检查与通过的检查无法区分；读者无法得知从未寻求过引擎指导。
+- 否则，阅读 `references/lens-engine.md`，将其针对该引擎的章节应用于所有包含引擎特定决策或 `Post-Cutoff APIs Used` 字段的 ADR，并结合引擎参考文档和审计发现：确认或质疑每项发现，找出审计遗漏的引擎反模式（例如，使用错误的 Godot 节点类型、Unity 组件耦合、Unreal 子系统误用），并标记那些假设了固定版本并不具备的引擎行为的 ADR。
 
-Incorporate additional findings under `### Engine Specialist Findings` in the Phase 5 output. These feed into the final verdict — these issues carry the same weight as audit-identified issues.
+将额外发现纳入阶段 5 输出中的 `### Engine Specialist Findings` 下。这些发现会进入最终裁决——这些问题与审计发现的问题具有同等权重。
 
 ---
 
-## Phase 5b: Design Revision Flags (Architecture → GDD Feedback)
+## 阶段 5b：设计修订标记（架构 → GDD 反馈）
 
-For each **HIGH RISK engine finding** from Phase 5, check whether any GDD makes an
-assumption that the verified engine reality contradicts.
+对于阶段 5 中的每个 **HIGH RISK 引擎发现**，检查是否有任何 GDD 做出了与已验证的引擎现实相矛盾的假设。
 
-Specific cases to check:
+需要检查的具体情况：
 
-1. **Post-cutoff API behaviour differs from training-data assumptions**: If an ADR
-   records a verified API behaviour that differs from the default LLM assumption,
-   check all GDDs that reference the related system. Look for design rules written
-   around the old (assumed) behaviour.
+1. **截止日期后 API 行为与训练数据假设不同**：如果某个 ADR 记录了与 LLM 默认假设不同的已验证 API 行为，检查所有引用相关系统的 GDD。寻找围绕旧（假设的）行为编写的设计规则。
 
-2. **Known engine limitations in ADRs**: If an ADR records a known engine limitation
-   (e.g. "Jolt ignores HingeJoint3D damp", "D3D12 is now the default backend"), check
-   GDDs that design mechanics around the affected feature.
+2. **ADR 中记录的已知引擎限制**：如果某个 ADR 记录了已知的引擎限制（例如“Jolt 忽略 HingeJoint3D damp”、“D3D12 现在是默认后端”），检查围绕受影响功能设计机制的 GDD。
 
-3. **Deprecated API conflicts**: If Phase 5 flagged a deprecated API used in an ADR,
-   check whether any GDD contains mechanics that assume the deprecated API's behaviour.
+3. **已弃用 API 冲突**：如果阶段 5 标记了某个 ADR 中使用的已弃用 API，检查是否有任何 GDD 包含假设该已弃用 API 行为的机制。
 
-For each conflict found, record it in the GDD Revision Flags table:
+对于发现的每个冲突，将其记录在 GDD 修订标记表中：
 
 ```
 ### GDD Revision Flags (Architecture → Design Feedback)
@@ -92,19 +84,17 @@ The GDD should be revised before its system enters implementation.
 | combat.md | "Use HingeJoint3D damp for weapon recoil" | Jolt ignores damp — ADR-0003 | Revise GDD |
 ```
 
-If no revision flags are found, write: "No GDD revision flags — all GDD assumptions
-are consistent with verified engine behaviour."
+如果未发现修订标记，则写：“No GDD revision flags — all GDD assumptions are consistent with verified engine behaviour.”
 
-Before asking, display the proposed change inline — show the current systems-index row for each flagged GDD and the proposed updated row side by side so the user can see exactly what will change.
+在询问之前，内联显示拟议的更改——并排显示每个被标记 GDD 当前的 systems-index 行和拟议的更新行，以便用户确切看到将发生什么变化。
 
-Then use `AskUserQuestion`:
-- "I found [N] GDD revision flag(s). May I update the systems index?"
-  - [A] Yes — apply all [N] updates to the systems index now
-  - [B] Show me the full diff first, then ask again
-  - [C] No — leave the systems index unchanged for now
+然后使用 `AskUserQuestion`：
+- “我发现了 [N] 个 GDD 修订标记。我可以更新 systems index 吗？”
+  - [A] 是——立即将所有 [N] 项更新应用到 systems index
+  - [B] 先给我看完整的 diff，然后再问一次
+  - [C] 否——暂时保持 systems index 不变
 
-If [A]: apply the updates. Status field must be exactly `Needs Revision` — no parentheticals
-(other skills match that exact string and parentheticals break the match).
-If [B]: display the complete proposed systems-index section, then re-ask with `AskUserQuestion`.
+如果选 [A]：应用更新。Status 字段必须恰好为 `Needs Revision`——不能带括号说明（其他技能匹配该精确字符串，括号说明会破坏匹配）。
+如果选 [B]：显示完整的拟议 systems-index 章节，然后使用 `AskUserQuestion` 再次询问。
 
 ---

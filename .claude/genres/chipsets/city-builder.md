@@ -1,72 +1,47 @@
-# Chipset: city-builder
+# 芯片组：城市建造
 
-There is no tested way to build deep simulation yet: a one-shot city is one small district with a
-few zone kinds, one service and traffic shown simply, never a whole simulated city.
+目前还没有经过测试的方法来构建深度模拟：一次性生成的城市只是一个包含少数几种分区类型、一项服务且交通仅以简单方式呈现的小街区，从来不是一座完整模拟的城市。
 
-**Camera:** `strategy`, an angled pan and zoom; `topdown` for a flat map; `static` for a small
-island that fits the window.
+**镜头：** `strategy`，带角度的平移与缩放；`topdown` 用于平面地图；`static` 用于能完整容纳在窗口内的小岛。
 
-## Card defaults
+## 卡片默认项
 
-- **zone-demand**: A demand meter shows which zone the city wants next, homes, shops or work, and it
-  shifts as you build. Why: the player always knows what to build without reading reports. Break it
-  when: there are no zones, a free town painter.
-- **tax-and-upkeep**: Taxes come in from homes and shops, roads and services cost upkeep, and both
-  are on screen; running out of money ends the run. Why: growth must pay for itself, and the player
-  can see why the money went down. Break it when: a calm builder with no money.
-- **grow-to-unlock**: The population is on screen, with the next milestone and the building it
-  unlocks beside it. Why: there is always a next thing to grow toward. Break it when: a sandbox city
-  with everything open.
+- **zone-demand**：需求计量条显示城市接下来想要哪种分区——住宅、商店还是工作区——并且会随着你的建造而变化。原因：玩家无需阅读报告就能始终知道该建什么。打破条件：没有分区，自由城镇绘制器。
+- **tax-and-upkeep**：住宅和商店带来税收，道路和服务产生维护费用，两者都显示在屏幕上；钱花光则本局结束。原因：增长必须能自给自足，而且玩家能看清钱为什么减少。打破条件：没有金钱的平静建造游戏。
+- **grow-to-unlock**：人口显示在屏幕上，旁边是下一个里程碑及其解锁的建筑。原因：总有下一个可以为之增长的目标。打破条件：所有内容都已开放的沙盒城市。
 
-## Feel
+## 手感
 
-- **paint-and-snap**: Roads are drawn and zones painted by dragging; both snap to a grid with a
-  ghost and the total price before you let go, and land with a sound. Why: a district takes seconds
-  to lay out, and the cost is known before it is spent. Break it when: buildings are placed one by
-  one, a free-form town toy.
-- **grows-by-itself**: Homes and shops rise on their own on zoned land beside a road, a few at a
-  time, each with a short build animation. Why: the plan comes alive, and the city grows while the
-  player watches. Break it when: every building is placed by hand.
-- **coverage-shows**: A service shows its reach before you place it, and homes inside it look
-  happier at once. Why: the player sees what a service gives before paying for it. Break it when:
-  the town has no services, a small village of houses.
-- **jams-show-and-clear**: Cars move along the roads, a jammed road shows itself in colour and an
-  icon, and after a fix the queue visibly drains. Why: problems are seen, not hunted in menus, and
-  the fix is satisfying to watch. Break it when: a calm picture town with no traffic.
+- **paint-and-snap**：道路通过拖拽绘制，分区通过拖拽涂刷；两者都会吸附到网格上，松开前会显示预览虚影和总价，落地时伴有音效。原因：一个街区几秒钟就能规划好，而且花费在花出去之前就已明确。打破条件：建筑逐个放置，自由形式的城镇玩具。
+- **grows-by-itself**：住宅和商店会在道路旁的分区土地上自行拔地而起，一次几栋，每栋都有简短的建造动画。原因：规划变得鲜活，城市在玩家注视下成长。打破条件：每栋建筑都需手动放置。
+- **coverage-shows**：服务在放置前就会显示其覆盖范围，范围内的住宅会立刻显得更满意。原因：玩家在付费之前就能看到服务能带来什么。打破条件：城镇没有服务，只有一个小村庄的房屋。
+- **jams-show-and-clear**：汽车沿道路行驶，拥堵的道路会通过颜色和图标显现出来，修复后队列会明显疏通。原因：问题能被看见，而不必在菜单里搜寻，而且修复过程看着很满足。打破条件：没有交通的平静图画城镇。
 
-## Feel variants
+## 手感变体
 
-- **planner**: Planner: a tight budget, demand to balance, a new jam to fix every few minutes.
-- **painter**: Town painter: no money, pieces that fit together on their own, nothing to fail.
-- **pressure**: Under pressure: a hard winter is warned ahead, and the town must be ready in time.
+- **planner**：规划者：预算紧张，需要平衡需求，每隔几分钟就有新的拥堵要解决。
+- **painter**：城镇绘制器：没有金钱，部件能自行拼合，没有什么会失败。
+- **pressure**：压力之下：严冬会提前预警，城镇必须及时做好准备。
 
-## Choices that shape the pitch
+## 塑造卖点的选择
 
-- **What you build:** a city of zones and roads (default) · a small town placed piece by piece that
-  fits itself together · a settlement racing a coming winter.
-- **Stakes:** money runs out and the run ends (default) · a population target by a deadline ·
-  none, a calm builder.
-- **Progression:** new buildings at population milestones (default) · a new district once one is
-  full · set scenarios with a target each.
-- **What the player sees:** angled pan and zoom, `strategy` (default) · flat from above,
-  `topdown` · a small island that fits the window, `static`.
-- **Feeling:** the player feels order from chaos by fixing a jammed road and watching the traffic
-  clear, because the problem shows on the map and the fix shows at once.
+- **你建造什么：** 由分区和道路构成的城市（默认）· 逐块放置、能自行拼合的小镇 · 与即将到来的冬天赛跑的定居点。
+- **风险：** 钱花光则本局结束（默认）· 在截止日期前达到人口目标 · 没有风险，平静的建造游戏。
+- **进程：** 在人口里程碑解锁新建筑（默认）· 一个街区满了之后开启新街区 · 每个都有目标的固定场景。
+- **玩家看到什么：** 带角度的平移与缩放，`strategy`（默认）· 从上方俯视的平面视角，`topdown` · 能完整容纳在窗口内的小岛，`static`。
+- **感受：** 玩家通过修复拥堵的道路并看着交通疏通，感受到从混乱中建立秩序，因为问题会显示在地图上，而修复效果会立刻显现。
 
-## Later, never in a one-shot
+## 后续内容，绝不在一次性生成中
 
-- Citizens with a home, a job and a route you can follow → not tested yet: ask for it after play and the AI will try it untested
-- Full traffic, with lanes and a route chosen car by car → not tested yet: ask for it after play and the AI will try it untested
-- Water, power and waste networks → add it as a feature
-- Disasters → change it after play
-- Several districts and a region map → grow it
-- Land, rivers and resources placed for reasons → add it as a feature
-- Long-run balance of money made and spent → grow it
-- Policies and tax rates by zone → add it as a feature
+- 有家、有工作、有可跟随路线的市民 → 尚未测试：在游玩之后提出，AI 会尝试未经测试的实现
+- 完整的交通系统，包含车道和逐车选择的路线 → 尚未测试：在游玩之后提出，AI 会尝试未经测试的实现
+- 水、电和废弃物网络 → 作为功能添加
+- 灾害 → 在游玩之后更改
+- 多个街区和一张区域地图 → 逐步扩展
+- 出于特定原因放置的土地、河流和资源 → 作为功能添加
+- 长期收支平衡 → 逐步扩展
+- 按分区划分的政策和税率 → 作为功能添加
 
-## In a mashup
+## 在混搭中
 
-The city builder leads zones, roads and what the city needs. Management leads one business's floor
-inside the city. Survival leads the threat and the winter. Tower defense leads the waves, and the
-city pays for the towers. A colony sim leads named people with needs when the pitch wants a few
-lives, not a crowd.
+城市建造主导分区、道路以及城市的需求。管理主导城市内某一家企业的楼层。生存主导威胁和冬天。塔防主导波次，而城市为塔付费。当卖点想要的是少数几个人的生活而非人群时，殖民地模拟主导有需求的具名人物。

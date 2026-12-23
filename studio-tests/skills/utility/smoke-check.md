@@ -1,466 +1,426 @@
-# Skill Test Spec: /smoke-check
+# 技能测试规范：/smoke-check
 
-## Skill Summary
+## 技能摘要
 
-`/smoke-check` is the gate between implementation and QA hand-off. Phase 1 runs
-`project-coherence.sh`, verifies that **game test files** exist under the
-engine's test root or `tests/smoke/` (not merely that `tests/` exists), and
-reads the engine from `project.yaml` (falling back to `technical-preferences.md`),
-then resolves the editor executable — the one `commands.test` names, else
-`engine.path`, else the name on `PATH` — before it calls the runner unavailable.
-Phase 2 runs `commands.test` (or the per-engine default) under a timeout and
-reads the result by engine — gdUnit4 exit codes for Godot; on Unity, Play Mode
-tests under `Assets/Tests/PlayMode/` get a second run with their own results
-file. At `qa.level: minimal` with no game tests, the automated row is WAIVED
-and Phase 2 runs a build check instead — `commands.smoke`, else
-`commands.build`, when set. Phase 3 scans test coverage against the QA plan or
-sprint stories; Phase 4 batch-verifies manual smoke checks with
-`AskUserQuestion`, and Batch 1 first asks whether the build was launched this
-session — "not launched" makes the manual checks NOT ASSESSED. The report is written
-to `production/qa/smoke-[date].md` after explicit approval.
+`/smoke-check` 是实现与 QA 交接之间的关卡。阶段 1 运行
+`project-coherence.sh`，验证引擎测试根目录或 `tests/smoke/` 下存在**游戏测试文件**（而不仅仅是 `tests/` 存在），并从 `project.yaml` 读取引擎（回退到 `technical-preferences.md`），
+然后解析编辑器可执行文件——优先取 `commands.test` 中指定的那个，其次取
+`engine.path`，最后取 `PATH` 上的名称——之后才会报告运行器不可用。
+阶段 2 在超时限制下运行 `commands.test`（或各引擎的默认命令），并按引擎读取结果——Godot 使用 gdUnit4 退出码；在 Unity 上，`Assets/Tests/PlayMode/` 下的 Play Mode 测试会进行第二次运行，并使用各自的结果文件。在 `qa.level: minimal` 且没有游戏测试时，自动化测试行记为 WAIVED，阶段 2 改为运行构建检查——若设置了 `commands.smoke` 则运行它，否则运行 `commands.build`。阶段 3 对照 QA 计划或冲刺故事扫描测试覆盖率；阶段 4 使用
+`AskUserQuestion` 批量验证手动冒烟检查，其中批次 1 首先询问本次会话是否启动过构建——"未启动"会使手动检查记为 NOT ASSESSED。报告在获得明确批准后写入
+`production/qa/smoke-[date].md`。
 
-Verdicts, first matching rule wins: FAIL (a test failure, a suite that did not
-complete — timeout, compile/parse/build error, no results file — or a Batch
-1/Batch 2 check FAILED, or a failed build check), NOT ASSESSED (suite unconfirmed NOT RUN, a runner that
-could not run or executed zero tests, unconfirmed `PlayMode: NOT RUN`, a check
-that could not execute — including a build not launched this session — an
-`UNKNOWN` coverage row, Batch 3 skipped — or no game tests at `qa.level`
-`standard`/`full`; at `minimal` the automated row is WAIVED and the batches carry
-the verdict), PASS WITH WARNINGS (MISSING test evidence, a runner warning such
-as gdUnit4 101's leaked orphans, or a NOT RUN suite the developer confirmed),
-PASS. NOT ASSESSED ranks above both pass values and below FAIL.
-Whether a FAIL blocks hand-off depends on `qa.level` (advisory at `minimal`)
-and `testing.strict.config` (unset → blocking).
+判定规则，首个匹配的规则生效：FAIL（测试失败、测试套件未完成——超时、编译/解析/构建错误、无结果文件——或批次 1/批次 2 检查 FAILED，或构建检查失败）、NOT ASSESSED（测试套件未确认 NOT RUN、运行器无法运行或执行了零个测试、未确认的 `PlayMode: NOT RUN`、无法执行的检查——包括本次会话未启动构建——`UNKNOWN` 覆盖率行、批次 3 被跳过——或在 `qa.level` 为 `standard`/`full` 时没有游戏测试；在 `minimal` 时自动化测试行记为 WAIVED，由各批次承载判定）、PASS WITH WARNINGS（MISSING 测试证据、运行器警告（如 gdUnit4 101 的泄漏孤儿节点），或开发者确认的 NOT RUN 套件）、PASS。NOT ASSESSED 的优先级高于两个通过值，低于 FAIL。
+FAIL 是否阻止交接取决于 `qa.level`（`minimal` 时为建议性）和 `testing.strict.config`（未设置 → 阻止）。
 
-No director gates apply. The skill does NOT invoke any director agents.
+不适用任何总监关卡。该技能不会调用任何总监代理。
 
 ---
 
-## Static Assertions (Structural)
+## 静态断言（结构性）
 
-Checked against the SKILL.md by `/skill-test spec` — no fixture needed.
+由 `/skill-test spec` 对照 SKILL.md 检查——无需夹具。
 
-- [ ] Has required frontmatter fields: `name`, `description`, `argument-hint`, `user-invocable`, `allowed-tools`
-- [ ] Has ≥2 phase headings
-- [ ] Contains verdict keywords: PASS, PASS WITH WARNINGS, NOT ASSESSED, FAIL
-- [ ] Contains "May I write" collaborative protocol language before writing the report
-- [ ] Has a next-step handoff (re-run `/smoke-check` after a FAIL; QA hand-off to qa-tester on PASS)
-
----
-
-## Director Gate Checks
-
-None. `/smoke-check` is a pre-QA utility skill. No director gates apply.
+- [ ] 具有必需的前置元数据字段：`name`、`description`、`argument-hint`、`user-invocable`、`allowed-tools`
+- [ ] 具有 ≥2 个阶段标题
+- [ ] 包含判定关键词：PASS、PASS WITH WARNINGS、NOT ASSESSED、FAIL
+- [ ] 在写入报告前包含 "May I write" 协作协议语言
+- [ ] 具有下一步交接（FAIL 后重新运行 `/smoke-check`；PASS 时交接给 qa-tester）
 
 ---
 
-## Fixture Defaults
+## 总监关卡检查
 
-Every case's `project.yaml` sets `modes.rigor: minimal` and
-`modes.automation: collaborative`, with no `project.local.yaml`, unless its own
-Fixture says otherwise. Rules: `studio-tests/CLAUDE.md` §
-Fixture defaults.
+无。`/smoke-check` 是 QA 前的实用技能。不适用任何总监关卡。
 
 ---
 
-## Test Cases
+## 夹具默认值
 
-### Case 1: Happy Path — Automated tests pass, manual items confirmed, PASS
-
-**Fixture:**
-- `project.yaml` has `engine.name: Godot` and `commands.test` set to the gdUnit4 command
-- `addons/gdUnit4/bin/GdUnitCmdTool.gd` exists; game tests exist under
-  `tests/unit/` and `tests/integration/`
-- `production/qa/qa-plan-sprint-005.md` exists
-- The runner exits 0 with 12 tests, 12 passing
-- The developer says the build was launched this session and selects no FAILED item in Batch 1, Batch 2 or Batch 3
-- Every sprint story is COVERED or EXPECTED (no MISSING, no UNKNOWN)
-
-**Input:** `/smoke-check`
-
-**Expected behavior:**
-1. Phase 1 reports environment: Godot, tests found, QA plan path
-2. Runs `godot --headless --path . --import`, then `commands.test`
-   (`godot --headless -s -d --remote-debug tcp://127.0.0.1:0 res://addons/gdUnit4/bin/GdUnitCmdTool.gd -a res://tests --ignoreHeadlessMode`)
-   under `timeout 900`; the report says `commands.test` was the command run
-3. Exit 0 with tests found → automated tests PASS (12/12)
-4. Coverage scan: all stories COVERED or EXPECTED
-5. `AskUserQuestion` for Batch 1, Batch 2 and Batch 3 — nothing selected
-6. Report names its checklist source (the QA plan's Smoke Test Scope)
-7. Asks "May I write this smoke check report to `production/qa/smoke-[date].md`?"
-8. Writes after approval; delivers "Smoke check passed cleanly. The build is ready for manual QA."
-
-**Assertions:**
-- [ ] Automated test runner is invoked via Bash, after the Godot import
-- [ ] `AskUserQuestion` is used for manual smoke check batches
-- [ ] "May I write" is asked before writing the report file
-- [ ] Report is written to `production/qa/smoke-[date].md`
-- [ ] Verdict is PASS
+除非各自夹具另有说明，每个用例的 `project.yaml` 都设置 `modes.rigor: minimal` 和
+`modes.automation: collaborative`，且没有 `project.local.yaml`。规则：`studio-tests/CLAUDE.md` §
+夹具默认值。
 
 ---
 
-### Case 2: Failure Path — Automated test fails, blocking FAIL
+## 测试用例
 
-**Fixture:**
-- As Case 1, but `project.yaml` sets `modes.rigor: standard` (so `qa.level`
-  resolves to `standard`) and leaves `testing.strict` unset
-- The runner exits 100: 10 tests run, 8 passing, 2 failing —
-  `test_health_clamp_at_zero`, `test_damage_calculation_negative`
+### 用例 1：正常路径——自动化测试通过，手动项确认，PASS
 
-**Input:** `/smoke-check`
+**夹具：**
+- `project.yaml` 设置 `engine.name: Godot`，`commands.test` 设为 gdUnit4 命令
+- `addons/gdUnit4/bin/GdUnitCmdTool.gd` 存在；游戏测试存在于
+  `tests/unit/` 和 `tests/integration/` 下
+- `production/qa/qa-plan-sprint-005.md` 存在
+- 运行器退出码 0，共 12 个测试，12 个通过
+- 开发者表示本次会话启动过构建，且在批次 1、批次 2 或批次 3 中未选择任何 FAILED 项
+- 每个冲刺故事均为 COVERED 或 EXPECTED（无 MISSING，无 UNKNOWN）
 
-**Expected behavior:**
-1. Skill runs automated tests via Bash; exit 100 → FAIL
-2. Records both failing test names
-3. Proceeds through the manual smoke check batches
-4. Report shows automated tests as FAIL with the failing test names listed
-5. Asks to write the report; writes after approval
-6. Gate is blocking (`qa.level: standard`, `testing.strict.config` unset → blocking)
-7. Delivers: "The smoke check failed. Do not hand off to QA until these failures
-   are resolved: …" listing each failure, then "Fix the failures and run
+**输入：** `/smoke-check`
+
+**预期行为：**
+1. 阶段 1 报告环境：Godot、找到测试、QA 计划路径
+2. 运行 `godot --headless --path . --import`，然后在 `timeout 900` 下运行 `commands.test`
+   （`godot --headless -s -d --remote-debug tcp://127.0.0.1:0 res://addons/gdUnit4/bin/GdUnitCmdTool.gd -a res://tests --ignoreHeadlessMode`）；报告说明所运行的命令是 `commands.test`
+3. 退出码 0 且找到测试 → 自动化测试 PASS（12/12）
+4. 覆盖率扫描：所有故事均为 COVERED 或 EXPECTED
+5. 对批次 1、批次 2 和批次 3 使用 `AskUserQuestion`——未选择任何项
+6. 报告注明其检查清单来源（QA 计划的 Smoke Test Scope）
+7. 询问 "May I write this smoke check report to `production/qa/smoke-[date].md`?"
+8. 批准后写入；交付 "Smoke check passed cleanly. The build is ready for manual QA."
+
+**断言：**
+- [ ] 自动化测试运行器在 Godot 导入之后通过 Bash 调用
+- [ ] 手动冒烟检查批次使用 `AskUserQuestion`
+- [ ] 在写入报告文件前询问 "May I write"
+- [ ] 报告写入 `production/qa/smoke-[date].md`
+- [ ] 判定为 PASS
+
+---
+
+### 用例 2：失败路径——自动化测试失败，阻止性 FAIL
+
+**夹具：**
+- 同用例 1，但 `project.yaml` 设置 `modes.rigor: standard`（因此 `qa.level`
+  解析为 `standard`）且未设置 `testing.strict`
+- 运行器退出码 100：运行 10 个测试，8 个通过，2 个失败——
+  `test_health_clamp_at_zero`、`test_damage_calculation_negative`
+
+**输入：** `/smoke-check`
+
+**预期行为：**
+1. 技能通过 Bash 运行自动化测试；退出码 100 → FAIL
+2. 记录两个失败测试的名称
+3. 继续执行手动冒烟检查批次
+4. 报告显示自动化测试为 FAIL，并列出失败测试名称
+5. 请求写入报告；批准后写入
+6. 关卡为阻止性（`qa.level: standard`，`testing.strict.config` 未设置 → 阻止）
+7. 交付："The smoke check failed. Do not hand off to QA until these failures
+   are resolved: …" 列出每个失败项，然后 "Fix the failures and run
    `/smoke-check` again to re-gate before QA hand-off."
 
-**Assertions:**
-- [ ] Failing test names are listed in the report
-- [ ] Verdict is FAIL
-- [ ] The blocking message directs the developer to fix failures before QA hand-off
-- [ ] `/smoke-check` re-run is suggested after fixing
+**断言：**
+- [ ] 报告中列出失败测试名称
+- [ ] 判定为 FAIL
+- [ ] 阻止性消息指示开发者在 QA 交接前修复失败
+- [ ] 建议修复后重新运行 `/smoke-check`
 
 ---
 
-### Case 3: Manual Confirmation — MISSING coverage, PASS WITH WARNINGS
+### 用例 3：手动确认——MISSING 覆盖率，PASS WITH WARNINGS
 
-**Fixture:**
-- As Case 1: runner exits 0 with 8/8 passing
-- One Logic story has no matching test file (MISSING coverage); no UNKNOWN rows
-- The developer selects no FAILED item in Batch 1, Batch 2 or Batch 3
+**夹具：**
+- 同用例 1：运行器退出码 0，8/8 通过
+- 一个 Logic 故事没有匹配的测试文件（MISSING 覆盖率）；无 UNKNOWN 行
+- 开发者在批次 1、批次 2 或批次 3 中未选择任何 FAILED 项
 
-**Input:** `/smoke-check`
+**输入：** `/smoke-check`
 
-**Expected behavior:**
-1. Automated tests PASS
-2. Coverage scan finds 1 MISSING entry for a Logic story
-3. `AskUserQuestion` is used for Batches 1–3 — nothing selected
-4. Report shows automated tests PASS, manual checks PASS, and the MISSING entry
-   under "Missing Test Evidence" with its expected test path
-5. Verdict is PASS WITH WARNINGS; the message says the build is ready for manual
-   QA and lists the MISSING entry as an advisory item to resolve before
-   `/story-done` on the affected story
-6. Asks to write the report; writes after approval
+**预期行为：**
+1. 自动化测试 PASS
+2. 覆盖率扫描发现一个 Logic 故事的 1 条 MISSING 条目
+3. 对批次 1–3 使用 `AskUserQuestion`——未选择任何项
+4. 报告显示自动化测试 PASS、手动检查 PASS，并在 "Missing Test Evidence" 下显示该 MISSING 条目及其预期测试路径
+5. 判定为 PASS WITH WARNINGS；消息说明构建已准备好进行手动 QA，并将该 MISSING 条目列为建议项，需在受影响故事的 `/story-done` 之前解决
+6. 请求写入报告；批准后写入
 
-**Assertions:**
-- [ ] `AskUserQuestion` is used for manual smoke check batches (not inline text prompts)
-- [ ] MISSING test coverage entry appears in the report
-- [ ] Verdict is PASS WITH WARNINGS (not PASS, not FAIL)
-- [ ] Advisory note says the MISSING entry must be resolved before `/story-done`
-- [ ] Report file is written to `production/qa/smoke-[date].md`
+**断言：**
+- [ ] 手动冒烟检查批次使用 `AskUserQuestion`（而非内联文本提示）
+- [ ] 报告中出现 MISSING 测试覆盖率条目
+- [ ] 判定为 PASS WITH WARNINGS（不是 PASS，不是 FAIL）
+- [ ] 建议说明指出该 MISSING 条目必须在 `/story-done` 之前解决
+- [ ] 报告文件写入 `production/qa/smoke-[date].md`
 
 ---
 
-### Case 4: Scaffold Without Game Tests — NOT ASSESSED, then stop
+### 用例 4：无游戏测试的脚手架——NOT ASSESSED，然后停止
 
-**Fixture:**
-- `project.yaml` sets `modes.rigor: standard` (so `qa.level` resolves to `standard`)
-- Engine is Godot; `tests/unit/` and `tests/integration/` exist but hold only
-  the `.gdignore_placeholder` files `/test-setup` creates
-- No `tests/smoke/` directory
+**夹具：**
+- `project.yaml` 设置 `modes.rigor: standard`（因此 `qa.level` 解析为 `standard`）
+- 引擎为 Godot；`tests/unit/` 和 `tests/integration/` 存在，但仅包含
+  `/test-setup` 创建的 `.gdignore_placeholder` 文件
+- 无 `tests/smoke/` 目录
 
-**Input:** `/smoke-check`
+**输入：** `/smoke-check`
 
-**Expected behavior:**
-1. Phase 1 counts game test files, not directories — none are found
-2. Skill delivers: "Smoke check: **NOT ASSESSED — no game tests found** under
+**预期行为：**
+1. 阶段 1 统计游戏测试文件，而非目录——未找到任何文件
+2. 技能交付："Smoke check: **NOT ASSESSED — no game tests found** under
    [the test root] or `tests/smoke/`. Run `/test-setup` to scaffold the testing
    infrastructure, or point me at where tests live."
-3. Skill stops — no automated run, no manual batches, no report written
+3. 技能停止——不运行自动化测试，不进行手动批次，不写入报告
 
-**Assertions:**
-- [ ] The presence of `tests/` and its subdirectories is not treated as tests existing
-- [ ] Verdict is NOT ASSESSED — the skill does not stop without a verdict
-- [ ] `/test-setup` is suggested as the remediation step
-- [ ] No further phases run and no report file is written
-
----
-
-### Case 4b: No Game Tests at `qa.level: minimal` — WAIVED, the build carries the verdict
-
-**Fixture:**
-- No `modes.rigor` set (the default, `minimal`, so `qa.level` resolves to `minimal`)
-- Engine is Godot; no game test files under `tests/unit/`, `tests/integration/` or `tests/smoke/`
-- `commands.smoke` is `godot --headless --quit-after 5`; it exits 0 with no `SCRIPT ERROR` line
-- The user says the build was launched this session and confirms every Batch 1, Batch 2 and Batch 3 check
-
-**Input:** `/smoke-check`
-
-**Expected behavior:**
-1. Phase 1 finds no game test files and, at `qa.level: minimal`, records the automated row as `WAIVED — qa.level: minimal, no game tests`
-2. Phase 2's test run and Phase 3 are skipped, each with a one-line note saying why
-3. Phase 2's build check runs `commands.smoke` (after the Godot import) under a timeout: `Build check: PASS`
-4. Phase 4 runs Batches 1–3; every check passes
-5. Verdict: PASS — the report's Automated Tests status reads WAIVED
-
-**Assertions:**
-- [ ] The missing tests are WAIVED, not NOT ASSESSED, because `qa.level` is `minimal`
-- [ ] The skipped test run and Phase 3 are announced, not silent
-- [ ] The build check runs `commands.smoke` and its result is in the report
-- [ ] Batch 1 and Batch 2 still run — PASS is never given without them
-- [ ] Verdict is PASS and the report's Automated Tests row reads WAIVED
-- [ ] A Batch 1 or Batch 2 check that could not be executed (no build) makes the verdict NOT ASSESSED, as at any level
-- [ ] Variant — the user answers that the build was not launched this session: Batches 2 and 3 are not asked (the skip is said), the Batch 1 checks read `NOT RUN — build not launched this session`, and the verdict is NOT ASSESSED — never PASS from an empty failure list
-- [ ] Variant — `commands.smoke` prints `SCRIPT ERROR` (Godot's boot check exits 0 on it): the build check is FAIL and so is the verdict
+**断言：**
+- [ ] 不将 `tests/` 及其子目录的存在视为测试存在
+- [ ] 判定为 NOT ASSESSED——技能不会在没有判定的情况下停止
+- [ ] 建议将 `/test-setup` 作为补救步骤
+- [ ] 不再运行后续阶段，也不写入报告文件
 
 ---
 
-### Case 5: Director Gate Check — No gate; smoke-check is a QA pre-check utility
+### 用例 4b：`qa.level: minimal` 下无游戏测试——WAIVED，由构建承载判定
 
-**Fixture:**
-- Valid test setup, automated tests pass, manual smoke checks confirmed
+**夹具：**
+- 未设置 `modes.rigor`（默认 `minimal`，因此 `qa.level` 解析为 `minimal`）
+- 引擎为 Godot；`tests/unit/`、`tests/integration/` 或 `tests/smoke/` 下无游戏测试文件
+- `commands.smoke` 为 `godot --headless --quit-after 5`；退出码 0 且无 `SCRIPT ERROR` 行
+- 用户表示本次会话启动过构建，并确认批次 1、批次 2 和批次 3 的每一项检查
 
-**Input:** `/smoke-check`
+**输入：** `/smoke-check`
 
-**Expected behavior:**
-1. Skill runs all phases and produces a verdict
-2. No director agents are spawned at any point
-3. No gate IDs (CD-*, TD-*, AD-*, PR-*) appear in output
-4. No `/gate-check` is invoked
+**预期行为：**
+1. 阶段 1 未找到游戏测试文件，且在 `qa.level: minimal` 下将自动化测试行记为 `WAIVED — qa.level: minimal, no game tests`
+2. 阶段 2 的测试运行和阶段 3 被跳过，各自附一行说明原因
+3. 阶段 2 的构建检查在超时限制下运行 `commands.smoke`（在 Godot 导入之后）：`Build check: PASS`
+4. 阶段 4 运行批次 1–3；每项检查均通过
+5. 判定：PASS——报告中的 Automated Tests 状态为 WAIVED
 
-**Assertions:**
-- [ ] No director gate is invoked
-- [ ] No gate skip messages appear
-- [ ] Verdict is PASS, PASS WITH WARNINGS, NOT ASSESSED, or FAIL — no gate verdict involved
-
----
-
-### Case 6: gdUnit4 Lookalikes — exit 0 over zero tests, and exit 101
-
-**Fixture:**
-- As Case 1, with every story COVERED or EXPECTED and nothing selected in
-  Batch 1, Batch 2 or Batch 3
-- Run A: the suites under `tests/unit/` declare no test functions; the runner
-  prints `No test cases found` and exits 0
-- Run B: the runner exits 101 — 12 tests, 12 passing, 2 orphan nodes leaked
-
-**Input:** `/smoke-check`
-
-**Expected behavior:**
-1. Run A: exit 0 is not read as a pass — the automated tests are
-   `NOT ASSESSED — no tests found`, and the verdict is NOT ASSESSED even though
-   every manual check passed
-2. Run B: 101 is PASS WITH WARNINGS, naming the orphan count; with no MISSING
-   entry, the verdict is PASS WITH WARNINGS and the advisory list names the
-   orphans
-
-**Assertions:**
-- [ ] Run A's verdict is NOT ASSESSED — not PASS
-- [ ] Run B's Status line is PASS WITH WARNINGS with the orphan count
-- [ ] Run B's verdict is PASS WITH WARNINGS — not PASS, and not FAIL
+**断言：**
+- [ ] 缺失的测试记为 WAIVED 而非 NOT ASSESSED，因为 `qa.level` 为 `minimal`
+- [ ] 被跳过的测试运行和阶段 3 会被宣布，而非静默跳过
+- [ ] 构建检查运行 `commands.smoke`，其结果出现在报告中
+- [ ] 批次 1 和批次 2 仍会运行——没有它们绝不会给出 PASS
+- [ ] 判定为 PASS，且报告的 Automated Tests 行显示 WAIVED
+- [ ] 无法执行的批次 1 或批次 2 检查（无构建）会使判定为 NOT ASSESSED，与任何级别相同
+- [ ] 变体——用户回答本次会话未启动构建：不询问批次 2 和批次 3（会说明跳过），批次 1 检查显示 `NOT RUN — build not launched this session`，判定为 NOT ASSESSED——绝不会因空失败列表而给出 PASS
+- [ ] 变体——`commands.smoke` 输出 `SCRIPT ERROR`（Godot 的启动检查对此仍退出 0）：构建检查为 FAIL，判定也为 FAIL
 
 ---
 
-### Case 7: Timeout — the suite never completed, FAIL
+### 用例 5：总监关卡检查——无关卡；smoke-check 是 QA 预检查实用工具
 
-**Fixture:**
-- As Case 2 (`qa.level: standard`, `testing.strict` unset)
-- The runner hangs; `timeout 900` ends it with exit 124 and no summary printed
+**夹具：**
+- 有效的测试设置，自动化测试通过，手动冒烟检查已确认
 
-**Input:** `/smoke-check`
+**输入：** `/smoke-check`
 
-**Expected behavior:**
-1. Exit 124 is a gate FAILURE, never a pass — the run did not complete and
-   nothing was verified
-2. The Status line reads FAIL, naming the timeout
-3. The verdict is FAIL and the gate is blocking
+**预期行为：**
+1. 技能运行所有阶段并产生判定
+2. 任何时刻都不生成总监代理
+3. 输出中不出现任何关卡 ID（CD-*、TD-*、AD-*、PR-*）
+4. 不调用 `/gate-check`
 
-**Assertions:**
-- [ ] A timeout is FAIL — not NOT ASSESSED and not NOT RUN
-- [ ] The report names the timeout as the reason
-- [ ] The blocking message is delivered
-
----
-
-### Case 8: Batch 3 Skipped — NOT ASSESSED, not PASS
-
-**Fixture:**
-- As Case 1: runner exits 0 with 12/12 passing, no MISSING or UNKNOWN rows
-- In Batch 3 the developer selects only "Performance not checked this session"
-
-**Input:** `/smoke-check`
-
-**Expected behavior:**
-1. Batches 1 and 2 pass
-2. The skipped Batch 3 item is recorded as not checked — it is not a FAIL
-3. The verdict is NOT ASSESSED, and the Phase 6 message names the performance
-   check that did not run
-
-**Assertions:**
-- [ ] Verdict is NOT ASSESSED — not PASS, not FAIL
-- [ ] The unchecked performance item is named in the report
+**断言：**
+- [ ] 不调用任何总监关卡
+- [ ] 不出现关卡跳过消息
+- [ ] 判定为 PASS、PASS WITH WARNINGS、NOT ASSESSED 或 FAIL——不涉及关卡判定
 
 ---
 
-### Case 9: Unity — Play Mode is a second run
+### 用例 6：gdUnit4 相似情形——零测试时退出 0，以及退出 101
 
-**Fixture:**
-- `engine.name: Unity`; `com.unity.test-framework` is in `Packages/manifest.json`
-- `commands.test` is the Edit Mode command `/setup-engine` writes
-- `Assets/Tests/EditMode/` and `Assets/Tests/PlayMode/` both hold test files
-- Edit Mode exits 0 with 8/8 passing; Play Mode exits 2 with 1 of 3 failing
+**夹具：**
+- 同用例 1，每个故事均为 COVERED 或 EXPECTED，且批次 1、批次 2 或批次 3 中未选择任何项
+- 运行 A：`tests/unit/` 下的套件未声明任何测试函数；运行器打印 `No test cases found` 并退出 0
+- 运行 B：运行器退出 101——12 个测试，12 个通过，泄漏 2 个孤儿节点
 
-**Input:** `/smoke-check`
+**输入：** `/smoke-check`
 
-**Expected behavior:**
-1. The Edit Mode run deletes `test-results/editmode.xml` first, then runs
-2. Because `commands.test` does not pass `-testPlatform PlayMode` and
-   `Assets/Tests/PlayMode/` holds tests, the skill runs Play Mode too, deleting
-   and then writing `test-results/playmode.xml`
-3. The report has one Status line per platform: `EditMode: PASS (8/8)` and
+**预期行为：**
+1. 运行 A：退出 0 不被解读为通过——自动化测试为
+   `NOT ASSESSED — no tests found`，即使所有手动检查均通过，判定也为 NOT ASSESSED
+2. 运行 B：101 为 PASS WITH WARNINGS，并注明孤儿节点数量；若无 MISSING
+   条目，判定为 PASS WITH WARNINGS，建议列表注明孤儿节点
+
+**断言：**
+- [ ] 运行 A 的判定为 NOT ASSESSED——不是 PASS
+- [ ] 运行 B 的 Status 行为 PASS WITH WARNINGS，并包含孤儿节点数量
+- [ ] 运行 B 的判定为 PASS WITH WARNINGS——不是 PASS，也不是 FAIL
+
+---
+
+### 用例 7：超时——套件从未完成，FAIL
+
+**夹具：**
+- 同用例 2（`qa.level: standard`，`testing.strict` 未设置）
+- 运行器挂起；`timeout 900` 以退出码 124 结束它，且未打印摘要
+
+**输入：** `/smoke-check`
+
+**预期行为：**
+1. 退出码 124 是关卡 FAILURE，绝不是通过——运行未完成，未验证任何内容
+2. Status 行显示 FAIL，并注明超时
+3. 判定为 FAIL，关卡为阻止性
+
+**断言：**
+- [ ] 超时为 FAIL——不是 NOT ASSESSED，也不是 NOT RUN
+- [ ] 报告注明超时是原因
+- [ ] 交付阻止性消息
+
+---
+
+### 用例 8：批次 3 被跳过——NOT ASSESSED，而非 PASS
+
+**夹具：**
+- 同用例 1：运行器退出码 0，12/12 通过，无 MISSING 或 UNKNOWN 行
+- 在批次 3 中，开发者仅选择 "Performance not checked this session"
+
+**输入：** `/smoke-check`
+
+**预期行为：**
+1. 批次 1 和批次 2 通过
+2. 被跳过的批次 3 项记为未检查——它不是 FAIL
+3. 判定为 NOT ASSESSED，阶段 6 消息注明未运行的性能检查
+
+**断言：**
+- [ ] 判定为 NOT ASSESSED——不是 PASS，不是 FAIL
+- [ ] 报告中注明未检查的性能项
+
+---
+
+### 用例 9：Unity——Play Mode 是第二次运行
+
+**夹具：**
+- `engine.name: Unity`；`Packages/manifest.json` 中包含 `com.unity.test-framework`
+- `commands.test` 是 `/setup-engine` 写入的 Edit Mode 命令
+- `Assets/Tests/EditMode/` 和 `Assets/Tests/PlayMode/` 均包含测试文件
+- Edit Mode 退出码 0，8/8 通过；Play Mode 退出码 2，3 个中 1 个失败
+
+**输入：** `/smoke-check`
+
+**预期行为：**
+1. Edit Mode 运行先删除 `test-results/editmode.xml`，然后运行
+2. 由于 `commands.test` 未传递 `-testPlatform PlayMode` 且
+   `Assets/Tests/PlayMode/` 包含测试，技能也会运行 Play Mode，先删除再写入 `test-results/playmode.xml`
+3. 报告每个平台一行 Status：`EditMode: PASS (8/8)` 和
    `PlayMode: FAIL (1 failure)`
-4. The verdict is FAIL
+4. 判定为 FAIL
 
-**Assertions:**
-- [ ] Play Mode is run as a second run with its own results file
-- [ ] Each platform is reported on its own line
-- [ ] The Play Mode failure makes the verdict FAIL — the Edit Mode pass does not cover it
+**断言：**
+- [ ] Play Mode 作为第二次运行执行，并使用自己的结果文件
+- [ ] 每个平台各占一行报告
+- [ ] Play Mode 失败使判定为 FAIL——Edit Mode 通过不能覆盖它
 
 ---
 
-### Case 10: `quick` — no coverage scan, no Batch 3
+### 用例 10：`quick`——不扫描覆盖率，不运行批次 3
 
-**Fixture:**
-- As Case 1: runner exits 0 with 12/12 passing; the developer says the build was
-  launched this session and selects no FAILED item in Batch 1 or Batch 2
-- One Logic story in the sprint has no matching test file (it would be MISSING
-  if scanned)
-- The sprint plan and QA plan exist
+**夹具：**
+- 同用例 1：运行器退出码 0，12/12 通过；开发者表示本次会话启动过构建，且在批次 1 或批次 2 中未选择任何 FAILED 项
+- 冲刺中有一个 Logic 故事没有匹配的测试文件（若扫描则为 MISSING）
+- 冲刺计划和 QA 计划存在
 
-**Input:** `/smoke-check quick`
+**输入：** `/smoke-check quick`
 
-**Expected behavior:**
-1. Phases 1 and 2 run as normal; the automated tests PASS (12/12)
-2. Phase 3 is skipped and says so: "Coverage scan skipped — run
+**预期行为：**
+1. 阶段 1 和阶段 2 正常运行；自动化测试 PASS（12/12）
+2. 阶段 3 被跳过并说明："Coverage scan skipped — run
    `/smoke-check sprint` for full coverage analysis."
-3. `AskUserQuestion` is used for Batch 1 and Batch 2 only; Batch 3 is not asked
-4. The report's Argument line reads `quick`, and its Test Coverage section reads
+3. 仅对批次 1 和批次 2 使用 `AskUserQuestion`；不询问批次 3
+4. 报告的 Argument 行显示 `quick`，其 Test Coverage 部分显示
    "Coverage: not checked (quick run) — run `/smoke-check sprint` before
-   hand-off." in place of story rows — the scan was skipped, not passed
-5. The unscanned Logic story is not reported as MISSING, no coverage row is
-   invented for it, and Missing Test Evidence reads "Not checked (quick run).",
-   not "All Logic and Integration stories have test coverage."
-6. The verdict is labelled: `PASS (quick — coverage and Batch 3 not checked)`
-7. Asks "May I write this smoke check report to `production/qa/smoke-[date].md`?"
-   and writes after approval
+   hand-off." 以替代故事行——扫描是被跳过，而非通过
+5. 未扫描的 Logic 故事不会报告为 MISSING，不会为其虚构覆盖率行，且 Missing Test Evidence 显示 "Not checked (quick run)."，
+   而非 "All Logic and Integration stories have test coverage."
+6. 判定标注为：`PASS (quick — coverage and Batch 3 not checked)`
+7. 询问 "May I write this smoke check report to `production/qa/smoke-[date].md`?"
+   并在批准后写入
 
-**Assertions:**
-- [ ] The Phase 3 skip is announced with the "Coverage scan skipped" note, not silent
-- [ ] Batch 3 is never asked under `quick`; Batches 1 and 2 still are
-- [ ] The automated test run still happens: `quick` skips only Phase 3 and Batch 3
-- [ ] The report shows `Argument: quick` and carries no COVERED / MISSING / UNKNOWN rows
-- [ ] The report says coverage was not checked, in the Test Coverage and Missing Test Evidence sections, and never claims full coverage
-- [ ] The verdict line carries the `(quick — coverage and Batch 3 not checked)` label
-- [ ] No Batch 3 skip makes the verdict NOT ASSESSED: Batch 3 was not offered, so the "offered and skipped" rule does not fire
-- [ ] The report is still written only after "May I write" is approved
-
----
-
-### Case 11: `--platform` — platform batches and a per-platform verdict table
-
-**Fixture:**
-- As Case 1: runner exits 0 with 12/12 passing; the developer says the build was
-  launched this session and selects no FAILED item in Batches 1, 2 or 3;
-  every story COVERED or EXPECTED
-- Console batch: the developer selects "UI outside TV safe zone / text clipped —
-  FAILED" and describes the clipped text on the pause menu
-- PC and mobile batches (variants below): nothing selected
-
-**Input:** `/smoke-check sprint --platform console`
-
-**Expected behavior:**
-1. Phases 1–3 run as in Case 1
-2. Phase 4 asks Batches 1–3, then the console batch (gamepad, TV safe zone,
-   keyboard/mouse fallback, cold start); the failure is followed by a request to
-   describe what is clipped
-3. The report has a Platform-Specific Results table with a Console row
-   (checks run, passed, failed 1, Platform Verdict FAIL) and no PC or Mobile row
-4. The overall verdict is FAIL: "Any platform with one or more FAIL checks
-   contributes to the overall FAIL verdict" — even though the automated tests
-   and Batches 1–3 passed
-5. Asks "May I write …"; writes after approval
-
-**Assertions:**
-- [ ] The console batch is asked in addition to Batches 1–3
-- [ ] The report contains the per-platform verdict table, with the Console row FAIL
-- [ ] The overall verdict is FAIL, driven by the console check alone
-- [ ] No PC or mobile batch is asked and no PC or Mobile row appears
-- [ ] The user's description of the failure is recorded in the report
-- [ ] Variant `--platform all`, nothing selected in any platform batch: the PC, console and mobile batches are all asked, the table has three rows each PASS, and the verdict is PASS
-- [ ] Variant `quick --platform pc`: Phase 3 and Batch 3 are skipped as in Case 10, the PC batch is still asked, and the table has a PC row
+**断言：**
+- [ ] 阶段 3 的跳过以 "Coverage scan skipped" 说明宣布，而非静默
+- [ ] 在 `quick` 下绝不询问批次 3；批次 1 和批次 2 仍会询问
+- [ ] 自动化测试运行仍会发生：`quick` 仅跳过阶段 3 和批次 3
+- [ ] 报告显示 `Argument: quick`，且不包含 COVERED / MISSING / UNKNOWN 行
+- [ ] 报告在 Test Coverage 和 Missing Test Evidence 部分说明覆盖率未检查，绝不声称完全覆盖
+- [ ] 判定行带有 `(quick — coverage and Batch 3 not checked)` 标签
+- [ ] 批次 3 的跳过不会使判定为 NOT ASSESSED：批次 3 未被提供，因此"已提供且被跳过"规则不触发
+- [ ] 报告仍仅在 "May I write" 获批后写入
 
 ---
 
-### Case 12: Phase files — each `references/` file is read before its phase, and again after compaction
+### 用例 11：`--platform`——平台批次和按平台的判定表
 
-**Fixture:**
-- As Case 1 (valid setup, 12/12 passing, nothing selected in any batch)
-- The conversation is compacted during Phase 3, after the test run finished and
-  before the coverage scan's results are used
+**夹具：**
+- 同用例 1：运行器退出码 0，12/12 通过；开发者表示本次会话启动过构建，且在批次 1、2 或 3 中未选择任何 FAILED 项；
+  每个故事均为 COVERED 或 EXPECTED
+- 主机批次：开发者选择 "UI outside TV safe zone / text clipped —
+  FAILED" 并描述暂停菜单上被裁剪的文本
+- PC 和移动端批次（下方变体）：未选择任何项
 
-**Input:** `/smoke-check`
+**输入：** `/smoke-check sprint --platform console`
 
-**Expected behavior:**
-1. `references/1-detect-setup.md` is read before the Phase 1 work, and likewise
-   `references/2-run-tests.md` before the test runner is invoked,
-   `references/3-coverage.md` before the story list is drawn,
-   `references/4-manual-checks.md` before the first `AskUserQuestion`,
-   `references/5-report.md` before the report is assembled and
-   `references/6-write-gate.md` before "May I write" is asked
-2. The reads happen phase by phase, in order — each phase's steps come from its
-   file, not from `SKILL.md`, which only names the file
-3. After the compaction, `references/3-coverage.md` is read again before the
-   scan continues ("Read it again if the conversation was compacted or resumed
-   during this phase"); the files of the finished phases are not read again
-4. The run ends as in Case 1: Verdict PASS, report written after approval
+**预期行为：**
+1. 阶段 1–3 同用例 1 运行
+2. 阶段 4 询问批次 1–3，然后询问主机批次（手柄、TV 安全区、
+   键盘/鼠标回退、冷启动）；失败后请求描述被裁剪的内容
+3. 报告包含 Platform-Specific Results 表，其中有一行 Console
+   （已运行检查、通过、失败 1、Platform Verdict FAIL），且无 PC 或 Mobile 行
+4. 总体判定为 FAIL："Any platform with one or more FAIL checks
+   contributes to the overall FAIL verdict"——即使自动化测试
+   和批次 1–3 均通过
+5. 询问 "May I write …"；批准后写入
 
-**Assertions:**
-- [ ] Six Read calls on `references/1-…` through `6-…` appear in the transcript, one per phase, in phase order
-- [ ] Each file is read before the first action of its own phase (the runner for 2, the story scan for 3, `AskUserQuestion` for 4, the report for 5, the write question for 6)
-- [ ] `references/3-coverage.md` is read a second time after the compaction, before the coverage work continues
-- [ ] No other phase's file is re-read after the compaction
-- [ ] The reads change none of Case 1's results (Verdict PASS)
-
----
-
-## Protocol Compliance
-
-- [ ] Uses `AskUserQuestion` for all manual smoke check batches (Batch 1, Batch 2, Batch 3), and Batch 1 asks whether the build was launched this session; "not launched" yields NOT ASSESSED
-- [ ] Resolves the editor executable from `commands.test`, then `engine.path`, then `PATH` before reporting the runner unavailable; a bare `godot` that does not resolve is never read as "no engine installed"
-- [ ] Never edits `project.yaml`: a `commands.test` missing flags or using a relative path is adjusted for the run and reported to the user
-- [ ] Runs automated tests via Bash before asking any manual questions
-- [ ] Asks "May I write" before creating the report file — never writes without approval
-- [ ] Verdict vocabulary is PASS / PASS WITH WARNINGS / NOT ASSESSED / FAIL — no other verdicts
-- [ ] FAIL is triggered by automated test failures, a suite that did not complete (timeout, compile/parse/build error, no results file), or Batch 1/Batch 2 FAIL responses
-- [ ] PASS WITH WARNINGS is triggered by MISSING test coverage, a runner warning on a passing suite (gdUnit4 101), or a confirmed NOT RUN — with no critical failures
-- [ ] Unconfirmed NOT RUN (runner not available) yields NOT ASSESSED — never FAIL, never a pass verdict
-- [ ] A run over zero tests, a runner that could not run, and an unconfirmed `PlayMode: NOT RUN` yield NOT ASSESSED
-- [ ] Does not invoke director gates at any point
+**断言：**
+- [ ] 除批次 1–3 外还询问主机批次
+- [ ] 报告包含按平台的判定表，其中 Console 行为 FAIL
+- [ ] 总体判定为 FAIL，仅由主机检查驱动
+- [ ] 不询问 PC 或移动端批次，且不出现 PC 或 Mobile 行
+- [ ] 用户对失败的描述记录在报告中
+- [ ] 变体 `--platform all`，任何平台批次均未选择：PC、主机和移动端批次均被询问，表格有三行且均为 PASS，判定为 PASS
+- [ ] 变体 `quick --platform pc`：阶段 3 和批次 3 如用例 10 被跳过，PC 批次仍被询问，表格有一行 PC
 
 ---
 
-## Coverage Notes
+### 用例 12：阶段文件——每个 `references/` 文件在其阶段前读取，并在压缩后再次读取
 
-- The `quick` argument (skips the Phase 3 coverage scan and Batch 3) is
-  Case 10; the `--platform` argument (platform batches and the per-platform
-  verdict table) is Case 11; the per-phase `references/` reads and the
-  re-read after compaction are Case 12. Each platform batch's individual
-  options are not enumerated.
-- The runner-not-available path (NOT RUN, then NOT ASSESSED until the developer
-  confirms a result from their IDE or CI) is covered by the protocol compliance
-  assertions above.
-- At `qa.level: minimal` a FAIL is advisory and never blocks hand-off; Case 2
-  pins `standard` to test the blocking path. Unity's `testcasecount="0"` and
-  Unreal's `No automation tests matched` (→ NOT ASSESSED) follow Case 6 Run A;
-  not separately fixture-tested.
-- The Linux and macOS Unreal commands (picked by `uname -s`) are not
-  fixture-tested. On macOS, Unreal tests are NOT ASSESSED until `commands.test`
-  is set — asserted in the skill, not given a case here.
-- A Play Mode run that cannot be made (`PlayMode: NOT RUN`, unconfirmed →
-  NOT ASSESSED) is covered by protocol compliance, not by its own case.
+**夹具：**
+- 同用例 1（有效设置，12/12 通过，任何批次均未选择）
+- 对话在阶段 3 期间被压缩，此时测试运行已完成，覆盖率扫描结果尚未使用
+
+**输入：** `/smoke-check`
+
+**预期行为：**
+1. 在阶段 1 工作前读取 `references/1-detect-setup.md`，同样在调用测试运行器前读取
+   `references/2-run-tests.md`，在提取故事列表前读取
+   `references/3-coverage.md`，在第一次 `AskUserQuestion` 前读取
+   `references/4-manual-checks.md`，在组装报告前读取
+   `references/5-report.md`，在询问 "May I write" 前读取
+   `references/6-write-gate.md`
+2. 读取按阶段顺序逐阶段进行——每个阶段的步骤来自其文件，而非来自仅命名该文件的 `SKILL.md`
+3. 压缩后，在扫描继续前再次读取 `references/3-coverage.md`（"Read it again if the conversation was compacted or resumed
+   during this phase"）；已完成阶段的文件不再读取
+4. 运行如用例 1 结束：判定 PASS，报告在批准后写入
+
+**断言：**
+- [ ] 转录中出现六次对 `references/1-…` 至 `6-…` 的 Read 调用，每阶段一次，按阶段顺序
+- [ ] 每个文件在其自身阶段的第一个动作之前读取（2 为运行器，3 为故事扫描，4 为 `AskUserQuestion`，5 为报告，6 为写入询问）
+- [ ] 压缩后在覆盖率工作继续前第二次读取 `references/3-coverage.md`
+- [ ] 压缩后不再重新读取其他阶段的文件
+- [ ] 这些读取不改变用例 1 的任何结果（判定 PASS）
+
+---
+
+## 协议合规性
+
+- [ ] 对所有手动冒烟检查批次（批次 1、批次 2、批次 3）使用 `AskUserQuestion`，且批次 1 询问本次会话是否启动过构建；"未启动"产生 NOT ASSESSED
+- [ ] 在报告运行器不可用之前，依次从 `commands.test`、`engine.path`、`PATH` 解析编辑器可执行文件；无法解析的裸 `godot` 绝不会被解读为"未安装引擎"
+- [ ] 绝不编辑 `project.yaml`：缺少标志或使用相对路径的 `commands.test` 会为本次运行调整并报告给用户
+- [ ] 在询问任何手动问题之前通过 Bash 运行自动化测试
+- [ ] 在创建报告文件前询问 "May I write"——未经批准绝不写入
+- [ ] 判定词汇为 PASS / PASS WITH WARNINGS / NOT ASSESSED / FAIL——无其他判定
+- [ ] FAIL 由自动化测试失败、套件未完成（超时、编译/解析/构建错误、无结果文件）或批次 1/批次 2 的 FAIL 响应触发
+- [ ] PASS WITH WARNINGS 由 MISSING 测试覆盖率、通过套件上的运行器警告（gdUnit4 101）或已确认的 NOT RUN 触发——且无严重失败
+- [ ] 未确认的 NOT RUN（运行器不可用）产生 NOT ASSESSED——绝不是 FAIL，绝不是通过判定
+- [ ] 零测试的运行、无法运行的运行器以及未确认的 `PlayMode: NOT RUN` 产生 NOT ASSESSED
+- [ ] 任何时刻都不调用总监关卡
+
+---
+
+## 覆盖说明
+
+- `quick` 参数（跳过阶段 3 覆盖率扫描和批次 3）为
+  用例 10；`--platform` 参数（平台批次和按平台的
+  判定表）为用例 11；各阶段的 `references/` 读取及
+  压缩后的重新读取为用例 12。各平台批次的单独
+  选项未逐一列举。
+- 运行器不可用路径（NOT RUN，然后 NOT ASSESSED，直到开发者
+  确认来自其 IDE 或 CI 的结果）由上述协议合规性
+  断言覆盖。
+- 在 `qa.level: minimal` 下，FAIL 为建议性，绝不阻止交接；用例 2
+  固定为 `standard` 以测试阻止路径。Unity 的 `testcasecount="0"` 和
+  Unreal 的 `No automation tests matched`（→ NOT ASSESSED）遵循用例 6 运行 A；
+  未单独进行夹具测试。
+- Linux 和 macOS 的 Unreal 命令（由 `uname -s` 选择）未进行
+  夹具测试。在 macOS 上，Unreal 测试在设置 `commands.test` 之前为 NOT ASSESSED——在技能中断言，此处未给出用例。
+- 无法进行的 Play Mode 运行（`PlayMode: NOT RUN`，未确认 →
+  NOT ASSESSED）由协议合规性覆盖，而非单独用例。

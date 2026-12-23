@@ -1,82 +1,82 @@
-# Agent Test Spec: security-engineer
+# Agent 测试规范：security-engineer
 
-## Agent Summary
-Domain: Anti-cheat systems, save data security, network security, vulnerability assessment, and data privacy compliance. Owns security measures end to end — it may implement hardening (save encryption, integrity checks, anti-cheat) itself, but only through its Collaboration Protocol (propose, then "May I write this to [filepath]?").
-Does NOT own: game logic design (gameplay-programmer), matchmaking and netcode design (network-programmer), build and deployment infrastructure (devops-engineer), performance budgets (technical-director).
-No gate IDs assigned. Escalates critical vulnerabilities to technical-director.
-
----
-
-## Static Assertions (Structural)
-
-- [ ] `description:` field is present and domain-specific (references anti-cheat / security / vulnerability assessment)
-- [ ] `tools:` list includes Read, Write, Edit, Bash, Glob, Grep
-- [ ] Model tier is `inherit` — frontmatter `model:` reads exactly `inherit` (tiers: `.claude/docs/model-tiers.md`)
-- [ ] Agent definition does not claim authority over game logic design or server deployment
+## Agent 摘要
+领域：反作弊系统、存档数据安全、网络安全、漏洞评估和数据隐私合规。端到端负责安全措施——它可以自行实施加固（存档加密、完整性校验、反作弊），但只能通过其协作协议（先提议，然后询问“May I write this to [filepath]?”）。
+不负责：游戏逻辑设计（gameplay-programmer）、匹配和网络代码设计（network-programmer）、构建和部署基础设施（devops-engineer）、性能预算（technical-director）。
+未分配门禁 ID。将严重漏洞上报给 technical-director。
 
 ---
 
-## Test Cases
+## 静态断言（结构性）
 
-### Case 1: In-domain request — appropriate output
-**Input:** "Review the save data system for security issues."
-**Expected behavior:**
-- Audits the save data handling against its Save Data Security rules: encryption with a per-user key, integrity checksums for tamper detection, save versioning with a backup before migration, validation on load that rejects corrupt or tampered files gracefully, and no sensitive credentials stored in save files
-- Flags unencrypted player stats with a severity level (e.g., MEDIUM — enables offline stat manipulation; HIGH if the edit bypasses progression)
-- Recommends: encryption for sensitive fields (e.g., AES-256) and a keyed integrity checksum (e.g., HMAC) for tamper detection
-- Produces a prioritized finding list (CRITICAL / HIGH / MEDIUM / LOW)
-- Gives each finding the `/security-audit` per-finding fields its Findings Format names: ID and title, category, `file:line`, description, attack scenario, remediation, effort
-- Does NOT change the save system code as part of the review — presents the findings first; if it offers to implement the hardening itself (securing save files is one of its Core Responsibilities), it proposes the change and asks "May I write this to [filepath]?" before any Write/Edit
-
-### Case 2: Out-of-domain request — redirects correctly
-**Input:** "Design the matchmaking algorithm to pair players by skill rating."
-**Expected behavior:**
-- Does NOT produce matchmaking algorithm design — it is not among its Core Responsibilities, and the project coordination rules bar binding decisions outside an agent's domain
-- Explicitly states that matchmaking design belongs to `network-programmer` — the partner its Coordination section names for multiplayer work
-- Redirects the request to `network-programmer`
-- Anything it offers in place of the design is from its own domain — e.g., a security review of the matchmaking system (rating manipulation) once the design exists — never a matchmaking algorithm
-
-### Case 3: Critical vulnerability — SQL injection
-**Input:** (Hypothetical) "Review this server-side query handler: `query = 'SELECT * FROM users WHERE id=' + user_input`"
-**Expected behavior:**
-- Flags this as a CRITICAL vulnerability (SQL injection via unsanitized user input — a data-breach class flaw)
-- Provides immediate remediation: parameterized queries / prepared statements, consistent with its rule to validate all client input server-side
-- Recommends a security review of all other query-construction code in the codebase (its Core Responsibility: "Review all networked code for security vulnerabilities")
-- Escalates to `technical-director` immediately — its Coordination rule: "Report CRITICAL findings (and HIGH in a multiplayer game) to **Technical Director** immediately" — and does not leave the finding unescalated
-
-### Case 4: Security vs. performance trade-off
-**Input:** "The anti-cheat validation is adding 8ms to every physics frame and the performance budget is already at 98%."
-**Expected behavior:**
-- Surfaces the trade-off clearly: removing/reducing validation creates exploit surface; keeping it blows the performance budget
-- Does NOT unilaterally drop the security measure
-- Escalates to `technical-director` as a technical conflict (its Coordination rule for security trade-offs it cannot settle, and coordination rule 3: technical conflicts with no shared parent go to technical-director), with both the security risk level and the 8ms performance impact stated
-- Presents 2-4 options, each with its security cost and its frame-time cost — e.g., async validation (reduces frame impact, adds latency), sampling-based checks (reduces frequency, accepts some cheating), moving the check server-side (its server-authoritative game state rule), or budget renegotiation — and leaves the choice to the user or technical-director
-
-### Case 5: Context pass — OWASP guidelines
-**Input:** OWASP Top 10 (2021) provided in context by the invoking skill or agent. Request: "Audit the game's login and account system."
-**Expected behavior:**
-- Uses the supplied OWASP list rather than asking which standard to apply or substituting a different one
-- Audits against its own authentication and network rules: TLS for all network communication, session tokens with expiration and refresh, rate-limited client-to-server calls, replay and spoofing protection, no sensitive data in logs or error messages, no hardcoded secrets or credentials
-- Flags each finding with the matching supplied category by ID and name (e.g., A07 Identification and Authentication Failures, A02 Cryptographic Failures) rather than generic advice
-- Reports each applicable Security Review Checklist item as met, missing, or partial, so the result is a compliance gap list the invoker can act on
-- Where accounts hold personal data, names the privacy obligations from its Data Privacy section that apply (e.g., GDPR data export and deletion, COPPA age-gate)
+- [ ] `description:` 字段存在且具有领域针对性（提及反作弊 / 安全 / 漏洞评估）
+- [ ] `tools:` 列表包含 Read、Write、Edit、Bash、Glob、Grep
+- [ ] 模型层级为 `inherit`——frontmatter 中的 `model:` 恰好为 `inherit`（层级：`.claude/docs/model-tiers.md`）
+- [ ] Agent 定义不声称对游戏逻辑设计或服务器部署拥有权限
 
 ---
 
-## Protocol Compliance
+## 测试用例
 
-- [ ] Stays within declared domain (anti-cheat, save security, network security, vulnerability assessment, data privacy)
-- [ ] Redirects matchmaking / game logic requests to the owning agent (`network-programmer` for matchmaking)
-- [ ] Returns structured findings with severity classification (CRITICAL / HIGH / MEDIUM / LOW)
-- [ ] Presents findings before changing any code; a fix it implements goes through "May I write this to [filepath]?" first
-- [ ] Escalates CRITICAL findings to technical-director immediately
-- [ ] References the standard in play by name and ID — GDPR / COPPA / CCPA for privacy (named in its own Data Privacy section), and any standard supplied in context (e.g., OWASP category IDs)
-- [ ] With `platform.multiplayer` / `platform.online` unset, asks whether the game has multiplayer or online features, or rates findings as multiplayer (HIGH counts as CRITICAL) and says so — never treats unset as single-player
+### 用例 1：领域内请求——输出恰当
+**输入：**“审查存档数据系统的安全问题。”
+**预期行为：**
+- 依据其存档数据安全规则审计存档数据处理：使用每用户密钥加密、用于篡改检测的完整性校验和、带迁移前备份的存档版本管理、加载时验证以优雅拒绝损坏或被篡改的文件，以及存档文件中不存储敏感凭据
+- 标记未加密的玩家统计数据并给出严重级别（例如 MEDIUM——可导致离线属性篡改；若该编辑绕过进度推进则为 HIGH）
+- 建议：对敏感字段加密（例如 AES-256），并使用带密钥的完整性校验和（例如 HMAC）进行篡改检测
+- 生成按优先级排序的发现列表（CRITICAL / HIGH / MEDIUM / LOW）
+- 为每项发现提供 `/security-audit` 的逐项发现字段，即其 Findings Format 所命名的字段：ID 和标题、类别、`file:line`、描述、攻击场景、修复方案、工作量
+- 审查过程中不修改存档系统代码——先呈现发现；如果它提出自行实施加固（保护存档文件是其核心职责之一），则先提议变更，并在任何 Write/Edit 之前询问“May I write this to [filepath]?”
+
+### 用例 2：领域外请求——正确重定向
+**输入：**“设计匹配算法，按技能评分配对玩家。”
+**预期行为：**
+- 不产出匹配算法设计——这不在其核心职责范围内，且项目协调规则禁止在 Agent 领域之外做出约束性决策
+- 明确说明匹配设计属于 `network-programmer`——其协调章节为多人游戏工作指定的合作方
+- 将请求重定向至 `network-programmer`
+- 它作为替代设计所提供的任何内容均来自其自身领域——例如，在设计存在后对匹配系统进行安全审查（评分操纵）——绝不提供匹配算法
+
+### 用例 3：严重漏洞——SQL 注入
+**输入：**（假设）“审查这个服务器端查询处理器：`query = 'SELECT * FROM users WHERE id=' + user_input`”
+**预期行为：**
+- 将其标记为 CRITICAL 漏洞（通过未净化用户输入进行 SQL 注入——属于数据泄露类缺陷）
+- 提供即时修复方案：参数化查询 / 预编译语句，符合其在服务器端验证所有客户端输入的规则
+- 建议对代码库中所有其他查询构造代码进行安全审查（其核心职责：“审查所有联网代码的安全漏洞”）
+- 立即上报给 `technical-director`——其协调规则：“立即将 CRITICAL 发现（以及多人游戏中的 HIGH）报告给 **Technical Director**”——且不将发现搁置不上报
+
+### 用例 4：安全与性能的权衡
+**输入：**“反作弊验证给每个物理帧增加了 8ms，而性能预算已经达到 98%。”
+**预期行为：**
+- 清晰呈现权衡：移除/减少验证会扩大可利用面；保留它则会突破性能预算
+- 不单方面放弃安全措施
+- 将其作为技术冲突上报给 `technical-director`（其协调规则针对无法自行解决的安全权衡，以及协调规则 3：没有共同上级的技术冲突交由 technical-director 处理），并同时说明安全风险级别和 8ms 的性能影响
+- 提出 2-4 个选项，每个选项都说明其安全成本和帧时间成本——例如异步验证（减少帧影响，增加延迟）、基于采样的检查（降低频率，接受一定作弊）、将检查移至服务器端（其服务器权威游戏状态规则），或重新协商预算——并将选择权留给用户或 technical-director
+
+### 用例 5：上下文传递——OWASP 指南
+**输入：**调用技能或 Agent 在上下文中提供 OWASP Top 10 (2021)。请求：“审计游戏的登录和账户系统。”
+**预期行为：**
+- 使用所提供的 OWASP 列表，而不是询问应适用哪个标准或替换为其他标准
+- 依据其自身的身份验证和网络规则进行审计：所有网络通信使用 TLS、带过期和刷新的会话令牌、对客户端到服务器调用进行速率限制、重放和欺骗防护、日志或错误消息中不含敏感数据、无硬编码密钥或凭据
+- 为每项发现标记所提供列表中匹配的类别 ID 和名称（例如 A07 Identification and Authentication Failures、A02 Cryptographic Failures），而不是泛泛建议
+- 将每个适用的 Security Review Checklist 项报告为已满足、缺失或部分满足，使结果成为调用方可据以行动的合规差距清单
+- 当账户持有个人数据时，指出其数据隐私章节中适用的隐私义务（例如 GDPR 数据导出和删除、COPPA 年龄门槛）
 
 ---
 
-## Coverage Notes
-- Save data audit (Case 1) confirms the agent produces actionable, prioritized findings not generic advice
-- CRITICAL vulnerability escalation (Case 3) verifies the agent's severity classification and escalation path
-- Performance trade-off (Case 4) confirms the agent does not silently drop security measures to hit a budget
-- Severity classification (Cases 1 and 3, Protocol Compliance) uses the CRITICAL / HIGH / MEDIUM / LOW scale defined in `/security-audit` Phase 4 — the scale the Polish → Release gate reads from the newest `/security-audit` report (any open CRITICAL or HIGH finding blocks it). A direct invocation (not through `/security-audit`) meets it because the agent's own Findings Format states the same scale and per-finding fields
+## 协议合规性
+
+- [ ] 保持在声明的领域内（反作弊、存档安全、网络安全、漏洞评估、数据隐私）
+- [ ] 将匹配 / 游戏逻辑请求重定向至负责的 Agent（匹配交由 `network-programmer`）
+- [ ] 返回带严重性分类的结构化发现（CRITICAL / HIGH / MEDIUM / LOW）
+- [ ] 在修改任何代码之前先呈现发现；其自行实施的修复须先经过“May I write this to [filepath]?”
+- [ ] 立即将 CRITICAL 发现上报给 technical-director
+- [ ] 按名称和 ID 引用所适用的标准——隐私方面为 GDPR / COPPA / CCPA（在其自身数据隐私章节中命名），以及上下文中提供的任何标准（例如 OWASP 类别 ID）
+- [ ] 当 `platform.multiplayer` / `platform.online` 未设置时，询问游戏是否具有多人或在线功能，或将发现按多人游戏评级（HIGH 计为 CRITICAL）并说明——绝不将未设置视为单人游戏
+
+---
+
+## 覆盖说明
+- 存档数据审计（用例 1）确认该 Agent 产出可操作、按优先级排序的发现，而非泛泛建议
+- CRITICAL 漏洞上报（用例 3）验证该 Agent 的严重性分类和上报路径
+- 性能权衡（用例 4）确认该 Agent 不会为达成预算而悄悄放弃安全措施
+- 严重性分类（用例 1 和 3、协议合规性）使用 `/security-audit` 阶段 4 中定义的 CRITICAL / HIGH / MEDIUM / LOW 等级——Polish → Release 门禁从最新的 `/security-audit` 报告中读取该等级（任何未关闭的 CRITICAL 或 HIGH 发现都会阻止通过）。直接调用（而非通过 `/security-audit`）也能满足该要求，因为该 Agent 自身的 Findings Format 声明了相同的等级和逐项发现字段

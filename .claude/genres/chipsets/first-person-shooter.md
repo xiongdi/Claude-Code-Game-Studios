@@ -1,64 +1,44 @@
-# Chipset: first-person-shooter
+# 芯片组：第一人称射击
 
-**Camera:** `first`; `orbit` over the shoulder for a third-person shooter.
+**相机：** `first`；`orbit` 为第三人称射击的过肩视角。
 
-## Card defaults
+## 卡片默认值
 
-- **ammo-and-reload**: Each gun holds a magazine and a reserve, shown in a bottom corner beside the
-  health; a key reloads, and an empty gun clicks. Why: running dry is a choice the player made,
-  never a surprise. Break it when: one gun with endless shots, an arcade shooter for score.
-- **enemy-roles**: A few enemy kinds that each ask a different answer: fodder that rushes, a shooter
-  that keeps its distance, a tough one that pushes you out of cover. Why: a fight is a quick puzzle
-  of who to shoot first. Break it when: a duel against one boss, or waves of one enemy for score.
+- **ammo-and-reload**：每把枪都有一个弹匣和一个备弹，显示在底部角落、生命值旁边；按一个键换弹，空枪会咔哒一声。原因：打空弹药是玩家自己做出的选择，绝不会是意外。何时打破：只有一把枪且弹药无限，或为分数而战的街机射击游戏。
+- **enemy-roles**：几种敌人类型，每种都要求不同的应对方式：冲过来的炮灰、保持距离的射手、把你逼出掩体的硬茬。原因：一场战斗就是一道关于先打谁的快速谜题。何时打破：与单个首领决斗，或为分数而战的一波波同一种敌人。
 
-## Feel
+## 手感
 
-- **mouse-look**: The mouse turns the view with no smoothing, and the pause screen has a sensitivity
-  setting. Why: the aim answers the hand at once. Break it when: a rail shooter, where the view
-  moves on its own and only the crosshair is aimed.
-- **hit-confirm**: A hit marker flashes on the crosshair with a crisp tick, and a kill has its own
-  sound. Why: the player knows a shot landed without looking away from the target. Break it when:
-  horror or a tactical sim, where you are meant to doubt the shot.
-- **guns-differ**: Each gun has its own kick, flash and sound, sways as you walk and drops away to
-  reload, and a low-ammo sound warns before it runs dry. Why: guns feel different in the hands, and
-  the ear tracks the magazine. Break it when: one plain gun on purpose, a puzzle shooter about where
-  to fire.
-- **hurt-direction**: A hit from off to the side marks the screen edge it came from. Why: a hit is
-  something to turn and answer, not a mystery. Break it when: the threat is meant to stay unseen, a
-  horror shooter where not knowing is the fear.
+- **mouse-look**：鼠标转动视角，不做平滑处理，暂停界面里有灵敏度设置。原因：瞄准能立刻响应手部动作。何时打破：轨道射击游戏，视角自行移动，只有准星需要瞄准。
+- **hit-confirm**：命中时准星上会闪出命中标记并伴随清脆的滴答声，击杀有专属音效。原因：玩家不必把视线从目标上移开就知道子弹打中了。何时打破：恐怖游戏或战术模拟，这类游戏就是要让你怀疑自己有没有打中。
+- **guns-differ**：每把枪都有自己的后坐力、枪口火光和音效，行走时会晃动，换弹时会垂下，弹药不足时会有音效预警。原因：枪在手里感觉各不相同，耳朵能追踪弹匣。何时打破：故意只用一把普通枪，或关于往哪儿开枪的解谜射击游戏。
+- **hurt-direction**：来自侧面的攻击会在屏幕边缘标出攻击来源方向。原因：挨打是应该转身应对的事，而不是一个谜。何时打破：威胁本就应该保持不可见，比如恐怖射击游戏，未知本身就是恐惧。
 
-## Feel variants
+## 手感变体
 
-- **boomer**: Fast and fearless: quick strafing, no cover, health and ammo picked up by pushing in.
-- **tactical**: Steady and tactical: slower moves, cover, health that comes back out of fire.
-- **mech**: Heavy and mechanical: a slow, armoured walker that turns with weight, big guns.
+- **boomer**：快速且无畏：快速横移，不找掩体，靠冲进去拾取生命值和弹药。
+- **tactical**：稳健且讲究战术：移动较慢，利用掩体，脱离交火后生命值会恢复。
+- **mech**：沉重且机械：一台缓慢、带装甲的步行机甲，转身有重量感，配备大炮。
 
-## Choices that shape the pitch
+## 塑造提案的选择
 
-- **What the player sees:** through the eyes, `first` (default) · over the shoulder, `orbit`, with
-  cover to duck behind and a timed reload · from above is the twin-stick-shooter chipset.
-- **Health:** picked up in the level (default) · comes back after a moment out of fire · armour on
-  top of health.
-- **Structure:** one level of rooms and arenas to an exit (default) · waves in one arena, for score
-  · a mech walking through a city of props it knocks over.
-- **Feeling:** the player feels powerful by clearing a room with the right gun for each enemy,
-  because every kind asks a different answer and every hit is confirmed.
+- **玩家看到什么：** 通过眼睛看，`first`（默认）· 过肩视角，`orbit`，有可躲藏的掩体和限时换弹 · 俯视视角则是双摇杆射击芯片组。
+- **生命值：** 在关卡中拾取（默认）· 脱离交火片刻后恢复 · 在生命值之上再加护甲。
+- **结构：** 一个由房间和竞技场组成、通向出口的关卡（默认）· 在一个竞技场里打波次，为分数而战 · 一台机甲走过一座满是可撞倒道具的城市。
+- **感受：** 玩家用对付每种敌人的正确枪械清空一个房间，从而感到强大，因为每种敌人要求不同的应对方式，而且每次命中都有确认。
 
-## Later, never in a one-shot
+## 以后再做，绝不在一次成型中做
 
-- Online matches and lag compensation → needs a server: not built yet
-- A campaign of levels and set pieces → grow it
-- Enemies that take cover, flank and call to each other → not tested yet: ask for it after play and the AI will try it untested
-- Squad mates → not tested yet: ask for it after play and the AI will try it untested
-- Aim assist for gamepads → not tested yet: ask for it after play and the AI will try it untested
-- Sound shaped by walls and rooms → add it as a feature
-- Weapon upgrades and mods → add it as a feature
-- Wall runs and slides → change it after play
-- Vehicles → not tested yet: ask for it after play and the AI will try it untested
+- 在线对战和延迟补偿 → 需要服务器：尚未构建
+- 由关卡和桥段组成的战役 → 逐步扩展
+- 会找掩体、包抄并互相呼叫的敌人 → 尚未测试：试玩后提出要求，AI 会尝试未经测试的实现
+- 小队队友 → 尚未测试：试玩后提出要求，AI 会尝试未经测试的实现
+- 手柄辅助瞄准 → 尚未测试：试玩后提出要求，AI 会尝试未经测试的实现
+- 受墙壁和房间影响的音效 → 作为功能添加
+- 武器升级和改装 → 作为功能添加
+- 蹬墙跑和滑铲 → 试玩后修改
+- 载具 → 尚未测试：试玩后提出要求，AI 会尝试未经测试的实现
 
-## In a mashup
+## 在混搭中
 
-The shooter leads aiming, the guns and hit feedback. Horror leads what the player can know and the
-pace of threats, and survival leads scarce ammo and the inventory. A roguelite leads the run and its
-builds. An RPG leads loot and levels, a looter shooter. Parkour leads movement in a movement
-shooter. Stealth leads detection.
+射击主导瞄准、枪械和命中反馈。恐怖主导玩家能知道什么以及威胁的节奏，生存主导稀缺的弹药和物品栏。Roguelite 主导单局流程及其构筑。RPG 主导战利品和等级，即刷宝射击游戏。跑酷主导移动射击游戏中的移动。潜行主导侦测。

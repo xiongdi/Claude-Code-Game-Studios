@@ -1,31 +1,18 @@
-# Lens: UX (Section 7 only)
+# Lens：UX（仅第 7 节）
 
-Read at Section 7, after drafting its art side. It is what the `ux-designer`
-agent checked there. Its job is to find where the art direction hurts use, not
-to choose a style.
+在第 7 节阅读，此时其美术侧已起草完毕。这是 `ux-designer` 代理在该处检查的内容。它的职责是找出美术方向在哪些地方损害了使用，而不是选择一种风格。
 
-## Checks
+## 检查项
 
-- **Interaction fit.** Does the UI style support the interactions this game
-  needs (fast combat reads, menus under pressure, long reading)? Name the game
-  state where it would hurt.
-- **Readability.** Is the most important information the most prominent thing
-  in the states where it matters? Diegetic or ornate UI that slows a combat read
-  is a conflict.
-- **Accessibility floor.** Text readable at the minimum size; nothing relies on
-  colour alone; no flashing without warning; scales at every supported
-  resolution; usable with keyboard only and gamepad only where the platform has
-  them.
-- **Feedback.** The player always knows what happened and why.
+- **交互契合度。** UI 风格是否支持本游戏所需的交互（快速战斗读取、压力下的菜单、长时间阅读）？指出它会带来损害的游戏状态。
+- **可读性。** 在信息至关重要的状态下，最重要的信息是否是最显眼的东西？叙事性（diegetic）或华丽的 UI 如果拖慢战斗读取，就是一种冲突。
+- **无障碍底线。** 文本在最小字号下可读；没有任何内容仅依赖颜色；没有无预警的闪烁；在所有受支持的分辨率下都能缩放；在平台具备相应设备时，仅用键盘和仅用手柄均可使用。
+- **反馈。** 玩家始终知道发生了什么以及为什么。
 
-## Output
+## 输出
 
-Write the UX view as its own block, separate from the art view, even when they
-agree. Where they conflict, state both positions and the trade-off; never pick
-one. Accessibility requirements are not traded away for looks unless the person
-chooses to, knowing it.
+将 UX 视角写成独立的块，与美术视角分开，即使两者意见一致。当两者冲突时，陈述双方立场与权衡；绝不替其选择。除非当事人知情后自行选择，否则无障碍要求不会为了外观而被牺牲。
 
-## Limits
+## 限制
 
-No visual style choices (the art side owns them); no UI code; no gameplay
-mechanics.
+不做视觉风格选择（由美术侧负责）；不写 UI 代码；不涉及游戏机制。

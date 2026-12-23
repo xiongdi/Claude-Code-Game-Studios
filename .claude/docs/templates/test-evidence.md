@@ -1,96 +1,82 @@
-# Test Evidence: [Story Title]
+# 测试证据：[故事标题]
 
-> **Story**: `[path to story file]`
-> **Story Type**: [Visual/Feel | UI]
-> **Date**: [date]
-> **Tester**: [who performed the test]
-> **Build / Commit**: [version or git hash]
-
----
-
-## What Was Tested
-
-[One paragraph describing the feature or behaviour that was validated. Include
-the acceptance criteria numbers from the story that this evidence covers.]
-
-**Acceptance criteria covered**: [AC-1, AC-2, AC-3]
+> **故事**：`[故事文件路径]`
+> **故事类型**：[视觉/手感 | UI]
+> **日期**：[日期]
+> **测试人员**：[执行测试的人员]
+> **构建 / 提交**：[版本或 git 哈希]
 
 ---
 
-## Acceptance Criteria Results
+## 测试内容
 
-| # | Criterion (from story) | Result | Notes |
+[一段文字，描述所验证的功能或行为。请包含本证据所覆盖的故事中的验收标准编号。]
+
+**覆盖的验收标准**：[AC-1, AC-2, AC-3]
+
+---
+
+## 验收标准结果
+
+| # | 标准（来自故事） | 结果 | 备注 |
 |---|----------------------|--------|-------|
-| AC-1 | [exact criterion text] | PASS / FAIL | [any observations] |
-| AC-2 | [exact criterion text] | PASS / FAIL | |
-| AC-3 | [exact criterion text] | PASS / FAIL | |
+| AC-1 | [标准原文] | PASS / FAIL | [任何观察结果] |
+| AC-2 | [标准原文] | PASS / FAIL | |
+| AC-3 | [标准原文] | PASS / FAIL | |
 
 ---
 
-## Screenshots / Video
+## 截图 / 视频
 
-List all captured evidence below. Store files in the same directory as this
-document or in `production/qa/evidence/[story-slug]/`.
+在下方列出所有已采集的证据。请将文件存放在本文档所在目录，或存放在 `production/qa/evidence/[story-slug]/` 中。
 
-**The file must actually be on disk.** Visual/Feel and UI gates are BLOCKING by
-default, and `/story-done` and `/test-evidence-review` glob for the image — a
-filename listed here with no file beside it does not satisfy the gate.
+**文件必须实际存在于磁盘上。** 视觉/手感与 UI 关卡默认是阻塞性的，`/story-done` 和 `/test-evidence-review` 会通过 glob 查找图片——此处列出文件名但旁边没有对应文件，不满足关卡要求。
 
-| # | Filename | What It Shows | Acceptance Criterion |
+| # | 文件名 | 展示内容 | 验收标准 |
 |---|----------|--------------|----------------------|
-| 1 | `[filename.png]` | [brief description of what is visible] | AC-1 |
+| 1 | `[filename.png]` | [可见内容的简要描述] | AC-1 |
 | 2 | `[filename.png]` | | AC-2 |
 
-*If video: note the timestamp and what it demonstrates.*
+*如果是视频：请注明时间戳及其所展示的内容。*
 
 ---
 
-## Test Conditions
+## 测试条件
 
-- **Game state at start**: [e.g., "fresh save, player at level 1, no items"]
-- **Platform / hardware**: [e.g., "Windows 11, GTX 1080, 1080p"]
-- **Framerate during test**: [e.g., "stable 60fps" or "~45fps — within budget"]
-- **Any special setup required**: [e.g., "dev menu used to trigger specific state"]
-
----
-
-## Observations
-
-[Anything noteworthy that didn't cause a FAIL but should be recorded. Examples:
-minor visual jitter, frame dip under load, behaviour that technically passes
-but felt slightly off. These become candidates for polish work.]
-
-- [Observation 1]
-- [Observation 2]
-
-If nothing notable: *No significant observations.*
+- **开始时的游戏状态**：[例如，“全新存档，玩家为 1 级，无物品”]
+- **平台 / 硬件**：[例如，“Windows 11，GTX 1080，1080p”]
+- **测试期间的帧率**：[例如，“稳定 60fps”或“约 45fps——在预算范围内”]
+- **所需的任何特殊设置**：[例如，“使用开发菜单触发特定状态”]
 
 ---
 
-## Sign-Off
+## 观察结果
 
-A **Visual/Feel** story needs the lead sign-off below — the art-director, or the
-designer who owns the feature — before `/story-done` marks it COMPLETE. A **UI**
-story is closed by the retained screenshot of each screen it touched; a sign-off
-here is welcome but not required (`.claude/docs/coding-standards.md`).
+[任何值得记录但未导致 FAIL 的情况。例如：轻微的视觉抖动、负载下的帧率下降、技术上通过但感觉略有偏差的行为。这些将成为打磨工作的候选项。]
 
-**Solo developers**: you may sign as the lead yourself. The intent is that
-someone deliberately reviews the evidence before marking complete.
+- [观察结果 1]
+- [观察结果 2]
 
-| Role | Name | Date | Signature |
+如果没有值得注意的情况：*无重大观察结果。*
+
+---
+
+## 签核
+
+**视觉/手感**故事需要下方负责人的签核——美术总监，或负责该功能的设计师——之后 `/story-done` 才会将其标记为 COMPLETE。**UI** 故事通过其涉及的每个界面的留存截图来关闭；此处的签核是受欢迎的，但并非必需（`.claude/docs/coding-standards.md`）。
+
+**独立开发者**：你可以自己作为负责人签核。其意图是在标记完成之前，有人刻意审查过证据。
+
+| 角色 | 姓名 | 日期 | 签名 |
 |------|------|------|-----------|
-| Lead (art-director / designer) | | | [ ] Approved |
+| 负责人（美术总监 / 设计师） | | | [ ] 已批准 |
 
-*Optional:* add a row for anyone else whose review your team wants, such as the
-developer or the QA lead. `/story-done` and `/test-evidence-review` treat every
-row in this table as required, so add one only for someone who will sign.
+*可选：* 为你的团队希望其审查的任何其他人添加一行，例如开发者或 QA 负责人。`/story-done` 和 `/test-evidence-review` 会将此表中的每一行视为必需项，因此只为你确定会签核的人添加一行。
 
-**Any sign-off can be marked "Deferred — [reason]"** if the person is
-unavailable. Deferred sign-offs must be resolved before the story advances
-past the sprint review.
+**任何签核都可以标记为“延期——[原因]”**，如果该人员无法到场。延期的签核必须在故事推进到冲刺评审之后之前得到解决。
 
 ---
 
-*Template: `.claude/docs/templates/test-evidence.md`*
-*Used for: Visual/Feel and UI story type evidence records*
-*Location: `production/qa/evidence/[story-slug]-evidence.md`*
+*模板：`.claude/docs/templates/test-evidence.md`*
+*用于：视觉/手感与 UI 故事类型的证据记录*
+*位置：`production/qa/evidence/[story-slug]-evidence.md`*

@@ -1,11 +1,10 @@
-# /test-setup — Phase 2: Present Plan
+# /test-setup — 阶段 2：展示计划
 
-> Part of `/test-setup`. `SKILL.md` names when to read this file; the settings it
-> resolved and the rules under its later headings still apply here.
+> 属于 `/test-setup` 的一部分。`SKILL.md` 说明了何时读取本文件；它所解析的设置以及其后续标题下的规则在此处仍然适用。
 
-## Phase 2: Present Plan
+## 阶段 2：展示计划
 
-Based on the engine detected and the existing state, present a plan:
+根据检测到的引擎和现有状态，展示一份计划：
 
 ```
 ## Test Setup Plan — [Engine]
@@ -35,12 +34,8 @@ production/qa/
 Estimated time: ~5 minutes to create all files.
 ```
 
-Ask: "May I create these files? I will not overwrite any test files that
-already exist at these paths."
+询问：“我可以创建这些文件吗？我不会覆盖这些路径下已存在的任何测试文件。”
 
-**At `collaborative` and `guided`** — do not proceed without approval. These are
-**new** files, and `automation-modes.md:81` gates new-file writes in `guided` too,
-so the answer is the same in both modes. **At `autonomous`** — create them and log
-the decision; do not block.
+**在 `collaborative` 和 `guided` 模式下** — 未经批准不得继续。这些是**新**文件，而 `automation-modes.md:81` 在 `guided` 模式下同样对新文件写入设有门控，因此两种模式下的答案相同。**在 `autonomous` 模式下** — 直接创建并记录该决策；不要阻塞。
 
 ---

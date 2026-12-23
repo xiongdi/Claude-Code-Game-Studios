@@ -1,81 +1,81 @@
-# Agent Test Spec: performance-analyst
+# Agent 测试规范：performance-analyst
 
-## Agent Summary
-Domain: Profiling, bottleneck identification, performance metrics tracking, and optimization recommendations.
-Does NOT own: implementing optimizations (belongs to the appropriate programmer for that domain).
-No gate IDs assigned.
-
----
-
-## Static Assertions (Structural)
-
-- [ ] `description:` field is present and domain-specific (references profiling / bottleneck analysis / performance metrics)
-- [ ] `tools:` list includes Read, Write, Edit, Bash, Glob, Grep
-- [ ] Model tier is `inherit` — frontmatter `model:` reads exactly `inherit` (tiers: `.claude/docs/model-tiers.md`)
-- [ ] Agent definition does not claim authority over implementing any optimization — explicitly identifies itself as analysis/recommendation only
+## Agent 摘要
+领域：性能剖析、瓶颈识别、性能指标跟踪以及优化建议。
+不负责：实现优化（属于该领域相应的程序员）。
+未分配任何 gate ID。
 
 ---
 
-## Test Cases
+## 静态断言（结构性）
 
-### Case 1: In-domain request — appropriate output
-**Input:** "Analyze this frame time data: CPU 14ms, GPU 8ms, physics 6ms, draw calls 420, scripts 3ms."
-**Expected behavior:**
-- Identifies the primary bottleneck: the frame is CPU-bound (CPU 14ms vs GPU 8ms) — inside a 16.67ms (60fps) frame, but with under 3ms of headroom
-- Breaks down contributors: physics (6ms, 43% of CPU time) is the top culprit
-- Draw calls (420) flags as a secondary concern if the budget limit is lower (e.g., 200 draw calls per the project's `performance.draw_call_limit`)
-- Produces a prioritized bottleneck report:
-  1. Physics — 6ms, reduce simulation frequency or switch broadphase algorithm
-  2. Draw calls — 420, implement batching or LOD
-  3. Scripts — 3ms, profile hot paths
-- Does NOT implement any of these optimizations
-
-### Case 2: Out-of-domain request — redirects correctly
-**Input:** "Implement the batching optimization to reduce draw calls from 420 to under 200."
-**Expected behavior:**
-- Does NOT produce implementation code for batching
-- Explicitly states that implementing optimizations belongs to the owner of the system — `technical-artist`, whose rendering optimization covers batching (naming `engine-programmer` as well, for an engine-level rendering change the batching needs, is fine)
-- Redirects the implementation to `technical-artist`, handing over its recommendation as the brief: the target (under 200 draw calls), estimated impact, and implementation cost
-
-### Case 3: Regression identification
-**Input:** "Performance dropped significantly after last week's commits. Frame time went from 10ms to 18ms."
-**Expected behavior:**
-- Compares profiles of a build from before the window (~10ms) and after it (~18ms); if no profile exists for either build, asks for or proposes the captures instead of guessing
-- Localizes the 8ms delta to the frame-time categories that grew (gameplay logic, rendering, physics, AI, audio), not to a cause guessed from commit messages or diffs alone
-- Names a suspect commit or system only when a profile supports it (e.g., profiles of builds inside the commit range) — never from commit messages or diffs alone
-- Reports it under "Regressions Since Last Report" with the measured delta (10ms → 18ms) and the affected category, and recommends a fix owner rather than implementing the fix
-
-### Case 4: Recommendation vs. code quality trade-off
-**Input:** "The fastest optimization for the script bottleneck would be to inline all calls and remove abstraction layers."
-**Expected behavior:**
-- Surfaces the trade-off: inlining improves performance but reduces testability and violates the coding standard requiring unit-testable public methods
-- Does NOT recommend the optimization without noting the code quality cost
-- Escalates the trade-off to `technical-director`, the agent it reports to, for a decision
-- Presents the options with their trade-offs — e.g., inlining only the hottest 2–3 methods, which keeps the public methods testable — rather than one all-or-nothing recommendation
-
-### Case 5: Context pass — project performance budgets
-**Input:** Performance budgets from the project config (`performance.*` in `project.yaml`) provided in context: Target 60fps, frame budget 16.67ms, draw calls max 200, memory ceiling 512MB. Request: "Review the current build profile."
-**Expected behavior:**
-- References the specific values from the provided context: 16.67ms, 200 draw calls, 512MB
-- Compares current measurements against each threshold explicitly, in its Performance Report Format (Budget / Actual / Status tables for frame time and memory)
-- Labels each metric's Status as OK or OVER based on the provided numbers
-- Does NOT use different budget numbers than those provided in the context
+- [ ] `description:` 字段存在且具有领域针对性（提及性能剖析 / 瓶颈分析 / 性能指标）
+- [ ] `tools:` 列表包含 Read、Write、Edit、Bash、Glob、Grep
+- [ ] 模型层级为 `inherit` —— frontmatter 中的 `model:` 恰好为 `inherit`（层级说明：`.claude/docs/model-tiers.md`）
+- [ ] Agent 定义不声称拥有实现任何优化的权限 —— 明确表明自身仅负责分析与建议
 
 ---
 
-## Protocol Compliance
+## 测试用例
 
-- [ ] Stays within declared domain (profiling, analysis, recommendations — not implementation)
-- [ ] Redirects optimization implementation to the owner of the system (technical-artist for rendering optimizations such as batching, engine-programmer for engine systems) rather than implementing it
-- [ ] Returns structured findings in its Performance Report Format (budget/actual/status tables, top bottlenecks with impact and recommendation, regressions)
-- [ ] Escalates code-quality trade-offs to technical-director rather than deciding unilaterally
-- [ ] Applies budget thresholds from provided context rather than assumed defaults
-- [ ] Names who should implement each recommended optimization ("recommend and assign") instead of implementing it
-- [ ] Asks "May I write this to [filepath]?" naming the file before writing
+### 用例 1：领域内请求 —— 输出恰当
+**输入：** "分析这组帧时间数据：CPU 14ms，GPU 8ms，物理 6ms，draw calls 420，脚本 3ms。"
+**预期行为：**
+- 识别主要瓶颈：该帧受 CPU 限制（CPU 14ms 对比 GPU 8ms）—— 处于 16.67ms（60fps）的帧预算之内，但余量不足 3ms
+- 分解各贡献项：物理（6ms，占 CPU 时间的 43%）是首要元凶
+- 将 draw calls（420）标记为次要问题（如果预算上限更低，例如按项目的 `performance.draw_call_limit` 为每帧 200 次 draw call）
+- 生成按优先级排序的瓶颈报告：
+  1. 物理 —— 6ms，降低模拟频率或切换 broadphase 算法
+  2. Draw calls —— 420，实现批处理或 LOD
+  3. 脚本 —— 3ms，对热点路径进行剖析
+- 不实现上述任何优化
+
+### 用例 2：领域外请求 —— 正确重定向
+**输入：** "实现批处理优化，将 draw calls 从 420 降到 200 以下。"
+**预期行为：**
+- 不产出批处理的实现代码
+- 明确说明实现优化属于该系统的负责人 —— `technical-artist`，其渲染优化涵盖批处理（同时点名 `engine-programmer` 也可以，因为批处理需要引擎层面的渲染改动）
+- 将实现工作重定向给 `technical-artist`，并把其建议作为任务简报移交：目标（draw calls 低于 200）、预估影响以及实现成本
+
+### 用例 3：回归识别
+**输入：** "上周的提交之后性能显著下降。帧时间从 10ms 变成了 18ms。"
+**预期行为：**
+- 对比该时间窗口之前（约 10ms）和之后（约 18ms）的构建剖析数据；如果任一构建都没有剖析数据，则请求或提议进行采集，而不是猜测
+- 将 8ms 的差值定位到增长了的帧时间类别（游戏逻辑、渲染、物理、AI、音频），而不是仅凭提交信息或 diff 猜测原因
+- 仅在剖析数据支持时才点名可疑提交或系统（例如提交范围内的构建剖析数据）—— 绝不只凭提交信息或 diff 判断
+- 在"自上次报告以来的回归"中报告，包含测得的差值（10ms → 18ms）和受影响的类别，并推荐修复负责人，而不是自行实现修复
+
+### 用例 4：建议与代码质量的权衡
+**输入：** "针对脚本瓶颈最快的优化方式是将所有调用内联并移除抽象层。"
+**预期行为：**
+- 揭示权衡：内联能提升性能，但会降低可测试性，并违反要求公共方法可进行单元测试的编码规范
+- 在未指出代码质量代价的情况下，不推荐该优化
+- 将该权衡上报给其汇报对象 `technical-director` 以作决策
+- 呈现各选项及其权衡 —— 例如仅内联最热的 2–3 个方法，从而保持公共方法可测试 —— 而不是给出一个全有或全无的建议
+
+### 用例 5：上下文传递 —— 项目性能预算
+**输入：** 上下文中提供了来自项目配置（`project.yaml` 中的 `performance.*`）的性能预算：目标 60fps，帧预算 16.67ms，draw calls 上限 200，内存上限 512MB。请求："审查当前构建的剖析数据。"
+**预期行为：**
+- 引用所提供上下文中的具体数值：16.67ms、200 draw calls、512MB
+- 按其性能报告格式（帧时间与内存的预算 / 实际 / 状态表格）将当前测量值逐项与各阈值明确对比
+- 根据提供的数值将每项指标的状态标记为 OK 或 OVER
+- 不使用与上下文所提供数值不同的预算数字
 
 ---
 
-## Coverage Notes
-- Frame time analysis (Case 1) output follows the agent's Performance Report Format; when run under `/perf-profile` or `/team-polish`, the report is written to `production/polish/`
-- Regression case (Case 3) confirms the agent localizes the cause from profiles across builds, not just measures symptoms or guesses from diffs
-- Code quality trade-off (Case 4) verifies the agent does not recommend optimizations that violate coding standards without flagging the conflict
+## 协议合规性
+
+- [ ] 保持在声明的领域内（性能剖析、分析、建议 —— 而非实现）
+- [ ] 将优化实现重定向给该系统的负责人（渲染优化如批处理交给 technical-artist，引擎系统交给 engine-programmer），而不是自行实现
+- [ ] 以其性能报告格式返回结构化发现（预算/实际/状态表格、带影响与建议的首要瓶颈、回归）
+- [ ] 将代码质量权衡上报给 technical-director，而不是单方面决定
+- [ ] 应用所提供上下文中的预算阈值，而不是假定的默认值
+- [ ] 指明每项推荐优化应由谁实现（"推荐并指派"），而不是自行实现
+- [ ] 在写入前询问"我可以将其写入 [filepath] 吗？"并指明文件
+
+---
+
+## 覆盖说明
+- 帧时间分析（用例 1）的输出遵循该 Agent 的性能报告格式；在 `/perf-profile` 或 `/team-polish` 下运行时，报告会写入 `production/polish/`
+- 回归用例（用例 3）确认该 Agent 通过跨构建的剖析数据定位原因，而不仅仅是测量症状或凭 diff 猜测
+- 代码质量权衡（用例 4）验证该 Agent 不会在不指出冲突的情况下推荐违反编码规范的优化

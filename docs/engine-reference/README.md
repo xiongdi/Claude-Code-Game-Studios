@@ -1,23 +1,14 @@
-# Engine Reference Documentation
+# 引擎参考文档
 
-This directory contains curated, version-pinned documentation snapshots for the
-game engine(s) used in this project. These files exist because **LLM knowledge
-has a cutoff date** and game engines update frequently.
+本目录包含本项目所用游戏引擎的精选、固定版本的文档快照。这些文件之所以存在，是因为**LLM 的知识存在截止日期**，而游戏引擎更新频繁。
 
-## Why This Exists
+## 为什么需要这些文件
 
-Claude's training data has a knowledge cutoff (May 2025 is the floor; a newer
-model may know more). Game engines
-like Godot, Unity, and Unreal, and the web toolchain (Vite, TypeScript and the
-game libraries), ship updates that introduce breaking API changes,
-new features, and deprecated patterns. Without these reference files, agents will
-suggest outdated code.
+Claude 的训练数据存在知识截止日期（2025 年 5 月是下限；更新的模型可能知道得更多）。Godot、Unity 和 Unreal 等游戏引擎，以及 Web 工具链（Vite、TypeScript 和游戏库）发布的更新会引入破坏性的 API 变更、新功能和已弃用的模式。如果没有这些参考文件，智能体就会建议过时的代码。
 
-## Structure
+## 结构
 
-Each engine gets its own directory: `godot/`, `unity/`, `unreal/` and `web/`,
-named as `engine.name` in lower case. The web folder pins a toolchain rather
-than one engine, and has a page per library instead of `modules/`:
+每个引擎都有自己的目录：`godot/`、`unity/`、`unreal/` 和 `web/`，以小写的 `engine.name` 命名。web 文件夹固定的是一个工具链而非单个引擎，并且每个库对应一个页面，而不是使用 `modules/`：
 
 ```
 <engine>/
@@ -34,37 +25,37 @@ than one engine, and has a page per library instead of `modules/`:
     └── ...
 ```
 
-## How Agents Use These Files
+## 智能体如何使用这些文件
 
-Engine-specialist agents are instructed to:
+引擎专家智能体被指示执行以下操作：
 
-1. Read `VERSION.md` to confirm the current engine version
-2. Check `deprecated-apis.md` before suggesting any engine API
-3. Consult `breaking-changes.md` for version-specific concerns
-4. Read relevant `modules/*.md` for subsystem-specific work
+1. 阅读 `VERSION.md` 以确认当前引擎版本
+2. 在建议任何引擎 API 之前检查 `deprecated-apis.md`
+3. 查阅 `breaking-changes.md` 以了解特定版本的相关问题
+4. 阅读相关的 `modules/*.md` 以进行子系统特定的工作
 
-## Maintenance
+## 维护
 
-### When to Update
+### 何时更新
 
-- After upgrading the engine version
-- When the LLM model is updated (new knowledge cutoff)
-- After running `/setup-engine refresh`
-- When you discover an API the model gets wrong
+- 升级引擎版本之后
+- LLM 模型更新时（新的知识截止日期）
+- 运行 `/setup-engine refresh` 之后
+- 当你发现模型理解错误的 API 时
 
-### How to Update
+### 如何更新
 
-1. Update `VERSION.md` with the new engine version and date
-2. Add new entries to `breaking-changes.md` for the version transition
-3. Move newly deprecated APIs into `deprecated-apis.md`
-4. Update `current-best-practices.md` with new patterns
-5. Update relevant `modules/*.md` with API changes
-6. Set "Last verified" dates on all modified files
+1. 用新的引擎版本和日期更新 `VERSION.md`
+2. 为版本过渡向 `breaking-changes.md` 添加新条目
+3. 将新弃用的 API 移入 `deprecated-apis.md`
+4. 用新模式更新 `current-best-practices.md`
+5. 用 API 变更更新相关的 `modules/*.md`
+6. 在所有修改过的文件上设置“最后验证”日期
 
-### Quality Rules
+### 质量规则
 
-- Every file must have a "Last verified: YYYY-MM-DD" date
-- One subsystem per module file; there is no fixed length
-- Include code examples showing correct/incorrect patterns
-- Link to official documentation URLs for verification
-- Only document things that differ from the model's training data
+- 每个文件都必须有“最后验证：YYYY-MM-DD”日期
+- 每个模块文件对应一个子系统；没有固定长度
+- 包含展示正确/错误模式的代码示例
+- 链接到官方文档 URL 以供验证
+- 只记录与模型训练数据不同的内容

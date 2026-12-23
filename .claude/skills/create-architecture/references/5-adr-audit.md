@@ -1,50 +1,44 @@
-# /create-architecture — Phase 5: ADR Audit and Traceability Check
+# /create-architecture — 阶段 5：ADR 审计与可追溯性检查
 
-> Part of `/create-architecture`. `SKILL.md` names when to read this file; the settings it
-> resolved and the rules under its later headings still apply here.
+> 属于 `/create-architecture` 的一部分。`SKILL.md` 指明了何时读取此文件；它所解析的设置以及其后续标题下的规则在此处仍然适用。
 
-## Phase 5: ADR Audit + Traceability Check
+## 阶段 5：ADR 审计 + 可追溯性检查
 
-Review all existing ADRs from Phase 0c against both the architecture built in
-Phases 1-4 AND the Technical Requirements Baseline from Phase 0b.
+对照阶段 1-4 中构建的架构以及阶段 0b 的技术需求基线，审查阶段 0c 中的所有现有 ADR。
 
-### ADR Quality Check
+### ADR 质量检查
 
-For each ADR:
-- [ ] Does it have an Engine Compatibility section?
-- [ ] Is the engine version recorded?
-- [ ] Are post-cutoff APIs flagged?
-- [ ] Does it have a "GDD Requirements Addressed" section?
-- [ ] Does it conflict with the layer/ownership decisions made in this session?
-- [ ] Is it still valid for the pinned engine version?
+对于每个 ADR：
+- [ ] 它是否有引擎兼容性部分？
+- [ ] 是否记录了引擎版本？
+- [ ] 是否标记了截止日期后新增的 API？
+- [ ] 它是否有“已处理的 GDD 需求”部分？
+- [ ] 它是否与本次会话中做出的分层/所有权决策冲突？
+- [ ] 对于固定的引擎版本，它是否仍然有效？
 
-| ADR | Engine Compat | Version | GDD Linkage | Conflicts | Valid |
+| ADR | 引擎兼容性 | 版本 | GDD 关联 | 冲突 | 有效 |
 |-----|--------------|---------|-------------|-----------|-------|
-| ADR-0001: [title] | ✅/❌ | ✅/❌ | ✅/❌ | None/[conflict] | ✅/⚠️ |
+| ADR-0001: [标题] | ✅/❌ | ✅/❌ | ✅/❌ | 无/[冲突] | ✅/⚠️ |
 
-### Traceability Coverage Check
+### 可追溯性覆盖检查
 
-Map every requirement from the Technical Requirements Baseline to existing ADRs.
-For each requirement, check if any ADR's "GDD Requirements Addressed" section
-or decision text covers it:
+将技术需求基线中的每项需求映射到现有 ADR。对于每项需求，检查是否有任何 ADR 的“已处理的 GDD 需求”部分或决策文本涵盖了它：
 
-| Req ID | Requirement | ADR Coverage | Status |
+| 需求 ID | 需求 | ADR 覆盖 | 状态 |
 |--------|-------------|--------------|--------|
-| TR-combat-001 | Hitbox detection per-frame | ADR-0003 | ✅ |
-| TR-combat-002 | Combo state machine | — | ❌ GAP |
+| TR-combat-001 | 逐帧命中框检测 | ADR-0003 | ✅ |
+| TR-combat-002 | 连招状态机 | — | ❌ 缺口 |
 
-Count: X covered, Y gaps. For each gap, it becomes a **Required New ADR**.
+计数：X 项已覆盖，Y 个缺口。对于每个缺口，它将成为一项**必需的新 ADR**。
 
-### Required New ADRs
+### 必需的新 ADR
 
-List all decisions made during this architecture session (Phases 1-4) that do
-not yet have a corresponding ADR, PLUS all uncovered Technical Requirements.
-Group by layer — Foundation first:
+列出本次架构会话（阶段 1-4）中做出的、尚未有对应 ADR 的所有决策，以及所有未被覆盖的技术需求。按层分组——基础层优先：
 
-**Foundation Layer (must create before any coding):**
-- `/architecture-decision [title]` → covers: TR-[id], TR-[id]
+**基础层（必须在任何编码之前创建）：**
+- `/architecture-decision [标题]` → 覆盖：TR-[id], TR-[id]
 
-**Core Layer:**
-- `/architecture-decision [title]` → covers: TR-[id]
+**核心层：**
+- `/architecture-decision [标题]` → 覆盖：TR-[id]
 
 ---

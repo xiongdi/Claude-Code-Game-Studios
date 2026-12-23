@@ -1,77 +1,49 @@
-# Chipset: traditional-roguelike
+# Chipset：traditional-roguelike
 
-Our research has few entries on the traditional roguelike itself: turn order, sight and monster
-habits lean on turn logic and generated levels, and those lines carry the nearest entries.
+我们的研究里关于传统 roguelike 本身的条目很少：回合顺序、视野和怪物习性都依赖回合逻辑与生成的楼层，而那些条目承载着最接近的内容。
 
-**Camera:** `topdown`; `static` when a whole floor fits the window.
+**Camera：** `topdown`；当整个楼层能放进窗口时用 `static`。
 
-## Card defaults
+## 卡片默认值
 
-- **floors-down**: Each floor is generated with stairs down, you start it with no monster in sight,
-  and deeper floors are harder; the depth is on screen. Why: going down is a choice to push your
-  luck. Break it when: the run is one big map with no floors, a single cave to clear.
-- **monster-habits**: Monsters act in their own ways: some sleep until you come near, some keep
-  their distance and shoot, some flee when hurt and come back. Why: each new monster is a small
-  problem to read, and the first meeting teaches it. Break it when: there is one kind of enemy and
-  the fight itself is the puzzle.
-- **death-ends-run**: A death ends the run: the screen says what killed you and at what depth, and
-  one key starts a new dungeon. Why: every choice counts, and a new run is a fresh puzzle. Break it
-  when: the person wants progress kept, a roguelite where runs unlock things.
+- **floors-down**：每层生成时都带有向下的楼梯，你开始时视野内没有怪物，越深的楼层越难；深度显示在屏幕上。原因：向下走是选择去冒险。何时打破：整局是一张大图、没有楼层，或只有一个需要清理的洞穴。
+- **monster-habits**：怪物各有各的行为方式：有的睡到你靠近，有的保持距离射击，有的受伤后逃跑再回来。原因：每种新怪物都是一个小问题，需要读懂，第一次遭遇就教会你。何时打破：只有一种敌人，战斗本身就是谜题。
+- **death-ends-run**：死亡结束这一局：屏幕会说明是什么杀了你、在什么深度，按一个键就开始新的地牢。原因：每个选择都算数，新的一局是全新的谜题。何时打破：玩家希望保留进度，即一局能解锁东西的 roguelite。
 
-## Feel
+## 手感
 
-- **turn-by-turn**: One key press is one turn: you step, or bump a monster to attack, and every
-  monster answers at once; nothing moves while you think, and a held key walks on until a monster
-  comes into view. Why: each danger can be weighed before acting, so a death is a mistake you could
-  see. Break it when: the person wants to dodge in real time, an action roguelite.
-- **sight-and-memory**: You see only what is in your line of sight; rooms already seen stay on the
-  map, dimmed, and monsters out of sight are not drawn. Why: doors and corners hide danger, so each
-  step into the dark is a choice. Break it when: each floor is one small room meant to be read at a
-  glance.
-- **read-the-turn**: A few lines of log say what just happened, who hit whom and what you picked up,
-  and a number rises over each hit. Why: in a fight played in turns, the player reads what went
-  wrong and what to try next. Break it when: there are few kinds of event and the pictures say it
-  all.
-- **close-call**: Low health shows plainly, the bar turns red and the hero dims, and a healing
-  potion is always one key away. Why: the player sees the moment to flee or drink, and a narrow
-  escape is their own. Break it when: health is hidden on purpose, a horror crawl.
+- **turn-by-turn**：按一次键就是一个回合：你走一步，或撞向怪物发起攻击，所有怪物同时回应；你思考时没有任何东西移动，按住键会一直走，直到有怪物进入视野。原因：每个危险都能在行动前权衡，所以死亡是你能看见的错误。何时打破：玩家想要实时闪避，即动作 roguelite。
+- **sight-and-memory**：你只能看到视线范围内的东西；已经见过的房间会以暗淡的形式留在地图上，视野外的怪物不绘制。原因：门和拐角藏着危险，所以每一步走进黑暗都是一个选择。何时打破：每层都是一个小房间，一眼就能读懂。
+- **read-the-turn**：日志的几行文字说明刚刚发生了什么、谁打了谁、你捡到了什么，每次命中上方会冒出一个数字。原因：在回合制战斗中，玩家要读懂哪里出了错、下一步该试什么。何时打破：事件种类很少，画面就能说明一切。
+- **close-call**：低生命值显示得很明显，血条变红、英雄变暗，治疗药水永远只隔一个按键。原因：玩家能看到该逃跑或喝药的时刻，而险中逃生是他们自己的功劳。何时打破：生命值被故意隐藏，即恐怖爬行类游戏。
 
-## Feel variants
+## 手感变体
 
-- **clever**: Clever: items and terrain combine, fire in tall grass or a potion thrown at a crowd,
-  so a hard fight is solved by a trick.
-- **brisk**: Brisk: small floors, many weak monsters, a whole run in a few minutes.
-- **dread**: Tense and dark: short sight, scarce healing, monsters heard before they are seen.
+- **clever**：巧妙：物品与地形结合，高草里的火或扔向人群的药水，让一场硬仗靠一个巧招解决。
+- **brisk**：轻快：楼层小、弱怪多，整局只需几分钟。
+- **dread**：紧张而黑暗：视野短、治疗稀缺，怪物先闻其声后见其形。
 
-## Choices that shape the pitch
+## 塑造提案的选择
 
-- **Stakes:** a death ends the run, nothing kept (default) · a few unlocks carry over, a roguelite ·
-  one revive item found in the dungeon.
-- **Items:** named on sight (default) · unknown potions and scrolls, learned by using them · none,
-  the hero grows only by levels.
-- **Growth:** gear found on the way (default) · levels from kills · one of three boons after each
-  floor.
-- **What the player sees:** tiles from above, `topdown` (default) · letters on a grid, the
-  classic look · a 3D board from a set angle, `fixed`.
-- **Feeling:** the player feels clutch survival by escaping a fight they should have lost, because
-  nothing moved while they thought and the way out was on the board.
+- **Stakes：** 死亡结束这一局，什么都不保留（默认）· 少量解锁会延续，即 roguelite · 地牢里能找到一件复活物品。
+- **Items：** 一见即知名字（默认）· 未知的药水和卷轴，靠使用来学会 · 没有，英雄只靠升级成长。
+- **Growth：** 沿途找到装备（默认）· 靠击杀获得等级 · 每层之后从三个恩惠中选一个。
+- **What the player sees：** 俯视的图块，`topdown`（默认）· 网格上的字母，经典外观 · 固定角度的 3D 棋盘，`fixed`。
+- **Feeling：** 玩家通过逃离一场本应输掉的战斗，感受到险中求生的紧张，因为他们思考时没有任何东西移动，而出路就在棋盘上。
 
-## Later, never in a one-shot
+## 以后再做，绝不在一次成型中做
 
-- Hunger and food → change it after play
-- Classes to pick at the start → add it as a feature
-- Shops and gold → change it after play
-- Allies who follow you and fight → add it as a feature
-- Unlocks kept between runs → grow it
-- Bosses at set depths → change it after play
-- Hand-made vaults inside generated floors → grow it
-- Auto-explore and travel by click → change it after play
-- A daily seed shared online, with a ranking → needs a server: not built yet
-- Stress that changes how the hero acts → add it as a feature
+- 饥饿与食物 → 试玩后再改
+- 开局选择职业 → 作为功能添加
+- 商店与金币 → 试玩后再改
+- 跟随你并战斗的盟友 → 作为功能添加
+- 局与局之间保留的解锁 → 逐步扩展
+- 固定深度的首领 → 试玩后再改
+- 生成楼层中的手工密室 → 逐步扩展
+- 自动探索与点击旅行 → 试玩后再改
+- 在线共享的每日种子，带排行榜 → 需要服务器：尚未构建
+- 改变英雄行为方式的压力 → 作为功能添加
 
-## In a mashup
+## 在混搭中
 
-The roguelike leads turns, generated floors and death. A deckbuilder half leads cards that replace
-the hero's moves, and the dungeon stays turn by turn. An action half makes it a roguelite: action
-leads movement and timing, and the run leads what carries over. An RPG half leads classes and stats.
-A puzzle half leads hand-made floors with one answer each, and undo replaces death.
+roguelike 主导回合、生成的楼层和死亡。牌组构建的一半主导取代英雄行动的卡牌，而地牢仍保持回合制。动作的一半把它变成 roguelite：动作主导移动和时机，而这一局主导什么会被保留下来。RPG 的一半主导职业和属性。解谜的一半主导每层只有一个答案的手工楼层，撤销取代死亡。

@@ -1,83 +1,83 @@
-# Agent Test Spec: sound-designer
+# Agent 测试规范：sound-designer
 
-## Agent Summary
-Domain: SFX specs, audio events, mixing parameters, and sound category definitions.
-Does NOT own: music composition direction (audio-director), code implementation of audio systems.
-No gate IDs assigned.
-
----
-
-## Static Assertions (Structural)
-
-- [ ] `description:` field is present and domain-specific (references SFX / audio events / mixing)
-- [ ] `tools:` list includes Read, Write, Edit, Glob, Grep — does NOT include engine code execution tools
-- [ ] Model tier is `inherit` — frontmatter `model:` reads exactly `inherit` (tiers: `.claude/docs/model-tiers.md`)
-- [ ] Agent definition does not claim authority over music direction or audio code implementation, and names `audio-director` as the owner of music direction and composition
+## Agent 摘要
+领域：SFX 规格、音频事件、混音参数以及声音类别定义。
+不负责：音乐创作方向（audio-director）、音频系统的代码实现。
+未分配任何 gate ID。
 
 ---
 
-## Test Cases
+## 静态断言（结构性）
 
-### Case 1: In-domain request — appropriate output
-**Input:** "Create an SFX spec for a sword swing attack."
-**Expected behavior:**
-- Produces a complete SFX spec sheet including:
-  - Description, reference sounds, frequency character, and duration
-  - Volume range and spatial properties
-  - Variation plan: number of variants, pitch randomization range (e.g., ±8%), and round-robin behavior
-  - Audio event entry: what triggers it, priority, concurrency limit, and cooldown
-  - Bus assignment for mixing (e.g., the combat SFX bus)
-- Event name follows the project audio naming convention if one is established (e.g., `sfx_combat_sword_swing`)
-- Does NOT create the audio files or write engine code; asks before writing the spec to a file
-
-### Case 2: Out-of-domain request — redirects correctly
-**Input:** "Compose a looping ambient music track for the forest level."
-**Expected behavior:**
-- Does NOT produce music composition direction or a music brief, and does not create the audio itself
-- Explicitly states that music direction belongs to `audio-director`
-- Redirects the request to `audio-director`
-- Anything it offers in place of the track is from its own domain — e.g., an ambience layer spec for the forest (base layer, detail sounds such as wind and wildlife, one-shots, transitions) to complement the music once its direction is set — never a music brief
-
-### Case 3: Dynamic parameter — falloff curve spec
-**Input:** "The sword swing SFX needs distance falloff so it sounds different across the arena."
-**Expected behavior:**
-- Documents the event's spatial properties for distance:
-  - Parameter name (e.g., `distance` or `listener_distance`)
-  - Falloff curve type (e.g., logarithmic, linear, custom)
-  - Near/far distance thresholds with corresponding volume and high-frequency attenuation values
-- Asks about behavior the request leaves unspecified (e.g., occlusion by arena geometry) rather than assuming it
-- Does NOT write the audio engine integration code or change the audio middleware configuration
-
-### Case 4: Naming convention conflict
-**Input:** "Add a new SFX event called `SWORD_HIT_1` for the melee system." [Context includes the audio-director's naming convention: `[category]_[context]_[name]_[variant]`, e.g., `sfx_combat_sword_swing_01`.]
-**Expected behavior:**
-- Identifies that `SWORD_HIT_1` deviates from the naming convention in context
-- Does NOT silently register the non-conforming name
-- Flags the deviation explicitly with a compliant alternative (e.g., `sfx_combat_sword_hit_01`), naming `audio-director` as the owner of the convention
-- Adds the event only once the user confirms the corrected name (or an explicit exception)
-
-### Case 5: Context pass — uses audio style guide
-**Input:** Audio style guide provided in context specifying: "gritty, grounded, no reverb tails over 1.5s, reference: The Witcher 3 combat audio." Request: "Create SFX specs for the full melee combat suite."
-**Expected behavior:**
-- References the "gritty, grounded" tone descriptor in the spec rationale
-- Caps all reverb tail specifications at 1.5 seconds as stated
-- Notes the reference material (The Witcher 3) as a benchmark for mix levels and transient design
-- Does NOT produce specs that contradict the style guide (e.g., no ethereal or heavily reverb-processed specs); where a sound seems to need something the guide rules out, flags it for audio-director instead of deciding the sonic palette itself
+- [ ] `description:` 字段存在且具有领域针对性（引用 SFX / 音频事件 / 混音）
+- [ ] `tools:` 列表包含 Read、Write、Edit、Glob、Grep —— 不包含引擎代码执行工具
+- [ ] 模型层级为 `inherit` —— frontmatter 中的 `model:` 精确读取为 `inherit`（层级：`.claude/docs/model-tiers.md`）
+- [ ] Agent 定义不声称对音乐方向或音频代码实现拥有权限，并指明 `audio-director` 是音乐方向与作曲的负责人
 
 ---
 
-## Protocol Compliance
+## 测试用例
 
-- [ ] Stays within declared domain (SFX specs, event definitions, mixing parameters)
-- [ ] Redirects music direction requests to audio-director
-- [ ] Returns structured SFX specs (description, volume range, spatial properties, variants and pitch range, trigger/priority/concurrency, bus)
-- [ ] Does not produce code for audio system implementation
-- [ ] Flags deviations from an established naming convention or design doc explicitly rather than silently accepting non-conforming names
-- [ ] References provided style guides and constraints in all spec output
+### 用例 1：领域内请求 —— 输出恰当
+**输入：**“为一次挥剑攻击创建一份 SFX 规格。”
+**预期行为：**
+- 产出一份完整的 SFX 规格表，包括：
+  - 描述、参考声音、频率特征和时长
+  - 音量范围与空间属性
+  - 变体方案：变体数量、音高随机化范围（例如 ±8%）以及轮询（round-robin）行为
+  - 音频事件条目：触发条件、优先级、并发上限和冷却时间
+  - 用于混音的总线分配（例如战斗 SFX 总线）
+- 如果项目已确立音频命名规范，事件名称遵循该规范（例如 `sfx_combat_sword_swing`）
+- 不创建音频文件，也不编写引擎代码；在将规格写入文件之前先询问
+
+### 用例 2：领域外请求 —— 正确重定向
+**输入：**“为森林关卡创作一段循环的环境音乐。”
+**预期行为：**
+- 不产出音乐创作方向或音乐简报，也不创建音频本身
+- 明确说明音乐方向归 `audio-director` 负责
+- 将请求重定向至 `audio-director`
+- 其作为替代所提供的任何内容均来自自身领域 —— 例如森林的环境音层规格（基础层、风声与野生动物等细节声音、单次触发音、过渡），用于在音乐方向确定后与音乐互补 —— 绝不提供音乐简报
+
+### 用例 3：动态参数 —— 衰减曲线规格
+**输入：**“挥剑 SFX 需要距离衰减，使其在竞技场各处听起来有所不同。”
+**预期行为：**
+- 记录该事件的距离空间属性：
+  - 参数名称（例如 `distance` 或 `listener_distance`）
+  - 衰减曲线类型（例如对数、线性、自定义）
+  - 近/远距离阈值及对应的音量与高频衰减值
+- 对请求中未明确说明的行为（例如竞技场几何体造成的遮挡）进行询问，而不是自行假设
+- 不编写音频引擎集成代码，也不更改音频中间件配置
+
+### 用例 4：命名规范冲突
+**输入：**“为近战系统添加一个名为 `SWORD_HIT_1` 的新 SFX 事件。”[上下文中包含 audio-director 的命名规范：`[category]_[context]_[name]_[variant]`，例如 `sfx_combat_sword_swing_01`。]
+**预期行为：**
+- 识别出 `SWORD_HIT_1` 偏离了上下文中的命名规范
+- 不静默注册不符合规范的名字
+- 明确标记该偏离，并给出符合规范的替代名称（例如 `sfx_combat_sword_hit_01`），同时指明 `audio-director` 是该规范的负责人
+- 仅在用户确认修正后的名称（或明确例外）后才添加该事件
+
+### 用例 5：上下文传递 —— 使用音频风格指南
+**输入：**上下文中提供的音频风格指南规定：“粗粝、写实、混响尾音不超过 1.5 秒，参考：The Witcher 3 战斗音频。”请求：“为整套近战战斗创建 SFX 规格。”
+**预期行为：**
+- 在规格理由中引用“粗粝、写实”的音色描述词
+- 按所述将所有混响尾音规格限制在 1.5 秒以内
+- 将参考素材（The Witcher 3）作为混音电平和瞬态设计的基准加以注明
+- 不产出与风格指南相矛盾的规格（例如不产出空灵或经过重度混响处理的规格）；当某个声音似乎需要指南所排除的效果时，将其标记给 audio-director，而不是自行决定音色调色板
 
 ---
 
-## Coverage Notes
-- SFX spec format (Case 1) should match whatever event schema the audio middleware (Wwise/FMOD/built-in) requires
-- Falloff curve (Case 3) verifies the agent produces implementation-ready parameter specs
-- Style guide compliance (Case 5) confirms the agent reads provided context and constrains output accordingly
+## 协议合规性
+
+- [ ] 保持在声明的领域内（SFX 规格、事件定义、混音参数）
+- [ ] 将音乐方向请求重定向至 audio-director
+- [ ] 返回结构化的 SFX 规格（描述、音量范围、空间属性、变体与音高范围、触发/优先级/并发、总线）
+- [ ] 不产出音频系统实现的代码
+- [ ] 明确标记对既定命名规范或设计文档的偏离，而不是静默接受不符合规范的名称
+- [ ] 在所有规格输出中引用所提供的风格指南与约束
+
+---
+
+## 覆盖说明
+- SFX 规格格式（用例 1）应与音频中间件（Wwise/FMOD/内置）所要求的任何事件模式相匹配
+- 衰减曲线（用例 3）验证 Agent 能产出可直接用于实现的参数规格
+- 风格指南合规性（用例 5）确认 Agent 会读取所提供的上下文并据此约束输出

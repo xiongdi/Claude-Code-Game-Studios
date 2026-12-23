@@ -1,12 +1,10 @@
-# /create-architecture — Phase 1: System Layer Mapping
+# /create-architecture — 阶段 1：系统分层映射
 
-> Part of `/create-architecture`. `SKILL.md` names when to read this file; the settings it
-> resolved and the rules under its later headings still apply here.
+> 属于 `/create-architecture` 的一部分。`SKILL.md` 指明了何时阅读此文件；它所解析的设置以及其后续标题下的规则在此仍然适用。
 
-## Phase 1: System Layer Mapping
+## 阶段 1：系统分层映射
 
-Map every system from `systems-index.md` into an architecture layer. The standard
-game architecture layers are:
+将 `systems-index.md` 中的每个系统映射到一个架构层。标准的游戏架构层如下：
 
 ```
 ┌─────────────────────────────────────────────┐
@@ -23,21 +21,15 @@ game architecture layers are:
 └─────────────────────────────────────────────┘
 ```
 
-The Platform layer is the engine and OS the game runs on, not code the project
-writes. No GDD system goes in it, so it has no epic, stories or control-manifest
-rules: a system that wraps a platform or engine API belongs in Foundation.
+平台层是游戏运行所依赖的引擎和操作系统，而不是项目编写的代码。没有任何 GDD 系统会归入其中，因此它没有史诗、故事或控制清单规则：封装平台或引擎 API 的系统应归入基础层。
 
-For each GDD system, ask:
-- Which layer does it belong to?
-- What are its module boundaries?
-- What does it own exclusively? (data, state, behaviour)
+对于每个 GDD 系统，请询问：
+- 它属于哪一层？
+- 它的模块边界是什么？
+- 它独占拥有什么？（数据、状态、行为）
 
-Present the proposed layer assignment and ask for approval before proceeding to
-the next section. Record the approved layer map in
-`production/session-state/active.md`; it goes into the document at Phase 7.
+展示拟定的分层分配方案，并在继续下一节之前请求批准。将已批准的分层映射记录到 `production/session-state/active.md`；它将在阶段 7 写入文档。
 
-**Engine awareness check**: For each system assigned to the Core and Foundation
-layers, flag if it touches a HIGH or MEDIUM risk engine domain. Show the relevant
-engine reference excerpt inline.
+**引擎感知检查**：对于分配到核心层和基础层的每个系统，如果它涉及 HIGH 或 MEDIUM 风险的引擎领域，请予以标记。内联展示相关的引擎参考摘录。
 
 ---

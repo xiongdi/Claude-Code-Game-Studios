@@ -1,72 +1,45 @@
-# Chipset: auto-battler
+# Chipset：自动战斗
 
-There is no tested way to build deep simulation yet: a one-shot uses a small roster with simple automatic
-attacks and fixed opponent teams.
+目前还没有经过测试的方法来构建深度模拟：一次性版本使用一个小型名册，带有简单的自动攻击和固定的对手队伍。
 
-**Camera:** `static`, the board and shop fit the window; `strategy` for a wider battlefield.
-**Online:** The first slice fights teams stored with the game. Live opponents, shared draft
-pools and teams uploaded by other players need a server: not built yet.
+**镜头：** `static`，棋盘和商店适配窗口；`strategy` 用于更宽阔的战场。
+**在线：** 第一个切片与随游戏存储的队伍对战。实时对手、共享选秀池和其他玩家上传的队伍需要服务器：尚未构建。
 
-## Card defaults
+## 卡牌默认设置
 
-- **draft-then-watch**: Recruit a team between rounds, then let its units fight without attack
-  inputs. Why: the fight tests the team the player chose. Break it when: the player steers a fighter
-  during combat, an action game with automatic allies. [teamfighttactics-1]
-- **shop-tradeoffs**: Buy units with a limited gold budget, so the opening shop asks what to leave
-  behind. Why: buying everything removes the choice. Break it when: the roster is given and the
-  whole puzzle is where to put it. [teamfighttactics-2]
-- **formation-matters**: Arrange the team on the board before deploying it. Why: where a unit starts
-  is part of the plan. Break it when: combat has no positions, only a collection of effects
-  resolving in order. [mechabellum-1]
-- **units-combine**: Give units abilities that work with other units in the roster. Why: the team
-  offers combinations worth trying. Break it when: each unit is self-contained and the challenge is
-  only its position. [superautopets-1]
+- **先选后看**：在回合之间招募一支队伍，然后让它的单位在没有攻击输入的情况下战斗。原因：战斗检验的是玩家选择的队伍。何时打破：玩家在战斗中操控一名战士，或是一款带有自动盟友的动作游戏。[teamfighttactics-1]
+- **商店权衡**：用有限的金币预算购买单位，因此开局商店会让人思考要舍弃什么。原因：全部买下会消除选择。何时打破：名册是给定的，整个谜题在于把它放在哪里。[teamfighttactics-2]
+- **阵型重要**：在部署前将队伍布置在棋盘上。原因：单位的起始位置是计划的一部分。何时打破：战斗没有位置，只有按顺序结算的效果集合。[mechabellum-1]
+- **单位组合**：赋予单位与其他名册单位协同工作的能力。原因：队伍提供了值得尝试的组合。何时打破：每个单位都是自包含的，挑战仅在于它的位置。[superautopets-1]
 
-## Feel
+## 手感
 
-- **planning-breath**: Let the player finish shopping and arranging before starting combat, with no
-  planning countdown. Why: the player can think through a change. Break it when: a shared round
-  clock is part of the contest. [superautopets-2]
-- **spells-read**: Give abilities visible effects that can be followed through the fight. Why:
-  watching explains which part of the team worked. Break it when: combat is deliberately reduced to
-  a text report. [teamfighttactics-3]
-- **inspect-a-unit**: Selecting a unit opens its ability and traits while planning. Why: the player
-  can check the rules behind a combination. Break it when: the roster is so plain that each unit's
-  full rules already fit beside it. [teamfighttactics-4]
+- **规划喘息**：让玩家在开始战斗前完成购物和布置，没有规划倒计时。原因：玩家可以想清楚一项改动。何时打破：共享的回合时钟是比赛的一部分。[superautopets-2]
+- **法术可读**：赋予能力在战斗中可被跟随的可见效果。原因：观看能解释队伍的哪一部分起了作用。何时打破：战斗被刻意简化为文字报告。[teamfighttactics-3]
+- **检视单位**：在规划时选中一个单位会打开它的能力和特质。原因：玩家可以查看组合背后的规则。何时打破：名册如此简单，以至于每个单位的完整规则已经能放在它旁边。[teamfighttactics-4]
 
-## Feel variants
+## 手感变体
 
-- **planner**: Calm planner: untimed preparation, then watch the formation do its work.
-  [superautopets-2], [mechabellum-1]
-- **combo**: Clever combinations: recruit units for how their abilities work together.
-  [superautopets-1]
+- **规划者**：平静的规划者：不计时的准备，然后观看阵型发挥作用。[superautopets-2]、[mechabellum-1]
+- **组合**：巧妙的组合：根据单位能力如何协同来招募单位。[superautopets-1]
 
-## Choices that shape the pitch
+## 塑造提案的选择
 
-- **The team:** units bought between rounds (default) · a fixed roster to arrange · items on
-  a board that fight through their effects.
-- **Positions:** a board with a front and back (default) · an ordered line · a wide field of
-  squads, with the simulation built later.
-- **Stakes:** a short run against stored teams (default) · an isolated formation puzzle · a
-  contest against live players, later.
-- **What the player sees:** board and shop together, `static` (default) · an angled battlefield
-  with pan and zoom, `strategy`.
-- **Feeling:** the player feels clever by choosing a team whose abilities work together, then seeing
-  that combination win the fight, because the fight shows each ability in the order it goes off
-  ([superautopets-1]).
+- **队伍：** 在回合之间购买的单位（默认）· 一个待布置的固定名册 · 棋盘上通过其效果战斗的物品。
+- **位置：** 带有前排和后排的棋盘（默认）· 一条有序的线 · 一片宽阔的小队战场，模拟稍后构建。
+- **赌注：** 对抗存储队伍的一场短程跑局（默认）· 一个孤立的阵型谜题 · 稍后与实时玩家的比赛。
+- **玩家看到什么：** 棋盘和商店在一起，`static`（默认）· 一个可平移和缩放的倾斜战场，`strategy`。
+- **感受：** 玩家通过选择一支能力协同的队伍而感到聪明，然后看到该组合赢得战斗，因为战斗按每个能力触发的顺序展示它们（[superautopets-1]）。
 
-## Later, never in a one-shot
+## 稍后，绝不在一次性版本中
 
-- A larger roster and more opponent teams → grow it
-- Equipment crafting and branching unit upgrades → add it as a feature
-- Interest, streak income and a shared shop pool → add it as a feature
-- Faster combat playback → change it after play
-- Large armies with autonomous pathfinding → not tested yet: ask for it after play and the AI will try it untested
-- Live matches, ranking and uploaded opponent teams → needs a server: not built yet
+- 更大的名册和更多对手队伍 → 扩展它
+- 装备制作和分支单位升级 → 作为功能添加
+- 利息、连胜收入和共享商店池 → 作为功能添加
+- 更快的战斗回放 → 在游玩后更改
+- 带有自主寻路的大规模军队 → 尚未测试：在游玩后提出要求，AI 将尝试未经测试的实现
+- 实时比赛、排名和上传的对手队伍 → 需要服务器：尚未构建
 
-## In a mashup
+## 在混搭中
 
-The auto-battler leads recruiting, placement and automatic fights. A roguelike leads the run
-and its rewards. A creature collector leads who joins the roster and how they grow. A card
-half leads the offers in the shop. An economy half leads income and prices; combat still tests
-what the player bought and where they put it.
+自动战斗主导招募、布置和自动战斗。Roguelike 主导跑局及其奖励。生物收集主导谁加入名册以及他们如何成长。卡牌部分主导商店中的报价。经济部分主导收入和价格；战斗仍然检验玩家买了什么以及把它们放在哪里。

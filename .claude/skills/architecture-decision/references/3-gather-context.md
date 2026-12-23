@@ -1,20 +1,14 @@
-# /architecture-decision — Steps 3a and 3b: Gather Context
+# /architecture-decision — 步骤 3a 和 3b：收集上下文
 
-> Part of `/architecture-decision`. `SKILL.md` names when to read this file; the settings it
-> resolved and the rules under its later headings still apply here.
+> `/architecture-decision` 的一部分。`SKILL.md` 说明了何时读取此文件；它所解析的设置以及其后续标题下的规则在此仍然适用。
 
-## 3. Gather context
+## 3. 收集上下文
 
-### 3a: Architecture Registry Check (BLOCKING gate) — do this FIRST
+### 3a：架构注册表检查（阻塞性关卡）——首先执行此步骤
 
-Read `docs/registry/architecture.yaml`. Extract entries relevant to this ADR's
-domain and decision (grep by system name, domain keyword, or state being touched).
-Run this before reading any existing ADR — the registry exists specifically so a
-new ADR's author does not need to open prior ADRs to learn their binding facts
-(state ownership, interface contracts, forbidden patterns).
+读取 `docs/registry/architecture.yaml`。提取与此 ADR 的领域和决策相关的条目（按系统名称、领域关键词或所涉及的状态进行 grep）。在读取任何现有 ADR 之前先执行此步骤——注册表的存在正是为了让新 ADR 的作者无需打开先前的 ADR 就能了解其具有约束力的事实（状态归属、接口契约、禁止模式）。
 
-Present any relevant stances to the user **before** the collaborative design
-begins, as locked constraints:
+在协作设计开始**之前**，将任何相关的立场作为锁定约束呈现给用户：
 
 ```
 ## Existing Architectural Stances (must not contradict)
@@ -35,46 +29,26 @@ Forbidden Patterns:
   → The proposed approach must not use these patterns.
 ```
 
-If the user's proposed decision would contradict any registered stance, surface
-the conflict immediately:
+如果用户提议的决策会与任何已注册的立场相矛盾，立即指出该冲突：
 
-> "⚠️ Conflict: This ADR proposes [X], but ADR-[NNNN] established that [Y] is
-> the accepted pattern for this purpose. Proceeding without resolving this will
-> produce contradictory ADRs and inconsistent stories.
-> Options: (1) Align with the existing stance, (2) Supersede ADR-[NNNN] with
-> an explicit replacement, (3) Explain why this case is an exception."
+> "⚠️ 冲突：本 ADR 提议 [X]，但 ADR-[NNNN] 已确立 [Y] 是此用途的公认模式。若不解决此问题而继续推进，将产生相互矛盾的 ADR 和不一致的故事。
+> 选项：(1) 与现有立场保持一致，(2) 以明确的替代方案取代 ADR-[NNNN]，(3) 解释为何此情况属于例外。"
 
-Do not proceed to Step 4 (collaborative design) until any conflict is resolved
-or explicitly accepted as an intentional exception.
+在任何冲突得到解决或被明确接受为有意例外之前，不要进入步骤 4（协作设计）。
 
-### 3b: Existing ADRs and Related GDDs — registry-scoped, never unbounded
+### 3b：现有 ADR 和相关 GDD——以注册表为范围，绝不无界读取
 
-The registry (3a) covers *what* prior decisions bind — not always *why*. If the
-registry surfaced a directly relevant ADR and its reasoning matters here (not
-just its stated facts), read that specific ADR — never glob-and-read every
-ADR in `docs/architecture/` on the chance one is relevant. Read it by section:
-find the headings you need with the Grep tool (pattern `^#`, content mode)
-and Read those ranges with offset and limit.
+注册表（3a）涵盖的是先前决策约束了*什么*——并不总是涵盖*为什么*。如果注册表浮现出一个直接相关的 ADR，且其推理在此处很重要（而不仅仅是其陈述的事实），则读取该特定 ADR——绝不要对 `docs/architecture/` 中的每个 ADR 进行 glob 并全部读取，寄希望于其中某个可能相关。按章节读取：使用 Grep 工具（模式 `^#`，内容模式）找到所需的标题，然后用 offset 和 limit 读取这些范围。
 
-1. **Map its headings first** (cheap):
+1. **先映射其标题**（成本低）：
    ```
    Grep pattern="^## " path="docs/architecture/[adr-file].md" output_mode="content" -n
    ```
-2. **Under ~40KB** (`Bash: wc -c "docs/architecture/[adr-file].md"`) — one full
-   `Read` is fine; per-call overhead exceeds the savings from bounded reads at
-   this size.
-3. **~40KB or larger** — bounded-read only `## Context`, `## Decision`, and
-   `## Consequences` (the sections that carry reasoning, not just facts) via
-   `Read(offset, limit)` from the heading map.
+2. **约 40KB 以下**（`Bash: wc -c "docs/architecture/[adr-file].md"`）——一次完整的 `Read` 即可；在此大小下，每次调用的开销超过了有界读取所节省的开销。
+3. **约 40KB 或更大**——仅通过 `Read(offset, limit)` 从标题映射中有界读取 `## Context`、`## Decision` 和 `## Consequences`（承载推理而不仅仅是事实的章节）。
 
-Read GDDs the same way `/design-system` Step 2b does: only GDDs the registry
-or the ADR list names as directly relevant, and only their `## Dependencies`,
-`## Formulas`, and `## Edge Cases` sections
-(`Grep pattern="^## (Dependencies|Formulas|Edge Cases)" ... -A 40`) — never a
-speculative full read of `design/gdd/*.md` looking for anything that might
-relate.
+以 `/design-system` 步骤 2b 的相同方式读取 GDD：仅读取注册表或 ADR 列为直接相关的 GDD，且仅读取其 `## Dependencies`、`## Formulas` 和 `## Edge Cases` 章节（`Grep pattern="^## (Dependencies|Formulas|Edge Cases)" ... -A 40`）——绝不要为了寻找任何可能相关的内容而对 `design/gdd/*.md` 进行推测性的完整读取。
 
-Skip 3b entirely if the registry already answers everything this decision
-needs — most ADRs will.
+如果注册表已经回答了此决策所需的一切，则完全跳过 3b——大多数 ADR 都会如此。
 
 ---

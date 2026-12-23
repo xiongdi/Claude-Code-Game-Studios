@@ -7,184 +7,173 @@ allowed-tools: Read, Glob, Grep, Write, Edit, AskUserQuestion, Bash(bash "*/.cla
 model: sonnet
 ---
 
-# /project-settings — view or change project config
+# /project-settings — 查看或更改项目配置
 
-Manages `project.yaml` (team-wide config, committed) and `project.local.yaml`
-(per-developer overrides, gitignored). Use this skill to inspect current
-settings or change them without manually editing YAML.
+管理 `project.yaml`（团队级配置，已提交）和 `project.local.yaml`
+（每位开发者的覆盖配置，已被 gitignore）。使用此技能来检查当前
+设置或更改它们，而无需手动编辑 YAML。
 
-**Automation mode**: Resolve `modes.automation` (`project.local.yaml` →
-`project.yaml` → default `collaborative`). The approval gates in Phase 4 and
-Phase 5 follow the pattern in `.claude/docs/automation-modes.md`. **Note**:
-writing to `project.yaml` is a `schema_changes` decision (a default
-`automation_always_ask` category), so `/project-settings` confirms config writes even
-in `autonomous` mode unless the user has removed `schema_changes` from their
-always-ask list.
+**自动化模式**：解析 `modes.automation`（`project.local.yaml` →
+`project.yaml` → 默认 `collaborative`）。第 4 阶段和第 5 阶段的审批门
+遵循 `.claude/docs/automation-modes.md` 中的模式。**注意**：
+写入 `project.yaml` 属于 `schema_changes` 决策（默认的
+`automation_always_ask` 类别），因此即使在 `autonomous` 模式下，
+`/project-settings` 也会确认配置写入，除非用户已将 `schema_changes` 从其
+始终询问列表中移除。
 
-## Phase 0: Parse Arguments
+## 第 0 阶段：解析参数
 
-Determine which of the four forms the user invoked:
+确定用户调用的是四种形式中的哪一种：
 
-| Form | Mode |
+| 形式 | 模式 |
 |------|------|
-| `/project-settings` (no args) | **View-all** (Phase 2) |
-| `/project-settings <key>` (single arg, no `=`) | **View-one** (Phase 3) |
-| `/project-settings <key>=<value>` (single arg with `=`) | **Set-yaml** (Phase 4) |
-| `/project-settings --local <key>=<value>` (`--local` prefix) | **Set-local** (Phase 5) |
+| `/project-settings`（无参数） | **查看全部**（第 2 阶段） |
+| `/project-settings <key>`（单个参数，不含 `=`） | **查看单个**（第 3 阶段） |
+| `/project-settings <key>=<value>`（单个参数，含 `=`） | **设置 yaml**（第 4 阶段） |
+| `/project-settings --local <key>=<value>`（`--local` 前缀） | **设置本地**（第 5 阶段） |
 
-For Set-yaml and Set-local, `<key>` is a dotted YAML path (e.g.
-`modes.review_mode`, `testing.strict.logic`) and `<value>` is the new value.
+对于设置 yaml 和设置本地，`<key>` 是点分 YAML 路径（例如
+`modes.review_mode`、`testing.strict.logic`），`<value>` 是新值。
 
-**Empty-operand validation:** After splitting the `key=value` operand on
-`=`, if either `<key>` or `<value>` is empty, this is malformed — route to
-Phase 6 (usage) rather than attempting the write. The rule applies in both
-Set-yaml and Set-local routing: for `--local`, strip the `--local` token
-first, then check the remaining operand the same way (so `/project-settings --local =foo`
-and `/project-settings --local key=` both go to Phase 6).
+**空操作数校验：** 在按 `=` 拆分 `key=value` 操作数之后，如果
+`<key>` 或 `<value>` 任一为空，则格式错误——应转到
+第 6 阶段（用法），而不是尝试写入。该规则同时适用于
+设置 yaml 和设置本地的路由：对于 `--local`，先去掉 `--local` 标记，
+然后以相同方式检查剩余操作数（因此 `/project-settings --local =foo`
+和 `/project-settings --local key=` 都会转到第 6 阶段）。
 
-Anything else that doesn't match the four forms above → Phase 6 (usage).
+任何其他不匹配上述四种形式的内容 → 第 6 阶段（用法）。
 
-## Phase 1: Load Helper
+## 第 1 阶段：加载辅助脚本
 
-All four subcommands need `yaml-helper.sh`. Run each helper call as its own
-plain command:
+四个子命令都需要 `yaml-helper.sh`。将每次辅助调用作为单独的
+普通命令运行：
 
 ```bash
 bash "${CLAUDE_SKILL_DIR}/../../hooks/yaml-helper.sh" <helper call>
 ```
 
-`<helper call>` is the function each phase below names, for example
-`resolve_setting modes.review_mode` or `validate_yaml_enum project.yaml`. The
-helper moves to the project root itself, so those `project.yaml` and
-`project.local.yaml` arguments resolve when the session was started in a
-subfolder, and it keeps the function's exit status. `is_locally_overridable`
-also prints its `0` or `1`. Run the call exactly as shown: do not `source` the
-file, wrap it in `cd ... &&` or append `; echo $?`. This skill pre-approves the
-plain form only, and a compound command asks the user every time.
+`<helper call>` 是下面各阶段所命名的函数，例如
+`resolve_setting modes.review_mode` 或 `validate_yaml_enum project.yaml`。
+辅助脚本会自行切换到项目根目录，因此当会话在子文件夹中启动时，
+这些 `project.yaml` 和 `project.local.yaml` 参数也能正确解析，并且它会保留
+函数的退出状态。`is_locally_overridable` 还会打印其 `0` 或 `1`。请完全按所示方式运行该调用：不要 `source` 该
+文件，不要用 `cd ... &&` 包裹它，也不要追加 `; echo $?`。此技能仅预先批准
+普通形式，复合命令每次都会询问用户。
 
-If `.claude/hooks/yaml-helper.sh` is missing, this is not a Claude Code Game Studios project.
-Report the error and exit.
+如果 `.claude/hooks/yaml-helper.sh` 缺失，则这不是 Claude Code Game Studios 项目。
+报告错误并退出。
 
-## Phase 1b: Reserved-setting detection
+## 第 1b 阶段：保留设置检测
 
-Some settings are fully documented and settable, and **no skill
-or hook reads them** — setting one changes nothing. **This skill must say so.**
-Returning an ordinary success lets a user reasonably believe the behaviour the
-setting describes is now enforced — an accessibility tier being the case that
-motivates this. (The key is not named here on purpose; see the note below.)
-The banner exists only in
-`.claude/docs/effects-map.md`, which someone
-configuring their project will never open. A setting that does nothing must never look
-exactly like one that works — `.claude/rules/skill-authoring.md` obligation 3.
+有些设置已有完整文档且可设置，但**没有任何技能
+或钩子读取它们**——设置它们不会改变任何东西。**此技能必须说明这一点。**
+返回普通的成功会让用户合理地认为该设置所描述的行为现在已被强制执行——
+无障碍等级正是促使加入此提示的案例。（此处故意不点名该键；见下方说明。）
+该横幅仅存在于
+`.claude/docs/effects-map.md` 中，而配置项目的人永远不会打开它。一个不起作用的设置绝不能看起来
+与一个正常工作的设置完全一样——`.claude/rules/skill-authoring.md` 义务 3。
 
-Derive the set; do not hardcode it (obligation 5):
+推导该集合；不要硬编码它（义务 5）：
 
 ```bash
 grep -B14 '^> ### RESERVED' .claude/docs/effects-map.md | grep -E '^## '
 ```
 
-**Match the banner HEADING (`> ### RESERVED`), never the bare word "RESERVED".**
-`platform.cert_tier`'s section *mentions* the banner in prose, to record that it
-carried one and later became a live setting. A looser match re-reports a working
-setting as dead — the direction that understates what the framework does, and
-why the dead-settings gate asserts both directions.
+**匹配横幅标题（`> ### RESERVED`），绝不要匹配单独的单词 "RESERVED"。**
+`platform.cert_tier` 的章节在正文中*提到*该横幅，以记录它曾带有该横幅，
+后来成为有效设置。更宽松的匹配会把一个正常工作的设置重新报告为失效——
+这种方向会低估框架的功能，这也是失效设置门禁同时断言两个方向的原因。
 
-A heading may name **two keys joined by " and "** — split on that separator so
-both are captured, or the second one silently escapes the set. Let
-`RESERVED_SET` be the result.
+一个标题可能命名**两个由 " and " 连接的键**——按该分隔符拆分，以便
+两者都被捕获，否则第二个会悄悄逃出集合。令
+`RESERVED_SET` 为结果。
 
-> Deliberately phrased without naming those keys. The dead-settings gate asserts
-> that a setting on the allowlist has **no** readers, and it counts any skill
-> file that spells the key. Naming them here to illustrate the split would make
-> `/project-settings` register as a reader of two settings nothing reads, and the gate
-> would fail — correctly. Spelling a dead path out while explaining why not to
-> use it trips the same wire. Reword instead of adding an exemption: the
-> strictness is the point, so do not re-introduce the literal names to make an
-> example clearer.
+> 故意不点名这些键。失效设置门禁断言
+> 允许列表中的设置**没有**读取者，并且它会统计任何拼出该键的技能
+> 文件。在这里点名它们以说明拆分方式，会使
+> `/project-settings` 被登记为两个无人读取的设置的读取者，门禁
+> 就会失败——这是正确的。在解释为何不要使用某个失效路径时把它拼写出来，也会触发同样的警报。请改写措辞，而不是添加豁免：
+> 严格性正是重点，因此不要为了把示例说得更清楚而重新引入这些字面名称。
 
-Never refuse a write to a reserved key. Storing the value a user intends is
-legitimate; storing it *silently* is the defect.
+绝不要拒绝写入保留键。存储用户想要的值是
+合理的；*静默地*存储它才是缺陷。
 
-## Phase 2: View-all Mode
+## 第 2 阶段：查看全部模式
 
-(when no arguments)
+（无参数时）
 
-1. Confirm `project.yaml` exists. If missing, report:
-   > "No `project.yaml` found — run `/start` to create one."
-   And exit.
+1. 确认 `project.yaml` 存在。如果缺失，报告：
+   > "未找到 `project.yaml`——运行 `/start` 创建一个。"
+   然后退出。
 
-2. Check if `project.local.yaml` exists.
+2. 检查 `project.local.yaml` 是否存在。
 
-3. Run `validate_yaml_enum project.yaml` and capture any errors.
-   If `project.local.yaml` exists, also run `validate_yaml_enum project.local.yaml`.
-   Tag each error with its source file so the user can tell them apart.
+3. 运行 `validate_yaml_enum project.yaml` 并捕获任何错误。
+   如果 `project.local.yaml` 存在，也运行 `validate_yaml_enum project.local.yaml`。
+   为每个错误标记其来源文件，以便用户区分。
 
-4. **Enumerate leaves.** Read both YAML files as
-   text. Walk through each file's structure and collect every leaf key
-   into a deduplicated list of dotted paths. A leaf is a `key: value`
-   line whose value is non-empty (a scalar or inline-array) — NOT a
-   parent block that introduces a nested map. Maintain insertion order
-   per file; merge by appending leaves from `project.local.yaml` that
-   aren't already present from `project.yaml`. The resulting list is
-   the set of leaves to display.
+4. **枚举叶子节点。** 将两个 YAML 文件作为
+   文本读取。遍历每个文件的结构，将每个叶子键收集到
+   去重后的点分路径列表中。叶子是 `key: value`
+   行，其值非空（标量或内联数组）——而不是引入嵌套映射的
+   父块。按文件保持插入顺序；合并时追加 `project.local.yaml` 中
+   尚未从 `project.yaml` 出现的叶子。结果列表就是
+   要显示的叶子集合。
 
-   **Then append the rigor family** — `modes.rigor`, `modes.workflow`,
-   `docs.density`, `qa.level`, `modes.story_granularity`, `modes.review_mode`,
-   `team.size` — for any of the seven the merged list does not already
-   contain. These are normally leaves of neither file: `modes.rigor` has a
-   terminal default and the other six are supplied by the rigor expansion
-   (`modes.review_mode` and `team.size` may also appear as file leaves when set
-   locally, but must still be appended so their *derived* value shows). Enumerating
-   only file leaves would hide exactly the settings a user just chose, in the one
-   view meant to show them.
+   **然后追加 rigor 系列**——`modes.rigor`、`modes.workflow`、
+   `docs.density`、`qa.level`、`modes.story_granularity`、`modes.review_mode`、
+   `team.size`——对于合并列表中尚未包含的这七个中的任何一个。这些通常不是两个文件中的叶子：`modes.rigor` 有
+   终端默认值，其他六个由 rigor 展开提供
+   （`modes.review_mode` 和 `team.size` 在本地设置时也可能作为文件叶子出现，
+   但仍必须追加，以便显示它们的*派生*值）。仅枚举
+   文件叶子会恰好隐藏用户刚刚选择的设置，而这是唯一旨在显示它们的
+   视图。
 
-5. **For each leaf**, perform three reads and one check:
-   - `resolve_setting <path>` → `<value>`, TAB, `<source>`. This walks the
-     whole chain (`project.local.yaml` → `project.yaml` → legacy file →
-     `rigor` expansion → default), so it is the only read that can report
-     a derived value or name what supplied it.
-   - `get_yaml_key project.yaml <path>` → yaml-only value (needed only to
-     show what a local override is shadowing)
-   - `is_locally_overridable <path>` → 0 (overridable) or 1 (locked)
+5. **对于每个叶子**，执行三次读取和一次检查：
+   - `resolve_setting <path>` → `<value>`、TAB、`<source>`。这会遍历
+     整条链（`project.local.yaml` → `project.yaml` → 旧版文件 →
+     `rigor` 展开 → 默认值），因此它是唯一能报告
+     派生值或说明其来源的读取。
+   - `get_yaml_key project.yaml <path>` → 仅 yaml 的值（仅在需要
+     显示本地覆盖所遮蔽的内容时使用）
+   - `is_locally_overridable <path>` → 0（可覆盖）或 1（锁定）
 
-   Compute the **source annotation** from `<source>`:
+   根据 `<source>` 计算**来源注释**：
 
-   | `<source>` | Annotation |
+   | `<source>` | 注释 |
    |---|---|
-   | `project.local.yaml`, yaml-only value non-empty | `(LOCAL OVERRIDE — yaml has: <yamlvalue>)` |
-   | `project.local.yaml`, yaml-only value empty | `(project.local.yaml)` |
+   | `project.local.yaml`，仅 yaml 的值非空 | `(LOCAL OVERRIDE — yaml has: <yamlvalue>)` |
+   | `project.local.yaml`，仅 yaml 的值为空 | `(project.local.yaml)` |
    | `project.yaml` | `(project.yaml)` |
-   | a legacy file path (e.g. `production/review-mode.txt`) | `(<path>, legacy)` |
+   | 旧版文件路径（例如 `production/review-mode.txt`） | `(<path>, legacy)` |
    | `rigor:<level>` | `(derived from rigor: <level>)` |
    | `default` | `(default)` |
-   | `unset` | skip the leaf (don't print unset keys) |
+   | `unset` | 跳过该叶子（不打印未设置的键） |
 
-   Append `, locked` to the annotation when `is_locally_overridable`
-   returned 1.
+   当 `is_locally_overridable` 返回 1 时，在注释后追加 `, locked`。
 
-   **Append `, reserved` when the leaf is in `RESERVED_SET` (Phase 1b)**, and
-   print this line with the legend below the block:
+   **当叶子在 `RESERVED_SET`（第 1b 阶段）中时追加 `, reserved`**，并在
+   块下方打印此行图例：
 
    ```
    reserved = stored, but nothing reads it. Setting it changes
    no behaviour today.
    ```
 
-   > **All four phases must carry the reserved marking — view-one, view-all,
-   > and both write paths.** Marking view-one and the writes while leaving
-   > view-all — **the most-used form of this skill** — unmarked means a user who
-   > set a reserved key sees it listed beside working settings with an ordinary
-   > `(project.yaml)` annotation, in the view most people actually run. Guard
-   > all four: view-one and view-all are twins in exactly the way the two write
-   > paths are.
+   > **所有四个阶段都必须带有保留标记——查看单个、查看全部，
+   > 以及两条写入路径。** 标记查看单个和写入路径，却让
+   > 查看全部——**此技能最常用的形式**——不加标记，意味着设置了保留键的用户
+   > 会在大多数人实际运行的视图中，看到它与其他正常工作的设置并列，并带有普通的
+   > `(project.yaml)` 注释。保护全部四个：查看单个和查看全部是孪生视图，
+   > 正如两条写入路径一样。
 
-6. **Print**, grouped by top-level section (`framework`, `modes`,
-   `engine`, etc.) in the order leaves first appeared. The grouping is
-   determined by the dotted path, not by which file the leaf came from
-   — e.g. `modes.automation` groups under `modes:` even if only
-   `project.local.yaml` defines it. Within each section, indent leaves
-   by 2 spaces; nest further for sub-blocks (e.g. `testing.strict.*`).
-   Example output:
+6. **打印**，按顶层章节（`framework`、`modes`、
+   `engine` 等）分组，顺序为叶子首次出现的顺序。分组由点分路径决定，
+   而不是由叶子来自哪个文件决定——例如 `modes.automation` 归入 `modes:` 下，
+   即使只有 `project.local.yaml` 定义了它。在每个章节内，将叶子缩进
+   2 个空格；对子块进一步嵌套（例如 `testing.strict.*`）。
+   示例输出：
 
 ```
 project.yaml: present
@@ -224,19 +213,16 @@ It does NOT mean fixed: a derived value can still be set explicitly with
 /project-settings <key>=<value>, and an explicit value wins over rigor.
 ```
 
-Print that two-line legend after the config block whenever any rendered
-line carries `locked`. Without it users read `locked` as "immutable" and
-conclude a rigor-derived knob cannot be changed — the opposite of what
-Phase 3's view-one tells them for the same knob ("an explicit value wins
-over rigor"). The two views must not leave contradictory impressions of
-the same knob's mutability.
+只要任何渲染行带有 `locked`，就在配置块之后打印这两行图例。
+没有它，用户会把 `locked` 理解为“不可变”，并得出结论认为由 rigor 派生的旋钮
+无法更改——这与第 3 阶段的查看单个对同一旋钮的说明（“显式值优先于
+rigor”）相反。两个视图绝不能对同一旋钮的可变性留下相互矛盾的印象。
 
-The `docs.density` line above is the precedence rule made visible: an
-explicit `project.yaml` value keeps winning over the level `rigor` would
-otherwise derive, so "comprehensive but compact" stays expressible.
+上面的 `docs.density` 行使优先级规则变得可见：显式的
+`project.yaml` 值始终优先于 `rigor` 原本会派生的级别，因此
+“全面但紧凑”仍然可以表达。
 
-If schema errors exist, print them in this form before the effective
-config block:
+如果存在模式错误，请在有效配置块之前以这种形式打印它们：
 
 ```
 Schema validation: ERRORS
@@ -244,29 +230,29 @@ Schema validation: ERRORS
   [project.local.yaml] engine.name: 'Pygame' is not a valid value (expected: Godot|Unity|Unreal|Web)
 ```
 
-## Phase 3: View-one Mode
+## 第 3 阶段：查看单个模式
 
-(when single arg, no `=`)
+（单个参数，不含 `=` 时）
 
-**If `<key>` is in `RESERVED_SET`, print this BEFORE the value block** — above,
-not below. A caveat under a value reads as a footnote on a working setting:
+**如果 `<key>` 在 `RESERVED_SET` 中，请在值块之前打印此内容**——在上方，
+而不是下方。值下方的警告读起来像是对正常工作的设置的脚注：
 
-> **`<key>` is RESERVED — nothing reads it.** The value below is stored; it
-> changes no behaviour today.
+> **`<key>` 是保留项——没有任何东西读取它。** 下面的值会被存储；它
+> 今天不会改变任何行为。
 
-Let `<key>` be the argument. Perform four reads:
+令 `<key>` 为参数。执行四次读取：
 
-1. `resolve_setting <key>` → `<value>`, TAB, `<source>` (effective value + provenance)
-2. `get_yaml_key project.yaml <key>` → yaml-only value
-3. `get_yaml_key project.local.yaml <key>` → local-only value (skip if file absent)
-4. `is_locally_overridable <key>` → 0 (overridable) or 1 (locked)
+1. `resolve_setting <key>` → `<value>`、TAB、`<source>`（有效值 + 来源）
+2. `get_yaml_key project.yaml <key>` → 仅 yaml 的值
+3. `get_yaml_key project.local.yaml <key>` → 仅本地的值（文件不存在时跳过）
+4. `is_locally_overridable <key>` → 0（可覆盖）或 1（锁定）
 
-Determine the **source** from `<source>` (same table as Phase 2 step 5)
-and the **Locally overridden** status:
-- `yes` if the local-only value is non-empty
-- `no` otherwise
+根据 `<source>` 确定**来源**（与第 2 阶段步骤 5 相同的表）
+以及**本地覆盖**状态：
+- 如果仅本地的值非空，则为 `yes`
+- 否则为 `no`
 
-Print:
+打印：
 
 ```
 <key>
@@ -277,22 +263,21 @@ Print:
   Whitelist: <"can be locally overridden" if is_locally_overridable returned 0, else "locked — project-wide">
 ```
 
-When both files set the key (the LOCAL OVERRIDE case), add two more
-lines under Source:
+当两个文件都设置了该键（LOCAL OVERRIDE 情况）时，在 Source 下再添加两行：
 
 ```
   project.yaml value: <yamlvalue>
   project.local.yaml value: <localvalue>
 ```
 
-When `<source>` is `rigor:<level>`, add one line under Source so the user
-knows the value is settable and how:
+当 `<source>` 为 `rigor:<level>` 时，在 Source 下添加一行，以便用户
+知道该值可设置以及如何设置：
 
 ```
   Set explicitly with: /project-settings <key>=<value>   (an explicit value wins over rigor)
 ```
 
-When the effective value is empty (key not set anywhere), print just:
+当有效值为空（该键在任何地方都未设置）时，仅打印：
 
 ```
 <key>
@@ -302,60 +287,59 @@ When the effective value is empty (key not set anywhere), print just:
   Whitelist: <"can be locally overridden" | "locked — project-wide">
 ```
 
-## Phase 4: Set-yaml Mode
+## 第 4 阶段：设置 yaml 模式
 
-(when `<key>=<value>`, no `--local`)
+（`<key>=<value>`，不含 `--local` 时）
 
-1. **Schema validation**: call `validate_enum_value <key> <value>`. If
-   it returns 1, the stderr line is shown to the user verbatim
-   (`Invalid value '<value>' for '<key>'. Allowed: ...`) and the skill
-   exits without writing. If it returns 0, the value is either valid
-   or the key has no enum constraint — proceed.
+1. **模式校验**：调用 `validate_enum_value <key> <value>`。如果
+   它返回 1，则将 stderr 行原样显示给用户
+   （`Invalid value '<value>' for '<key>'. Allowed: ...`），技能
+   在不写入的情况下退出。如果它返回 0，则该值有效
+   或该键没有枚举约束——继续。
 
-1b. **Known-key check**: run, from the project root as in Phase 1,
-   `bash .claude/scripts/config-set.sh <key> <value> --dry-run` and read its
-   `known` row. If it says `yes`, proceed. If it says `no`, nothing in Claude Code Game Studios reads
-   that key, so writing it changes nothing; it is most often a typo. Do not
-   write yet: say so, and ask with the question tool, with the options
-   `Use <nearest> instead` (only when the row ends `nearest: <key>`),
-   `Write <key> anyway`, `Cancel`. Continue only on an explicit choice; with
-   `Use <nearest> instead`, start this phase again with that key. A skipped or
-   empty answer cancels.
+1b. **已知键检查**：如第 1 阶段那样从项目根目录运行
+   `bash .claude/scripts/config-set.sh <key> <value> --dry-run`，并读取其
+   `known` 行。如果显示 `yes`，继续。如果显示 `no`，Claude Code Game Studios 中没有任何东西读取
+   该键，因此写入它不会改变任何东西；这通常是拼写错误。先不要
+   写入：说明这一点，并使用问题工具询问，选项为
+   `Use <nearest> instead`（仅当该行以 `nearest: <key>` 结尾时）、
+   `Write <key> anyway`、`Cancel`。仅在明确选择后继续；如果选择
+   `Use <nearest> instead`，则用该键重新开始此阶段。跳过或
+   空回答则取消。
 
-2. **Reserved warning**: if `<key>` is in `RESERVED_SET` (Phase 1b), print
-   BEFORE the approval prompt:
-   > "Note: `<key>` is RESERVED — no skill or hook reads it, so setting it will
-   > not change any behaviour. Your value is stored either way."
+2. **保留警告**：如果 `<key>` 在 `RESERVED_SET`（第 1b 阶段）中，请在
+   审批提示之前打印：
+   > "注意：`<key>` 是保留项——没有技能或钩子读取它，因此设置它不会
+   > 改变任何行为。无论如何，你的值都会被存储。"
 
-   Then continue to the approval gate as normal. Phase 5 carries the identical
-   warning. Warning on one write path and not the other leaves a silent route
-   to the same outcome, which is the whole failure this guards against.
+   然后照常继续到审批门。第 5 阶段带有相同的
+   警告。只在一条写入路径上警告而不在另一条上警告，会留下通往同一结果的静默路径，
+   而这正是此防护要防止的失败。
 
-3. **Shadow warning**: read `get_yaml_key project.local.yaml <key>`. If
-   it returns a non-empty value, print BEFORE the approval prompt:
-   > "Note: this setting is currently locally overridden in `project.local.yaml` (value: `<localvalue>`). Writing to `project.yaml` will not change your effective value."
+3. **遮蔽警告**：读取 `get_yaml_key project.local.yaml <key>`。如果
+   它返回非空值，请在审批提示之前打印：
+   > "注意：此设置当前在 `project.local.yaml` 中被本地覆盖（值：`<localvalue>`）。写入 `project.yaml` 不会改变你的有效值。"
 
-4. **Approval gate**: ask with the question tool:
-   - Prompt: ``Set `<key>=<value>` in `project.yaml`?``
-   - Options: `[A] Yes, write` / `[B] No, cancel`
+4. **审批门**：使用问题工具询问：
+   - 提示：``Set `<key>=<value>` in `project.yaml`?``
+   - 选项：`[A] Yes, write` / `[B] No, cancel`
 
-   When `<key>` is `engine.name`, the same write points CLAUDE.md's
-   `ENGINE-REFERENCE-IMPORT` line at `@docs/engine-reference/<engine>/VERSION.md`
-   (the value's first word, lowercased), inserting it right after the marker
-   comment's closing `-->` when there is none yet, so no session loads another engine's
-   reference: name `CLAUDE.md` in the prompt too. The rest of an engine (its
-   version, folders and Technology Stack) is `/setup-engine`'s: say so in one line.
+   当 `<key>` 为 `engine.name` 时，同一次写入会将 CLAUDE.md 的
+   `ENGINE-REFERENCE-IMPORT` 行指向 `@docs/engine-reference/<engine>/VERSION.md`
+   （该值的第一个单词，小写），当尚无标记时将其插入标记注释的结束 `-->` 之后，
+   这样就不会有会话加载另一个引擎的参考：在提示中也提及 `CLAUDE.md`。引擎的其余部分（其
+   版本、文件夹和 Technology Stack）属于 `/setup-engine`：用一行说明这一点。
 
-5. **Write**: edit `project.yaml` in place. The edit strategy depends on what
-   already exists in `project.yaml`:
+5. **写入**：就地编辑 `project.yaml`。编辑策略取决于
+   `project.yaml` 中已存在的内容：
 
-   **Case A — key exists**: Read `project.yaml`. Locate the line
-   `<lastsegment>: <oldvalue>` and the line immediately above it that
-   introduces its parent block (e.g. `modes:` for `modes.review_mode`).
-   Make the edit's old text include the parent
-   block line PLUS the leaf line, so the match is unique even if
-   `<lastsegment>: <oldvalue>` appears elsewhere. Example for
-   `modes.review_mode=full`:
+   **情况 A——键存在**：读取 `project.yaml`。定位行
+   `<lastsegment>: <oldvalue>` 以及紧邻其上方引入其父块的
+   行（例如 `modes.review_mode` 的 `modes:`）。
+   让编辑的旧文本包含父
+   块行加上叶子行，这样即使
+   `<lastsegment>: <oldvalue>` 出现在其他地方，匹配也是唯一的。例如对于
+   `modes.review_mode=full`：
    ```
    old_string:
      modes:
@@ -365,27 +349,26 @@ When the effective value is empty (key not set anywhere), print just:
        review_mode: full
    ```
 
-   **Case B — parent block exists, leaf doesn't**: Find the last line
-   of the parent block. Append the new leaf line at the
-   correct indentation, using the last existing leaf as the `old_string`
-   anchor.
+   **情况 B——父块存在，叶子不存在**：找到父块的
+   最后一行。以正确的缩进追加新的叶子行，
+   使用最后一个现有叶子作为 `old_string`
+   锚点。
 
-   **Case C — parent block doesn't exist**: Append a new top-level
-   block at end-of-file (deterministic — always end-of-file, never
-   between blocks). Use the last non-empty line of the
-   file as the anchor and append the new block after it.
+   **情况 C——父块不存在**：在文件末尾追加新的顶层
+   块（确定性——始终在文件末尾，绝不在
+   块之间）。使用文件的最后一个非空行
+   作为锚点，并在其后追加新块。
 
-   **Case D — file structure is unusual** (commented-out keys with the
-   same name, ambiguous nesting, malformed YAML): STOP and ask with the
-   question tool:
-   > "Couldn't find a clean insertion point for `<key>` in `project.yaml`. Show me what to do."
+   **情况 D——文件结构异常**（存在同名注释掉的键、
+   嵌套不明确、YAML 格式错误）：停止并使用问题工具询问：
+   > "无法在 `project.yaml` 中为 `<key>` 找到干净的插入点。请告诉我该怎么做。"
 
-6. Confirm: ``Set `<key>=<value>` in `project.yaml`.``
+6. 确认：``Set `<key>=<value>` in `project.yaml`.``
 
-   **When `<key>` is `modes.rigor`**, the write also moves six other
-   knobs, so print what they resolve to now — re-read each with
-   `resolve_setting` rather than reciting the expansion table, since any
-   of them may carry an explicit value that still wins:
+   **当 `<key>` 为 `modes.rigor` 时**，该写入还会移动其他六个
+   旋钮，因此打印它们现在解析出的值——用
+   `resolve_setting` 重新读取每一个，而不是背诵展开表，因为其中任何一个
+   都可能带有仍然优先的显式值：
 
    ```
    Set modes.rigor=full in project.yaml. It now supplies:
@@ -397,58 +380,58 @@ When the effective value is empty (key not set anywhere), print just:
      team.size: studio               (derived from rigor: full)
    ```
 
-## Phase 5: Set-local Mode
+## 第 5 阶段：设置本地模式
 
-(when `--local <key>=<value>`)
+（`--local <key>=<value>` 时）
 
-1. **Whitelist check**: call `is_locally_overridable <key>`.
-   - If it returns 1 (locked), print one line:
+1. **白名单检查**：调用 `is_locally_overridable <key>`。
+   - 如果它返回 1（锁定），打印一行：
      > ``<key> cannot be locally overridden — it's a project-wide setting. Use `/project-settings <key>=<value>` (no `--local`) to change it for the whole team.``
-   - Exit without writing.
+   - 不写入并退出。
 
-2. **Schema validation**: call `validate_enum_value <key> <value>`. If
-   it returns 1, show the stderr message verbatim and exit without
-   writing.
+2. **模式校验**：调用 `validate_enum_value <key> <value>`。如果
+   它返回 1，原样显示 stderr 消息并在不写入的情况下
+   退出。
 
-2a. **Known-key check**: as in Phase 4 step 1b, with `--local` before
-   `<key>`: if the `known` row says `no`, ask before writing, offering the `nearest:` key
-   when the row names one.
+2a. **已知键检查**：如第 4 阶段步骤 1b，在 `<key>` 之前加上 `--local`：
+   如果 `known` 行显示 `no`，在写入前询问，当该行命名了 `nearest:` 键时
+   提供该键。
 
-2b. **Reserved warning**: if `<key>` is in `RESERVED_SET` (Phase 1b), print
-   BEFORE the approval prompt:
-   > "Note: `<key>` is RESERVED — no skill or hook reads it, so setting it will
-   > not change any behaviour. Your value is stored either way."
+2b. **保留警告**：如果 `<key>` 在 `RESERVED_SET`（第 1b 阶段）中，请在
+   审批提示之前打印：
+   > "注意：`<key>` 是保留项——没有技能或钩子读取它，因此设置它不会
+   > 改变任何行为。无论如何，你的值都会被存储。"
 
-   Identical to Phase 4 step 2, and deliberately so. Both write paths reach the
-   same file-of-record for a user's intent; warning on one only would leave
-   `--local` as the silent route.
+   与第 4 阶段步骤 2 完全相同，且故意如此。两条写入路径都到达
+   用户意图的同一记录文件；只警告一条会留下
+   `--local` 作为静默路径。
 
-3. **Base check**: if `project.yaml` doesn't exist:
-   > "Cannot create `project.local.yaml` — `project.yaml` is missing. Run `/start` to create one first."
-   Exit. (Local overrides require a base, per spec.)
+3. **基础检查**：如果 `project.yaml` 不存在：
+   > "无法创建 `project.local.yaml`——`project.yaml` 缺失。请先运行 `/start` 创建一个。"
+   退出。（根据规范，本地覆盖需要基础文件。）
 
-4. **Approval gate**: ask with the question tool:
-   - Prompt: ``Set `<key>=<value>` in `project.local.yaml` (your personal override, gitignored)?``
-   - Options: `[A] Yes, write` / `[B] No, cancel`
+4. **审批门**：使用问题工具询问：
+   - 提示：``Set `<key>=<value>` in `project.local.yaml` (your personal override, gitignored)?``
+   - 选项：`[A] Yes, write` / `[B] No, cancel`
 
-5. **Write**:
-   - If `project.local.yaml` doesn't exist, create it
-     with the new setting wrapped in its parent block(s). Minimal
-     example for `--local modes.automation=autonomous`:
+5. **写入**：
+   - 如果 `project.local.yaml` 不存在，创建它，
+     将新设置包裹在其父块中。对于 `--local modes.automation=autonomous` 的最小
+     示例：
      ```yaml
      # project.local.yaml — per-developer overrides (gitignored)
      modes:
        automation: autonomous
      ```
-   - If it exists, edit it with the same Case A/B/C strategy as
-     Phase 4 step 5.
+   - 如果它存在，使用与第 4 阶段步骤 5 相同的
+     情况 A/B/C 策略编辑它。
 
-6. Confirm: ``Set `<key>=<value>` in `project.local.yaml` (your override).``
+6. 确认：``Set `<key>=<value>` in `project.local.yaml` (your override).``
 
-## Phase 6: Usage
+## 第 6 阶段：用法
 
-When the argument doesn't match any of the four valid forms (or has
-empty operands), print:
+当参数不匹配四种有效形式中的任何一种（或具有
+空操作数）时，打印：
 
 ```
 Usage:
@@ -464,27 +447,25 @@ Examples:
   /project-settings --local modes.automation=autonomous
 ```
 
-## Notes
+## 说明
 
-- All YAML writes are edits in place (existing keys and blocks) or a new
-  file. The skill does not depend on `yq` or any external YAML library.
-- The whitelist is enforced in `yaml-helper.sh`
-  (`is_locally_overridable` function). To extend it, edit the
-  `_yaml_helper_locally_overridable` constant — do not duplicate the list here.
-- **Derived values are not stored anywhere.** `modes.workflow`, `docs.density`,
-  `qa.level`, `modes.story_granularity`, `modes.review_mode` and `team.size` have no
-  terminal default; when no file sets them their value comes from the `modes.rigor`
-  expansion in `yaml-helper.sh`
-  (`_yaml_helper_rigor_expansion`). Report them via `resolve_setting` — a
-  `get_yaml_key` read returns empty and would render them "(not set)" while every
-  skill is in fact acting on a real value.
-- The schema-validation enum constants are in `yaml-helper.sh`
-  (`_yaml_helper_enums`). `validate_enum_value` is the single-key
-  validator for pending writes; `validate_yaml_enum` validates whole
-  files (used by `session-start.sh`).
-- `project.local.yaml` is gitignored. These
-  overrides never propagate to teammates.
-- For **which value to choose** for a given game type or situation — and when to
-  suggest changing one — see `.claude/docs/settings-guidance.md` (advisory presets
-  + change triggers). `effects-map.md` says what each setting does; that doc says
-  which to pick.
+- 所有 YAML 写入都是就地编辑（现有键和块）或创建新
+  文件。该技能不依赖 `yq` 或任何外部 YAML 库。
+- 白名单在 `yaml-helper.sh` 中强制执行
+  （`is_locally_overridable` 函数）。要扩展它，请编辑
+  `_yaml_helper_locally_overridable` 常量——不要在此处复制该列表。
+- **派生值不存储在任何地方。** `modes.workflow`、`docs.density`、
+  `qa.level`、`modes.story_granularity`、`modes.review_mode` 和 `team.size` 没有
+  终端默认值；当没有文件设置它们时，它们的值来自 `yaml-helper.sh` 中的 `modes.rigor`
+  展开（`_yaml_helper_rigor_expansion`）。通过 `resolve_setting` 报告它们——
+  `get_yaml_key` 读取会返回空，并会将它们渲染为 "(not set)"，而实际上每个
+  技能都在基于真实值行动。
+- 模式校验的枚举常量在 `yaml-helper.sh`
+  （`_yaml_helper_enums`）中。`validate_enum_value` 是用于待写入的
+  单键校验器；`validate_yaml_enum` 校验整个
+  文件（由 `session-start.sh` 使用）。
+- `project.local.yaml` 已被 gitignore。这些
+  覆盖永远不会传播给队友。
+- 关于针对给定游戏类型或情况**选择哪个值**——以及何时
+  建议更改——请参阅 `.claude/docs/settings-guidance.md`（建议预设
+  + 更改触发条件）。`effects-map.md` 说明每个设置的作用；该文档说明该选哪个。

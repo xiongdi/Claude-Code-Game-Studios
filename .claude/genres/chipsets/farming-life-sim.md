@@ -1,71 +1,45 @@
-# Chipset: farming-life-sim
+# 芯片组：farming-life-sim
 
-**Camera:** `topdown`, the farm and town from above; `strategy` for a house you build and watch,
-a game like The Sims.
+**相机：** `topdown`，从上方俯瞰农场和城镇；`strategy` 用于你建造并观看的房子，一款类似《模拟人生》的游戏。
 
-## Card defaults
+## 卡片默认值
 
-- **bed-ends-day**: The clock runs through the day, which starts and ends at home; going to bed ends
-  it with a summary of what was earned and what is ready tomorrow, the game saves there, and staying
-  up too late costs little. Why: each day closes cleanly with a plan for the next, and stopping is
-  always safe. Break it when: time runs without days, a house watched around the clock.
-  [harvest-moon-manual-1], [stardew-2]
-- **crops-by-season**: Seeds are planted and watered, grow over a few days into a crop to pick and
-  sell, and a season of set length changes what will grow; some crops keep giving after the first
-  harvest. Why: each day's chores build toward a harvest, and the season gives the plan an edge.
-  Break it when: the farm is a garden for its own sake, with no seasons. [harvest-moon-manual-1]
-- **one-neighbour**: A neighbour or two walk the town; talking or giving a gift fills a friendship
-  meter, and they remember the last gift and talk about their own lives. Why: the town is people,
-  not only fields. Break it when: a farm alone on purpose, a quiet homestead. [iwata-ac-2]
+- **bed-ends-day**：时钟贯穿一整天，一天从家中开始、也在家中结束；上床睡觉会结束这一天，并给出收获了什么、明天有什么准备好的总结，游戏在此处存档，而熬夜的代价很小。原因：每一天都干净利落地收尾，并为下一天做好计划，停下来永远是安全的。打破它的情形：时间流逝却没有天数，一座被全天候观看的房子。[harvest-moon-manual-1], [stardew-2]
+- **crops-by-season**：种子被种下并浇水，经过几天长成可采摘、可出售的作物，而一个固定长度的季节会改变能种什么；有些作物在第一次收获后还能继续产出。原因：每天的杂活都朝着一次收获积累，而季节给计划带来紧迫感。打破它的情形：农场只是为了自身而存在的一座花园，没有季节。[harvest-moon-manual-1]
+- **one-neighbour**：一两个邻居在镇上走动；交谈或赠送礼物会填满友谊计量条，他们会记得上一份礼物，并谈论自己的生活。原因：城镇是人，而不只是田地。打破它的情形：一座刻意独处的农场，一处安静的宅地。[iwata-ac-2]
 
-## Feel
+## 手感
 
-- **field-shows-work**: Watered soil turns dark at once, each crop shows a new stage every morning,
-  and a ripe crop looks ripe. Why: the farm reads at a glance, and each morning shows the work paid
-  off. Break it when: the farm is a ledger of fields run from menus. [wada-1]
-- **tool-on-tile**: The tile a tool will hit is marked before the swing, and holding the button
-  works along a row. Why: chores are quick, and a stray click never wastes a seed. Break it when:
-  free scattering is the charm, a wild garden sown by hand.
-- **harvest-pop**: A picked crop pops up into the bag with a soft sound, and the night's sale counts
-  up line by line in the summary. Why: days of care pay off in one moment. Break it when: harvests
-  are sold in bulk from a menu, a farm run as a business.
-- **nothing-lost**: A missed watering means a crop waits a day and never dies, and the clock stops
-  in menus and while talking. Why: the player plans without fear and can stop at any time. Break it
-  when: the harvest must feed you through a winter, a survival farm. [wada-1]
+- **field-shows-work**：浇过水的土壤立刻变深，每株作物每天早上都显示出新的生长阶段，成熟的作物看起来就是成熟的。原因：农场一眼就能读懂，每个早晨都显示出劳作有了回报。打破它的情形：农场是一份通过菜单管理的田地账本。[wada-1]
+- **tool-on-tile**：工具将要击中的地块会在挥动前被标记出来，按住按钮可以沿着一行连续作业。原因：杂活很快，一次误点永远不会浪费一颗种子。打破它的情形：自由撒播才是魅力所在，一座手工播种的野生花园。
+- **harvest-pop**：采摘的作物伴随着轻柔的声音弹入背包，而当晚的销售在总结中逐行累加。原因：数日的照料在一个瞬间得到回报。打破它的情形：收获通过菜单批量出售，一座作为生意经营的农场。
+- **nothing-lost**：漏浇一次水意味着作物多等一天，永远不会死掉，而时钟在菜单中和交谈时会停止。原因：玩家可以毫无恐惧地规划，并且随时可以停下。打破它的情形：收获必须支撑你度过整个冬天，一座生存农场。[wada-1]
 
-## Feel variants
+## 手感变体
 
-- **cozy**: Cozy and slow: a long day, no energy to run out, nothing urgent.
-- **planner**: Busy and planned: a short day, energy that runs out, every hour a choice.
-- **village**: Village life: a small garden, more neighbours, gifts that change what they say.
+- **cozy**：舒适而缓慢：漫长的一天，没有会耗尽的体力，没有任何紧迫的事。
+- **planner**：忙碌而有计划：短暂的一天，会耗尽的体力，每个小时都是一个选择。
+- **village**：乡村生活：一座小花园，更多的邻居，会改变他们话语的礼物。
 
-## Choices that shape the pitch
+## 塑造提案的选择
 
-- **The life:** a farm you grow and sell from (default) · a house to furnish and neighbours to visit
-  · a family whose needs you guide, as in The Sims.
-- **The day's limit:** the clock (default; a day clock) · an energy bar as well
-  · none, at your own pace.
-- **Stakes:** none, a missed day only waits (default) · a target by a festival at the end of the
-  season · bills each night that a full day's work just covers.
-- **What the player sees:** from above, `topdown` (default) · an angled room you build in,
-  `strategy`.
-- **Feeling:** the player feels ongoing planning by going to bed with tomorrow's harvest in mind,
-  because each day closes cleanly and shows what is coming.
+- **生活：** 一座你种植并出售的农场（默认）· 一座要布置的房子和要拜访的邻居 · 一个由你引导其需求的家庭，如同《模拟人生》。
+- **一天的限制：** 时钟（默认；一个日间时钟）· 再加上一条体力条 · 没有限制，按你自己的节奏。
+- **风险：** 没有，错过一天只是等待（默认）· 在季节结束时由节日设定的目标 · 每晚的账单，而一整天的劳作刚好能覆盖。
+- **玩家看到什么：** 从上方俯瞰，`topdown`（默认）· 一个你置身其中建造的斜角房间，`strategy`。
+- **感受：** 玩家通过带着明天收获的念头上床睡觉，感受到持续的规划，因为每一天都干净利落地收尾，并显示出即将到来的东西。
 
-## Later, never in a one-shot
+## 以后再做，绝不在一次性生成中
 
-- Seasons and a calendar of festivals → grow it
-- Townsfolk on daily schedules → not tested yet: ask for it after play and the AI will try it untested
-- Needs and moods for every person, as in The Sims → not tested yet: ask for it after play and the AI will try it untested
-- Friendships that grow into romance → add it as a feature
-- Fishing, mining and cooking on the side → add it as a feature
-- Barn animals to care for → add it as a feature
-- Machines that turn crops into goods → add it as a feature
-- Tool and house upgrades → change it after play
+- 季节和节日日历 → 逐步扩展
+- 按日常日程行动的镇民 → 尚未测试：试玩后再提出，AI 会尝试未经测试的做法
+- 每个人物的需求和心情，如同《模拟人生》 → 尚未测试：试玩后再提出，AI 会尝试未经测试的做法
+- 发展为恋情的友谊 → 作为功能添加
+- 钓鱼、采矿和烹饪作为副业 → 作为功能添加
+- 需要照料的谷仓动物 → 作为功能添加
+- 把作物加工成商品的机器 → 作为功能添加
+- 工具和房屋升级 → 试玩后修改
 
-## In a mashup
+## 在混搭中
 
-Farming leads the daily rhythm, the calendar and the save at night. Management leads the money when
-the farm is a business. Fishing leads the cast and the catch, and the fish sell in the same bin. A
-dungeon or action half leads its fights, and the day clock still runs. A creature collector leads
-catching, and the creatures help on the farm. A visual novel leads the conversations.
+农业主导日常节奏、日历以及夜晚的存档。经营在农场成为生意时主导金钱。钓鱼主导角色阵容和渔获，鱼在同一个箱子里出售。地牢或动作部分主导其战斗，而日间时钟仍在运行。生物收集主导捕捉，而生物在农场帮忙。视觉小说主导对话。

@@ -1,71 +1,45 @@
-# Chipset: flight
+# 芯片组：飞行
 
-There is no tested way to build a real flight model yet: a one-shot flies with simple, readable arcade
-handling of its own; lift, stalls and orbits wait for it.
+目前还没有经过测试的方法来构建真实的飞行模型：一次性原型使用简单、易读的街机式操控自行飞行；升力、失速和轨道飞行则留待以后。
 
-**Camera:** `chase`, behind the craft; `first` for the cockpit; `follow2d` for a side-view
-glider.
+**相机：** `chase`，位于飞行器后方；`first` 用于驾驶舱视角；`follow2d` 用于侧视滑翔机。
 
-## Card defaults
+## 卡片默认值
 
-- **course-and-goal**: A short course with a goal from the first second: rings to fly through, a pad
-  to land on or a far landmark always in view, with the goal and the time on screen, then a results
-  screen. Why: an open sky gets a purpose at once. Break it when: free flight to explore, a sky with
-  nothing to do but fly.
-- **soft-ground**: Grazing the ground or a wall bounces and slows the craft, never an instant wreck;
-  a real crash puts you back in the air a moment later near where it happened. Why: a mistake costs
-  seconds, not the flight. Break it when: the landing is the challenge, and a crash ends the run.
+- **course-and-goal**：从第一秒起就有一个带目标的短赛道：需要穿过的圆环、需要降落的平台，或始终在视野中的远处地标，屏幕上显示目标和时间，随后是结算画面。原因：开阔的天空立刻有了目的。打破它的情形：自由飞行探索，一片除了飞行无事可做的天空。
+- **soft-ground**：擦到地面或墙壁会让飞行器弹开并减速，绝不会瞬间坠毁；真正的坠毁会在片刻后把你放回空中，位置靠近事发地点。原因：一次失误只损失几秒，而不是整场飞行。打破它的情形：降落本身就是挑战，坠毁即结束本轮。
 
-## Feel
+## 手感
 
-- **self-leveling**: The craft always moves forward, banks into turns and levels out when you let
-  go, so it never tumbles; up and down can be swapped in the options. Why: the player flies well
-  from the first second. Break it when: the person wants a sim with full rolls, stalls and spins.
-- **dive-for-speed**: Diving builds speed and climbing spends it, so height is a store the player
-  trades. Why: flight gets a rhythm of dive and climb. Break it when: speed is fixed, a rail shooter
-  that flies itself forward.
-- **speed-in-the-air**: The view pulls back and widens and the wind rises with speed, and clouds and
-  ground streak past; reduced motion turns it down. Why: speed is felt without the craft handling
-  worse. Break it when: a slow balloon or glider ride where calm is the point.
-- **height-reads**: The craft casts a shadow on the ground, the horizon stays in view, and near the
-  ground the camera tips to show what is coming. Why: the player always knows which way is up and
-  how far the ground is. Break it when: deep space, where a speed marker and a few far stars do the
-  job.
+- **self-leveling**：飞行器始终向前飞行，转弯时倾斜，松开后自动回正，因此永远不会翻滚；上下方向可在选项中互换。原因：玩家从第一秒起就能飞得很好。打破它的情形：玩家想要一个带完整横滚、失速和螺旋的模拟器。
+- **dive-for-speed**：俯冲积累速度，爬升消耗速度，因此高度是玩家可以交易的储备。原因：飞行有了俯冲与爬升的节奏。打破它的情形：速度固定，一个自动向前飞行的轨道射击游戏。
+- **speed-in-the-air**：视野随速度拉远并变宽，风声随速度增强，云层和地面飞速掠过；减少动态效果会将其调低。原因：速度感得以体现，而飞行器的操控不会变差。打破它的情形：缓慢的热气球或滑翔机之旅，平静才是重点。
+- **height-reads**：飞行器在地面上投下阴影，地平线始终在视野中，靠近地面时相机会倾斜以显示前方情况。原因：玩家始终知道哪边是上，以及离地面有多远。打破它的情形：深空，那里靠速度标记和几颗远处的星星就够了。
 
-## Feel variants
+## 手感变体
 
-- **ace**: Tight and arcade: fast, a quick roll to dodge, a stream of targets to shoot.
-- **glider**: Calm glider: no engine, rising air and long dives keep you up, a quiet sky to drift
-  through.
-- **drift**: Floaty space: the ship keeps drifting where it was going, thrusters turn and slow it,
-  and arriving is a skill.
+- **ace**：紧凑而街机化：速度快，快速横滚闪避，一连串需要射击的目标。
+- **glider**：平静的滑翔机：没有引擎，上升气流和长距离俯冲让你保持在空中，一片安静的天空任你飘荡。
+- **drift**：漂浮的太空：飞船会继续朝原方向漂移，推进器负责转向和减速，抵达本身就是一项技能。
 
-## Choices that shape the pitch
+## 塑造提案的选择
 
-- **What you fly:** a plane over land and sea (default) · a glider with no engine, riding rising air
-  · a ship in space that drifts until you slow it.
-- **Stakes:** rings against the clock (default) · a dogfight with rival craft flying simple
-  patterns, as there is no tested way to build real-time opponents yet · reach a far landmark and land
-  there.
-- **What the player sees:** behind the craft, `chase` (default) · the cockpit, `first` · a side
-  view of a glider, `follow2d`.
-- **Feeling:** the player feels free by trading a long dive for the climb over a ridge, because
-  speed and height are theirs to spend.
+- **你驾驶什么：** 陆地和海洋上空的飞机（默认）· 没有引擎、借助上升气流的滑翔机 · 在太空中漂移直到你将其减速的飞船。
+- **赌注：** 与时间赛跑的圆环（默认）· 与按简单模式飞行的对手飞行器进行空战，因为目前还没有经过测试的方法来构建实时对手 · 抵达远处地标并降落在那里。
+- **玩家看到什么：** 飞行器后方，`chase`（默认）· 驾驶舱，`first` · 滑翔机的侧视图，`follow2d`。
+- **感受：** 玩家通过用一次长距离俯冲换取越过山脊的爬升而感到自由，因为速度和高度都由他们支配。
 
-## Later, never in a one-shot
+## 以后再做，绝不在一次性原型中
 
-- A real flight model with lift, stalls and spins → not tested yet: ask for it after play and the AI will try it untested
-- Orbits and gravity around planets → not tested yet: ask for it after play and the AI will try it untested
-- Enemy aces that fly and fight on their own → not tested yet: ask for it after play and the AI will try it untested
-- Landing on a runway with a flare and a score → change it after play
-- Switching from glider to parachute to wingsuit in the air → add it as a feature
-- Trading between stations, with cargo at risk → add it as a feature
-- Ships lost for good in a shared space → needs a server: not built yet
-- Joysticks, throttles and rumble → not tested yet: ask for it after play and the AI will try it untested
+- 带升力、失速和螺旋的真实飞行模型 → 尚未测试：试玩后提出，AI 会尝试未经测试的实现
+- 行星周围的轨道和引力 → 尚未测试：试玩后提出，AI 会尝试未经测试的实现
+- 能自行飞行和战斗的敌方王牌 → 尚未测试：试玩后提出，AI 会尝试未经测试的实现
+- 带拉平动作和评分的跑道降落 → 试玩后修改
+- 在空中从滑翔机切换到降落伞再到翼装 → 作为功能添加
+- 在站点之间进行贸易，货物面临风险 → 作为功能添加
+- 在共享空间中永久损失的飞船 → 需要服务器：尚未构建
+- 摇杆、油门和震动 → 尚未测试：试玩后提出，AI 会尝试未经测试的实现
 
-## In a mashup
+## 在混搭中
 
-Flight leads handling, the camera and how speed is shown. A shooter half leads weapons and enemy
-patterns, and flight keeps the craft readable. A racing half leads the course, the rivals and the
-laps. A trading half leads prices between ports or stations, and flight is the trip. An exploration
-half leads landmarks and what is found.
+飞行主导操控、相机以及速度的呈现方式。射击部分主导武器和敌人模式，而飞行让飞行器保持易读。竞速部分主导赛道、对手和圈数。贸易部分主导港口或站点之间的价格，而飞行是旅程。探索部分主导地标和所发现的东西。

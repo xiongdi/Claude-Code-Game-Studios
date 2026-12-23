@@ -1,28 +1,24 @@
-# Unreal Engine 5.8 — Physics Module Reference
+# Unreal Engine 5.8 — 物理模块参考
 
-**Last verified:** 2026-10-17 (UE 5.8 changes block); 2026-02-13 (rest of file, written against 5.7)
-**Knowledge Gap:** UE 5.7-5.8 Chaos Physics improvements
+**最后验证时间：** 2026-10-17（UE 5.8 变更块）；2026-02-13（文件其余部分，基于 5.7 编写）
+**知识缺口：** UE 5.7-5.8 Chaos Physics 改进
 
-> **UE 5.8 changes:** PhysicsMover / NetworkPhysicsLiaison code was removed
-> from the Mover plugin; use the ChaosMover plugin ("Equivalent functionality
-> is there for every PhysicsMover feature"). Mover and ChaosMover are still
-> flagged Experimental. Floor queries: move `FloorQueryUtil` calls to the new
-> `FFloorCheckSettings` variants. Source: UE 5.8 release notes, https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-5-8-release-notes?application_version=5.8
+> **UE 5.8 变更：** PhysicsMover / NetworkPhysicsLiaison 代码已从 Mover 插件中移除；请使用 ChaosMover 插件（“每个 PhysicsMover 功能都有对应的等效功能”）。Mover 和 ChaosMover 仍被标记为实验性。地面查询：将 `FloorQueryUtil` 调用迁移到新的 `FFloorCheckSettings` 变体。来源：UE 5.8 发行说明，https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-5-8-release-notes?application_version=5.8
 
 ---
 
-## Overview
+## 概述
 
-UE 5 uses **Chaos Physics** (replaced PhysX in UE 4):
-- Better performance
-- Destruction support
-- Vehicle physics improvements
+UE 5 使用 **Chaos Physics**（在 UE 4 中取代了 PhysX）：
+- 更好的性能
+- 破坏支持
+- 载具物理改进
 
 ---
 
-## Rigid Body Physics
+## 刚体物理
 
-### Enable Physics on Static Mesh
+### 在静态网格体上启用物理
 
 ```cpp
 UStaticMeshComponent* MeshComp = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Mesh"));
@@ -31,7 +27,7 @@ MeshComp->SetEnableGravity(true);
 MeshComp->SetMassOverrideInKg(NAME_None, 50.0f); // 50 kg
 ```
 
-### Apply Forces
+### 施加力
 
 ```cpp
 // Apply impulse (instant velocity change)
@@ -46,9 +42,9 @@ MeshComp->AddTorqueInRadians(FVector(0, 0, 100));
 
 ---
 
-## Collision
+## 碰撞
 
-### Collision Channels
+### 碰撞通道
 
 ```cpp
 // Project Settings > Engine > Collision
@@ -61,7 +57,7 @@ MeshComp->SetCollisionResponseToAllChannels(ECR_Block);
 MeshComp->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
 ```
 
-### Collision Events
+### 碰撞事件
 
 ```cpp
 // Enable collision events
@@ -77,7 +73,7 @@ void AMyActor::OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor,
 }
 ```
 
-### Overlap Events
+### 重叠事件
 
 ```cpp
 // Enable overlap events
@@ -95,9 +91,9 @@ void AMyActor::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* Other
 
 ---
 
-## Raycasting (Line Traces)
+## 射线检测（线迹）
 
-### Single Line Trace
+### 单次线迹
 
 ```cpp
 FHitResult HitResult;
@@ -122,7 +118,7 @@ if (bHit) {
 }
 ```
 
-### Multi Line Trace
+### 多次线迹
 
 ```cpp
 TArray<FHitResult> HitResults;
@@ -139,7 +135,7 @@ for (const FHitResult& Hit : HitResults) {
 }
 ```
 
-### Sweep (Thick Trace)
+### 扫描（粗线迹）
 
 ```cpp
 FHitResult HitResult;
@@ -158,9 +154,9 @@ bool bHit = GetWorld()->SweepSingleByChannel(
 
 ---
 
-## Character Movement
+## 角色移动
 
-### Character Movement Component
+### 角色移动组件
 
 ```cpp
 // Built into ACharacter class
@@ -174,7 +170,7 @@ MoveComp->GravityScale = 1.0f;
 MoveComp->bOrientRotationToMovement = true;
 ```
 
-### Add Movement Input
+### 添加移动输入
 
 ```cpp
 // In Character class
@@ -193,16 +189,16 @@ void AMyCharacter::MoveRight(float Value) {
 
 ---
 
-## Physical Materials
+## 物理材质
 
-### Create Physical Material
+### 创建物理材质
 
-1. Content Browser > Right Click > Physics > Physical Material
-2. Configure properties:
-   - Friction: 0.0 - 1.0
-   - Restitution (bounciness): 0.0 - 1.0
+1. 内容浏览器 > 右键单击 > 物理 > 物理材质
+2. 配置属性：
+   - 摩擦力：0.0 - 1.0
+   - 恢复系数（弹性）：0.0 - 1.0
 
-### Assign Physical Material
+### 指定物理材质
 
 ```cpp
 // In static mesh editor: Physics > Phys Material Override
@@ -212,9 +208,9 @@ MeshComp->SetPhysMaterialOverride(PhysicalMaterial);
 
 ---
 
-## Constraints (Physics Joints)
+## 约束（物理关节）
 
-### Physics Constraint Component
+### 物理约束组件
 
 ```cpp
 UPhysicsConstraintComponent* Constraint = CreateDefaultSubobject<UPhysicsConstraintComponent>(TEXT("Constraint"));
@@ -230,16 +226,16 @@ Constraint->SetAngularSwing1Limit(EAngularConstraintMotion::ACM_Limited, 45.0f);
 
 ---
 
-## Destruction (Chaos Destruction)
+## 破坏（Chaos 破坏）
 
-### Enable Chaos Destruction
+### 启用 Chaos 破坏
 
 ```cpp
 // Plugin: Enable "Chaos" plugin
 // Create Geometry Collection asset for destructible objects
 ```
 
-### Destroy Geometry Collection
+### 破坏几何体集合
 
 ```cpp
 // Fracture mesh in Chaos editor
@@ -250,9 +246,9 @@ GeoComp->ApplyPhysicsField(/* Field parameters */);
 
 ---
 
-## Performance Tips
+## 性能提示
 
-### Physics Optimization
+### 物理优化
 
 ```cpp
 // Simplify collision shapes (use simple primitives)
@@ -267,9 +263,9 @@ MeshComp->SetCollisionEnabled(ECollisionEnabled::NoCollision); // Disable when n
 
 ---
 
-## Debugging
+## 调试
 
-### Physics Debug Visualization
+### 物理调试可视化
 
 ```cpp
 // Console commands:
@@ -284,6 +280,6 @@ DrawDebugBox(GetWorld(), Location, Extent, FColor::Red, false, 2.0f);
 
 ---
 
-## Sources
+## 来源
 - https://docs.unrealengine.com/5.7/en-US/physics-in-unreal-engine/
 - https://docs.unrealengine.com/5.7/en-US/chaos-physics-overview-in-unreal-engine/

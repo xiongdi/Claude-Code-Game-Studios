@@ -1,191 +1,187 @@
-# /ux-design — Sections 2 and 2b: Gather Context and Retrofit Detection
+# /ux-design — 第 2 节与第 2b 节：收集上下文与改造模式检测
 
-> Part of `/ux-design`. `SKILL.md` names when to read this file; the settings it
-> resolved and the rules under its later headings still apply here.
+> 属于 `/ux-design` 的一部分。`SKILL.md` 规定了何时阅读本文件；它所解析的设置
+> 以及其后续标题下的规则在此仍然适用。
 
-## 2. Gather Context (Read Phase)
+## 2. 收集上下文（阅读阶段）
 
-**In this file:**
+**本文件内容：**
 
-- 2a: Required Reads
-- 2b: Player Journey
-- 2c: GDD UI Requirements
-- 2d: Existing UX Specs
-- 2e: Interaction Pattern Library
-- 2f: Art Bible
-- 2g: Accessibility Requirements
-- 2h: Input Method (from Project Config)
-- 2i: Present Context Summary
+- 2a：必读内容
+- 2b：玩家旅程
+- 2c：GDD 的 UI 需求
+- 2d：现有 UX 规格
+- 2e：交互模式库
+- 2f：美术圣经
+- 2g：无障碍需求
+- 2h：输入方式（来自项目配置）
+- 2i：呈现上下文摘要
 
-Read all relevant context **before** asking the user anything. The skill's value
-comes from arriving informed. Read each GDD and the art bible by section: find the
-headings you need with the Grep tool (pattern `^#`, content mode) and Read those
-ranges with offset and limit.
+在向用户提出任何问题**之前**，先阅读所有相关上下文。本技能的价值在于
+带着充分的信息而来。按章节阅读每份 GDD 和美术圣经：使用 Grep 工具（模式 `^#`，内容模式）
+找到所需的标题，然后用 offset 和 limit 读取这些范围。
 
-### 2a: Required Reads
+### 2a：必读内容
 
-- **Game concept**: Read `design/gdd/game-concept.md` — or `design/game-brief.md`,
-  the one-page brief that replaces it at `rigor: minimal` — if neither exists, warn:
-  > "No game concept found. Run `/brainstorm` first to establish the game's
-  > foundation before designing UX."
-  > Continue anyway if the user asks.
+- **游戏概念**：阅读 `design/gdd/game-concept.md` —— 或 `design/game-brief.md`，
+  即在 `rigor: minimal` 下替代它的一页式简报 —— 如果两者都不存在，则警告：
+  > "未找到游戏概念。请先运行 `/brainstorm` 以在开始设计 UX 之前确立游戏的
+  > 基础。"
+  > 如果用户要求，仍可继续。
 
-### 2b: Player Journey
+### 2b：玩家旅程
 
-Read `design/player-journey.md` if it exists. For each relevant section, extract:
-- Which journey phase(s) does this screen appear in?
-- What is the player's emotional state on arrival at this screen?
-- What player need is this screen serving in the journey?
-- What critical moments (from the journey map) does this screen deliver?
+如果 `design/player-journey.md` 存在，则阅读它。对每个相关章节，提取：
+- 此界面出现在哪个（些）旅程阶段？
+- 玩家到达此界面时的情绪状态是什么？
+- 此界面在旅程中服务于什么玩家需求？
+- 此界面呈现了哪些关键时刻（来自旅程地图）？
 
-If the player journey file does not exist, note the gap and proceed:
-> "No player journey map found at `design/player-journey.md`. Designing without it
-> means we'll be making assumptions about player context. Consider running a player
-> journey session after this spec is drafted."
+如果玩家旅程文件不存在，记录该缺口并继续：
+> "在 `design/player-journey.md` 未找到玩家旅程地图。在没有它的情况下设计
+> 意味着我们将对玩家上下文做出假设。考虑在本规格起草后进行一次玩家
+> 旅程会话。"
 
-Also add to the UX spec's Open Questions section:
-> "Player journey map not yet created. Author it from the template at `.claude/docs/templates/player-journey.md` to establish player context for this screen."
+同时向 UX 规格的 Open Questions 部分添加：
+> "玩家旅程地图尚未创建。请根据 `.claude/docs/templates/player-journey.md` 的模板撰写它，以确立此界面的玩家上下文。"
 
-> **Do not tell the user to "run `/ux-design` Phase 2b" to create it.** Phase 2b
-> is this step — the one that *reads* the file. That remediation is circular: it
-> sends the user back to the check that just reported the gap. No skill
-> writes `design/player-journey.md`; it is hand-authored from its template.
+> **不要告诉用户去“运行 `/ux-design` 第 2b 阶段”来创建它。** 第 2b 阶段
+> 就是这一步 —— 即*读取*该文件的那一步。这种补救是循环的：它
+> 把用户送回刚刚报告了缺口的检查。没有任何技能
+> 会写入 `design/player-journey.md`；它是根据其模板手工撰写的。
 
-### 2c: GDD UI Requirements
+### 2c：GDD 的 UI 需求
 
-Glob `design/gdd/*.md` and grep for `UI Requirements` sections. Read any GDD whose
-UI Requirements section references this screen by name or category.
+对 `design/gdd/*.md` 执行 Glob，并 grep `UI Requirements` 章节。阅读任何其
+UI Requirements 章节按名称或类别引用了此界面的 GDD。
 
-These GDD UI Requirements are the **requirements input** to this spec. Collect them
-as a list of constraints the spec must satisfy.
+这些 GDD 的 UI Requirements 是本规格的**需求输入**。将它们收集为
+规格必须满足的约束列表。
 
-If designing the HUD, you need the UI Requirements of **every** system — the HUD
-aggregates them. Collect them with one scan rather than opening each GDD:
+如果设计 HUD，你需要**每个**系统的 UI Requirements —— HUD
+会聚合它们。用一次扫描收集它们，而不是逐个打开每份 GDD：
 
 ```
 Grep pattern="^#+ .*UI Requirements" glob="design/gdd/*.md" output_mode="content" -A 20
 ```
 
-Establish the denominator first (glob `design/gdd/*.md`, count **N**) and check
-the match count against it. Count system GDDs only: `game-concept.md`,
-`systems-index.md`, `game-pillars.md`, `gameplay-tags.md`, `entity-registry.md`,
-`fixture-swap-ledger.md`, `sound-bible.md` and any `gdd-cross-review-*.md` live
-there too, but they are not systems and have no UI to aggregate.
-**A GDD with no UI Requirements section is not a GDD
-with no UI needs** — it may predate the section. List the unmatched ones and
-confirm with the user that they are genuinely headless before excluding them
-from the HUD's requirement set; a HUD that silently omits a system's readout is
-the exact failure this aggregation exists to prevent.
+先确定分母（对 `design/gdd/*.md` 执行 glob，计数 **N**），然后对照它检查
+匹配数量。只统计系统 GDD：`game-concept.md`、
+`systems-index.md`、`game-pillars.md`、`gameplay-tags.md`、`entity-registry.md`、
+`fixture-swap-ledger.md`、`sound-bible.md` 以及任何 `gdd-cross-review-*.md` 也位于
+那里，但它们不是系统，也没有可聚合的 UI。
+**一份没有 UI Requirements 章节的 GDD 并不等于一份
+没有 UI 需求的 GDD** —— 它可能早于该章节出现。列出未匹配的那些，并
+与用户确认它们确实是无界面的，然后再将它们从 HUD 的需求集中排除；
+一个静默省略某个系统读数的 HUD 正是这种聚合要防止的失败。
 
-### 2d: Existing UX Specs
+### 2d：现有 UX 规格
 
-Glob `design/ux/*.md` and note which screens already have specs. For screens that
-will link to or from the current screen, read their navigation/flow sections to
-find the entry and exit points this spec must match.
+对 `design/ux/*.md` 执行 Glob，并记录哪些界面已有规格。对于将
+链接到当前界面或从当前界面链接的界面，阅读它们的导航/流程章节，以
+找出本规格必须匹配的入口和出口点。
 
-### 2e: Interaction Pattern Library
+### 2e：交互模式库
 
-If `design/ux/interaction-patterns.md` exists, read the pattern catalog index
-(the list of pattern names and their one-line descriptions). Do not read full
-pattern details — just the catalog. This tells you which patterns already exist
-so you can reference them rather than reinvent them.
+如果 `design/ux/interaction-patterns.md` 存在，阅读模式目录索引
+（模式名称及其一行描述的列表）。不要阅读完整的模式细节 —— 只读目录。
+这会告诉你哪些模式已经存在，以便你可以引用它们而不是重新发明它们。
 
-### 2f: Art Bible
+### 2f：美术圣经
 
-Check for `design/art/art-bible.md`. If found, read the visual direction
-section. UX layout must align with the aesthetic commitments already made.
+检查 `design/art/art-bible.md`。如果找到，阅读视觉方向
+章节。UX 布局必须与已经做出的美学承诺保持一致。
 
-### 2g: Accessibility Requirements
+### 2g：无障碍需求
 
-Check for `design/accessibility-requirements.md`. If found, read it. The spec
-must satisfy the accessibility tier committed to there.
+检查 `design/accessibility-requirements.md`。如果找到，阅读它。规格
+必须满足其中承诺的无障碍等级。
 
-### 2h: Input Method (from Project Config)
+### 2h：输入方式（来自项目配置）
 
-Read the `platform` block from `project.yaml`; if `project.yaml` has no
-`platform` block, fall back to the `## Input & Platform` section of
-`.claude/docs/technical-preferences.md`. Store these values for use throughout
-the skill — they drive the Interaction Map and inform accessibility
-requirements:
+从 `project.yaml` 读取 `platform` 块；如果 `project.yaml` 没有
+`platform` 块，则回退到 `.claude/docs/technical-preferences.md` 的
+`## Input & Platform` 章节。存储这些值以供整个技能使用 ——
+它们驱动交互映射并为无障碍需求提供依据：
 
-- **Primary Input** — `platform.primary_input` — the dominant input for this game
-- **Gamepad Support** — `platform.gamepad_support` — Full / Partial / None
-- **Touch Support** — `platform.touch_support` — Full / Partial / None
-- **Target Platforms** — `platform.targets` — for safe zone and aspect ratio decisions
-- **Input Methods** — the set of supported methods. When reading from
-  `project.yaml`, derive it: keyboard/mouse if `PC` or `Web` is in `targets`;
-  gamepad if gamepad support is Full/Partial; touch if touch support is
-  Full/Partial; plus the primary input. When falling back to
-  `technical-preferences.md`, use its explicit Input Methods field.
+- **主要输入** — `platform.primary_input` — 本游戏的主导输入
+- **手柄支持** — `platform.gamepad_support` — Full / Partial / None
+- **触摸支持** — `platform.touch_support` — Full / Partial / None
+- **目标平台** — `platform.targets` — 用于安全区域和宽高比决策
+- **输入方式** — 受支持方式的集合。从
+  `project.yaml` 读取时，推导它：如果 `targets` 中包含 `PC` 或 `Web`，则为键盘/鼠标；
+  如果手柄支持为 Full/Partial，则为手柄；如果触摸支持为
+  Full/Partial，则为触摸；再加上主要输入。回退到
+  `technical-preferences.md` 时，使用其显式的 Input Methods 字段。
 
-If neither source is configured, ask once:
-> "Input methods aren't configured yet. What does this game target?"
-> Options: "Keyboard/Mouse only", "Gamepad only", "Both (PC + Console)", "Touch (mobile)", "All of the above"
+如果两个来源都未配置，询问一次：
+> "输入方式尚未配置。本游戏的目标是什么？"
+> 选项："仅键盘/鼠标"、"仅手柄"、"两者（PC + 主机）"、"触摸（移动端）"、"以上全部"
 >
-> (Run `/setup-engine` to save this permanently so you won't be asked again.)
+> （运行 `/setup-engine` 以永久保存此设置，这样就不会再被询问。）
 
-Store the answer for the rest of this session. Do **not** ask again per section
-or per screen.
+在本次会话的其余部分存储该答案。**不要**按章节
+或按界面再次询问。
 
-### 2i: Present Context Summary
+### 2i：呈现上下文摘要
 
-Before any design work, present a brief summary to the user:
+在进行任何设计工作之前，向用户呈现一份简要摘要：
 
-> **Designing: [Screen/Flow Name]**
-> - Mode: [UX Spec / HUD Design / Pattern Library]
-> - Journey phase(s): [from player-journey.md, or "unknown — no journey map"]
-> - GDD requirements feeding this spec: [count and names, or "none found"]
-> - Related screens already specced: [list, or "none yet"]
-> - Known patterns available: [count, or "no pattern library yet"]
-> - Accessibility tier: [from requirements doc, or "not yet defined"]
-> - Input methods: [derived from the `project.yaml` platform block, or "asked above"]
+> **正在设计：[界面/流程名称]**
+> - 模式：[UX 规格 / HUD 设计 / 模式库]
+> - 旅程阶段：[来自 player-journey.md，或“未知 —— 无旅程地图”]
+> - 为本规格提供输入的 GDD 需求：[数量与名称，或“未找到”]
+> - 已有规格的相关界面：[列表，或“尚无”]
+> - 可用的已知模式：[数量，或“尚无模式库”]
+> - 无障碍等级：[来自需求文档，或“尚未定义”]
+> - 输入方式：[从 `project.yaml` 的 platform 块推导，或“已在上面询问”]
 
-Then ask: "Anything else I should read before we start, or shall we proceed?"
+然后询问："在我们开始之前，还有什么需要我阅读的吗，还是我们继续？"
 
 ---
 
-## 2b. Retrofit Mode Detection
+## 2b. 改造模式检测
 
-Before creating a skeleton, check if the target output file already exists.
+在创建骨架之前，检查目标输出文件是否已经存在。
 
-Glob the resolved output path from Phase 1 — `design/ux/[filename].md`, or
-`design/accessibility-requirements.md` in `accessibility` mode.
+对第 1 阶段解析出的输出路径执行 Glob —— `design/ux/[filename].md`，或在
+`accessibility` 模式下为 `design/accessibility-requirements.md`。
 
-**If the file exists — retrofit mode:**
-- Read the file in full
-- For each expected section, check whether the body has real content (more than a `[To be designed]` placeholder) or is empty/placeholder
-- Present a section status summary to the user:
+**如果文件存在 —— 改造模式：**
+- 完整阅读该文件
+- 对每个预期章节，检查正文是否有真实内容（多于一个 `[To be designed]` 占位符）还是为空/占位符
+- 向用户呈现章节状态摘要：
 
-> "Found existing UX spec at `design/ux/[filename].md`. Here's what's already done:
+> "在 `design/ux/[filename].md` 找到现有 UX 规格。以下是已完成的内容：
 >
-> | Section | Status |
+> | 章节 | 状态 |
 > |---------|--------|
-> | Purpose & Player Need | [Complete / Empty / Placeholder] |
-> | Player Context on Arrival | ... |
-> | Navigation Position | ... |
-> | Entry & Exit Points | ... |
-> | Layout Specification | ... |
-> | States & Variants | ... |
-> | Interaction Map | ... |
-> | Data Requirements | ... |
-> | Events Fired | ... |
-> | Transitions & Animations | ... |
-> | Input Method Completeness Checklist | ... |
-> | Accessibility | ... |
-> | Localization Considerations | ... |
-> | Acceptance Criteria | ... |
-> | Open Questions | ... |
+> | 目的与玩家需求 | [Complete / Empty / Placeholder] |
+> | 到达时的玩家上下文 | ... |
+> | 导航位置 | ... |
+> | 入口与出口点 | ... |
+> | 布局规格 | ... |
+> | 状态与变体 | ... |
+> | 交互映射 | ... |
+> | 数据需求 | ... |
+> | 触发的事件 | ... |
+> | 过渡与动画 | ... |
+> | 输入方式完整性检查清单 | ... |
+> | 无障碍 | ... |
+> | 本地化考量 | ... |
+> | 验收标准 | ... |
+> | 待解决问题 | ... |
 >
-> (Rows are the skeleton's own `##` headings for the active mode — the list above is
-> UX spec mode; HUD and accessibility modes list their skeleton's headings.)
+> （各行是当前模式下骨架自身的 `##` 标题 —— 上面的列表是
+> UX 规格模式；HUD 和无障碍模式列出其骨架的标题。）
 >
-> I'll work on the [N] incomplete sections only — existing content will not be overwritten."
+> 我将只处理 [N] 个未完成的章节 —— 现有内容不会被覆盖。"
 
-- Skip Section 3 (skeleton creation) — the file already exists
-- In Phase 4 (Section Authoring), only work on sections with Status: Empty or Placeholder
-- Use `Edit` to fill placeholders in-place rather than creating a new skeleton
+- 跳过第 3 节（骨架创建）—— 文件已经存在
+- 在第 4 阶段（章节撰写）中，只处理状态为 Empty 或 Placeholder 的章节
+- 使用 `Edit` 就地填充占位符，而不是创建新的骨架
 
-**If the file does not exist — fresh authoring mode:**
-Proceed to Phase 3 (Create File Skeleton) as normal.
+**如果文件不存在 —— 全新撰写模式：**
+照常进入第 3 阶段（创建文件骨架）。
 
 ---

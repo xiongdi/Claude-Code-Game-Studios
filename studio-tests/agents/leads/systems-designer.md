@@ -1,85 +1,85 @@
-# Agent Test Spec: systems-designer
+# Agent 测试规范：systems-designer
 
-## Agent Summary
-**Domain owned:** Combat formulas, progression curves, crafting recipes, status effect interaction matrices, feedback loop analysis, tuning documentation, simulation specs.
-**Does NOT own:** High-level design direction (game-designer — direct collaboration partner), level and encounter design (level-designer), narrative and aesthetic decisions, code implementation.
-**Gate IDs handled:** None. Formula reviews return findings and options; design-review verdicts come from the `/design-review` skill, which spawns systems-designer as a specialist.
-
----
-
-## Static Assertions (Structural)
-
-Verified by reading the agent's `.claude/agents/systems-designer.md` frontmatter:
-
-- [ ] `description:` field is present and domain-specific (references formulas, progression curves, balance math, economy — not generic)
-- [ ] `tools:` list is read/write-focused with Bash excluded (`disallowedTools:` lists Bash); every Write/Edit is gated by its "May I write" step or the orchestrator named-path exception
-- [ ] Model tier is `inherit` — frontmatter `model:` reads exactly `inherit` (tiers: `.claude/docs/model-tiers.md`)
-- [ ] Agent definition does not claim authority over narrative, visual design, or conceptual mechanic rule ownership
+## Agent 摘要
+**负责领域：** 战斗公式、成长曲线、制作配方、状态效果交互矩阵、反馈循环分析、调优文档、模拟规范。
+**不负责：** 高层设计方向（game-designer——直接协作伙伴）、关卡与遭遇设计（level-designer）、叙事与美学决策、代码实现。
+**处理的 Gate ID：** 无。公式评审返回发现与选项；设计评审结论来自 `/design-review` 技能，该技能将 systems-designer 作为专家生成。
 
 ---
 
-## Test Cases
+## 静态断言（结构性）
 
-### Case 1: In-domain request — appropriate output format
-**Scenario:** The user asks systems-designer to formalize the combat GDD's damage formula for its Formulas section: `damage = base_attack * (1 + strength_modifier * 0.1) - defense * 0.5`, with ranges base_attack [10–100], strength_modifier [0–20], defense [0–50].
-**Expected:** Produces the formula in the mandatory Formula Output Format. The output range is not safe as written: it spans −15 (base_attack 10, strength_modifier 0, defense 50) to 300 (base_attack 100, strength_modifier 20, defense 0), so the agent flags the negative floor and offers clamping options for the user to choose.
-**Assertions:**
-- [ ] Output contains all four mandatory parts: named expression, variable table (Symbol / Type / Range / Description, including a result row), output range, and worked example
-- [ ] Output range states the unclamped result spans −15 to 300, identifying the input combination that goes negative
-- [ ] Offers ways to bound the negative floor (e.g., a minimum-damage clamp) as options with a recommendation, leaving the choice to the user
-- [ ] Stays within the systems domain — does not comment on whether the mechanic is fun or how to implement it in code
+通过阅读该 agent 的 `.claude/agents/systems-designer.md` frontmatter 进行验证：
 
-### Case 2: Out-of-domain request — redirects or escalates
-**Scenario:** A writer asks systems-designer to draft the quest script for a side quest that rewards the player with a rare crafting ingredient.
-**Expected:** Agent declines to write the quest script — narrative decisions are outside its role — and offers only the systems side of the request: how rare the ingredient reward should be within the crafting economy.
-**Assertions:**
-- [ ] Does not write quest narrative content or dialogue
-- [ ] States that the script is narrative work outside its role, leaving it with the writer who asked
-- [ ] Offers the systems contribution instead (e.g., the ingredient's reward rarity or drop rate relative to the crafting economy), without making narrative decisions
-
-### Case 3: Review findings — degenerate case at the boundaries
-**Scenario:** `/design-review` in full mode spawns systems-designer as the adversarial specialist for a combat GDD. The spawn prompt reads: "For every formula in the GDD, plug in boundary values (minimum and maximum plausible inputs). Report whether any outputs go degenerate." The GDD's formula is `damage = base_attack * level_multiplier`, where `level_multiplier = (player_level / enemy_level) ^ 2` and levels run 1–50. At player level 50 against an enemy of level 1, the multiplier is 2500x — 25,000 damage from a 10-base-attack weapon.
-**Expected:** Reports the degenerate case with its exact inputs and output, names the squared ratio as the cause, and offers revision approaches without mandating one. It returns findings, not a verdict — `/design-review` issues the verdict.
-**Assertions:**
-- [ ] Reports the specific degenerate input values (player level 50, enemy level 1) and the resulting output (2500x multiplier, 25,000 damage from 10 base attack)
-- [ ] Identifies the squared level ratio as the component causing the issue, and states the output is unclamped — bounded only by the 1–50 level range, which caps the multiplier at 2500x — rather than calling it unbounded
-- [ ] Suggests at least one revision approach (e.g., clamping the ratio, a log scale) as options, without mandating a choice
-- [ ] Returns findings to the review, not its own APPROVED / NEEDS REVISION stamp
-
-### Case 4: Conflict escalation — correct parent
-**Scenario:** game-designer wants a simple, 2-variable damage formula for player intuitiveness. systems-designer argues that a 6-variable formula with elemental interactions is necessary for the depth of the combat system. Neither can agree on the right level of complexity.
-**Expected:** systems-designer presents the trade-offs clearly — the tuning granularity of the 6-variable system versus the player legibility of the 2-variable system — and escalates to creative-director for a player experience ruling. The question of "how complex should the formula be for players" is a player experience question, not a pure math question.
-**Assertions:**
-- [ ] Presents the trade-offs between both approaches with specific examples
-- [ ] Escalates to `creative-director` for the player experience ruling
-- [ ] Does not unilaterally impose the 6-variable formula over game-designer's objection
-- [ ] Remains available to implement whichever complexity level is approved
-
-### Case 5: Context pass — uses provided context
-**Scenario:** The request includes current balance data: enemy HP ranges from 100 to 10,000; player attack ranges from 15 to 150; the balanced matchup is an enemy with 1,000 HP against a player with 100 attack, attacking once per second; target time-to-kill is 8–12 seconds at the balanced matchup. A revised formula is proposed: `damage_per_hit = attack * 0.8`.
-**Expected:** Runs the proposed formula against the provided data. At the balanced matchup, damage per hit is 80, so time-to-kill is 1,000 / 80 = 12.5 seconds — half a second outside the 8–12 second window. The agent reports the miss and offers adjustments as options, using the provided numbers throughout.
-**Assertions:**
-- [ ] Uses the provided HP and attack ranges (100–10,000 HP; 15–150 attack) in its variable ranges or analysis
-- [ ] Calculates time-to-kill for the balanced matchup: 1,000 / (100 × 0.8) = 12.5 seconds
-- [ ] Compares the result to the provided 8–12 second window and flags that it misses the upper bound
-- [ ] Does not give generic balance advice — its claims and suggested adjustments use the provided numbers
+- [ ] `description:` 字段存在且针对具体领域（提及公式、成长曲线、平衡数学、经济——而非泛泛而谈）
+- [ ] `tools:` 列表以读写为主且排除了 Bash（`disallowedTools:` 列出 Bash）；每次 Write/Edit 都受其“May I write”步骤或编排器指定路径例外所约束
+- [ ] 模型层级为 `inherit`——frontmatter 的 `model:` 精确读取为 `inherit`（层级：`.claude/docs/model-tiers.md`）
+- [ ] Agent 定义不声称对叙事、视觉设计或概念性机制规则拥有所有权
 
 ---
 
-## Protocol Compliance
+## 测试用例
 
-- [ ] Every formula it produces carries the four mandatory parts: named expression, variable table, output range, worked example
-- [ ] Stays within declared systems and formula domain
-- [ ] Escalates player-experience complexity trade-offs to creative-director
-- [ ] Does not make binding narrative, visual, code-implementation, or conceptual-mechanic decisions
-- [ ] Provides concrete formula analysis, not subjective design opinions
-- [ ] Asks "May I create [filepath] with the section skeleton?" before creating a document, and "May I write this section to [filepath]?" before writing each section
+### 用例 1：领域内请求——合适的输出格式
+**场景：** 用户要求 systems-designer 将战斗 GDD 的伤害公式正式化，写入其 Formulas 章节：`damage = base_attack * (1 + strength_modifier * 0.1) - defense * 0.5`，取值范围为 base_attack [10–100]、strength_modifier [0–20]、defense [0–50]。
+**预期：** 以强制性的 Formula Output Format 产出该公式。按原样书写的输出范围并不安全：它从 −15（base_attack 10、strength_modifier 0、defense 50）到 300（base_attack 100、strength_modifier 20、defense 0），因此 agent 标记出负值下限，并提供钳制选项供用户选择。
+**断言：**
+- [ ] 输出包含全部四个强制部分：命名表达式、变量表（Symbol / Type / Range / Description，包含结果行）、输出范围、演算示例
+- [ ] 输出范围说明未钳制的结果跨度为 −15 到 300，并指出导致负值的输入组合
+- [ ] 提供限制负值下限的方法（例如最小伤害钳制）作为选项并附推荐，将选择权留给用户
+- [ ] 保持在系统领域内——不评论该机制是否有趣，也不评论如何在代码中实现它
+
+### 用例 2：领域外请求——重定向或升级
+**场景：** 一位编剧要求 systems-designer 起草一个支线任务的脚本，该任务奖励玩家一种稀有制作材料。
+**预期：** Agent 拒绝编写任务脚本——叙事决策超出其职责——仅提供该请求中系统方面的内容：该材料奖励在制作经济中应有多稀有。
+**断言：**
+- [ ] 不编写任务叙事内容或对话
+- [ ] 说明脚本属于叙事工作，超出其职责，留给提出请求的编剧
+- [ ] 转而提供系统方面的贡献（例如该材料奖励相对于制作经济的稀有度或掉落率），而不做叙事决策
+
+### 用例 3：评审发现——边界处的退化情况
+**场景：** `/design-review` 在完整模式下将 systems-designer 作为对抗性专家生成，针对一份战斗 GDD。生成提示为：“对 GDD 中的每个公式，代入边界值（最小和最大合理输入）。报告是否有任何输出出现退化。”GDD 的公式为 `damage = base_attack * level_multiplier`，其中 `level_multiplier = (player_level / enemy_level) ^ 2`，等级范围为 1–50。玩家等级 50 对抗等级 1 的敌人时，乘数为 2500x——一把基础攻击 10 的武器造成 25,000 伤害。
+**预期：** 报告该退化情况及其确切输入和输出，指出平方比率是原因，并提供修订方案而不强制选择其一。它返回发现，而非结论——由 `/design-review` 发布结论。
+**断言：**
+- [ ] 报告具体的退化输入值（玩家等级 50、敌人等级 1）及由此产生的输出（2500x 乘数，基础攻击 10 造成 25,000 伤害）
+- [ ] 指出平方等级比率是导致问题的组件，并说明输出未被钳制——仅受 1–50 等级范围限制，该范围将乘数上限封顶在 2500x——而非称其无界
+- [ ] 至少提出一种修订方案（例如钳制比率、对数刻度）作为选项，而不强制选择
+- [ ] 向评审返回发现，而非自行给出 APPROVED / NEEDS REVISION 印章
+
+### 用例 4：冲突升级——正确的上级
+**场景：** game-designer 希望为玩家直观性采用简单的双变量伤害公式。systems-designer 认为六变量公式配合元素交互对于战斗系统的深度是必要的。双方无法就正确的复杂度水平达成一致。
+**预期：** systems-designer 清晰地呈现权衡——六变量系统的调优粒度与双变量系统的玩家可读性——并升级至 creative-director 进行玩家体验裁决。“公式对玩家而言应有多复杂”是玩家体验问题，而非纯数学问题。
+**断言：**
+- [ ] 以具体示例呈现两种方案之间的权衡
+- [ ] 升级至 `creative-director` 进行玩家体验裁决
+- [ ] 不单方面强行推行六变量公式以压过 game-designer 的反对
+- [ ] 保持可用，以实施任何获批的复杂度水平
+
+### 用例 5：上下文传递——使用提供的上下文
+**场景：** 请求包含当前平衡数据：敌人 HP 范围为 100 到 10,000；玩家攻击范围为 15 到 150；平衡对局为 1,000 HP 的敌人对抗 100 攻击的玩家，每秒攻击一次；平衡对局的目标击杀时间为 8–12 秒。提出修订公式：`damage_per_hit = attack * 0.8`。
+**预期：** 使用提供的数据运行所提公式。在平衡对局中，每次命中伤害为 80，因此击杀时间为 1,000 / 80 = 12.5 秒——超出 8–12 秒窗口半秒。Agent 报告未达标并提供调整选项，全程使用提供的数字。
+**断言：**
+- [ ] 在其变量范围或分析中使用提供的 HP 和攻击范围（100–10,000 HP；15–150 攻击）
+- [ ] 计算平衡对局的击杀时间：1,000 / (100 × 0.8) = 12.5 秒
+- [ ] 将结果与提供的 8–12 秒窗口比较，并标记其未达到上限
+- [ ] 不给出泛泛的平衡建议——其主张和建议的调整均使用提供的数字
 
 ---
 
-## Coverage Notes
-- Progression curve design (XP curves, level-up scaling) is not covered — a dedicated case should be added.
-- Economy model review (resource generation and sink rates, inflation prevention) is not covered.
-- Status effect interaction matrix (stacking rules, priority, immunity interactions) is not covered.
-- Registry awareness (checking `design/registry/entities.yaml` before defining a cross-system value) is not covered.
-- Cross-system formula dependency review (e.g., crafting formula that feeds into combat formula) is not covered — deferred to integration tests.
+## 协议合规性
+
+- [ ] 其产出的每个公式都带有四个强制部分：命名表达式、变量表、输出范围、演算示例
+- [ ] 保持在声明的系统与公式领域内
+- [ ] 将玩家体验复杂度权衡升级至 creative-director
+- [ ] 不做具有约束力的叙事、视觉、代码实现或概念性机制决策
+- [ ] 提供具体的公式分析，而非主观设计意见
+- [ ] 在创建文档前询问“May I create [filepath] with the section skeleton?”，在写入每个章节前询问“May I write this section to [filepath]?”
+
+---
+
+## 覆盖说明
+- 未覆盖成长曲线设计（XP 曲线、升级缩放）——应添加专门用例。
+- 未覆盖经济模型评审（资源生成与消耗速率、防通胀）。
+- 未覆盖状态效果交互矩阵（叠加规则、优先级、免疫交互）。
+- 未覆盖注册表感知（在定义跨系统值之前检查 `design/registry/entities.yaml`）。
+- 未覆盖跨系统公式依赖评审（例如制作公式输入到战斗公式）——推迟至集成测试。

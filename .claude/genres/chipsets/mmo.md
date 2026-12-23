@@ -1,78 +1,49 @@
-# Chipset: mmo
+# 芯片组：mmo
 
-A one-shot cannot be an MMO: it has no server and no other players. It shows a tiny slice of a
-shared world instead: a town and the fields around it, bot players walking, fighting and
-chatting, and your character saved in this browser. The card says so.
+一次性游戏不可能成为 MMO：它没有服务器，也没有其他玩家。它展示的是一个共享世界的微小切片：一座城镇及其周围的田野，机器人玩家在行走、战斗和聊天，而你的角色保存在此浏览器中。卡片上就是这么写的。
 
-**Camera:** `orbit`, behind your character; `strategy`, angled from above with click to move, for
-an old-school world.
-**Online:** Bot players stand in for the crowd, all in this browser, and the character is saved
-locally. Servers, a real shared world, accounts, chat and trading between people
-need a server: not built yet.
-**Research:** needs primary research: our research on MMOs is about servers, economies and live
-play, which no one-shot runs. It has no entry for what one browser can hold of an MMO: a town full
-of other players, or an ability bar with cooldowns.
+**镜头：** `orbit`，位于你的角色身后；`strategy`，从上方俯视并点击移动，适合老派世界。
+**在线：** 机器人玩家代替人群，全部在此浏览器中，角色保存在本地。服务器、真正共享的世界、账户、人与人之间的聊天和交易需要服务器：尚未构建。
+**研究：** 需要一手研究：我们对 MMO 的研究是关于服务器、经济和实时游玩，而没有任何一次性游戏会运行这些。它没有关于一个浏览器能承载多少 MMO 内容的条目：一座满是其他玩家的城镇，或一个带冷却的技能栏。
 
-## Card defaults
+## 卡片默认值
 
-- **busy-town**: A town hub where named bot players walk about, fight in the nearby fields, stand at
-  the forge and post in a chat box, each marked as a bot. Why: the world feels shared even with
-  nobody else there. Break it when: the person wants a lonely world, the last player left.
-- **quest-board**: A few short quests from a board or a quest giver, each with a marker on the map
-  and a tracker on screen: defeat, gather, deliver. Why: there is always a next thing nearby, and a
-  quest done is a place to stop. Break it when: a sandbox world where players set their own goals.
-- **saved-character**: Your character, level and bag are saved in this browser after every quest and
-  on leaving, and the next visit starts where you left. Why: the world keeps your progress, even
-  with no server. Break it when: it is a demo of one evening, and nothing should carry over.
+- **busy-town**：一个城镇枢纽，有名字的机器人玩家四处走动、在附近田野战斗、站在锻造炉旁并在聊天框中发言，每个都标记为机器人。原因：即使没有其他人在那里，世界也感觉是共享的。破坏它当：玩家想要一个孤独的世界，最后一个玩家离开了。
+- **quest-board**：来自任务板或任务给予者的几个短任务，每个都有地图上的标记和屏幕上的追踪器：击败、收集、交付。原因：附近总有下一件事可做，而完成一个任务是一个可以停下的地方。破坏它当：一个沙盒世界，玩家自己设定目标。
+- **saved-character**：你的角色、等级和背包在每次任务后以及离开时保存在此浏览器中，下次访问从你离开的地方开始。原因：即使没有服务器，世界也保留你的进度。破坏它当：这是一个一晚的演示，什么都不应该延续。
 
-## Feel
+## 手感
 
-- **level-up-ding**: Experience fills from every fight and quest, any extra carries into the next
-  level, and a level-up rings out with a glow over the character. Why: progress is felt often, and
-  nothing earned is wasted. Break it when: there are no levels, and gear or skill alone makes the
-  character stronger.
-- **loot-shows**: Drops glint in a colour by rarity, a rare one has its own sound, and worn gear
-  changes how the character looks. Why: a good find is noticed at once and shown off in town. Break
-  it when: the character's look is fixed, a story hero with one outfit.
-- **hotbar**: Abilities sit on a bar of keys, each with a cooldown that sweeps round as it
-  recharges. Why: a fight is a rhythm of choices, and the bar shows what is ready. Break it when:
-  combat is one attack key, an action game in a shared world.
+- **level-up-ding**：每次战斗和任务都会填充经验，任何多余的经验都会带入下一级，升级时会响起一声并在角色上方发出光芒。原因：进步经常被感受到，任何获得的东西都不会浪费。破坏它当：没有等级，仅靠装备或技能让角色变强。
+- **loot-shows**：掉落物按稀有度以颜色闪烁，稀有掉落有自己的声音，穿戴的装备会改变角色的外观。原因：好的发现会立刻被注意到并在城镇中炫耀。破坏它当：角色的外观是固定的，一个只有一套服装的故事英雄。
+- **hotbar**：技能位于一排按键上，每个都有冷却时间，在充能时扫过一圈。原因：战斗是选择的节奏，而技能栏显示什么已就绪。破坏它当：战斗只有一个攻击键，一个共享世界中的动作游戏。
 
-## Feel variants
+## 手感变体
 
-- **questing**: Steady questing: quests, levels and gear, with the next zone opening as you grow.
-- **skilling**: Calm skills: chop, mine, fish and craft, each skill levelling on its own at an easy
-  pace.
+- **questing**：稳定的任务推进：任务、等级和装备，随着你的成长开放下一个区域。
+- **skilling**：平静的技能：砍伐、采矿、钓鱼和制作，每个技能以轻松的节奏独立升级。
 
-## Choices that shape the pitch
+## 塑造提案的选择
 
-- **World:** a town and the fields around it (default) · a town and one short dungeon with a bot
-  party · a small island of gathering and crafting.
-- **Progression:** levels and gear from quests (default) · skills that level by doing them ·
-  standing with a faction.
-- **Others:** bot players in town and in the fields (default) · a bot party for a dungeon, one who
-  tanks, one who heals, and you · a market where bots buy and sell.
-- **What the player sees:** behind the character, `orbit` (default) · angled from above with
-  click to move, `strategy`.
-- **Feeling:** the player feels ongoing planning by finishing a quest just as the next level and the
-  next quest come into reach, because short and long goals overlap.
+- **世界：** 一座城镇及其周围的田野（默认）· 一座城镇和一个有机器人队伍的短地下城 · 一个用于采集和制作的小岛。
+- **成长：** 来自任务的等级和装备（默认）· 通过做来升级的技能 · 与派系的关系。
+- **其他人：** 城镇和田野中的机器人玩家（默认）· 一个地下城的机器人队伍，一个坦克、一个治疗，还有你 · 一个机器人买卖的市场。
+- **玩家看到什么：** 角色身后，`orbit`（默认）· 从上方俯视并点击移动，`strategy`。
+- **感受：** 玩家通过在一个任务完成的同时下一个等级和下一个任务进入可及范围，感受到持续的规划，因为短期和长期目标重叠。
 
-## Later, never in a one-shot
+## 以后，绝不在一次性游戏中
 
-- A real shared world: servers, accounts and chat → needs a server: not built yet
-- Trading and a market between people, with safe item transfers
-  → needs a server: not built yet
-- Guilds, groups and raids with other people → needs a server: not built yet
-- Many zones, quest chains and dungeons → grow it
-- A long-run economy that stays in balance → grow it
-- Subscriptions, a shop or a battle pass → not tested yet: ask for it after play and the AI will try it untested
-- Seasons and fresh starts → not tested yet: ask for it after play and the AI will try it untested
-- A rested bonus after time away → change it after play
-- Protection from long runs of bad luck on rare drops → change it after play
+- 一个真正共享的世界：服务器、账户和聊天 → 需要服务器：尚未构建
+- 人与人之间的交易和市场，带有安全的物品转移
+  → 需要服务器：尚未构建
+- 与其他人的公会、队伍和团队副本 → 需要服务器：尚未构建
+- 许多区域、任务链和地下城 → 扩展它
+- 保持平衡的长期经济 → 扩展它
+- 订阅、商店或战斗通行证 → 尚未测试：游玩后要求它，AI 将尝试未测试的版本
+- 赛季和全新开始 → 尚未测试：游玩后要求它，AI 将尝试未测试的版本
+- 离开一段时间后的休息加成 → 游玩后更改它
+- 防止稀有掉落长时间运气不佳的保护 → 游玩后更改它
 
-## In a mashup
+## 在混搭中
 
-The MMO leads the shared world: the town, the bot players, the quests and the save. An RPG leads
-combat rules and builds. A crafting or management half leads gathering and the market. Survival
-leads hunger and shelter. Extraction leads what is lost on death, when the world has dangerous
-zones.
+MMO 主导共享世界：城镇、机器人玩家、任务和存档。RPG 主导战斗规则和构筑。制作或管理的一半主导采集和市场。生存主导饥饿和庇护所。撤离主导死亡时失去什么，当世界有危险区域时。

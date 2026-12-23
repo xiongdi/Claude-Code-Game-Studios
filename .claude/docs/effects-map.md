@@ -1,83 +1,59 @@
-# project.yaml — Effects Map
+# project.yaml — 效果映射
 
-> ## READ ONE SECTION, NEVER THIS WHOLE FILE
+> ## 只读一个章节，绝不要读整个文件
 >
-> This document is very large, far more than any one lookup needs. It is
-> organised as one section per setting, headed `## <key>`, so a reader can take
-> only the section it wants.
+> 本文档非常庞大，远超任何一次查询所需。它按每个设置一个章节组织，标题为
+> `## <key>`，因此读者可以只取自己需要的章节。
 >
-> **So opening it whole costs many times what you need.** To look up a setting:
+> **因此，完整打开它的代价是你所需代价的许多倍。** 要查询某个设置：
 >
 > ```
 > Grep pattern="^## modes.review_mode" path=".claude/docs/effects-map.md" -A 40
 > ```
 >
-> Read the section for your key and stop. The same rule the skills already apply
-> to their own reference files — `/gate-check` loads only the row for the target
-> phase and says "never load the others" — applies here, and this is the largest
-> file in the framework.
+> 读取你所需键对应的章节，然后停止。技能对其自身参考文件已经采用的同一规则
+> ——`/gate-check` 只加载目标阶段的那一行，并说“绝不要加载其他行”——同样适用于此，
+> 而这是框架中最大的文件。
 >
-> Cite a section of this document, never the whole file. A pointer such as "see
-> effects-map.md for full schema" invites a full read of a file this size, and
-> the cost of accepting that invitation is silent. Name the `## <key>` section
-> you need instead.
+> 引用本文档的某个章节，绝不要引用整个文件。诸如“完整 schema 见
+> effects-map.md”这样的指引会诱使读者完整读取如此大小的文件，而接受这一邀请的代价是
+> 无声的。请改为指明你需要的 `## <key>` 章节。
 
-This document defines what each `project.yaml` setting actually does across
-every skill that reads it. It is the tracked, authoritative reference.
+本文档定义了每个 `project.yaml` 设置在所有读取它的技能中实际起什么作用。它是受版本跟踪的权威参考。
 
-**Purpose:** When a skill reads a setting, this document is the authoritative
-source for what each value means for that skill's behavior. Implementers update
-this file when adding a new setting or changing how a skill responds to one.
+**目的：** 当技能读取某个设置时，本文档是该值对该技能行为意味着什么的权威来源。实现者在添加新设置或改变技能对某设置的响应方式时更新此文件。
 
-**Format per setting:**
-- Priority chain — which source wins when multiple are present
-- Per-value intent — what the value means in plain terms
-- Skill behavior table — exactly what changes per skill per value
+**每个设置的格式：**
+- 优先级链——当多个来源同时存在时哪个来源胜出
+- 各值的意图——该值用平实语言意味着什么
+- 技能行为表——每个技能在每个值下具体发生什么变化
 
-**Coverage scope:** This document covers the skills most affected by each setting.
-Skills not listed (e.g. `ux-review`, `balance-check`, `test-flakiness`, `test-helpers`,
-`test-setup`, `soak-test`, `perf-profile`, `launch-checklist`, `release-checklist`,
-`skill-test`, `skill-improve`, `vertical-slice`) are not meaningfully affected by
-`project.yaml` settings and do not need entries here. Add a skill only when its
-behavior genuinely branches on a setting value.
+**覆盖范围：** 本文档覆盖受每个设置影响最大的技能。未列出的技能（例如 `ux-review`、`balance-check`、`test-flakiness`、`test-helpers`、`test-setup`、`soak-test`、`perf-profile`、`launch-checklist`、`release-checklist`、`skill-test`、`skill-improve`、`vertical-slice`）不受 `project.yaml` 设置的有意义影响，无需在此列出。只有当技能的行为确实会因某个设置值而分支时，才添加该技能。
 
-**Local override pattern:** `project.yaml` is committed to git as the shared team
-config. Per-developer overrides live in `project.local.yaml` (gitignored). Priority
-chain across all settings: `project.local.yaml` → `project.yaml` → legacy mirror →
-`modes.rigor` expansion → hardcoded default. The expansion step applies only to the
-six knobs `rigor` fronts (`modes.workflow`, `docs.density`, `qa.level`,
-`modes.story_granularity`, `modes.review_mode`, `team.size`), which for that reason have **no** hardcoded default —
-see the `modes.rigor` section.
-**Secrets do NOT belong in either file — use environment variables.** See the
-"Local Override Pattern" section below for full design including the whitelist of
-which settings can be locally overridden.
+**本地覆盖模式：** `project.yaml` 作为共享团队配置提交到 git。每位开发者的覆盖存放在 `project.local.yaml`（被 gitignore）。所有设置的优先级链：`project.local.yaml` → `project.yaml` → 旧版镜像 → `modes.rigor` 展开 → 硬编码默认值。展开步骤仅适用于 `rigor` 所前置的六个旋钮（`modes.workflow`、`docs.density`、`qa.level`、`modes.story_granularity`、`modes.review_mode`、`team.size`），正因如此它们**没有**硬编码默认值——参见 `modes.rigor` 章节。
+**密钥不属于这两个文件中的任何一个——请使用环境变量。** 完整设计（包括哪些设置可以在本地覆盖的白名单）见下文“本地覆盖模式”章节。
 
 ---
 
-## Local Override Pattern — `project.local.yaml`
+## 本地覆盖模式 — `project.local.yaml`
 
-The `project.local.yaml` file lets each developer override specific settings for
-their own use without affecting the team. The file is gitignored and never
-committed.
+`project.local.yaml` 文件让每位开发者可以覆盖特定设置供自己使用，而不影响团队。该文件被 gitignore，永不提交。
 
-### How it works
+### 工作原理
 
-Priority chain (every setting): `project.local.yaml` → `project.yaml` → hardcoded default
+优先级链（每个设置）：`project.local.yaml` → `project.yaml` → 硬编码默认值
 
-If a setting is present in `project.local.yaml`, that value wins. If absent, the
-value from `project.yaml` is used. If absent there too, the hardcoded default
-takes over.
+如果某个设置存在于 `project.local.yaml` 中，该值胜出。如果不存在，则使用 `project.yaml` 中的值。如果那里也没有，则由硬编码默认值接管。
 
 ---
 
-### Deep merge semantics
+### 深度合并语义
 
-When both files set a nested value, only the explicitly-set key is overridden.
-Sibling keys in the same block are preserved.
+当两个文件都设置了某个嵌套值时，只有显式设置的键会被覆盖。同一块中的兄弟键会被保留。
 
-Example:
+示例：
 
-`project.yaml`:
+`project.yaml`：
 ```yaml
 testing:
   strict:
@@ -86,554 +62,450 @@ testing:
     visual: false
 ```
 
-`project.local.yaml` (sparse override):
+`project.local.yaml`（稀疏覆盖）：
 ```yaml
 testing:
   strict:
     logic: false
 ```
 
-Effective config seen by skills: `logic: false, integration: true, visual: false`.
-Only the explicitly-set `logic` key is overridden; sibling keys come through from
-`project.yaml`.
+技能看到的有效配置：`logic: false, integration: true, visual: false`。
+只有显式设置的 `logic` 键被覆盖；兄弟键来自 `project.yaml`。
 
 ---
 
-### Whitelist — which settings can be locally overridden
+### 白名单——哪些设置可以在本地覆盖
 
-Only personal-experience settings can be locally overridden. Project-wide facts
-(engine, stage, naming conventions, what's required on disk) are locked to
-`project.yaml` because divergence between developers would break team coordination.
+只有个人体验类设置可以在本地覆盖。项目范围的事实（引擎、阶段、命名约定、磁盘上必须存在什么）锁定在 `project.yaml`，因为开发者之间的分歧会破坏团队协作。
 
-The rule for deciding which side a setting belongs on:
+判断某个设置属于哪一侧的规则：
 
-> **If a setting affects what artifacts exist or what they look like on disk,
-> it must be locked to `project.yaml`. If a setting only changes your personal
-> experience (which agents spawn for you, whether you get prompts, your local
-> CI bypass), it can be locally overridden.**
+> **如果某个设置影响磁盘上存在哪些产物或它们长什么样，它就必须锁定在 `project.yaml`。如果某个设置只改变你的个人体验（为你生成哪些 agent、你是否收到提示、你的本地 CI 绕过），它可以在本地覆盖。**
 
-**Locally overridable** (personal experience only — no effect on artifacts on disk):
+**可在本地覆盖**（仅个人体验——对磁盘上的产物无影响）：
 
-| Setting | Why local override makes sense |
+| 设置 | 为什么本地覆盖合理 |
 |---------|-------------------------------|
-| `modes.review_mode` | How much AI review you personally want |
-| `modes.automation` | How often the AI prompts you |
-| `modes.automation_always_ask` | Your personal safety categories |
-| `team.size` | Which agents spawn for your reviews (review depth differs, artifacts don't) |
-| `testing.strict.*` (each type) | Whether failures block your local work (CI still enforces project.yaml defaults) |
-| `performance.enforce` | Whether budget violations block your local work (CI enforces project defaults) |
-| `features.session_state` | Your session tracking preference |
-| `features.token_budget_warn_at` | Your personal cost threshold |
-| `features.read_guard` | Whether your whole-file reads of large design docs are refused |
-| `features.read_guard_kb` | The size over which they are |
-| `updates.check` | Whether you see the new-release line; turning it off for you leaves it on for teammates |
+| `modes.review_mode` | 你个人想要多少 AI 审查 |
+| `modes.automation` | AI 多久提示你一次 |
+| `modes.automation_always_ask` | 你个人的安全类别 |
+| `team.size` | 为你的审查生成哪些 agent（审查深度不同，产物不变） |
+| `testing.strict.*`（每种类型） | 失败是否阻塞你的本地工作（CI 仍执行 project.yaml 默认值） |
+| `performance.enforce` | 预算违规是否阻塞你的本地工作（CI 执行项目默认值） |
+| `features.session_state` | 你的会话跟踪偏好 |
+| `features.token_budget_warn_at` | 你个人的成本阈值 |
+| `features.read_guard` | 你对大型设计文档的整文件读取是否被拒绝 |
+| `features.read_guard_kb` | 超过多大时被拒绝 |
+| `updates.check` | 你是否看到新版本行；为你关闭它不会影响队友 |
 
-**Locked to `project.yaml`** (project-wide — would create artifact divergence if local):
+**锁定在 `project.yaml`**（项目范围——若本地设置会造成产物分歧）：
 
-| Setting | Why it must be project-wide |
+| 设置 | 为什么必须项目范围 |
 |---------|----------------------------|
-| `schema_version`, `framework.*` | File metadata, not preferences — **exempt from the report below**, since a `project.local.yaml` carrying `schema_version: 1` is correct as written |
-| `project.name`, `version`, `genre`, `kind`, `stage` | Project identity |
-| `engine.*`, `specialists.*` | Whole team must use same engine |
-| `naming.*` | Code conventions must be consistent across team |
-| `platform.*` | Game facts (what platforms it ships on) |
-| `performance.target_framerate`, `frame_budget_ms`, `draw_call_limit`, `memory_ceiling_mb` | Game budgets, shared targets |
-| `accessibility.target` | Game commitment, project-wide |
-| `cadence.*` | Sprint/milestone length affects team coordination |
-| `modes.rigor` | Fronts the four below — locked for the same reason they are |
-| `modes.workflow` and `workflow_overrides` | Affects which sections are required in authored docs |
-| `modes.story_granularity` | Affects how big stories are in repo — team must be consistent |
-| `docs.density` | Affects how deep authored docs are — team must produce consistent docs |
-| `qa.level` | Affects what test evidence stories must include on disk |
-| `qa.coverage_minimum` | Project quality bar |
-| `strict_gate_checks` | Affects whether `project.stage` advances — a project-wide write |
-| `commands.*` | Build/test commands are project facts |
-| `testing.framework` | Whole project uses one framework |
+| `schema_version`、`framework.*` | 文件元数据，不是偏好——**豁免于下方报告**，因为携带 `schema_version: 1` 的 `project.local.yaml` 按原样是正确的 |
+| `project.name`、`version`、`genre`、`kind`、`stage` | 项目身份 |
+| `engine.*`、`specialists.*` | 整个团队必须使用同一引擎 |
+| `naming.*` | 代码约定必须在团队内保持一致 |
+| `platform.*` | 游戏事实（在哪些平台发布） |
+| `performance.target_framerate`、`frame_budget_ms`、`draw_call_limit`、`memory_ceiling_mb` | 游戏预算，共享目标 |
+| `accessibility.target` | 游戏承诺，项目范围 |
+| `cadence.*` | 冲刺/里程碑长度影响团队协作 |
+| `modes.rigor` | 前置下面四个——因同样原因锁定 |
+| `modes.workflow` 和 `workflow_overrides` | 影响编写的文档中哪些章节是必需的 |
+| `modes.story_granularity` | 影响仓库中故事的大小——团队必须一致 |
+| `docs.density` | 影响编写的文档有多深——团队必须产出一致的文档 |
+| `qa.level` | 影响故事在磁盘上必须包含哪些测试证据 |
+| `qa.coverage_minimum` | 项目质量门槛 |
+| `strict_gate_checks` | 影响 `project.stage` 是否推进——项目范围的写入 |
+| `commands.*` | 构建/测试命令是项目事实 |
+| `testing.framework` | 整个项目使用一个框架 |
 
-> **A locked key written into `project.local.yaml` by hand is reported, not
-> swallowed.** `/project-settings --local` refuses to write one, but the
-> file is meant to be hand-edited and that path had no guard: `modes.rigor: full`
-> there is a real key with a legal value, so enum validation passes it, and then
-> resolution never consults the local file for that path — the setting vanishes
-> and the user sees the default they were trying to override, with no error
-> anywhere. Every check validated the **value**; nothing validated the
-> **location**. `validate_local_scope` in `yaml-helper.sh` now names such keys on
-> `resolve_config`'s `notes:` line. It **warns and never reconciles**: it does not
-> edit the file, does not begin honouring the key, and does not change
-> resolution — a locked setting decides which artifacts exist on disk, so
-> applying one quietly would produce exactly the divergence this table prevents.
-> A clean file stays silent — you are only told when a key is actually in the
-> wrong place.
+> **手动写入 `project.local.yaml` 的锁定键会被报告，而不是被吞掉。**
+> `/project-settings --local` 拒绝写入锁定键，但该文件本意是手动编辑的，而那条路径没有防护：
+> 其中的 `modes.rigor: full` 是一个带有合法值的真实键，因此枚举校验会放行它，然后解析过程
+> 从不针对该路径查询本地文件——设置消失，用户看到的是他们试图覆盖的默认值，而任何地方都没有报错。
+> 每个检查都校验了**值**；没有任何东西校验**位置**。`yaml-helper.sh` 中的
+> `validate_local_scope` 现在会在 `resolve_config` 的 `notes:` 行上指出此类键。
+> 它**警告而从不调和**：它不编辑文件，不开始遵循该键，也不改变解析——锁定设置决定磁盘上存在哪些产物，
+> 因此悄悄应用它恰好会产生此表所防止的分歧。干净的文件保持沉默——只有当某个键确实放错位置时你才会被告知。
 
 ---
 
-### `/project-settings --local` flag behavior
+### `/project-settings --local` 标志行为
 
 ```
 /project-settings workflow=minimal               → writes to project.yaml (team-wide)
 /project-settings --local automation=autonomous  → writes to project.local.yaml (just you)
 ```
 
-**Behavior rules:**
+**行为规则：**
 
-- Default (no flag): writes to `project.yaml`
-- `--local` flag: writes to `project.local.yaml` (creates it if absent)
-- `--local` on a locked setting → error:
-  > *"`<setting>` cannot be locally overridden — it's a project-wide setting.
-  > Use `/project-settings <setting>=<value>` (no `--local`) to change it for the whole team."*
-- Writing to `project.yaml` when the same setting is currently locally overridden → warning:
-  > *"This setting is currently locally overridden in `project.local.yaml`.
-  > Writing to `project.yaml` will not affect your effective value."*
+- 默认（无标志）：写入 `project.yaml`
+- `--local` 标志：写入 `project.local.yaml`（若不存在则创建）
+- 对锁定设置使用 `--local` → 错误：
+  > *“`<setting>` 不能在本地覆盖——它是项目范围的设置。
+  > 使用 `/project-settings <setting>=<value>`（不带 `--local`）为整个团队更改它。”*
+- 当同一设置当前在本地被覆盖时写入 `project.yaml` → 警告：
+  > *“此设置当前在 `project.local.yaml` 中被本地覆盖。
+  > 写入 `project.yaml` 不会影响你的有效值。”*
 
 ---
 
-### Schema validation on read
+### 读取时的 schema 校验
 
-When skills or hooks read either file:
+当技能或钩子读取任一文件时：
 
-| Issue | Behavior |
+| 问题 | 行为 |
 |-------|----------|
-| Unknown key (typo or stale setting) | Session-start warning: *"`project.local.yaml` has unknown key `modes.automaton` — typo? Ignored."* Does NOT block (forwards-compat with future settings). |
-| Invalid value not in enum (e.g. `automation: chaotic`) | Hard error: skill exits with explanation of valid values. |
-| Type mismatch (e.g. integer field set to a string) | Hard error: skill exits with type expected. |
+| 未知键（拼写错误或过时设置） | 会话启动警告：*“`project.local.yaml` 有未知键 `modes.automaton`——拼写错误？已忽略。”* 不阻塞（与未来设置向前兼容）。 |
+| 不在枚举中的无效值（例如 `automation: chaotic`） | 硬错误：技能退出并解释有效值。 |
+| 类型不匹配（例如整数字段被设为字符串） | 硬错误：技能退出并说明期望的类型。 |
 
 ---
 
-### Creation and error handling
+### 创建与错误处理
 
-| Scenario | Behavior |
+| 场景 | 行为 |
 |----------|----------|
-| `/start` on fresh project | Creates `project.yaml` only. Does NOT create `project.local.yaml`. |
-| `/project-settings --local <x>=<y>` when local.yaml doesn't exist | Creates `project.local.yaml` containing just that setting. |
-| `project.local.yaml` exists but `project.yaml` doesn't | Hard error: *"`project.yaml` missing — run `/start` to create one. Local overrides require a base."* |
-| Both files exist | Read `project.yaml` first, deep-merge `project.local.yaml` on top. Normal operation. |
-| Both files set the same key | `project.local.yaml` wins. No prompting. |
+| 全新项目上的 `/start` | 只创建 `project.yaml`。不创建 `project.local.yaml`。 |
+| 当 local.yaml 不存在时执行 `/project-settings --local <x>=<y>` | 创建仅包含该设置的 `project.local.yaml`。 |
+| `project.local.yaml` 存在但 `project.yaml` 不存在 | 硬错误：*“`project.yaml` 缺失——运行 `/start` 创建一个。本地覆盖需要一个基础。”* |
+| 两个文件都存在 | 先读取 `project.yaml`，在其上深度合并 `project.local.yaml`。正常操作。 |
+| 两个文件设置同一个键 | `project.local.yaml` 胜出。不提示。 |
 
 ---
 
-### Two-developer clash scenarios — and why the whitelist prevents them
+### 两位开发者冲突场景——以及为什么白名单能防止它们
 
-**File-level conflict (`project.yaml`):**
-Standard git merge conflict. Each developer's `project.local.yaml` is gitignored
-and never collides with another developer's. Normal git workflow handles team-wide
-changes.
+**文件级冲突（`project.yaml`）：**
+标准 git 合并冲突。每位开发者的 `project.local.yaml` 被 gitignore，永不与另一位开发者的冲突。正常的 git 工作流处理团队范围的更改。
 
-**Logical inconsistency (prevented by whitelist):**
+**逻辑不一致（由白名单防止）：**
 
-Example of what the whitelist prevents:
+白名单所防止的示例：
 
-> Sarah sets `modes.workflow: minimal` locally to skip GDD requirements. She
-> doesn't write GDDs because her local mode doesn't require them. Mike runs
-> `/gate-check` with the team's `project.yaml` value, `standard`; gate-check sees missing
-> GDDs and fails.
+> Sarah 在本地设置 `modes.workflow: minimal` 以跳过 GDD 要求。她不写 GDD，
+> 因为她的本地模式不要求它们。Mike 使用团队的 `project.yaml` 值 `standard` 运行
+> `/gate-check`；gate-check 看到缺失的 GDD 并失败。
 
-This can't happen because `modes.workflow` is locked to `project.yaml`. Same
-for `qa.level`, `docs.density`, `strict_gate_checks`, `naming.*`, and every
-other setting that affects what artifacts exist on disk.
+这不会发生，因为 `modes.workflow` 锁定在 `project.yaml`。`qa.level`、`docs.density`、
+`strict_gate_checks`、`naming.*` 以及所有其他影响磁盘上存在哪些产物的设置同样如此。
 
-Personal experience settings (`automation`, `review_mode`, `team.size`,
-`testing.strict.*`, `performance.enforce`) can diverge freely without affecting
-anyone else.
+个人体验设置（`automation`、`review_mode`、`team.size`、`testing.strict.*`、
+`performance.enforce`）可以自由分歧而不影响任何人。
 
 ---
 
-### Stricter reviewer reviewing a looser reviewer's work
+### 更严格的审查者审查更宽松的审查者的工作
 
-A common worry: "what if my teammate has stricter review settings than me?
-Will their `/gate-check` or `/design-review` flag things in my work?"
+一个常见的担忧：“如果我的队友的审查设置比我更严格呢？他们的 `/gate-check` 或
+`/design-review` 会在我的工作中标记问题吗？”
 
-The answer depends on which kind of difference you're talking about:
+答案取决于你谈论的是哪种差异：
 
-**Different review depth, same project requirements (HEALTHY):**
+**审查深度不同，项目要求相同（健康）：**
 
-- Teammate A: local `review_mode: full`, `automation: collaborative`, `testing.strict.logic: true`
-- Teammate B: local `review_mode: solo`, `automation: autonomous`, `testing.strict.logic: false`
-- Both bound by the same project.yaml-locked settings (e.g. `workflow: standard`, `qa.level: standard`)
+- 队友 A：本地 `review_mode: full`、`automation: collaborative`、`testing.strict.logic: true`
+- 队友 B：本地 `review_mode: solo`、`automation: autonomous`、`testing.strict.logic: false`
+- 两者都受相同的 project.yaml 锁定设置约束（例如 `workflow: standard`、`qa.level: standard`）
 
-B writes a GDD that meets `workflow: standard` (all 5 required sections present).
-B's `/design-review` runs with `review_mode: solo` — fast advisory check, no
-specialists spawned. B moves on.
+B 编写了一份满足 `workflow: standard` 的 GDD（所有 5 个必需章节都存在）。
+B 的 `/design-review` 以 `review_mode: solo` 运行——快速咨询性检查，不生成专家。
+B 继续前进。
 
-Later A reviews the same GDD with `review_mode: full` — spawns 5–15 specialists,
-finds polish opportunities and edge cases B's lighter review missed. A files
-findings as PR comments or follow-up issues. B addresses the ones that matter.
+之后 A 以 `review_mode: full` 审查同一份 GDD——生成 5–15 位专家，发现 B 的较轻审查
+遗漏的打磨机会和边缘情况。A 将发现作为 PR 评论或后续问题提交。B 处理重要的那些。
 
-**This is normal team collaboration.** Different reviewers catching different
-things is the value of having multiple reviewers. The artifacts on disk are the
-same; only review depth differs. Nothing about this scenario creates project-state
-divergence.
+**这是正常的团队协作。** 不同的审查者发现不同的问题正是拥有多位审查者的价值。
+磁盘上的产物相同；只有审查深度不同。此场景不会造成任何项目状态分歧。
 
-**Different requirements (PREVENTED by the whitelist):**
+**要求不同（由白名单防止）：**
 
-If `qa.level` were locally overridable:
+如果 `qa.level` 可以在本地覆盖：
 
-- B sets `qa.level: minimal` locally. B's stories don't include test evidence.
-- B's `/story-done` accepts the story without evidence. Story marked Complete on disk.
-- A pulls. A's `qa.level: standard` requires evidence. A's `/story-done` would have rejected it.
-- A's next `/gate-check` fails because evidence is missing across multiple of B's "Complete" stories.
+- B 在本地设置 `qa.level: minimal`。B 的故事不包含测试证据。
+- B 的 `/story-done` 在没有证据的情况下接受该故事。故事在磁盘上标记为 Complete。
+- A 拉取。A 的 `qa.level: standard` 要求证据。A 的 `/story-done` 本会拒绝它。
+- A 的下一次 `/gate-check` 失败，因为 B 的多个“Complete”故事缺少证据。
 
-This is the artifact divergence problem. To prevent it, `qa.level` is locked to
-`project.yaml`. The team agrees together on what's required; individuals override
-only their personal experience, never the team's standards.
+这就是产物分歧问题。为防止它，`qa.level` 锁定在 `project.yaml`。团队共同商定要求什么；
+个人只覆盖自己的个人体验，绝不覆盖团队的标准。
 
-**The pattern to remember:**
+**要记住的模式：**
 
-| Difference type | Outcome |
+| 差异类型 | 结果 |
 |----------------|---------|
-| Different review depth (review_mode, team.size) | Stricter reviewer surfaces more findings — healthy. Artifacts unchanged. |
-| Different local strictness on failures (testing.strict.*, performance.enforce) | Stricter dev's local /story-done blocks earlier — they fix it locally. CI uses project.yaml defaults so team-wide quality bar stays. |
-| Different artifact requirements (workflow, qa.level, docs.density, etc.) | **Can't happen — these are locked.** Team agrees once in project.yaml. |
+| 审查深度不同（review_mode、team.size） | 更严格的审查者暴露更多发现——健康。产物不变。 |
+| 失败时的本地严格度不同（testing.strict.*、performance.enforce） | 更严格的开发者的本地 /story-done 更早阻塞——他们在本地修复。CI 使用 project.yaml 默认值，因此团队范围的质量门槛保持不变。 |
+| 产物要求不同（workflow、qa.level、docs.density 等） | **不可能发生——这些是锁定的。** 团队在 project.yaml 中一次性商定。 |
 
 ---
 
-### CI behavior
+### CI 行为
 
-CI environments have no `project.local.yaml` — the file is gitignored and never
-present in a fresh clone. CI therefore always runs against `project.yaml`
-defaults: strict project standards, no developer-specific overrides.
+CI 环境没有 `project.local.yaml`——该文件被 gitignore，在全新克隆中从不出现。因此 CI 始终针对 `project.yaml` 默认值运行：严格的项目标准，没有开发者特定的覆盖。
 
-This is intentional and important:
+这是有意为之且重要的：
 
-| Setting | Local default for fast iteration | CI default (`project.yaml`) |
+| 设置 | 本地默认值（用于快速迭代） | CI 默认值（`project.yaml`） |
 |---------|----------------------------------|------------------------------|
-| `modes.review_mode` (locally overridable) | `solo` for one developer | `lean` (a team's usual choice — phase gates always run) |
-| `testing.strict.logic` (locally overridable) | `false` for fast WIP commits | `true` (failing tests block CI) |
-| `modes.automation` (locally overridable) | `autonomous` for solo flow | `collaborative` (the team's collab protocol, but CI doesn't ask questions anyway — this is mostly a no-op on CI) |
+| `modes.review_mode`（可在本地覆盖） | 单开发者用 `solo` | `lean`（团队通常的选择——阶段门始终运行） |
+| `testing.strict.logic`（可在本地覆盖） | 快速 WIP 提交用 `false` | `true`（失败的测试阻塞 CI） |
+| `modes.automation`（可在本地覆盖） | 单人流程用 `autonomous` | `collaborative`（团队的协作协议，但 CI 反正不会提问——这在 CI 上基本是空操作） |
 
-A developer can iterate locally with relaxed gates, but CI catches issues using
-the strict project defaults. The team's quality bar is enforced at the CI level
-regardless of any individual developer's local config.
+开发者可以在本地以宽松的门迭代，但 CI 使用严格的项目默认值捕获问题。无论任何单个开发者的本地配置如何，团队的质量门槛都在 CI 层面得到执行。
 
 ---
 
-### Secrets — never in either file
+### 密钥——绝不在任一文件中
 
-`project.yaml` and `project.local.yaml` are for **preferences and configuration**,
-never for **secrets**. API keys, tokens, and credentials belong in:
+`project.yaml` 和 `project.local.yaml` 用于**偏好和配置**，绝不用于**密钥**。API 密钥、令牌和凭据属于：
 
-- **Environment variables** (preferred for production/CI)
-- **`.env` file** (gitignored, local dev)
-- **OS keychain** (when integrating with services that support it)
+- **环境变量**（生产/CI 首选）
+- **`.env` 文件**（被 gitignore，本地开发）
+- **操作系统钥匙串**（当与支持它的服务集成时）
 
-When a skill needs an API key (e.g. `/asset-spec` calling Midjourney), it reads
-from the environment, not from `project.yaml`. `project.yaml` only stores **which**
-generator is used (`art.generator: midjourney`), not the API key for it.
+当技能需要 API 密钥时（例如 `/asset-spec` 调用 Midjourney），它从环境读取，而不是从 `project.yaml`。`project.yaml` 只存储使用**哪个**生成器（`art.generator: midjourney`），而不是它的 API 密钥。
 
-CI environments typically have no `project.local.yaml` (gitignored, not in the
-clone) — so CI always runs against `project.yaml` defaults. This is correct
-behavior: strict project defaults for CI, looser developer overrides for local work.
+CI 环境通常没有 `project.local.yaml`（被 gitignore，不在克隆中）——因此 CI 始终针对 `project.yaml` 默认值运行。这是正确行为：CI 使用严格的项目默认值，本地工作使用更宽松的开发者覆盖。
 
 ---
 
 ## modes.review_mode
 
-**Controls:** How many specialist and director agents are spawned during skill execution  
-**Values:** `full` | `lean` | `solo`  
-**Default:** *none* — supplied by `modes.rigor` (`minimal`, the default, yields `solo`; `standard` yields `lean`; `full` yields `full`)  
-**Set by:** `/project-settings`, or `migrate-v1-config.sh` (which `/adopt` runs) when it carries over a v1.0 `production/review-mode.txt`. `/start` and `/adopt` never write it themselves — unset, it follows `modes.rigor`  
-**Read by:** See skill table below
+**控制：** 技能执行期间生成多少专家和总监 agent
+**值：** `full` | `lean` | `solo`
+**默认：** *无*——由 `modes.rigor` 提供（`minimal`（默认）产生 `solo`；`standard` 产生 `lean`；`full` 产生 `full`）
+**设置者：** `/project-settings`，或 `migrate-v1-config.sh`（由 `/adopt` 运行）在它继承 v1.0 的 `production/review-mode.txt` 时。`/start` 和 `/adopt` 从不自己写入它——未设置时，它跟随 `modes.rigor`
+**读取者：** 见下方技能表
 
-**Priority chain (all skills):** inline argument flag → `modes.review_mode` in `project.yaml` → `production/review-mode.txt` (legacy fallback) → `modes.rigor` expansion (no terminal default; `minimal`→`solo`, `standard`→`lean`, `full`→`full`)
+**优先级链（所有技能）：** 内联参数标志 → `project.yaml` 中的 `modes.review_mode` → `production/review-mode.txt`（旧版回退） → `modes.rigor` 展开（无终端默认值；`minimal`→`solo`，`standard`→`lean`，`full`→`full`）
 
-> **design-review follows the standard chain.** `modes.review_mode` controls
-> design-review depth, its inline flag is `--review` for consistency with every
-> other review-mode-aware skill, and with nothing set it follows `modes.rigor` like
-> them: `solo` at `minimal` (the default), `lean` at `standard`.
+> **design-review 遵循标准链。** `modes.review_mode` 控制 design-review 的深度，
+> 其内联标志为 `--review`，与其他所有感知 review-mode 的技能一致，且未设置任何值时
+> 它像它们一样跟随 `modes.rigor`：`minimal`（默认）时为 `solo`，`standard` 时为 `lean`。
 
-> **Hotfix / day-one-patch exception:** These skills are emergency or release-critical
-> pipelines. They are never gated by `review_mode` — all agents always run.
+> **hotfix / day-one-patch 例外：** 这些技能是紧急或发布关键流水线。它们从不受
+> `review_mode` 门控——所有 agent 始终运行。
 
-> **`review_mode` in the nine `team-*` orchestrators.** `review_mode` sets
-> director-gate depth: `full` spawns every director gate a pipeline names, `lean`
-> skips director gates unless they are PHASE-GATE type, and `solo` skips gate
-> spawning entirely. No team pipeline spawns a PHASE-GATE (`/gate-check` is their
-> only spawner), so in the orchestrators
-> `lean` and `solo` behave the same, and `full` adds two things:
-> `/team-release`'s technical-director release sign-off, and, at
-> `team.size: small`, `/team-narrative`'s `localization-lead` and `world-builder`.
+> **九个 `team-*` 编排器中的 `review_mode`。** `review_mode` 设置总监门深度：
+> `full` 生成流水线指定的每个总监门，`lean` 跳过总监门，除非它们是 PHASE-GATE 类型，
+> `solo` 完全跳过门生成。没有团队流水线生成 PHASE-GATE（`/gate-check` 是它们唯一的生成者），
+> 因此在编排器中 `lean` 和 `solo` 行为相同，而 `full` 增加两件事：
+> `/team-release` 的技术总监发布签核，以及在 `team.size: small` 时，
+> `/team-narrative` 的 `localization-lead` 和 `world-builder`。
 >
-> Outside the orchestrators, the skills in the *Core skills* table below read
-> `review_mode` as that table documents.
+> 在编排器之外，下方*核心技能*表中的技能按该表所述读取 `review_mode`。
 
 ---
 
-### Value intent
+### 值意图
 
-| Value | Intent |
+| 值 | 意图 |
 |-------|--------|
-| `full` | All director and specialist gates active. Best for teams, learning, or anyone who wants thorough AI feedback on every decision. |
-| `lean` | Phase gates only — per-skill director sign-offs skipped. The `rigor: standard` value. Balances quality with token cost. |
-| `solo` | No gates, no director spawns (a pipeline's own review, such as `/team-narrative`'s ND-CONSISTENCY, still runs). Fastest. For confident solo iteration. The default, from `rigor: minimal`. |
+| `full` | 所有总监和专家门激活。最适合团队、学习，或任何希望对每个决策获得详尽 AI 反馈的人。 |
+| `lean` | 仅阶段门——跳过每技能的总监签核。`rigor: standard` 的值。在质量与 token 成本之间平衡。 |
+| `solo` | 无门，无总监生成（流水线自身的审查，例如 `/team-narrative` 的 ND-CONSISTENCY，仍会运行）。最快。用于自信的单人迭代。默认值，来自 `rigor: minimal`。 |
 
 ---
 
-### Core skills (currently review-mode aware)
+### 核心技能（当前感知 review-mode）
 
-| Skill | full | lean | solo |
+| 技能 | full | lean | solo |
 |-------|------|------|------|
-| **design-review** | 5–15 specialist agents spawned in Phase 3b | No specialist agents — single-session analysis only | Phases 1–4 only, no delegation, no next-steps prompt |
-| **gate-check** | Director panel runs in parallel — **width set by `modes.workflow`**, not by this axis | Director panel runs in parallel — same width rule; phase gates always run | Artifact existence checks only, no directors spawned |
-| **design-system** | All section specialists + CD-GDD-ALIGN sign-off gate | Specialists for Sections D and H only (+ G when its knobs interact, + Visual/Audio when visual feedback is central); CD-GDD-ALIGN skipped | No section specialists; CD-GDD-ALIGN skipped |
-| **art-bible** | `art-director` for Sections 1–4 and 9, Sections 5–8 under their lenses, AD-ART-BIBLE run in-skill | The same section split, AD-ART-BIBLE skipped | The same section split, AD-ART-BIBLE skipped |
-| **architecture-decision** | Engine specialist + TD-ADR gate | Engine specialist; TD-ADR skipped | Engine specialist; TD-ADR skipped |
-| **create-architecture** | TD-ARCHITECTURE + LP-FEASIBILITY agents, in parallel | Both skipped | Both skipped |
-| **brainstorm** | CD-PILLARS, AD-CONCEPT-VISUAL, TD-FEASIBILITY, PR-SCOPE | All skipped | All skipped |
-| **map-systems** | TD-SYSTEM-BOUNDARY, PR-SCOPE, CD-SYSTEMS | All skipped | All skipped |
-| **story-done** | QL-TEST-COVERAGE + LP-CODE-REVIEW | Both skipped | Both skipped |
-| **sprint-plan** | PR-SPRINT feasibility check | Skipped | Skipped |
-| **create-epics** | PR-EPIC scope check | Skipped | Skipped |
-| **create-stories** | QL-STORY-READY + test case specs | Skipped | Skipped |
-| **prototype** | CD-PLAYTEST review — APPROVE keeps the recommendation; CONCERNS and REJECT go to the user, who decides | Skipped — the recommendation stands unreviewed | Skipped — the recommendation stands unreviewed |
-| **milestone-review** | PR-MILESTONE feasibility check | Skipped — no producer verdict | Skipped — no producer verdict |
-| **playtest-report** | CD-PLAYTEST creative assessment | Skipped | Skipped |
-| **story-readiness** | QL-STORY-READY acceptance criteria check | Skipped | Skipped |
-| **create-control-manifest** | TD-MANIFEST (technical-director) review | Skipped | Skipped |
-| **propagate-design-change** | TD-CHANGE-IMPACT (technical-director) review | Skipped | Skipped |
+| **design-review** | 在 Phase 3b 生成 5–15 位专家 agent | 无专家 agent——仅单会话分析 | 仅 Phase 1–4，无委派，无下一步提示 |
+| **gate-check** | 总监小组并行运行——**宽度由 `modes.workflow` 设置**，而非此轴 | 总监小组并行运行——同样的宽度规则；阶段门始终运行 | 仅产物存在性检查，不生成总监 |
+| **design-system** | 所有章节专家 + CD-GDD-ALIGN 签核门 | 仅 D 和 H 章节的专家（+ 当其旋钮交互时的 G，+ 当视觉反馈是核心时的 Visual/Audio）；跳过 CD-GDD-ALIGN | 无章节专家；跳过 CD-GDD-ALIGN |
+| **art-bible** | 第 1–4 和 9 章节用 `art-director`，第 5–8 章节在其视角下，AD-ART-BIBLE 在技能内运行 | 同样的章节划分，跳过 AD-ART-BIBLE | 同样的章节划分，跳过 AD-ART-BIBLE |
+| **architecture-decision** | 引擎专家 + TD-ADR 门 | 引擎专家；跳过 TD-ADR | 引擎专家；跳过 TD-ADR |
+| **create-architecture** | TD-ARCHITECTURE + LP-FEASIBILITY agent，并行 | 两者都跳过 | 两者都跳过 |
+| **brainstorm** | CD-PILLARS、AD-CONCEPT-VISUAL、TD-FEASIBILITY、PR-SCOPE | 全部跳过 | 全部跳过 |
+| **map-systems** | TD-SYSTEM-BOUNDARY、PR-SCOPE、CD-SYSTEMS | 全部跳过 | 全部跳过 |
+| **story-done** | QL-TEST-COVERAGE + LP-CODE-REVIEW | 两者都跳过 | 两者都跳过 |
+| **sprint-plan** | PR-SPRINT 可行性检查 | 跳过 | 跳过 |
+| **create-epics** | PR-EPIC 范围检查 | 跳过 | 跳过 |
+| **create-stories** | QL-STORY-READY + 测试用例规格 | 跳过 | 跳过 |
+| **prototype** | CD-PLAYTEST 审查——APPROVE 保留建议；CONCERNS 和 REJECT 交给用户，由用户决定 | 跳过——建议未经审查即成立 | 跳过——建议未经审查即成立 |
+| **milestone-review** | PR-MILESTONE 可行性检查 | 跳过——无生产者裁决 | 跳过——无生产者裁决 |
+| **playtest-report** | CD-PLAYTEST 创意评估 | 跳过 | 跳过 |
+| **story-readiness** | QL-STORY-READY 验收标准检查 | 跳过 | 跳过 |
+| **create-control-manifest** | TD-MANIFEST（技术总监）审查 | 跳过 | 跳过 |
+| **propagate-design-change** | TD-CHANGE-IMPACT（技术总监）审查 | 跳过 | 跳过 |
 
 ---
 
-### Skills that do not read `modes.review_mode`
+### 不读取 `modes.review_mode` 的技能
 
-These skills run the same way at `full`, `lean` and `solo`. None of them takes a
-`--review` flag.
+这些技能在 `full`、`lean` 和 `solo` 下运行方式相同。它们都不接受 `--review` 标志。
 
-| Skill | What runs at every level |
+| 技能 | 每个级别都运行什么 |
 |-------|--------------------------|
-| **review-all-gdds** | Phase 2 consistency pass and Phase 3 design-theory pass, in parallel |
-| **architecture-review** | The primary engine specialist's look runs in-skill after the engine audit, from its lens (recorded as NOT ASSESSED when no engine is configured) |
-| **dev-story** | Core programmer routing, plus the engine specialist's check of every code story |
-| **code-review** | One fresh-context engine helper (the primary specialist, with the code, shader and UI lenses) when an engine is configured; the testability check runs in-skill |
-| **security-audit** | `security-engineer` is spawned to run the audit |
+| **review-all-gdds** | Phase 2 一致性检查和 Phase 3 设计理论检查，并行 |
+| **architecture-review** | 主引擎专家的检查在引擎审计之后于技能内运行，从其视角（未配置引擎时记录为 NOT ASSESSED） |
+| **dev-story** | 核心程序员路由，加上引擎专家对每个代码故事的检查 |
+| **code-review** | 配置引擎时，一个全新上下文的引擎助手（主专家，带代码、着色器和 UI 视角）；可测试性检查在技能内运行 |
+| **security-audit** | 生成 `security-engineer` 运行审计 |
 
 ---
 
-### Team orchestration skills (pipeline behavior — different relationship)
+### 团队编排技能（流水线行为——不同的关系）
 
-Team skills are execution pipelines, not review gates. In them `review_mode` sets
-only director-gate depth; `team.size` picks the agents (see `## team.size`), and a
-pipeline's own review steps run in every mode.
+团队技能是执行流水线，不是审查门。在其中 `review_mode` 只设置总监门深度；`team.size` 挑选 agent（见 `## team.size`），而流水线自身的审查步骤在每个模式下都运行。
 
-| Skill | full | lean | solo |
+| 技能 | full | lean | solo |
 |-------|------|------|------|
-| **All nine `team-*`** | Every director gate the pipeline names | PHASE-GATE-type gates only | No director gates |
-| **team-release** | + technical-director release sign-off before the go/no-go call | Sign-off not run — recorded as `not run (review_mode: lean)` | Sign-off not run — recorded as `not run (review_mode: solo)` |
-| **team-narrative** | ND-CONSISTENCY; at `team.size: small`, + `localization-lead` and `world-builder` | ND-CONSISTENCY; at `small`, `narrative-director` + `writer` only | ND-CONSISTENCY still runs when `narrative-director` is active |
+| **所有九个 `team-*`** | 流水线指定的每个总监门 | 仅 PHASE-GATE 类型的门 | 无总监门 |
+| **team-release** | + 在 go/no-go 决定之前的技术总监发布签核 | 不运行签核——记录为 `not run (review_mode: lean)` | 不运行签核——记录为 `not run (review_mode: solo)` |
+| **team-narrative** | ND-CONSISTENCY；在 `team.size: small` 时，+ `localization-lead` 和 `world-builder` | ND-CONSISTENCY；在 `small` 时，仅 `narrative-director` + `writer` | 当 `narrative-director` 活跃时 ND-CONSISTENCY 仍运行 |
 
 ---
 
-### Special cases and notes
+### 特殊情况与说明
 
-- **gate-check** is the only skill where `full` and `lean` behave identically —
-  phase gates always run. Only `solo` skips them. This is intentional: phase
-  gates are the minimum quality bar, not optional extras. **How many directors
-  run is a separate axis** — `modes.workflow` sets panel width (`minimal` → PR
-  only, `standard` → TD + PR, `full` → all four), because directors are
-  Opus-tier and a small project should not pay for the same four-director panel
-  as a large one. Width never softens a verdict: the strictest verdict from
-  whoever ran still wins, and `/gate-check` names the perspectives it skipped.
-- **art-bible** spawns `art-director` for Sections 1–4 and 9 in every mode;
-  it drafts Sections 5–8 itself under the specialists' lenses in
-  `.claude/skills/art-bible/references/` and runs the AD-ART-BIBLE checklist
-  itself, in `full` only.
-  **design-system** is different: `lean` keeps the specialists for its high-risk
-  sections only (D and H, plus G and Visual/Audio when they matter) and `solo`
-  drafts every section without one, and each skipped spawn is announced by name.
-  What sets `art-bible`'s **cost** is therefore not `review_mode` but
-  `modes.workflow`, via how many sections get authored at all — `standard`
-  requires sections 1–4, not all 9, and Phase 1 recommends the tier's set.
-  Sections 2–4 share one call and 5–6 are one draft; per-section approval and
-  write-to-file are unchanged.
-- **dev-story** core programmer routing (gameplay-programmer, ui-programmer, etc.)
-  always runs regardless of mode — only the optional engine-specialist escalation
-  for HIGH risk stories is gated.
-- **hotfix** and **day-one-patch** are exempt — all agents always run.
-- When a gate is skipped, skills emit: `"[GATE-ID] skipped — [mode] mode."` before
-  proceeding. This is consistent across all skills.
+- **gate-check** 是唯一 `full` 和 `lean` 行为相同的技能——阶段门始终运行。只有 `solo` 跳过它们。这是有意为之：阶段门是最低质量门槛，不是可选附加项。**运行多少总监是另一个轴**——`modes.workflow` 设置小组宽度（`minimal` → 仅 PR，`standard` → TD + PR，`full` → 全部四个），因为总监是 Opus 级别，小项目不应支付与大项目相同的四总监小组。缩小宽度从不软化裁决：运行者中最严格的裁决仍然胜出，且 `/gate-check` 会指出它跳过的视角。
+- **art-bible** 在每个模式下都为第 1–4 和 9 章节生成 `art-director`；它在 `.claude/skills/art-bible/references/` 中按专家的视角自己起草第 5–8 章节，并自己运行 AD-ART-BIBLE 检查清单，仅在 `full` 时。
+  **design-system** 不同：`lean` 只保留其高风险章节的专家（D 和 H，加上当它们重要时的 G 和 Visual/Audio），`solo` 在没有专家的情况下起草每个章节，且每个被跳过的生成都会按名称宣布。
+  因此，决定 `art-bible` **成本**的不是 `review_mode`，而是 `modes.workflow`，通过总共编写多少章节——`standard` 要求第 1–4 章节，而非全部 9 个，且 Phase 1 推荐该层级的集合。第 2–4 章节共享一次调用，5–6 是一次草稿；逐章节批准和写入文件不变。
+- **dev-story** 核心程序员路由（gameplay-programmer、ui-programmer 等）无论模式如何始终运行——只有针对 HIGH 风险故事的可选引擎专家升级受门控。
+- **hotfix** 和 **day-one-patch** 豁免——所有 agent 始终运行。
+- 当门被跳过时，技能在继续之前发出：`"[GATE-ID] skipped — [mode] mode."`。这在所有技能中一致。
 
 ---
 
 ## modes.rigor
 
-**Controls:** How much process the project carries overall — the single question
-`/start` asks that sets the six knobs below
-**Values:** `minimal` | `standard` | `full`
-**Default:** `minimal` — see the rationale block above `_yaml_helper_defaults`
-in `.claude/hooks/yaml-helper.sh`. Short version: the heavier tier costs more to
-reach working code without producing a better result.
-**Set by:** `/start` (Phase 4: inferred from the user's description, shown, saved on a yes), `/project-settings`
-**Read by:** nothing directly — it is read *through* the six knobs it supplies
+**控制：** 项目整体承载多少流程——`/start` 询问的单个问题，它设置下面六个旋钮
+**值：** `minimal` | `standard` | `full`
+**默认：** `minimal`——见 `.claude/hooks/yaml-helper.sh` 中 `_yaml_helper_defaults` 上方的理由块。简版：更重的层级到达可运行代码的成本更高，却没有产生更好的结果。
+**设置者：** `/start`（Phase 4：从用户描述推断，显示，在同意时保存）、`/project-settings`
+**读取者：** 没有直接读取者——它通过它所提供的六个旋钮被*间接*读取
 
-**Priority chain:** `modes.rigor` in `project.yaml` → hardcoded default `minimal`
-(**locked** — not overridable from `project.local.yaml`, like the four *on-disk*
-knobs it fronts — `modes.workflow`, `docs.density`, `qa.level`,
-`modes.story_granularity` — because those five change what artifacts exist on
-disk. The two personal-experience knobs it also fronts, `modes.review_mode` and
-`team.size`, stay locally overridable.)
+**优先级链：** `project.yaml` 中的 `modes.rigor` → 硬编码默认值 `minimal`
+（**锁定**——不能从 `project.local.yaml` 覆盖，就像它所前置的四个*磁盘上*旋钮——`modes.workflow`、`docs.density`、`qa.level`、`modes.story_granularity`——因为那五个改变磁盘上存在哪些产物。它同样前置的两个个人体验旋钮 `modes.review_mode` 和 `team.size` 仍可在本地覆盖。）
 
 ---
 
-### Expansion table
+### 展开表
 
 | `modes.rigor` | `modes.workflow` | `docs.density` | `qa.level` | `modes.story_granularity` | `modes.review_mode` | `team.size` |
 |---|---|---|---|---|---|---|
-| `minimal` *(default)* | `minimal` | `terse` | `minimal` | `coarse` | `solo` | `individual` |
+| `minimal` *（默认）* | `minimal` | `terse` | `minimal` | `coarse` | `solo` | `individual` |
 | `standard` | `standard` | `balanced` | `standard` | `balanced` | `lean` | `individual` |
 | `full` | `full` | `thorough` | `full` | `fine` | `full` | `studio` |
 
-### It fronts, it does not replace
+### 它前置，而非替换
 
-The expansion sits **below every explicit source and above the terminal
-default**:
+展开位于**每个显式来源之下、终端默认值之上**：
 
 ```
 project.local.yaml → project.yaml → legacy file → rigor expansion → default
 ```
 
-That ordering is the back-compat guarantee, and it is what makes the migration
-free. Three consequences worth stating plainly:
+该顺序是向后兼容保证，也是迁移免费的原因。三个值得明确说明的后果：
 
-- **An existing `project.yaml` behaves identically.** If it already sets
-  `docs.density: terse`, step 2 answers before the expansion is consulted — so
-  the value and its reported source (`project.yaml`) are unchanged whether or not
-  `rigor` is present. No migration, no `schema_version` bump.
-- **Overrides go both ways.** Unlike the `workflow_overrides` **boolean flags** —
-  which are additive and stricter-only — an explicit knob may be *looser* than
-  the rigor level implies.
-  (`workflow_overrides.system_overrides` is also two-directional — it replaces a tier; only the flags are stricter-only.)
-  Inheriting the stricter-only rule would make "comprehensive but compact"
-  inexpressible, which is the one off-diagonal the docs have always cited.
-- **`modes.workflow` keeps `workflow_overrides.system_overrides`.** Per-system
-  tiers still beat the rigor-derived project tier. `workflow` was fronted rather
-  than folded away precisely because it drives ~5 distinct behaviors and owns the
-  only per-system override mechanism.
+- **现有的 `project.yaml` 行为完全相同。** 如果它已设置 `docs.density: terse`，第 2 步在查询展开之前就给出答案——因此无论 `rigor` 是否存在，该值及其报告的来源（`project.yaml`）都不变。无需迁移，无需提升 `schema_version`。
+- **覆盖双向生效。** 与 `workflow_overrides` 的**布尔标志**不同——它们是累加的且仅更严格——显式旋钮可以比 rigor 级别所暗示的*更宽松*。
+  （`workflow_overrides.system_overrides` 也是双向的——它替换一个层级；只有标志是仅更严格的。）
+  继承仅更严格的规则会使“全面但紧凑”无法表达，而这是文档一直引用的唯一非对角情形。
+- **`modes.workflow` 保留 `workflow_overrides.system_overrides`。** 按系统的层级仍胜过由 rigor 派生的项目层级。`workflow` 被前置而非折叠掉，正是因为它驱动约 5 种不同行为，并拥有唯一的按系统覆盖机制。
 
-The six fronted knobs therefore have **no entry in `_yaml_helper_defaults`**. A
-terminal default there would answer before the expansion and make `rigor` a no-op
-for anyone who had not also set the sub-knob.
+因此这六个被前置的旋钮在 `_yaml_helper_defaults` 中**没有条目**。那里的终端默认值会在展开之前给出答案，使 `rigor` 对任何没有同时设置子旋钮的人成为空操作。
 
-### Provenance
+### 来源
 
-Derived values report their source as `rigor:<level>`, so the vocabulary is
-`{project.local.yaml, project.yaml, <legacy path>, rigor:<level>, default,
-unset}`. `/project-settings` renders this as `(derived from rigor: standard)` and
-force-appends the five to its view-all list — none of them is a leaf of either
-YAML file, so enumerating file leaves alone would hide exactly the settings the
-user just chose.
+派生值报告其来源为 `rigor:<level>`，因此词汇表是
+`{project.local.yaml, project.yaml, <legacy path>, rigor:<level>, default, unset}`。
+`/project-settings` 将其渲染为 `(derived from rigor: standard)`，并强制将五个追加到其 view-all 列表——它们都不是任一 YAML 文件的叶子，因此仅枚举文件叶子会恰好隐藏用户刚刚选择的设置。
 
 ---
 
 ## modes.workflow
 
-**Controls:** How much design documentation is required before code can begin —
-the tradeoff between token/time cost of documentation and speed of reaching
-working code  
-**Values:** `full` | `standard` | `minimal`  
-**Default:** *none* — supplied by `modes.rigor` (`minimal`, the default, yields `minimal`; `standard` yields `standard`; `full` yields `full`)  
-**Set by:** `/start` (via `modes.rigor`), `/project-settings`  
-**Read by:** See skill tables below
+**控制：** 代码开始之前需要多少设计文档——文档的 token/时间成本与到达可运行代码的速度之间的权衡
+**值：** `full` | `standard` | `minimal`
+**默认：** *无*——由 `modes.rigor` 提供（`minimal`（默认）产生 `minimal`；`standard` 产生 `standard`；`full` 产生 `full`）
+**设置者：** `/start`（通过 `modes.rigor`）、`/project-settings`
+**读取者：** 见下方技能表
 
-**Priority chain:** `modes.workflow` in `project.yaml` → `modes.rigor` expansion → *(no hardcoded default)*
+**优先级链：** `project.yaml` 中的 `modes.workflow` → `modes.rigor` 展开 → *（无硬编码默认值）*
 
-> **Why the middle level is `standard`, not `indie`.** A developer-type label
-> would conflate "type of developer" with "level of process". `standard`
-> describes the *amount of process*, not the user, and pairs cleanly with
-> `minimal` and `full`.
+> **为什么中间级别是 `standard`，而不是 `indie`。** 开发者类型标签会把“开发者类型”与“流程级别”混为一谈。`standard` 描述的是*流程量*，而非用户，并与 `minimal` 和 `full` 干净配对。
 
-> **Permissive, not restrictive:** `workflow` controls what is REQUIRED —
-> not what is ALLOWED. Any skill can be run at any workflow level. The
-> setting changes what gate-check enforces and what completeness checks
-> validate, not what the user can invoke.
+> **宽松，而非限制：** `workflow` 控制什么是必需的——而不是什么是允许的。任何技能都可以在任何 workflow 级别运行。该设置改变 gate-check 执行什么以及完整性检查校验什么，而不是用户可以调用什么。
 
-> **`minimal` floor:** Even in minimal mode, engine choice and a filled
-> **`design/game-brief.md`** are required before code starts — the brief's
-> build-order field is the plan, so there is no separate `sprint-plan` step.
-> Both take minutes and prevent real problems downstream. Everything else can
-> be skipped.
+> **`minimal` 底线：** 即使在 minimal 模式下，代码开始之前也需要引擎选择和一份填好的 **`design/game-brief.md`**——简报的构建顺序字段就是计划，因此没有单独的 `sprint-plan` 步骤。两者都只需几分钟，并防止下游的真实问题。其他一切都可以跳过。
 
-> **Escape hatches via `workflow_overrides`:** Users who want *almost* the
-> standard set with one extra requirement (e.g. always force Edge Cases) use
-> `workflow_overrides` rather than escalating to `full`. See next section.
+> **通过 `workflow_overrides` 的逃生舱：** 想要*几乎*标准集合外加一个额外要求（例如始终强制 Edge Cases）的用户使用 `workflow_overrides`，而不是升级到 `full`。见下一章节。
 
 ---
 
-### Value intent
+### 值意图
 
-| Value | Token/time cost | Required before code | Best for |
+| 值 | Token/时间成本 | 代码前必需 | 最适合 |
 |-------|----------------|---------------------|----------|
-| `full` | High | All 8 GDD sections per system, full architecture, all ADRs, art bible, UX specs per screen | Projects where design correctness matters more than speed — teams, commercial titles, learning the full pipeline |
-| `standard` | Balanced | 5 GDD sections per system, one architecture doc, critical ADRs, game concept, systems index | Projects that have outgrown a brief — several interacting systems, or a design someone else has to implement |
-| `minimal` | Low | One-page `design/game-brief.md` + engine choice (build order in the brief = the plan; no separate sprint plan) | **Default.** Get to code fast — small scope, jam projects, or the design already in your head. Raise it when the project grows |
+| `full` | 高 | 每个系统全部 8 个 GDD 章节、完整架构、所有 ADR、art bible、每屏 UX 规格 | 设计正确性比速度更重要的项目——团队、商业作品、学习完整流水线 |
+| `standard` | 平衡 | 每个系统 5 个 GDD 章节、一份架构文档、关键 ADR、游戏概念、系统索引 | 已超出简报范围的项目——多个交互系统，或需要别人实现的设计 |
+| `minimal` | 低 | 一页 `design/game-brief.md` + 引擎选择（简报中的构建顺序 = 计划；无单独冲刺计划） | **默认。** 快速到达代码——小范围、jam 项目，或设计已在你脑中。项目增长时提高它 |
 
-**standard required GDD sections:** Overview, Detailed Rules, Edge Cases, Dependencies,
-Acceptance Criteria.
-**standard conditional:** Formulas — required when the system **defines numeric
-rules**: rates, curves, thresholds, costs, damage, drop weights, or any value a
-balance pass would tune. Optional only when the system defines no such value.
+**standard 必需的 GDD 章节：** Overview、Detailed Rules、Edge Cases、Dependencies、Acceptance Criteria。
+**standard 条件性：** Formulas——当系统**定义数值规则**时必需：速率、曲线、阈值、成本、伤害、掉落权重，或任何平衡调整会调校的值。仅当系统不定义此类值时可选。
 
-> **The test is what the system defines, not what it is called.** The `Category`
-> column in `systems-index.md` is a *hint* — `Gameplay`, `Economy` and
-> `Progression` systems almost always qualify — but it is not the test, and a
-> `Core`, `UI` or `Persistence` system that defines a numeric rule qualifies too.
+> **测试是系统定义了什么，而不是它叫什么。** `systems-index.md` 中的 `Category`
+> 列是一个*提示*——`Gameplay`、`Economy` 和 `Progression` 系统几乎总是符合——但它不是测试，
+> 一个定义了数值规则的 `Core`、`UI` 或 `Persistence` 系统也符合。
 >
-> Do not restate it as "required when system category is combat, economy,
-> progression, or AI". Those four tokens are not the vocabulary `/map-systems`
-> writes: `templates/systems-index.md` defines the categories as `Core ·
+> 不要将其重述为“当系统类别是 combat、economy、progression 或 AI 时必需”。那四个 token
+> 不是 `/map-systems` 写入的词汇：`templates/systems-index.md` 将类别定义为 `Core ·
 > Gameplay · Progression · Economy · Persistence · UI · Audio · Narrative ·
-> Meta`, and lists **combat and AI as example systems under `Gameplay`**. A
-> combat system categorised exactly as the template instructs therefore matched
-> none of the four, and Formulas was silently dropped for the system most likely
-> to need it. `coding-standards.md` and `rules/design-docs.md` already stated the
-> "has math" test; the skills are reconciled to them rather than the other way
-> round.
+> Meta`，并将**combat 和 AI 列为 `Gameplay` 下的示例系统**。因此，完全按模板指示分类的
+> combat 系统不匹配这四个中的任何一个，Formulas 被悄悄丢弃，而该系统最可能需要它。
+> `coding-standards.md` 和 `rules/design-docs.md` 已经陈述了“有数学”测试；技能被调和到它们，
+> 而不是反过来。
 
-> **Edge Cases is required at `standard`.** Skipping it consistently produces
-> "wait, what happens if X is null?" debt during implementation. These 5
-> required sections are the minimum that produces implementable code.
+> **Edge Cases 在 `standard` 时必需。** 跳过它会在实现期间持续产生“等等，如果 X 是 null 会怎样？”
+> 的债务。这 5 个必需章节是产生可实现代码的最低要求。
 
-> **Art bible is conditional in `standard`.** It is required only if visual
-> asset stories exist in the project. Code-focused projects can skip it
-> entirely at `standard` level.
+> **Art bible 在 `standard` 时是条件性的。** 仅当项目中存在视觉资产故事时才必需。以代码为重点的项目在 `standard` 级别可以完全跳过它。
 
 ---
 
-### Authoring skills
+### 编写技能
 
-| Skill | full | standard | minimal |
+| 技能 | full | standard | minimal |
 |-------|------|----------|---------|
-| **design-system** | All 8 sections required | 5 required sections + conditional Formulas; Player Fantasy, Tuning Knobs skipped | Not required — game brief replaces GDDs. Can still be run voluntarily. |
-| **art-bible** | All 9 sections required | Required only if visual asset stories exist; sections 1–4 minimum when required | Not required. Can still be run voluntarily. |
-| **create-architecture** | Full architecture — all layers, module ownership, data flow, API boundaries, full ADR audit | Simplified — system layer map + critical ADR list only | Not required. Can still be run voluntarily. |
-| **ux-design** | UX spec required per screen | Core screens only (main menu, HUD, primary game loop) | Not required. Can still be run voluntarily. |
-| **map-systems** | Required before design-system | Required before design-system | Not required |
-| **architecture-decision** | All ADRs on required ADR list must be completed | Critical ADRs only — Foundation layer systems | Not required |
+| **design-system** | 全部 8 个章节必需 | 5 个必需章节 + 条件性 Formulas；跳过 Player Fantasy、Tuning Knobs | 不要求——游戏简报替代 GDD。仍可自愿运行。 |
+| **art-bible** | 全部 9 个章节必需 | 仅当存在视觉资产故事时必需；必需时至少第 1–4 章节 | 不要求。仍可自愿运行。 |
+| **create-architecture** | 完整架构——所有层、模块所有权、数据流、API 边界、完整 ADR 审计 | 简化——仅系统层图 + 关键 ADR 列表 | 不要求。仍可自愿运行。 |
+| **ux-design** | 每屏 UX 规格必需 | 仅核心屏幕（主菜单、HUD、主游戏循环） | 不要求。仍可自愿运行。 |
+| **map-systems** | 在 design-system 之前必需 | 在 design-system 之前必需 | 不要求 |
+| **architecture-decision** | 必需 ADR 列表上的所有 ADR 必须完成 | 仅关键 ADR——Foundation 层系统 | 不要求 |
 
 ---
 
-### Review and validation skills
+### 审查与校验技能
 
-| Skill | full | standard | minimal |
+| 技能 | full | standard | minimal |
 |-------|------|----------|---------|
-| **design-review** | All 8 sections validated — any missing section blocks approval | 5 required sections validated; missing optional sections warned but do not block | Not applicable — no GDDs to review |
-| **review-all-gdds** | Validates all 8 sections across all GDDs | Validates 5 required sections across all GDDs; optional sections surfaced as advisory only | Not applicable |
-| **architecture-review** | Full traceability matrix — all GDDs, all ADRs | Reduced scope — architecture doc + critical ADRs only | Not applicable |
-| **consistency-check** | Full entity registry cross-check against all GDD sections | Entity registry check against required sections only | Not meaningful — no GDDs to check |
-| **content-audit** | Full content count audit against all GDD specs | Limited audit — only specs in required sections counted | Cannot run — no systems index exists |
+| **design-review** | 校验全部 8 个章节——任何缺失章节阻塞批准 | 校验 5 个必需章节；缺失的可选章节警告但不阻塞 | 不适用——没有 GDD 可审查 |
+| **review-all-gdds** | 校验所有 GDD 的全部 8 个章节 | 校验所有 GDD 的 5 个必需章节；可选章节仅作为建议呈现 | 不适用 |
+| **architecture-review** | 完整可追溯性矩阵——所有 GDD、所有 ADR | 缩小范围——仅架构文档 + 关键 ADR | 不适用 |
+| **consistency-check** | 针对所有 GDD 章节的完整实体注册表交叉检查 | 仅针对必需章节的实体注册表检查 | 无意义——没有 GDD 可检查 |
+| **content-audit** | 针对所有 GDD 规格的完整内容计数审计 | 有限审计——仅统计必需章节中的规格 | 无法运行——不存在系统索引 |
 
 ---
 
-### Phase gate enforcement (gate-check)
+### 阶段门执行（gate-check）
 
-`gate-check` is where workflow has the most visible impact — the artifact
-checklists differ per phase per mode.
+`gate-check` 是 workflow 影响最明显的地方——产物检查清单因阶段和模式而异。
 
-| Gate | full | standard | minimal |
+| 门 | full | standard | minimal |
 |------|------|----------|---------|
-| Concept → Systems Design | game-concept.md, pillars, Visual Identity Anchor | game-concept.md only | `design/game-brief.md` only (content check, not section check) |
-| Systems Design → Technical Setup | systems-index, all MVP GDDs reviewed (8 sections), cross-GDD review | systems-index, 5-section GDDs reviewed, cross-GDD review optional | Not applicable — no gates between brief and code; the gate PASSes with that note |
-| Technical Setup → Pre-Production | engine, art bible sections 1–4+, 3+ ADRs, architecture, UX specs started | engine, art bible only if visual assets, critical ADRs, architecture | engine configured (required floor) |
-| Pre-Production → Production | sprint plan, complete art bible, epics, UX specs, control manifest; Vertical Slice + its playtest recommended (absent → CONCERNS) | epics, sprint plan; complete art bible, UX specs, control manifest recommended; Vertical Slice recommended | the brief's Build order + stories under `production/epics/`; the Vertical Slice items drop — the core loop is fun and runs end to end, checked on the current build |
-| Production → Polish | core mechanics, tests, smoke check, QA sign-off, 3+ playtests | core mechanics, smoke check, playable end to end, 1+ playtest, no open S1 bugs | smoke check, playable end to end, no open S1 bugs |
-| Polish → Release | all features, content complete, localization (`/localize qa` per locale), QA, smoke, no open S1–S3 bugs, newest `/security-audit` with no open CRITICAL/HIGH | all features, smoke, no open S1 bugs, the security audit | smoke, no open S1 bugs |
+| Concept → Systems Design | game-concept.md、支柱、Visual Identity Anchor | 仅 game-concept.md | 仅 `design/game-brief.md`（内容检查，非章节检查） |
+| Systems Design → Technical Setup | systems-index、所有 MVP GDD 已审查（8 章节）、跨 GDD 审查 | systems-index、5 章节 GDD 已审查、跨 GDD 审查可选 | 不适用——简报与代码之间无门；门以该说明 PASS |
+| Technical Setup → Pre-Production | 引擎、art bible 第 1–4+ 章节、3+ ADR、架构、UX 规格已开始 | 引擎、仅当有视觉资产时 art bible、关键 ADR、架构 | 引擎已配置（必需底线） |
+| Pre-Production → Production | 冲刺计划、完整 art bible、epics、UX 规格、control manifest；推荐 Vertical Slice 及其 playtest（缺失 → CONCERNS） | epics、冲刺计划；推荐完整 art bible、UX 规格、control manifest；推荐 Vertical Slice | 简报的 Build order + `production/epics/` 下的故事；Vertical Slice 项被去掉——核心循环有趣且端到端运行，在当前构建上检查 |
+| Production → Polish | 核心机制、测试、smoke 检查、QA 签核、3+ playtest | 核心机制、smoke 检查、端到端可玩、1+ playtest、无未解决的 S1 bug | smoke 检查、端到端可玩、无未解决的 S1 bug |
+| Polish → Release | 所有功能、内容完整、本地化（每语言 `/localize qa`）、QA、smoke、无未解决的 S1–S3 bug、最新的 `/security-audit` 无未解决的 CRITICAL/HIGH | 所有功能、smoke、无未解决的 S1 bug、安全审计 | smoke、无未解决的 S1 bug |
 
 <!-- gate-check reconciliation: at `full` and `standard` the Vertical Slice
      keeps its long-standing "recommended, not blocking → CONCERNS if absent;
@@ -644,97 +516,82 @@ checklists differ per phase per mode.
      sprint-plan step — the brief's Build order plus stories is the floor at
      `minimal`. -->
 
-**Director panel width** (`/gate-check` Section 4b) is workflow's second effect
-here. Directors are Opus-tier, so the panel is sized to the project rather than
-fixed at four:
+**总监小组宽度**（`/gate-check` Section 4b）是 workflow 在此的第二个效果。总监是 Opus 级别，因此小组按项目规模设定，而非固定为四个：
 
-| `workflow` | Panel | Directors |
+| `workflow` | 小组 | 总监 |
 |---|---|---|
-| `full` | 4 | `creative-director`, `technical-director`, `producer`, `art-director` |
-| `standard` | 2 | `technical-director`, `producer` |
+| `full` | 4 | `creative-director`、`technical-director`、`producer`、`art-director` |
+| `standard` | 2 | `technical-director`、`producer` |
 | `minimal` | 1 | `producer` |
 
-`review_mode` remains the axis that decides *whether* the panel runs at all
-(`solo` skips it entirely); workflow decides only how wide it is. Narrowing
-never softens a verdict — the strictest verdict from whoever ran still wins, and
-`/gate-check` names the perspectives that did not run.
+`review_mode` 仍是决定小组是否运行的轴（`solo` 完全跳过它）；workflow 只决定它有多宽。缩小宽度从不软化裁决——运行者中最严格的裁决仍然胜出，且 `/gate-check` 会指出未运行的视角。
 
 ---
 
-### Planning and implementation skills
+### 规划与实现技能
 
-| Skill | full | standard | minimal |
+| 技能 | full | standard | minimal |
 |-------|------|----------|---------|
-| **create-epics** | Requires all GDDs approved (8 sections) | Requires 5-section GDDs approved | **Skipped** (Option A) — no separate epic doc. `/create-stories` reads `design/game-brief.md` directly and synthesizes the implicit epic container itself. |
-| **create-stories** | Requires all ADRs on required list present | Requires critical ADRs present | No ADR requirement |
-| **dev-story** | Requires TR registry + governing ADR — blocks without them, and on a `Proposed`, `Deprecated` or `Superseded` ADR; a missing control manifest warns | TR registry optional; blocks only on a referenced ADR that is missing, `Proposed`, `Deprecated` or `Superseded` | No TR registry or ADR required — implements against `design/game-brief.md`; a referenced ADR that is missing, `Proposed`, `Deprecated` or `Superseded` still blocks |
-| **story-readiness** | Full TR registry + ADR + control manifest validation; any referenced ADR that is missing, `Proposed`, `Deprecated` or `Superseded` BLOCKS | TR registry optional; critical ADR check, and any referenced ADR that is missing, `Proposed`, `Deprecated` or `Superseded` BLOCKS | Acceptance-criteria check (the brief stands in for the GDD); any referenced ADR that is missing, `Proposed`, `Deprecated` or `Superseded` still BLOCKS |
-| **story-done** | Full GDD traceability + ADR consistency check | 5-section GDD traceability check | Acceptance criteria check only |
-| **qa-plan** | Full test plan derived from all 8 GDD sections | Test plan from 5 required sections | Test plan from acceptance criteria only |
-| **regression-suite** | Critical paths mapped from all sections including Edge Cases | Critical paths from required sections (including Edge Cases) | Smoke test coverage only |
-| **release-checklist** | Open S1, S2 or S3 bug in `production/qa/bugs/` fails its Quality Gates item | Open S1 fails; open S2/S3 listed as risks | Open S1 fails; open S2/S3 listed as risks |
-| **launch-checklist** | Zero open S1–S3 bugs, no exceptions | Zero open S1; S2 or a documented exception | Zero open S1; S2 or a documented exception |
-| **team-release** | qa-lead verifies no open S1–S3 bugs | qa-lead verifies no open S1 bugs | qa-lead verifies no open S1 bugs |
+| **create-epics** | 要求所有 GDD 已批准（8 章节） | 要求 5 章节 GDD 已批准 | **跳过**（Option A）——无单独 epic 文档。`/create-stories` 直接读取 `design/game-brief.md` 并自行合成隐式 epic 容器。 |
+| **create-stories** | 要求必需列表上的所有 ADR 存在 | 要求关键 ADR 存在 | 无 ADR 要求 |
+| **dev-story** | 要求 TR 注册表 + 管辖 ADR——缺失时阻塞，且对 `Proposed`、`Deprecated` 或 `Superseded` 的 ADR 阻塞；缺失 control manifest 警告 | TR 注册表可选；仅对缺失、`Proposed`、`Deprecated` 或 `Superseded` 的被引用 ADR 阻塞 | 无 TR 注册表或 ADR 要求——针对 `design/game-brief.md` 实现；缺失、`Proposed`、`Deprecated` 或 `Superseded` 的被引用 ADR 仍阻塞 |
+| **story-readiness** | 完整 TR 注册表 + ADR + control manifest 校验；任何缺失、`Proposed`、`Deprecated` 或 `Superseded` 的被引用 ADR 阻塞 | TR 注册表可选；关键 ADR 检查，且任何缺失、`Proposed`、`Deprecated` 或 `Superseded` 的被引用 ADR 阻塞 | 验收标准检查（简报代替 GDD）；任何缺失、`Proposed`、`Deprecated` 或 `Superseded` 的被引用 ADR 仍阻塞 |
+| **story-done** | 完整 GDD 可追溯性 + ADR 一致性检查 | 5 章节 GDD 可追溯性检查 | 仅验收标准检查 |
+| **qa-plan** | 从全部 8 个 GDD 章节派生的完整测试计划 | 从 5 个必需章节派生的测试计划 | 仅从验收标准派生的测试计划 |
+| **regression-suite** | 从包括 Edge Cases 在内的所有章节映射关键路径 | 从必需章节（包括 Edge Cases）映射关键路径 | 仅 smoke 测试覆盖 |
+| **release-checklist** | `production/qa/bugs/` 中未解决的 S1、S2 或 S3 bug 使其 Quality Gates 项失败 | 未解决的 S1 失败；未解决的 S2/S3 列为风险 | 未解决的 S1 失败；未解决的 S2/S3 列为风险 |
+| **launch-checklist** | 零未解决的 S1–S3 bug，无例外 | 零未解决的 S1；S2 或记录在案的例外 | 零未解决的 S1；S2 或记录在案的例外 |
+| **team-release** | qa-lead 验证无未解决的 S1–S3 bug | qa-lead 验证无未解决的 S1 bug | qa-lead 验证无未解决的 S1 bug |
 
 ---
 
-### Support skills
+### 支持技能
 
-| Skill | full | standard | minimal |
+| 技能 | full | standard | minimal |
 |-------|------|----------|---------|
-| **project-stage-detect** | Checks for all doc types; missing art bible or UX specs flagged as gaps | Adjusts expectations — art bible only flagged if visual-asset stories exist; non-core UX specs not flagged | `design/game-brief.md` + engine present = normal state; no gaps flagged for absent GDDs |
-| **adopt** | Full format compliance audit across all doc types | Audit scope reduced to required docs only | `design/game-brief.md` format check only |
-| **reverse-document** | Generates full 8-section GDD from code | Generates 5-section GDD from code | Generates `design/game-brief.md` from code |
-| **propagate-design-change** | Full cascading impact analysis across all ADRs | Checks critical ADRs for references only | Not applicable |
-| **help** | Full artifact detection — surfaces all missing docs as next steps | Adjusts "what's missing" to required docs only — optional docs not surfaced as gaps | `design/game-brief.md` + engine present = next step is code |
+| **project-stage-detect** | 检查所有文档类型；缺失 art bible 或 UX 规格标记为缺口 | 调整期望——仅当存在视觉资产故事时标记 art bible；不标记非核心 UX 规格 | `design/game-brief.md` + 引擎存在 = 正常状态；不因缺失 GDD 标记缺口 |
+| **adopt** | 跨所有文档类型的完整格式合规审计 | 审计范围缩减到仅必需文档 | 仅 `design/game-brief.md` 格式检查 |
+| **reverse-document** | 从代码生成完整 8 章节 GDD | 从代码生成 5 章节 GDD | 从代码生成 `design/game-brief.md` |
+| **propagate-design-change** | 跨所有 ADR 的完整级联影响分析 | 仅检查关键 ADR 的引用 | 不适用 |
+| **help** | 完整产物检测——将所有缺失文档作为下一步呈现 | 将“缺失什么”调整为仅必需文档——可选文档不作为缺口呈现 | `design/game-brief.md` + 引擎存在 = 下一步是代码 |
 
 ---
 
-### Workflow change mid-project
+### 项目中途更改 workflow
 
-When `workflow` changes via `/project-settings`, the skill emits an informational note:
+当通过 `/project-settings` 更改 `workflow` 时，技能发出信息性说明：
 
-> "Workflow changed from [old] to [new]. Run `/content-audit` to see what's now
-> required or extra. No automatic migration — existing files stay in place."
+> “Workflow 已从 [old] 更改为 [new]。运行 `/content-audit` 查看现在什么是必需的或多余的。
+> 无自动迁移——现有文件保持原位。”
 
-No documents are auto-deleted, auto-generated, or blocked. The setting only affects
-*new* enforcement going forward.
+没有文档被自动删除、自动生成或阻塞。该设置只影响*未来*的执行。
 
 ---
 
 ## workflow_overrides
 
-**Controls:** Opt-in granular requirements that override the chosen workflow level
-**Location:** **top level of `project.yaml`** — a sibling of `modes:`, *not* a child of it
-**Values:** object with sub-flags (see below)
-**Default:** all false / empty
-**Set by:** `/project-settings`
-**Read by:** `/design-system`, `/design-review`, `/art-bible`, `/gate-check`, `/review-all-gdds`, `/qa-plan`
+**控制：** 覆盖所选 workflow 级别的可选细粒度要求
+**位置：** **`project.yaml` 的顶层**——`modes:` 的兄弟，*不是*它的子项
+**值：** 带子标志的对象（见下文）
+**默认：** 全部 false / 空
+**设置者：** `/project-settings`
+**读取者：** `/design-system`、`/design-review`、`/art-bible`、`/gate-check`、`/review-all-gdds`、`/qa-plan`
 
-> **Why the location is called out.** `resolve_config` reads
-> `workflow_overrides.system_overrides.*` from the document root
-> (`yaml-helper.sh`), and all 14 consuming skill files grep the same top-level
-> path. Nested under `modes:` it is still valid YAML, so nothing errors — the
-> setting is simply never read. If you copied a `workflow_overrides` block from
-> anywhere, check its indentation: it belongs at the document root, never under
-> `modes:`.
+> **为什么特别指出位置。** `resolve_config` 从文档根读取
+> `workflow_overrides.system_overrides.*`（`yaml-helper.sh`），且所有 14 个消费技能文件
+> grep 同一顶层路径。嵌套在 `modes:` 下仍是有效 YAML，因此不会报错——该设置只是从不被读取。
+> 如果你从任何地方复制了 `workflow_overrides` 块，检查其缩进：它属于文档根，绝不在 `modes:` 下。
 
-**Priority chain:** the three `workflow_overrides` **boolean flags**
-(`edge_cases`, `tuning_knobs`, `art_bible_strict`) are *additive* on top of the
-chosen `workflow` level — they make things stricter, never looser. None of them
-has a value that opts out of a requirement the workflow level imposes.
+**优先级链：** 三个 `workflow_overrides` **布尔标志**（`edge_cases`、`tuning_knobs`、`art_bible_strict`）在所选 `workflow` 级别之上是*累加的*——它们使事情更严格，从不更宽松。它们都没有可以退出 workflow 级别所施加要求的取值。
 
-> **`workflow_overrides.system_overrides` is not a flag and is not additive — it replaces a tier in both directions.**
-> This rule does not extend to it. On a
-> `full` project, `system_overrides.inventory: minimal` really does drop that
-> system's required sections to zero. Intended — see
-> `.claude/docs/workflow-modes.md § workflow_overrides`. Stating the additive
-> rule over the whole key is wrong: the guarantee never held for
-> `system_overrides`, so do not rely on it as a safety net.
+> **`workflow_overrides.system_overrides` 不是标志，也不是累加的——它双向替换一个层级。**
+> 此规则不延伸到它。在 `full` 项目上，`system_overrides.inventory: minimal` 确实将该系统的必需章节降为零。
+> 这是有意的——见 `.claude/docs/workflow-modes.md § workflow_overrides`。将累加规则陈述在整个键上是错误的：
+> 该保证从未对 `system_overrides` 成立，因此不要依赖它作为安全网。
 
 ---
 
-### Fields
+### 字段
 
 ```yaml
 workflow_overrides:
@@ -744,7 +601,7 @@ workflow_overrides:
   system_overrides: {}       # per-system tier overrides — see below
 ```
 
-### Per-system overrides
+### 按系统覆盖
 
 ```yaml
 workflow_overrides:
@@ -754,186 +611,154 @@ workflow_overrides:
     inventory: minimal        # inventory needs no GDD — the game brief covers it (minimal = no required sections)
 ```
 
-`system_overrides` is a map of `system_name: workflow_level`. The named system uses the override; all other systems use the project-level `workflow`.
+`system_overrides` 是 `system_name: workflow_level` 的映射。命名的系统使用覆盖；所有其他系统使用项目级 `workflow`。
 
 ---
 
-### Affected skills
+### 受影响的技能
 
-| Skill | How workflow_overrides changes behavior |
+| 技能 | workflow_overrides 如何改变行为 |
 |-------|----------------------------------------|
-| **design-system** | Reads `system_overrides[system_name]` first; falls back to project `workflow`. Applies override-specific section requirements. |
-| **design-review** | Same lookup — validates against the override tier, not the project default, for the named system. |
-| **art-bible** | If `art_bible_strict: true`, requires all 9 sections regardless of `workflow` level. |
-| **gate-check** | Considers `system_overrides` when validating that all required GDDs are complete. A system at `system_overrides.combat: full` blocks the gate until all 8 sections exist for combat. |
-| **review-all-gdds** | Validates each GDD against its effective tier (project workflow + any system override). |
+| **design-system** | 先读取 `system_overrides[system_name]`；回退到项目 `workflow`。应用覆盖特定的章节要求。 |
+| **design-review** | 同样的查找——对命名系统按覆盖层级而非项目默认值校验。 |
+| **art-bible** | 如果 `art_bible_strict: true`，无论 `workflow` 级别如何都要求全部 9 个章节。 |
+| **gate-check** | 在校验所有必需 GDD 是否完整时考虑 `system_overrides`。`system_overrides.combat: full` 的系统会阻塞门，直到 combat 的全部 8 个章节存在。 |
+| **review-all-gdds** | 按每个 GDD 的有效层级（项目 workflow + 任何系统覆盖）校验它。 |
 
 ---
 
 ## modes.automation
 
-**Controls:** Whether skills ask for decisions and approval before acting, or
-recommend and proceed — the tradeoff between user control and speed  
-**Values:** `collaborative` | `guided` | `autonomous`  
-**Default:** `collaborative`  
-**Set by:** `/start`, `/project-settings`  
-**Read by:** All 69 skills that use `AskUserQuestion` or write files
+**控制：** 技能在行动前是否请求决策和批准，还是推荐并继续——用户控制与速度之间的权衡
+**值：** `collaborative` | `guided` | `autonomous`
+**默认：** `collaborative`
+**设置者：** `/start`、`/project-settings`
+**读取者：** 所有使用 `AskUserQuestion` 或写入文件的 69 个技能
 
-**Priority chain:** `modes.automation` in `project.yaml` → hardcoded default
+**优先级链：** `project.yaml` 中的 `modes.automation` → 硬编码默认值
 
-> **Unlike review_mode and workflow, this setting is not a per-skill table.**
-> It defines universal interaction rules that apply across all skills. A
-> per-skill breakdown would repeat the same answer 68 times.
+> **与 review_mode 和 workflow 不同，此设置不是按技能的表。** 它定义了适用于所有技能的通用交互规则。按技能分解会把同一答案重复 68 次。
 
-> **Overrides COLLABORATIVE-DESIGN-PRINCIPLE.md:** `guided` and `autonomous`
-> modes intentionally relax the Q→O→D→Draft→Approval protocol defined in that
-> document. This is opt-in. `collaborative` preserves the protocol exactly.
+> **覆盖 COLLABORATIVE-DESIGN-PRINCIPLE.md：** `guided` 和 `autonomous` 模式有意放宽该文档中定义的 Q→O→D→Draft→Approval 协议。这是可选的。`collaborative` 完全保留该协议。
 
-> **Safety net — `automation_always_ask`:** Even in `autonomous` mode, certain
-> categories of decision can be configured to always prompt. See next section.
+> **安全网——`automation_always_ask`：** 即使在 `autonomous` 模式下，某些类别的决策可以配置为始终提示。见下一章节。
 
 ---
 
-### Value intent
+### 值意图
 
-| Value | Speed | Control | What changes |
+| 值 | 速度 | 控制 | 什么改变 |
 |-------|-------|---------|--------------|
-| `collaborative` | Slowest | Full — every decision is the user's | Current behavior. Q→O→D→Draft→Approval strictly followed. |
-| `guided` | Balanced | High — major decisions are the user's, minor ones proceed automatically | AI states recommendation and proceeds for minor decisions. AskUserQuestion reserved for major/irreversible decisions. |
-| `autonomous` | Fastest | Low — AI decides, logs, and proceeds | No AskUserQuestion (except categories in `automation_always_ask`). No draft review. No write approval. All decisions logged to decision log. |
+| `collaborative` | 最慢 | 完全——每个决策都是用户的 | 当前行为。严格遵循 Q→O→D→Draft→Approval。 |
+| `guided` | 平衡 | 高——重大决策是用户的，次要决策自动继续 | AI 对次要决策陈述推荐并继续。AskUserQuestion 保留给重大/不可逆决策。 |
+| `autonomous` | 最快 | 低——AI 决定、记录并继续 | 无 AskUserQuestion（`automation_always_ask` 中的类别除外）。无草稿审查。无写入批准。所有决策记录到决策日志。 |
 
 ---
 
-### Universal rules per mode
+### 各模式的通用规则
 
-#### collaborative (current behavior — no change)
+#### collaborative（当前行为——无变化）
 
-- `AskUserQuestion` called for every multi-option decision
-- 2–4 options presented with pros/cons for every design choice
-- Full draft shown and approved before every file write
-- "May I write this to [filepath]?" asked before every write
-- "May I create [filepath] with skeleton?" asked before skeleton creation
-- Section-by-section approval in multi-section authoring skills
-- Multi-file changes require explicit approval of the full changeset
+- 每个多选项决策都调用 `AskUserQuestion`
+- 每个设计选择都呈现 2–4 个选项及优缺点
+- 每次文件写入前显示完整草稿并批准
+- 每次写入前询问“May I write this to [filepath]?”
+- 骨架创建前询问“May I create [filepath] with skeleton?”
+- 多章节编写技能中逐章节批准
+- 多文件更改需要显式批准整个变更集
 
 #### guided
 
-- `AskUserQuestion` called for **major decisions only** (see classification below)
-- Minor decisions: AI states recommendation inline and proceeds — e.g.
-  *"Going with a static utility pattern here — it fits the existing architecture.
-  Continuing unless you want to change direction."*
-- Updates to existing files: draft shown briefly before writing — proceeds after a
-  short summary, does not wait for explicit "yes"
-- "May I write?" asked for **new files only**, and a new file waits for the answer
-  — updates to existing files proceed directly
-- Still presents options for major decisions but caps at 2 choices with a clear
-  recommendation
-- Multi-section authoring: writes each approved section immediately, no per-section
-  confirmation prompt
+- 仅对**重大决策**调用 `AskUserQuestion`（见下方分类）
+- 次要决策：AI 内联陈述推荐并继续——例如
+  *“这里采用静态工具模式——它符合现有架构。除非你想改变方向，否则继续。”*
+- 对现有文件的更新：写入前简要显示草稿——在简短摘要后继续，不等待明确的“是”
+- 仅对**新文件**询问“May I write?”，且新文件等待答案——对现有文件的更新直接继续
+- 仍为重大决策呈现选项，但上限为 2 个选择并附明确推荐
+- 多章节编写：立即写入每个已批准章节，无逐章节确认提示
 
 #### autonomous
 
-- No `AskUserQuestion` calls **except** for categories listed in `automation_always_ask`
-- No draft review
-- No "May I write?" prompts — writes directly
-- Picks the recommended option for every decision without presenting alternatives
-- All decisions logged immediately to `production/session-logs/decision-log.md`
-  with: timestamp, skill, decision point, option chosen, reasoning
-- User reviews decision log post-session to audit choices made
+- 无 `AskUserQuestion` 调用，**除了** `automation_always_ask` 中列出的类别
+- 无草稿审查
+- 无“May I write?”提示——直接写入
+- 为每个决策挑选推荐选项而不呈现替代方案
+- 所有决策立即记录到 `production/session-logs/decision-log.md`，包含：时间戳、技能、决策点、所选选项、理由
+- 用户在会话后审查决策日志以审计所做的选择
 
-#### every mode — a question with no answer
+#### 每个模式——没有答案的问题
 
-- A question that comes back skipped, dismissed or empty is **not an answer**, in
-  every mode and on every tool (a closed question, a headless run that returns
-  every question as skipped, a reply that picks nothing)
-- Nothing is written, no mode or setting changes and no option is picked on its
-  behalf; the question is asked again in plain text, naming what waits on it
-- `autonomous`: a question the mode did not require is decided and logged as
-  usual; an `automation_always_ask` category or an exempt skill asks again
-- Where nobody can answer (CI, headless), the skill stops and reports what is
-  waiting rather than choosing
+- 返回为跳过、被关闭或空的问题**不是答案**，在每个模式和每个工具上都是如此（被关闭的问题、将每个问题都返回为跳过的无头运行、没有选择任何内容的回复）
+- 不写入任何内容，不更改任何模式或设置，也不代表它挑选任何选项；问题以纯文本再次询问，并指明什么在等待它
+- `autonomous`：模式未要求的问题照常决定并记录；`automation_always_ask` 类别或豁免技能会再次询问
+- 在无人能回答的地方（CI、无头），技能停止并报告正在等待什么，而不是自行选择
 
 ---
 
-### Major vs minor decision classification (guided mode)
+### 重大与次要决策分类（guided 模式）
 
-**Major — always use AskUserQuestion in guided mode:**
+**重大——在 guided 模式下始终使用 AskUserQuestion：**
 
-| Decision type | Example |
+| 决策类型 | 示例 |
 |---------------|---------|
-| Choosing a system name or document path | "What should we call this system?" |
-| Mutually exclusive design directions | "Real-time or turn-based?" |
-| Any choice that gates downstream work | Engine choice, architecture approach |
-| Scope changes | "Cut this feature or slip the deadline?" |
-| Any decision that can't be changed without significant rework | Core loop mechanic |
+| 选择系统名称或文档路径 | “这个系统应该叫什么？” |
+| 互斥的设计方向 | “实时还是回合制？” |
+| 任何门控下游工作的选择 | 引擎选择、架构方法 |
+| 范围变更 | “砍掉这个功能还是推迟截止日期？” |
+| 任何不经过大量返工就无法更改的决策 | 核心循环机制 |
 
-**Minor — AI recommends and proceeds in guided mode:**
+**次要——AI 在 guided 模式下推荐并继续：**
 
-| Decision type | Example |
+| 决策类型 | 示例 |
 |---------------|---------|
-| Which section to work on next | "Moving to Edge Cases next" |
-| Optional section inclusion | "Adding a Visual Notes section — fits the system" |
-| Formatting and structure choices | Heading levels, table vs prose |
-| Adding detail to an already-decided direction | Sub-options within an approved approach |
-| Next-step routing after a phase completes | "Running design-review now" |
+| 接下来处理哪个章节 | “接下来转到 Edge Cases” |
+| 可选章节的包含 | “添加 Visual Notes 章节——适合该系统” |
+| 格式和结构选择 | 标题级别、表格还是散文 |
+| 为已决定的方向添加细节 | 已批准方法内的子选项 |
+| 阶段完成后的下一步路由 | “现在运行 design-review” |
 
 ---
 
-### Affected skills by category
+### 按类别受影响的技能
 
-**Authoring skills — highest impact.** Each pauses 10–15 times per document in
-`collaborative`. Drops to 2–3 in `guided`, zero in `autonomous`.
+**编写技能——影响最大。** 每个在 `collaborative` 下每份文档暂停 10–15 次。在 `guided` 下降至 2–3 次，在 `autonomous` 下为零。
 
-`brainstorm`, `design-system`, `art-bible`, `create-architecture`, `ux-design`,
-`map-systems`, `architecture-decision`, `create-epics`, `create-stories`,
-`sprint-plan`, `prototype`
+`brainstorm`、`design-system`、`art-bible`、`create-architecture`、`ux-design`、`map-systems`、`architecture-decision`、`create-epics`、`create-stories`、`sprint-plan`、`prototype`
 
-**Review skills — medium impact.** Pause after presenting findings to ask what
-to do next. In `guided` routing decisions proceed automatically. In `autonomous`
-the recommended path is taken and logged.
+**审查技能——中等影响。** 在呈现发现后暂停以询问下一步做什么。在 `guided` 下路由决策自动继续。在 `autonomous` 下采取推荐路径并记录。
 
-`design-review`, `architecture-review`, `gate-check`, `review-all-gdds`,
-`story-readiness`, `story-done`, `milestone-review`, `playtest-report`
+`design-review`、`architecture-review`、`gate-check`、`review-all-gdds`、`story-readiness`、`story-done`、`milestone-review`、`playtest-report`
 
-**Team orchestration skills — medium impact.** Pause between phases for
-check-in. In `guided` the pipeline advances automatically unless BLOCKED. In
-`autonomous` the full pipeline runs end to end.
+**团队编排技能——中等影响。** 在阶段之间暂停以签到。在 `guided` 下除非 BLOCKED，否则流水线自动推进。在 `autonomous` 下完整流水线端到端运行。
 
-`team-combat`, `team-ui`, `team-audio`, `team-qa`, `team-release`,
-`team-narrative`, `team-polish`, `team-level`, `team-live-ops`
+`team-combat`、`team-ui`、`team-audio`、`team-qa`、`team-release`、`team-narrative`、`team-polish`、`team-level`、`team-live-ops`
 
-**Implementation skills — lower impact.** Pause for architectural questions
-before writing code. In `guided` only genuinely ambiguous decisions stop. In
-`autonomous` the conventional approach is picked and logged.
+**实现技能——较低影响。** 在编写代码前为架构问题暂停。在 `guided` 下只有真正模糊的决策才停止。在 `autonomous` 下挑选常规方法并记录。
 
-`dev-story`, `code-review`
+`dev-story`、`code-review`
 
-**Setup and utility skills — lowest impact.** Pause for initial configuration
-or routing questions. In `guided` defaults are applied automatically. In
-`autonomous` recommended defaults are taken without prompting.
+**设置与实用技能——最低影响。** 为初始配置或路由问题暂停。在 `guided` 下自动应用默认值。在 `autonomous` 下无需提示即采用推荐默认值。
 
-`start`, `adopt`, `setup-engine`, `retrospective`, `localize`, `propagate-design-change`,
-`asset-spec`, `smoke-check`, `qa-plan`, `story-readiness`
+`start`、`adopt`、`setup-engine`、`retrospective`、`localize`、`propagate-design-change`、`asset-spec`、`smoke-check`、`qa-plan`、`story-readiness`
 
 ---
 
-### Exemptions — skills that ignore the automation setting
+### 豁免——忽略 automation 设置的技能
 
-These skills always behave as `collaborative` regardless of the setting.
-The reasons are noted.
+这些技能无论设置如何始终表现为 `collaborative`。原因已注明。
 
-| Skill | Why always collaborative |
+| 技能 | 为什么始终 collaborative |
 |-------|--------------------------|
-| **hotfix** | Emergency decisions — user must approve scope and risk before any action |
-| **gate-check** | Results must be reviewed — a gate verdict without user acknowledgement defeats the purpose |
-| **day-one-patch** | Release-critical — every action needs explicit sign-off |
-| **setup-engine** | One-time irreversible choice that affects the entire project |
+| **hotfix** | 紧急决策——用户必须在任何行动前批准范围和风险 |
+| **gate-check** | 结果必须被审查——没有用户确认的门裁决违背其目的 |
+| **day-one-patch** | 发布关键——每个行动都需要显式签核 |
+| **setup-engine** | 影响整个项目的一次性不可逆选择 |
 
 ---
 
-### Decision log format (autonomous mode)
+### 决策日志格式（autonomous 模式）
 
-Written to `production/session-logs/decision-log.md` — append-only.
+写入 `production/session-logs/decision-log.md`——仅追加。
 
 ```markdown
 ## [timestamp] — [skill-name]
@@ -945,899 +770,799 @@ Written to `production/session-logs/decision-log.md` — append-only.
 **Category:** [scope_changes | file_deletions | schema_changes | etc., or "minor"]
 ```
 
-If the file does not exist, it is created. It is never truncated — each session
-appends to the existing log.
+如果文件不存在，则创建它。它从不被截断——每个会话追加到现有日志。
 
 ---
 
 ## modes.automation_always_ask
 
-**Controls:** Decision categories that ALWAYS trigger AskUserQuestion regardless of automation mode
-**Values:** list of category names
-**Default:** `[scope_changes, file_deletions, schema_changes]`
-**Set by:** `/project-settings`
-**Read by:** All skills that respect `modes.automation`
+**控制：** 无论 automation 模式如何都始终触发 AskUserQuestion 的决策类别
+**值：** 类别名称列表
+**默认：** `[scope_changes, file_deletions, schema_changes]`
+**设置者：** `/project-settings`
+**读取者：** 所有尊重 `modes.automation` 的技能
 
-> **Makes `autonomous` safe.** Without this, `autonomous` is "AI does literally
-> everything, no questions asked." With it, AI does most things but stops on
-> destructive or irreversible decisions you specifically named.
+> **使 `autonomous` 安全。** 没有它，`autonomous` 就是“AI 字面上做所有事，不问任何问题”。有了它，AI 做大多数事，但在你特别指名的破坏性或不可逆决策上停止。
 
 ---
 
-### Recognized categories
+### 可识别的类别
 
-| Category | Examples of decisions in this category |
+| 类别 | 此类别中的决策示例 |
 |----------|----------------------------------------|
-| `scope_changes` | Cutting a feature, slipping a deadline, splitting/merging an epic, removing acceptance criteria |
-| `file_deletions` | Removing a story, deleting a GDD, removing a system, removing a test file |
-| `schema_changes` | Changes to project.yaml, story template, control manifest, ADR template, GDD template |
-| `architecture_decisions` | New ADR creation, ADR replacement, system boundary changes |
-| `version_bumps` | Engine version change, framework version bump, dependency major version change |
-| `external_calls` | Invoking external APIs (asset gen, AI services) when in autonomous mode |
+| `scope_changes` | 砍掉功能、推迟截止日期、拆分/合并 epic、移除验收标准 |
+| `file_deletions` | 移除故事、删除 GDD、移除系统、移除测试文件 |
+| `schema_changes` | 更改 project.yaml、故事模板、control manifest、ADR 模板、GDD 模板 |
+| `architecture_decisions` | 创建新 ADR、替换 ADR、系统边界更改 |
+| `version_bumps` | 引擎版本更改、框架版本提升、依赖主版本更改 |
+| `external_calls` | 在 autonomous 模式下调用外部 API（资产生成、AI 服务） |
 
-The list is a YAML list of these strings. Skills check whether the current decision falls into one of the configured categories and prompt regardless of `automation` value.
+该列表是这些字符串的 YAML 列表。技能检查当前决策是否属于配置的类别之一，并无论 `automation` 值如何都提示。
 
 ---
 
-### Affected skills
+### 受影响的技能
 
-| Skill | Categories typically triggered |
+| 技能 | 通常触发的类别 |
 |-------|--------------------------------|
 | **scope-check** | `scope_changes` |
-| **propagate-design-change** | `schema_changes`, `architecture_decisions` |
+| **propagate-design-change** | `schema_changes`、`architecture_decisions` |
 | **architecture-decision** | `architecture_decisions` |
-| **setup-engine** | `version_bumps`, `schema_changes` |
-| **story-done** | `file_deletions` (when removing/replacing test files) |
-| **asset-spec** | `external_calls` (when calling external generators) |
+| **setup-engine** | `version_bumps`、`schema_changes` |
+| **story-done** | `file_deletions`（当移除/替换测试文件时） |
+| **asset-spec** | `external_calls`（当调用外部生成器时） |
 
 ---
 
 ## modes.story_granularity
 
-**Controls:** How big each story is and how many stories per epic/sprint
-**Values:** `coarse` | `balanced` | `fine`
-**Default:** *none* — supplied by `modes.rigor` (`minimal`, the default, yields `coarse`; `standard` yields `balanced`; `full` yields `fine`)
-**Set by:** `/start` (via `modes.rigor`), `/project-settings`
-**Read by:** `/create-stories`, `/sprint-plan`, `/sprint-status`, `/story-readiness`
+**控制：** 每个故事有多大，以及每个 epic/冲刺有多少故事
+**值：** `coarse` | `balanced` | `fine`
+**默认：** *无*——由 `modes.rigor` 提供（`minimal`（默认）产生 `coarse`；`standard` 产生 `balanced`；`full` 产生 `fine`）
+**设置者：** `/start`（通过 `modes.rigor`）、`/project-settings`
+**读取者：** `/create-stories`、`/sprint-plan`、`/sprint-status`、`/story-readiness`
 
-**Priority chain:** `modes.story_granularity` in `project.yaml` → `modes.rigor` expansion → *(no hardcoded default)*
+**优先级链：** `project.yaml` 中的 `modes.story_granularity` → `modes.rigor` 展开 → *（无硬编码默认值）*
 
 ---
 
-### Value intent
+### 值意图
 
-| Value | Story shape | Stories per sprint | Best for |
+| 值 | 故事形态 | 每冲刺故事数 | 最适合 |
 |-------|-------------|-------------------|----------|
-| `coarse` | 1 story = 1 feature. 3–5 days work each. 5–10 ACs per story. The default, from `rigor: minimal`. | 2–4 | Solo devs, prototyping, "I know what I'm building" |
-| `balanced` | 1 story = 1 task. 1–2 days work each. 2–4 ACs per story. The `rigor: standard` value. | 6–10 | Most projects |
-| `fine` | 1 story = 1 AC. Hours of work each. Easy code review. Frequent /story-done. | 15–25 | Teams, learning, anything needing fine handoffs |
+| `coarse` | 1 故事 = 1 功能。每个 3–5 天工作。每故事 5–10 个 AC。默认值，来自 `rigor: minimal`。 | 2–4 | 单人开发者、原型制作、“我知道我在构建什么” |
+| `balanced` | 1 故事 = 1 任务。每个 1–2 天工作。每故事 2–4 个 AC。`rigor: standard` 的值。 | 6–10 | 大多数项目 |
+| `fine` | 1 故事 = 1 个 AC。每个数小时工作。易于代码审查。频繁 /story-done。 | 15–25 | 团队、学习、任何需要细粒度交接的情况 |
 
 ---
 
-### Affected skills
+### 受影响的技能
 
-| Skill | coarse | balanced | fine |
+| 技能 | coarse | balanced | fine |
 |-------|--------|----------|------|
-| **create-stories** | Each story carries 5–10 ACs covering an entire feature | Each story carries 2–4 ACs covering one task | Each story carries 1 AC; story name = AC restatement |
-| **sprint-plan** | Allocates 2–4 stories per sprint based on velocity. | Allocates 6–10 stories per sprint. | Allocates 15–25 stories per sprint. |
-| **sprint-status** | Burn-down reads in feature-sized chunks. | Burn-down reads in task-sized chunks. | Burn-down reads in AC-sized chunks. |
+| **create-stories** | 每个故事携带 5–10 个 AC，覆盖整个功能 | 每个故事携带 2–4 个 AC，覆盖一个任务 | 每个故事携带 1 个 AC；故事名 = AC 重述 |
+| **sprint-plan** | 根据速度每冲刺分配 2–4 个故事。 | 每冲刺分配 6–10 个故事。 | 每冲刺分配 15–25 个故事。 |
+| **sprint-status** | 燃尽图以功能大小的块读取。 | 燃尽图以任务大小的块读取。 | 燃尽图以 AC 大小的块读取。 |
 
 ---
 
 ## docs.density
 
-**Controls:** How deep each section in authored docs goes — independent of which sections are required
-**Values:** `terse` | `balanced` | `thorough`
-**Default:** *none* — supplied by `modes.rigor` (`minimal`, the default, yields `terse`; `standard` yields `balanced`; `full` yields `thorough`)
-**Set by:** `/start` (via `modes.rigor`), `/project-settings`
-**Read by:** `/design-system`, `/art-bible`, `/create-architecture`, `/ux-design`, `/map-systems`, `/brainstorm`
+**控制：** 编写的文档中每个章节有多深——独立于哪些章节是必需的
+**值：** `terse` | `balanced` | `thorough`
+**默认：** *无*——由 `modes.rigor` 提供（`minimal`（默认）产生 `terse`；`standard` 产生 `balanced`；`full` 产生 `thorough`）
+**设置者：** `/start`（通过 `modes.rigor`）、`/project-settings`
+**读取者：** `/design-system`、`/art-bible`、`/create-architecture`、`/ux-design`、`/map-systems`、`/brainstorm`
 
-**Priority chain:** `docs.density` in `project.yaml` → `modes.rigor` expansion → *(no hardcoded default)*
+**优先级链：** `project.yaml` 中的 `docs.density` → `modes.rigor` 展开 → *（无硬编码默认值）*
 
-> **Distinct from `workflow`, but not independent by default.** `workflow`
-> controls which sections exist; `density` controls how deep each section goes.
-> `modes.rigor` sets both together, so the diagonal (`rigor: full` → 8
-> sections *and* thorough prose) is what you get without asking. The off-diagonal
-> is still reachable and is the reason `rigor` overrides both ways: `rigor: full`
-> + an explicit `docs.density: terse` gives "all sections but each is compact" —
-> the "comprehensive but tight" mode, which neither knob expresses alone.
+> **与 `workflow` 不同，但默认不独立。** `workflow` 控制存在哪些章节；`density` 控制每个章节有多深。
+> `modes.rigor` 一起设置两者，因此不询问时你得到的是对角情形（`rigor: full` → 8 个章节*且*详尽散文）。
+> 非对角情形仍可达到，这正是 `rigor` 双向覆盖的原因：`rigor: full` + 显式 `docs.density: terse`
+> 给出“所有章节但每个都紧凑”——“全面但紧凑”模式，两个旋钮单独都无法表达。
 
 ---
 
-### Value intent
+### 值意图
 
-| Value | Per-section output style |
+| 值 | 每章节输出风格 |
 |-------|--------------------------|
-| `terse` | Bullet points. 2–5 lines per section. Skip rationale and narrative framing. Skip preambles like "In this game..." Just facts needed to implement. The default, from `rigor: minimal`. |
-| `balanced` | Paragraphs with light rationale. Examples where helpful. The `rigor: standard` value. |
-| `thorough` | Full prose. Rationale for every decision. Examples, alternatives considered, design history. |
+| `terse` | 要点。每章节 2–5 行。跳过理由和叙述框架。跳过“在这个游戏中……”之类的序言。只保留实现所需的事实。默认值，来自 `rigor: minimal`。 |
+| `balanced` | 带轻度理由的段落。在有用处提供示例。`rigor: standard` 的值。 |
+| `thorough` | 完整散文。每个决策的理由。示例、考虑过的替代方案、设计历史。 |
 
 ---
 
-### Combination matrix with workflow
+### 与 workflow 的组合矩阵
 
 |  | docs.density: terse | balanced | thorough |
 |---|---|---|---|
-| **workflow: minimal** | Game brief in bullets *(default)* | Game brief in prose | Game brief + rationale |
-| **workflow: standard** | 5 sections, bullets | 5 sections, paragraphs | 5 sections + examples |
-| **workflow: full** | 8 sections, bullets *(comprehensive but compact)* | 8 sections, paragraphs *(current full)* | 8 sections + rationale + examples |
+| **workflow: minimal** | 要点形式的游戏简报 *（默认）* | 散文形式的游戏简报 | 游戏简报 + 理由 |
+| **workflow: standard** | 5 章节，要点 | 5 章节，段落 | 5 章节 + 示例 |
+| **workflow: full** | 8 章节，要点 *（全面但紧凑）* | 8 章节，段落 *（当前 full）* | 8 章节 + 理由 + 示例 |
 
 ---
 
-### Affected skills
+### 受影响的技能
 
-| Skill | terse | balanced | thorough |
+| 技能 | terse | balanced | thorough |
 |-------|-------|----------|----------|
-| **design-system** | Each GDD section is 2–5 bullets. Skip Player Fantasy preambles. | Paragraphs with key decisions explained. | Full prose, decision history, alternatives considered. |
-| **art-bible** | Each art bible section is a bulleted list of constraints + references. | Paragraphs explaining each visual choice. | Full prose including style explorations, references, rationale per choice. |
-| **create-architecture** | Layer diagrams + decision bullets. No essays. | Diagrams + paragraph explanations of layer choices. | Full prose with rationale, trade-offs, alternatives considered per layer. |
-| **ux-design** | Wireframe descriptions + interaction bullets. | Wireframes + paragraph descriptions of flows. | Full prose including user research summaries, alternative flow considerations. |
-| **map-systems** | One-line system descriptions. | Brief paragraph per system + dependency notes. | Full system-by-system rationale + relationship analysis. |
-| **brainstorm** | Pillar bullets + concept bullets. | Pillars + concept with brief rationale. | Pillars + concept + extensive rationale + alternatives. |
+| **design-system** | 每个 GDD 章节 2–5 个要点。跳过 Player Fantasy 序言。 | 带关键决策解释的段落。 | 完整散文、决策历史、考虑过的替代方案。 |
+| **art-bible** | 每个 art bible 章节是约束 + 引用的要点列表。 | 解释每个视觉选择的段落。 | 完整散文，包括风格探索、引用、每个选择的理由。 |
+| **create-architecture** | 层图 + 决策要点。无长篇论述。 | 图 + 层选择的段落解释。 | 完整散文，含每层的理由、权衡、考虑过的替代方案。 |
+| **ux-design** | 线框描述 + 交互要点。 | 线框 + 流程的段落描述。 | 完整散文，包括用户研究摘要、替代流程考虑。 |
+| **map-systems** | 单行系统描述。 | 每系统简短段落 + 依赖说明。 | 完整的逐系统理由 + 关系分析。 |
+| **brainstorm** | 支柱要点 + 概念要点。 | 支柱 + 概念及简短理由。 | 支柱 + 概念 + 详尽理由 + 替代方案。 |
 
 ---
 
 ## testing.framework
 
-**Controls:** Which test framework the project uses — drives test-runner commands and per-engine assumptions in CI
-**Values:** engine-specific (see table)
-**Default:** auto-populated by `/setup-engine` based on engine choice
-**Set by:** `/setup-engine`, `/project-settings`
-**Read by:** `/test-helpers` — the only skill that references it. `/qa-plan`, `/dev-story`, `/regression-suite`, `/test-setup` and `/smoke-check` do **not** name the key, despite being plausible readers.
-  *(Derived by grep. A helper-based read such as `session_state_enabled()` would not show up, so treat this list as the verified floor, not a ceiling.)*
+**控制：** 项目使用哪个测试框架——驱动 CI 中的测试运行器命令和按引擎的假设
+**值：** 引擎特定（见表格）
+**默认：** 由 `/setup-engine` 根据引擎选择自动填充
+**设置者：** `/setup-engine`、`/project-settings`
+**读取者：** `/test-helpers`——唯一引用它的技能。`/qa-plan`、`/dev-story`、`/regression-suite`、`/test-setup` 和 `/smoke-check` **不**指名该键，尽管它们是看似合理的读取者。
+  *（由 grep 派生。像 `session_state_enabled()` 这样的基于助手的读取不会显示，因此将此列表视为已验证的下限，而非上限。）*
 
-**Priority chain:** `testing.framework` in `project.yaml` → engine default
+**优先级链：** `project.yaml` 中的 `testing.framework` → 引擎默认值
 
-> **Migrated from `technical-preferences.md`.**
+> **从 `technical-preferences.md` 迁移而来。**
 
 ---
 
-### Engine defaults
+### 引擎默认值
 
-| Engine | Default test framework | Alternatives |
+| 引擎 | 默认测试框架 | 替代方案 |
 |--------|------------------------|--------------|
-| Godot | `gdunit4` | `godot-test`, `WAT` |
-| Unity | `unity-test-framework` | `nunit`, custom |
-| Unreal | `unreal-automation` | Google Test, custom |
+| Godot | `gdunit4` | `godot-test`、`WAT` |
+| Unity | `unity-test-framework` | `nunit`、自定义 |
+| Unreal | `unreal-automation` | Google Test、自定义 |
 
 ---
 
-### Affected skills
+### 受影响的技能
 
-| Skill | How `testing.framework` is used |
+| 技能 | 如何使用 `testing.framework` |
 |-------|--------------------------------|
-| **qa-plan** | Test plan tailored to framework's idioms (assertion style, fixture pattern, parameterized tests) |
-| **dev-story** | Test framework name passed to programmer subagent in implementation brief |
-| **regression-suite** | Test file naming and discovery patterns match framework conventions |
-| **test-setup** | Scaffolds the right test layout for the engine (gdUnit4 under `addons/gdUnit4/` + `tests/` for Godot; `Assets/Tests/` asmdefs for Unity; `Source/<Module>/Private/Tests/` for Unreal) |
-| **smoke-check** | Invokes framework-appropriate test runner |
+| **qa-plan** | 针对框架惯用法（断言风格、fixture 模式、参数化测试）定制的测试计划 |
+| **dev-story** | 在实现简报中将测试框架名称传递给程序员子 agent |
+| **regression-suite** | 测试文件命名和发现模式匹配框架约定 |
+| **test-setup** | 为引擎搭建正确的测试布局（Godot 的 gdUnit4 在 `addons/gdUnit4/` + `tests/` 下；Unity 的 `Assets/Tests/` asmdefs；Unreal 的 `Source/<Module>/Private/Tests/`） |
+| **smoke-check** | 调用框架适当的测试运行器 |
 
 ---
 
 ## testing.strict
 
-**Controls:** Whether failing or missing test evidence blocks a story from
-closing, or produces a warning and lets work continue — per test type
-**Values:** map of `{logic, integration, visual, ui, config}` → `true | false`
-**Default:** `{logic: true, integration: true, visual: true, ui: true, config: false}`
-**Set by:** `/project-settings`
-**Read by:** `story-done`, `story-readiness`, `gate-check`, `smoke-check`, `dev-story`, `test-evidence-review`
+**控制：** 失败或缺失的测试证据是否阻塞故事关闭，还是产生警告并让工作继续——按测试类型
+**值：** `{logic, integration, visual, ui, config}` → `true | false` 的映射
+**默认：** `{logic: true, integration: true, visual: true, ui: true, config: false}`
+**设置者：** `/project-settings`
+**读取者：** `story-done`、`story-readiness`、`gate-check`、`smoke-check`、`dev-story`、`test-evidence-review`
 
-> **Per-type, not a single bool.** A global `testing.strict: true|false` forces
-> all-or-nothing: either all test failures block or none do. Per-type matches how
-> most teams actually work — strict logic and visual gates, an advisory smoke check.
+> **按类型，而非单个布尔值。** 全局 `testing.strict: true|false` 强制全有或全无：要么所有测试失败都阻塞，要么都不阻塞。按类型匹配大多数团队的实际工作方式——严格的逻辑和视觉门，咨询性的 smoke 检查。
 
-> **Composes with `qa.level`:** `qa.level` controls whether evidence is REQUIRED.
-> `testing.strict` controls whether failures BLOCK when evidence exists. If
-> `qa.level: minimal`, the strict map is effectively ignored (no evidence required
-> means nothing to be strict about).
+> **与 `qa.level` 组合：** `qa.level` 控制证据是否必需。`testing.strict` 控制当证据存在时失败是否阻塞。如果 `qa.level: minimal`，严格映射实际上被忽略（不要求证据意味着没有什么可严格的）。
 
 ---
 
-### Value intent per type
+### 各类型的值意图
 
-| Type | `true` | `false` |
+| 类型 | `true` | `false` |
 |------|--------|---------|
-| `logic` (formulas, AI, state machines) | Unit test failures BLOCK — story cannot close | Failures WARN — story can close with warning |
-| `integration` (multi-system) | Integration test failures BLOCK | Failures WARN |
-| `visual` (animation, VFX, feel) | Missing/failing screenshot evidence BLOCKS (default) | Advisory only — story can close |
-| `ui` (menus, HUD, screens) | Missing screenshot of the screen BLOCKS (default) | Advisory only — story can close |
-| `config` (balance tuning) | Failing smoke check BLOCKS | Advisory only — story can close (default) |
+| `logic`（公式、AI、状态机） | 单元测试失败阻塞——故事无法关闭 | 失败警告——故事可带警告关闭 |
+| `integration`（多系统） | 集成测试失败阻塞 | 失败警告 |
+| `visual`（动画、VFX、手感） | 缺失/失败的截图证据阻塞（默认） | 仅咨询——故事可关闭 |
+| `ui`（菜单、HUD、屏幕） | 缺失屏幕截图阻塞（默认） | 仅咨询——故事可关闭 |
+| `config`（平衡调校） | 失败的 smoke 检查阻塞 | 仅咨询——故事可关闭（默认） |
 
 ---
 
-### Affected skills
+### 受影响的技能
 
-| Skill | strict.[type]: true | strict.[type]: false |
+| 技能 | strict.[type]: true | strict.[type]: false |
 |-------|---------------------|----------------------|
-| **story-done** | Story of that type cannot close on test/evidence failure | Story can close; warning logged in story file |
-| **story-readiness** | Validates test requirements exist before implementation — blocks if absent | Validates but does not block — surfaces as warnings |
-| **gate-check** | CI failures of that type block phase transition | CI failures of that type surfaced as concerns, not blockers |
-| **smoke-check** | Failing smoke (config strict) blocks QA handoff | Failing smoke flagged but handoff proceeds |
-| **dev-story** | References test requirements — flags story as unverifiable if absent | References test requirements — advisory only |
-| **test-evidence-review** | A gap in that type's evidence is a BLOCKING item (the run ends CONCERNS) | The gap is ADVISORY |
+| **story-done** | 该类型的故事在测试/证据失败时无法关闭 | 故事可关闭；警告记录在故事文件中 |
+| **story-readiness** | 在实现前校验测试要求存在——缺失时阻塞 | 校验但不阻塞——作为警告呈现 |
+| **gate-check** | 该类型的 CI 失败阻塞阶段转换 | 该类型的 CI 失败作为关注点呈现，而非阻塞项 |
+| **smoke-check** | 失败的 smoke（config 严格）阻塞 QA 交接 | 失败的 smoke 被标记但交接继续 |
+| **dev-story** | 引用测试要求——缺失时将故事标记为不可验证 | 引用测试要求——仅咨询 |
+| **test-evidence-review** | 该类型证据的缺口是阻塞项（运行以 CONCERNS 结束） | 缺口是咨询性的 |
 
-> **Unset-key resolution.** Each skill reads `testing.strict.<type>`; if absent
-> it reads `testing.strict` as a plain boolean (legacy form); if still absent it
-> falls back to a hardcoded default. For `story-done`, `story-readiness`,
-> `gate-check`, and `dev-story` the hardcoded default is the per-type default map
-> above (logic/integration/visual/ui strict, config advisory). **`smoke-check` is
-> the exception**: it is a build-health gate, so an unset `testing.strict.config`
-> defaults to *strict* (a FAIL blocks QA hand-off) — preserving its v1.0 behavior.
-> Only an explicit `testing.strict.config: false` makes a failing smoke advisory.
+> **未设置键的解析。** 每个技能读取 `testing.strict.<type>`；如果缺失，它读取
+> `testing.strict` 作为普通布尔值（旧版形式）；如果仍缺失，它回退到硬编码默认值。
+> 对于 `story-done`、`story-readiness`、`gate-check` 和 `dev-story`，硬编码默认值是上面的
+> 按类型默认映射（logic/integration/visual/ui 严格，config 咨询性）。**`smoke-check` 是例外**：
+> 它是构建健康门，因此未设置的 `testing.strict.config` 默认为*严格*（FAIL 阻塞 QA 交接）——
+> 保留其 v1.0 行为。只有显式的 `testing.strict.config: false` 才使失败的 smoke 成为咨询性。
 
 ---
 
 ## qa.level
 
-**Controls:** What test evidence is required to mark stories Done
-**Values:** `minimal` | `standard` | `full`
-**Default:** *none* — supplied by `modes.rigor` (`minimal`, the default, yields `minimal`; `standard` yields `standard`; `full` yields `full`)
-**Set by:** `/start` (via `modes.rigor`), `/project-settings`
-**Read by:** `/story-done`, `/story-readiness`, `/dev-story`, `/smoke-check`, `/gate-check`, `/qa-plan`, `/regression-suite`, `/team-qa`, `/test-evidence-review`, `/create-stories`, `/retrospective`, `/test-setup`
+**控制：** 将故事标记为 Done 需要什么测试证据
+**值：** `minimal` | `standard` | `full`
+**默认：** *无*——由 `modes.rigor` 提供（`minimal`（默认）产生 `minimal`；`standard` 产生 `standard`；`full` 产生 `full`）
+**设置者：** `/start`（通过 `modes.rigor`）、`/project-settings`
+**读取者：** `/story-done`、`/story-readiness`、`/dev-story`、`/smoke-check`、`/gate-check`、`/qa-plan`、`/regression-suite`、`/team-qa`、`/test-evidence-review`、`/create-stories`、`/retrospective`、`/test-setup`
 
-**Priority chain:** `qa.level` in `project.yaml` → `modes.rigor` expansion → *(no hardcoded default)*
+**优先级链：** `project.yaml` 中的 `qa.level` → `modes.rigor` 展开 → *（无硬编码默认值）*
 
-> **Different axis from `testing.strict`.** `qa.level` = what evidence is required.
-> `testing.strict` = do failures block. A user wanting "minimal QA" sets
-> `qa.level: minimal` and the strict map becomes effectively a no-op.
+> **与 `testing.strict` 不同的轴。** `qa.level` = 要求什么证据。`testing.strict` = 失败是否阻塞。想要“最小 QA”的用户设置 `qa.level: minimal`，严格映射实际上成为空操作。
 
 ---
 
-### Value intent
+### 值意图
 
-| Aspect | minimal | standard | full |
+| 方面 | minimal | standard | full |
 |--------|---------|----------|------|
-| Logic stories | No test required, no gap flagged | Unit test required (strict.logic controls block) | Unit test, and every acceptance criterion covered |
-| Integration stories | No test required | Integration test or playtest doc required | Same + regression coverage |
-| Visual stories | Screenshot + lead sign-off required — the look is never waived (strict.visual controls block) | Same | Same |
-| UI stories | Screenshot of each screen touched required — never waived (strict.ui controls block) | Same | Same |
-| Config/Data stories | No evidence required | Smoke check advisory | Smoke check required (blocking unless `testing.strict.config: false`) |
-| /story-done test gate | Acceptance criteria only, except the UI and Visual/Feel screenshot, which is never waived | Enforced per story type | Enforced for every story type |
-| /gate-check phase enforcement | No test gates | Logic + integration must pass | Full coverage + regression suite |
-| /dev-story routing prompt | No "Test required: ..." line | Per-type test requirement included | Per-type, and every criterion must be covered |
-| Regression suite required by | Never | Polish stage | Production stage |
-| Best for | Jam games, throwaway prototypes, fast iteration | Most projects | Commercial, console cert, learning, paranoid teams |
+| 逻辑故事 | 不要求测试，不标记缺口 | 要求单元测试（strict.logic 控制阻塞） | 单元测试，且每个验收标准都被覆盖 |
+| 集成故事 | 不要求测试 | 要求集成测试或 playtest 文档 | 同上 + 回归覆盖 |
+| 视觉故事 | 要求截图 + 负责人签核——外观从不豁免（strict.visual 控制阻塞） | 同上 | 同上 |
+| UI 故事 | 要求每个触及屏幕的截图——从不豁免（strict.ui 控制阻塞） | 同上 | 同上 |
+| 配置/数据故事 | 不要求证据 | smoke 检查咨询性 | 要求 smoke 检查（阻塞，除非 `testing.strict.config: false`） |
+| /story-done 测试门 | 仅验收标准，除了 UI 和 Visual/Feel 截图，后者从不豁免 | 按故事类型执行 | 对每个故事类型执行 |
+| /gate-check 阶段执行 | 无测试门 | 逻辑 + 集成必须通过 | 完整覆盖 + 回归套件 |
+| /dev-story 路由提示 | 无“Test required: ...”行 | 包含按类型的测试要求 | 按类型，且每个标准必须被覆盖 |
+| 回归套件要求于 | 从不 | Polish 阶段 | Production 阶段 |
+| 最适合 | Jam 游戏、一次性原型、快速迭代 | 大多数项目 | 商业、主机认证、学习、偏执的团队 |
 
 ---
 
-### Affected skills
+### 受影响的技能
 
-| Skill | minimal | standard | full |
+| 技能 | minimal | standard | full |
 |-------|---------|----------|------|
-| **story-done** | Acceptance criteria check only — no test evidence required, except the UI and Visual/Feel screenshot, which is never waived | Per-type evidence required; strictness from `testing.strict`; more than half the criteria untested blocks | Per-type evidence required; a Config/Data smoke report blocks by default; any untested criterion blocks |
-| **story-readiness** | No test requirement validated, except the UI and Visual/Feel screenshot requirement | Test requirement per story type validated | Test requirement + coverage target validated |
-| **dev-story** | Routing prompt has no "Test required" line | Per-type test requirement passed to programmer agent | Per-type requirement, and every criterion must be covered by a test |
-| **smoke-check** | Optional; with no game tests (WAIVED), `commands.smoke` (else `commands.build`) when set and the launch and critical-path checks carry the verdict; a build nobody launched is NOT ASSESSED | Required before phase transition | Required before every commit |
-| **gate-check** | No test enforcement at phase transitions | Logic + integration tests must pass | Full coverage check + regression suite |
-| **qa-plan** | Skipped entirely or minimal smoke plan | Full plan per story type | Full plan + coverage targets per system |
-| **regression-suite** | Not generated | Generated at Polish stage entry | Generated at Production stage entry |
-| **team-qa** | A Logic, Integration or Config/Data story without a test is WAIVED; its acceptance-criteria walk in manual QA is its evidence | The automated test is the evidence for those types | Same |
-| **test-evidence-review** | A story with no test evidence is WAIVED, not MISSING; gaps in existing tests are ADVISORY; screenshots never waived | Per-type evidence reviewed; BLOCKING/ADVISORY from `testing.strict` | Same |
+| **story-done** | 仅验收标准检查——不要求测试证据，除了 UI 和 Visual/Feel 截图，后者从不豁免 | 要求按类型证据；严格度来自 `testing.strict`；超过一半标准未测试则阻塞 | 要求按类型证据；配置/数据 smoke 报告默认阻塞；任何未测试标准阻塞 |
+| **story-readiness** | 不校验测试要求，除了 UI 和 Visual/Feel 截图要求 | 校验按故事类型的测试要求 | 校验测试要求 + 覆盖目标 |
+| **dev-story** | 路由提示无“Test required”行 | 将按类型测试要求传递给程序员 agent | 按类型要求，且每个标准必须被测试覆盖 |
+| **smoke-check** | 可选；无游戏测试（WAIVED）时，若设置了 `commands.smoke`（否则 `commands.build`）则运行它，启动和关键路径检查承载裁决；无人启动的构建为 NOT ASSESSED | 阶段转换前必需 | 每次提交前必需 |
+| **gate-check** | 阶段转换时无测试执行 | 逻辑 + 集成测试必须通过 | 完整覆盖检查 + 回归套件 |
+| **qa-plan** | 完全跳过或最小 smoke 计划 | 按故事类型的完整计划 | 完整计划 + 每系统覆盖目标 |
+| **regression-suite** | 不生成 | 在 Polish 阶段入口生成 | 在 Production 阶段入口生成 |
+| **team-qa** | 无测试的逻辑、集成或配置/数据故事为 WAIVED；其在手动 QA 中的验收标准走查是其证据 | 自动化测试是这些类型的证据 | 同上 |
+| **test-evidence-review** | 无测试证据的故事为 WAIVED，而非 MISSING；现有测试中的缺口为 ADVISORY；截图从不豁免 | 审查按类型证据；BLOCKING/ADVISORY 来自 `testing.strict` | 同上 |
 
 ---
 
 ## qa.coverage_minimum
 
-**Controls:** Minimum code coverage percentage enforced at `qa.level: full`
-**Values:** integer 0–100, or `null` for unset
-**Default:** `null`
-**Set by:** `/project-settings`
-**Read by:** `/gate-check` only. `/story-done` does not reference the key, and no CI runner reads it.
-  *(Derived by grep. A helper-based read such as `session_state_enabled()` would not show up, so treat this list as the verified floor, not a ceiling.)*
+**控制：** 在 `qa.level: full` 时执行的最低代码覆盖率百分比
+**值：** 整数 0–100，或 `null` 表示未设置
+**默认：** `null`
+**设置者：** `/project-settings`
+**读取者：** 仅 `/gate-check`。`/story-done` 不引用该键，且没有 CI 运行器读取它。
+  *（由 grep 派生。像 `session_state_enabled()` 这样的基于助手的读取不会显示，因此将此列表视为已验证的下限，而非上限。）*
 
-**Priority chain:** `qa.coverage_minimum` in `project.yaml` → no enforcement if `null`
+**优先级链：** `project.yaml` 中的 `qa.coverage_minimum` → 若为 `null` 则不执行
 
-> **Only meaningful at `qa.level: full`.** Ignored at minimal and standard. A
-> non-null value at standard or minimal level emits a warning at session-start:
-> *"coverage_minimum is set but qa.level is not full — value will not be enforced."*
+> **仅在 `qa.level: full` 时有意义。** 在 minimal 和 standard 时被忽略。在 standard 或 minimal 级别设置非 null 值会在会话启动时发出警告：
+> *“coverage_minimum 已设置但 qa.level 不是 full——该值将不会被执行。”*
 
-> **Implementation is engine-specific.** Coverage measurement is different per engine:
-> - Godot: gdunit4 coverage report (markdown export)
-> - Unity: Unity Test Framework coverage (xml export)
-> - Unreal: gcov-style coverage from clang flags
-> Claude Code Game Studios does not unify these — gate-check reads the engine-appropriate report.
+> **实现是引擎特定的。** 覆盖率测量因引擎而异：
+> - Godot：gdunit4 覆盖率报告（markdown 导出）
+> - Unity：Unity Test Framework 覆盖率（xml 导出）
+> - Unreal：来自 clang 标志的 gcov 风格覆盖率
+> Claude Code Game Studios 不统一这些——gate-check 读取引擎适当的报告。
 
 ---
 
 ## strict_gate_checks
 
-> ### RESERVED - NOT IMPLEMENTED
+> ### 保留——未实现
 >
-> **No skill or hook reads this setting. Setting it has no effect.** Everything
-> below describes the intended design, not current behaviour.
+> **没有技能或钩子读取此设置。设置它没有效果。** 下面的一切描述的是预期设计，而非当前行为。
 >
-> The value is not checked when you set it, and nothing reads it.
+> 设置时不会检查该值，也没有任何东西读取它。
 
-**Controls:** Whether phase gate failures block stage transition or just warn
-**Values:** `true` | `false`
-**Default:** `true`
-**Set by:** `/project-settings`
-**Read by:** nothing yet (intended reader: `/gate-check`)
+**控制：** 阶段门失败是阻塞阶段转换还是仅警告
+**值：** `true` | `false`
+**默认：** `true`
+**设置者：** `/project-settings`
+**读取者：** 尚无（预期读取者：`/gate-check`）
 
-**Priority chain:** `strict_gate_checks` in `project.yaml` → hardcoded default of `true`
+**优先级链：** `project.yaml` 中的 `strict_gate_checks` → 硬编码默认值 `true`
 
-> **Different from `review_mode: solo`.** `review_mode: solo` skips the gate
-> *entirely* — directors don't even run. `strict_gate_checks: false` runs the
-> gate normally but treats the verdict as advisory.
+> **与 `review_mode: solo` 不同。** `review_mode: solo` *完全*跳过门——总监甚至不运行。`strict_gate_checks: false` 正常运行门，但将裁决视为咨询性。
 
 ---
 
-### Value intent
+### 值意图
 
-| Value | Behavior |
+| 值 | 行为 |
 |-------|----------|
-| `true` | Default. FAIL or BLOCKING-CONCERNS verdict stops the stage transition. `project.stage` is not advanced. User must address findings and re-run gate. |
-| `false` | All gate verdicts are advisory. `/gate-check` still runs and reports findings. `project.stage` advances on user confirmation regardless of verdict. |
+| `true` | 默认。FAIL 或 BLOCKING-CONCERNS 裁决停止阶段转换。`project.stage` 不推进。用户必须处理发现并重新运行门。 |
+| `false` | 所有门裁决都是咨询性的。`/gate-check` 仍运行并报告发现。`project.stage` 在用户确认时推进，无论裁决如何。 |
 
 ---
 
-### Affected skills
+### 受影响的技能
 
-| Skill | true | false |
+| 技能 | true | false |
 |-------|------|-------|
-| **gate-check** | FAIL verdict stops execution before writing new stage; CONCERNS verdict prompts user but defaults to "stay at current stage." | All verdicts surfaced as informational; user is asked "advance anyway?" with default Yes. |
+| **gate-check** | FAIL 裁决在写入新阶段前停止执行；CONCERNS 裁决提示用户但默认为“停留在当前阶段”。 | 所有裁决作为信息呈现；询问用户“仍然推进？”默认是。 |
 
 ---
 
 ## team.size
 
-**Controls:** Which agents are active by default — solo devs shouldn't get studio-grade gating on every change
-**Values:** `individual` | `small` | `studio`
-**Default:** *none* — supplied by `modes.rigor` (`minimal`/`standard` yield `individual`, `full` yields `studio`)
-**Set by:** `/start` (via `modes.rigor`), `/project-settings`
-**Read by:** All `team-*` skills, `/gate-check`, all skills that spawn agents via `Agent`
+**控制：** 默认哪些 agent 活跃——单人开发者不应在每次更改上得到工作室级别的门控
+**值：** `individual` | `small` | `studio`
+**默认：** *无*——由 `modes.rigor` 提供（`minimal`/`standard` 产生 `individual`，`full` 产生 `studio`）
+**设置者：** `/start`（通过 `modes.rigor`）、`/project-settings`
+**读取者：** 所有 `team-*` 技能、`/gate-check`、所有通过 `Agent` 生成 agent 的技能
 
-**Priority chain:** `team.size` in `project.local.yaml` → `project.yaml` → the `modes.rigor` expansion (`full` → `studio`, else `individual`) → no terminal default. Locally overridable — it is a personal-experience knob, not an on-disk artifact.
+**优先级链：** `project.local.yaml` 中的 `team.size` → `project.yaml` → `modes.rigor` 展开（`full` → `studio`，否则 `individual`） → 无终端默认值。可在本地覆盖——它是个人体验旋钮，不是磁盘上的产物。
 
-> **`individual` at `minimal`/`standard`, `studio` at `full`.** Claude Code Game Studios' audience is
-> overwhelmingly solo indie developers, so the two lighter rigor tiers resolve
-> `team.size` to `individual` — a `minimal` (default) or `standard` project gets one active agent
-> per role, not 15 (directors and leads included). Only `rigor: full` opts into the
-> full `studio` roster; a smaller team on a big project sets `team.size: small`
-> explicitly, which wins over the rigor-derived value.
+> **`minimal`/`standard` 时为 `individual`，`full` 时为 `studio`。** Claude Code Game Studios 的受众
+> 绝大多数是单人独立开发者，因此两个较轻的 rigor 层级将 `team.size` 解析为 `individual`——
+> `minimal`（默认）或 `standard` 项目每个角色得到一个活跃 agent，而非 15 个（包括总监和负责人）。
+> 只有 `rigor: full` 才选择完整的 `studio` 名册；大项目上的较小团队显式设置 `team.size: small`，
+> 它胜过由 rigor 派生的值。
 
-> **Different axis from `workflow`.** `workflow` controls *what docs are required.*
-> `team.size` controls *which agents exist to make them.* A solo dev on
-> `workflow: full` still doesn't need all 49 agents — they need the same coverage
-> from a smaller active set.
+> **与 `workflow` 不同的轴。** `workflow` 控制*要求哪些文档*。`team.size` 控制*存在哪些 agent 来制作它们*。`workflow: full` 上的单人开发者仍不需要全部 49 个 agent——他们需要从较小的活跃集合获得相同的覆盖。
 
 ---
 
-### Active agent set per value
+### 各值的活跃 agent 集合
 
-| Value | Active set | Notes |
+| 值 | 活跃集合 | 说明 |
 |-------|-----------|-------|
-| `individual` | Core 8: `producer`, `game-designer`, `gameplay-programmer`, engine-specialist (engine-driven), `technical-artist`, `sound-designer`, `qa-tester`, `writer`. **Default.** | Directors and lead-* run only on explicit invocation (e.g. via `/architecture-decision`). Specialists outside the core 8 routed through their nearest core agent. Each `team-*` skill names its own set per value, which can sit outside the core 8 (`team-release` runs `release-manager`); each skill's own `team.size` list is authoritative, and the Affected skills table below mirrors it. |
-| `small` | Core 15: directors (CD, TD, PR) + leads (LP, AD, QL, ND) + game-designer + systems-designer + engine-specialist + technical-artist + sound-designer + qa-tester + ux-designer + writer | `team-*` skills add their `small` set (below); most reach their full pipeline only at `studio`. |
-| `studio` | All 49 agents available. Engine sub-specialists (e.g. `unity-dots-specialist` separate from `unity-specialist`) routed when relevant. The adversarial review pass in `team-combat`, `team-ui` and `team-polish`. | Commercial titles, learning the full org chart, large teams with parallel work. |
+| `individual` | 核心 8 个：`producer`、`game-designer`、`gameplay-programmer`、引擎专家（引擎驱动）、`technical-artist`、`sound-designer`、`qa-tester`、`writer`。**默认。** | 总监和 lead-* 仅在显式调用时运行（例如通过 `/architecture-decision`）。核心 8 个之外的专家通过其最近的核心 agent 路由。每个 `team-*` 技能按值命名自己的集合，可能位于核心 8 个之外（`team-release` 运行 `release-manager`）；每个技能自己的 `team.size` 列表是权威的，下方受影响的技能表镜像它。 |
+| `small` | 核心 15 个：总监（CD、TD、PR）+ 负责人（LP、AD、QL、ND）+ game-designer + systems-designer + 引擎专家 + technical-artist + sound-designer + qa-tester + ux-designer + writer | `team-*` 技能添加它们的 `small` 集合（见下文）；大多数仅在 `studio` 时达到完整流水线。 |
+| `studio` | 全部 49 个 agent 可用。引擎子专家（例如与 `unity-specialist` 分开的 `unity-dots-specialist`）在相关时路由。`team-combat`、`team-ui` 和 `team-polish` 中的对抗性审查通过。 | 商业作品、学习完整组织图、有并行工作的大型团队。 |
 
 ---
 
-### Affected skills
+### 受影响的技能
 
-| Skill | individual | small | studio |
+| 技能 | individual | small | studio |
 |-------|------|-------|--------|
-| **team-combat** | Single agent (gameplay-programmer) runs the pipeline; ai-programmer escalated only if AI work flagged | Default pipeline as documented | Default + the primary engine specialist may use its sub-specialists + adversarial review pass (Phase 5's qa-tester looks for how it breaks) |
-| **team-narrative** | writer only; narrative-director invoked only on explicit pillar conflict | narrative-director + writer, + localization-lead and world-builder at `review_mode: full` | All six narrative agents, whatever the review mode |
-| **team-ui** | ui-programmer + ux-designer | + accessibility-specialist + art-director | + engine UI specialist + adversarial review pass (Phase 4's reviewers look for where it fails its spec) |
-| **team-audio** | sound-designer only | + audio-director + technical-artist + gameplay-programmer | + accessibility-specialist + the primary engine specialist |
-| **team-level** | level-designer only | + systems-designer + art-director + qa-tester | + narrative-director + world-builder + accessibility-specialist |
-| **team-qa** | qa-tester only; qa-lead invoked at phase gates only | qa-lead + qa-tester pipeline | qa-lead + per-story qa-tester spawn + sign-off |
-| **team-release** | release-manager only | + producer + devops-engineer + qa-lead + community-manager | + security-engineer + analytics-engineer + localization-lead + performance-analyst, and network-programmer when the game is multiplayer |
-| **team-polish** | performance-analyst + technical-artist; no programmer is active, so Phase 2's optimisation list is handed to `/dev-story` | + sound-designer + qa-tester + engine-programmer (implements Phase 2's optimisation list), and tools-programmer when Phase 1 traces a cause to a content authoring tool | engine-programmer, as at small, + adversarial review pass (Phase 5's qa-tester looks for how it breaks) |
+| **team-combat** | 单个 agent（gameplay-programmer）运行流水线；仅当标记 AI 工作时升级到 ai-programmer | 如文档所述的默认流水线 | 默认 + 主引擎专家可使用其子专家 + 对抗性审查通过（Phase 5 的 qa-tester 寻找它如何被破坏） |
+| **team-narrative** | 仅 writer；仅当显式支柱冲突时调用 narrative-director | narrative-director + writer，在 `review_mode: full` 时 + localization-lead 和 world-builder | 全部六个叙事 agent，无论 review mode 如何 |
+| **team-ui** | ui-programmer + ux-designer | + accessibility-specialist + art-director | + 引擎 UI 专家 + 对抗性审查通过（Phase 4 的审查者寻找它在哪里不符合规格） |
+| **team-audio** | 仅 sound-designer | + audio-director + technical-artist + gameplay-programmer | + accessibility-specialist + 主引擎专家 |
+| **team-level** | 仅 level-designer | + systems-designer + art-director + qa-tester | + narrative-director + world-builder + accessibility-specialist |
+| **team-qa** | 仅 qa-tester；qa-lead 仅在阶段门调用 | qa-lead + qa-tester 流水线 | qa-lead + 每故事 qa-tester 生成 + 签核 |
+| **team-release** | 仅 release-manager | + producer + devops-engineer + qa-lead + community-manager | + security-engineer + analytics-engineer + localization-lead + performance-analyst，且当游戏是多人时 + network-programmer |
+| **team-polish** | performance-analyst + technical-artist；无程序员活跃，因此 Phase 2 的优化列表交给 `/dev-story` | + sound-designer + qa-tester + engine-programmer（实现 Phase 2 的优化列表），且当 Phase 1 将原因追溯到内容创作工具时 + tools-programmer | engine-programmer，如 small 时，+ 对抗性审查通过（Phase 5 的 qa-tester 寻找它如何被破坏） |
 | **team-live-ops** | live-ops-designer + economy-designer | + analytics-engineer + community-manager | + writer + narrative-director |
-| **gate-check** | Panel width is `modes.workflow`'s axis, not this one (gates always run) — `team.size` affects only specialist depth within each director's review | Same as individual for directors; specialists within directors' reviews use small set | Same plus engine sub-specialists |
-| **architecture-decision** | TD-ADR (in `full` review mode) + the primary engine specialist | Same | Same — no sub-specialist or adversarial reviewer at any size |
+| **gate-check** | 小组宽度是 `modes.workflow` 的轴，而非此轴（门始终运行）——`team.size` 只影响每个总监审查内的专家深度 | 总监与 individual 相同；总监审查内的专家使用 small 集合 | 同上加引擎子专家 |
+| **architecture-decision** | TD-ADR（在 `full` review mode 下）+ 主引擎专家 | 同上 | 同上——任何规模都无子专家或对抗性审查者 |
 
 ---
 
-### Special cases
+### 特殊情况
 
-- `team.size` does not decide whether directors run: `/gate-check`'s panel follows `review_mode` and `modes.workflow`, and no `team-*` pipeline spawns a director phase gate. In a team skill, a "phase gate" is one of the decision points its own pipeline lists, whatever the `automation` mode.
-- `individual` does not disable agents — it just changes which are active by default. Any agent can still be invoked by name.
-- When `team.size: individual` and a non-core agent is needed (e.g. `network-programmer` for a multiplayer story), the skill emits an informational note and routes through the nearest active core agent.
+- `team.size` 不决定总监是否运行：`/gate-check` 的小组遵循 `review_mode` 和 `modes.workflow`，且没有 `team-*` 流水线生成总监阶段门。在团队技能中，“阶段门”是其自身流水线列出的决策点之一，无论 `automation` 模式如何。
+- `individual` 不禁用 agent——它只改变默认哪些活跃。任何 agent 仍可按名称调用。
+- 当 `team.size: individual` 且需要非核心 agent 时（例如多人故事的 `network-programmer`），技能发出信息性说明并通过最近活跃的核心 agent 路由。
 
 ---
 
 ## platform.multiplayer
 
-**Controls:** Whether the project includes real-time online multiplayer — determines
-which specialists are routed and which architecture sections are required  
-**Values:** `true` | `false`  
-**Default:** none — unset is not `false`  
-**Set by:** `/project-settings`  
-**Read by:** `security-audit`, `team-release` (and the `security-engineer` agent)
+**控制：** 项目是否包含实时在线多人——决定路由哪些专家以及要求哪些架构章节
+**值：** `true` | `false`
+**默认：** 无——未设置不是 `false`
+**设置者：** `/project-settings`
+**读取者：** `security-audit`、`team-release`（以及 `security-engineer` agent）
 
-**Priority chain:** `platform.multiplayer` in `project.yaml` → unset (`platform.*` is locked to `project.yaml`, so `project.local.yaml` cannot set it). Nothing writes it except `/project-settings`, so on most projects it is unset: `/security-audit` and `/team-release` ask whether the game is multiplayer rather than reading unset as `false`.
+**优先级链：** `project.yaml` 中的 `platform.multiplayer` → 未设置（`platform.*` 锁定在 `project.yaml`，因此 `project.local.yaml` 不能设置它）。除 `/project-settings` 外没有东西写入它，因此在大多数项目上它未设置：`/security-audit` 和 `/team-release` 询问游戏是否多人，而不是将未设置读作 `false`。
 
-> **Distinct from `platform.online`.** `multiplayer` is *real-time multiplayer
-> specifically* (network specialist, netcode review, replication architecture).
-> `platform.online` covers everything else online (cloud saves, leaderboards,
-> telemetry). See next section.
+> **与 `platform.online` 不同。** `multiplayer` 是*特指实时多人*（网络专家、netcode 审查、复制架构）。`platform.online` 覆盖其他所有在线内容（云存档、排行榜、遥测）。见下一章节。
 
-> **This is a project attribute, not a mode.** It describes what the game is,
-> not how the pipeline operates. It lives in `platform` alongside `targets`,
-> `primary_input`, and `gamepad_support` — not in `modes`.
+> **这是项目属性，不是模式。** 它描述游戏是什么，而非流水线如何运作。它位于 `platform` 中，与 `targets`、`primary_input` 和 `gamepad_support` 并列——不在 `modes` 中。
 
 ---
 
-### Value intent
+### 值意图
 
-| Value | Meaning |
+| 值 | 含义 |
 |-------|---------|
-| `true` | Game has real-time online multiplayer. `/security-audit` runs its netcode category and rates a HIGH finding as release-blocking; `/team-release` adds `network-programmer`'s sign-off. |
-| `false` | No real-time multiplayer. `/security-audit` skips the netcode category and says so; `/team-release` does not spawn `network-programmer`. |
+| `true` | 游戏有实时在线多人。`/security-audit` 运行其 netcode 类别并将 HIGH 发现评为发布阻塞；`/team-release` 添加 `network-programmer` 的签核。 |
+| `false` | 无实时多人。`/security-audit` 跳过 netcode 类别并说明；`/team-release` 不生成 `network-programmer`。 |
 
 ---
 
-### Affected skills
+### 受影响的技能
 
-| Skill | multiplayer: true | multiplayer: false |
+| 技能 | multiplayer: true | multiplayer: false |
 |-------|------------------|-------------------|
-| **security-audit** | Includes netcode review — authentication, replication, cheat vectors | Netcode review skipped, and the report says so |
-| **team-release** | `network-programmer` included in release sign-off pipeline | `network-programmer` excluded |
+| **security-audit** | 包括 netcode 审查——认证、复制、作弊向量 | 跳过 netcode 审查，且报告说明 |
+| **team-release** | `network-programmer` 包含在发布签核流水线中 | `network-programmer` 排除 |
 
-No other skill reads this key: `/dev-story`, `/create-architecture` and `/gate-check`
-decide networking scope from the story, GDD or architecture in front of them.
+没有其他技能读取此键：`/dev-story`、`/create-architecture` 和 `/gate-check` 从它们面前的故事、GDD 或架构决定网络范围。
 
 ---
 
 ## platform.online
 
-**Controls:** Whether the project has any online features (leaderboards, cloud saves, telemetry, IAP)
-**Values:** `true` | `false`
-**Default:** none — unset is not `false`
-**Set by:** `/project-settings`
-**Read by:** `security-audit`, `team-release` (and the `security-engineer` agent)
+**控制：** 项目是否有任何在线功能（排行榜、云存档、遥测、IAP）
+**值：** `true` | `false`
+**默认：** 无——未设置不是 `false`
+**设置者：** `/project-settings`
+**读取者：** `security-audit`、`team-release`（以及 `security-engineer` agent）
 
-**Priority chain:** `platform.online` in `project.yaml` → unset (`platform.*` is locked to `project.yaml`, so `project.local.yaml` cannot set it). Nothing writes it except `/project-settings`: `/security-audit` and `/team-release` ask rather than reading unset as `false`.
+**优先级链：** `project.yaml` 中的 `platform.online` → 未设置（`platform.*` 锁定在 `project.yaml`，因此 `project.local.yaml` 不能设置它）。除 `/project-settings` 外没有东西写入它：`/security-audit` 和 `/team-release` 询问而不是将未设置读作 `false`。
 
-> **Independent of `platform.multiplayer`.** A single-player game with Steam
-> Cloud and leaderboards is `online: true, multiplayer: false`. The two settings
-> have different specialist routing implications.
+> **独立于 `platform.multiplayer`。** 带 Steam Cloud 和排行榜的单人游戏是 `online: true, multiplayer: false`。这两个设置有不同的专家路由影响。
 
 ---
 
-### Value intent
+### 值意图
 
-| Value | Meaning |
+| 值 | 含义 |
 |-------|---------|
-| `true` | Project includes online services (cloud saves, leaderboards, achievements, telemetry, IAP, anything calling external APIs at runtime). `/security-audit` runs Category 2 (network and multiplayer — including a plaintext-token check) when this or `platform.multiplayer` is true or unset; `/team-release` adds a `security-engineer` sign-off. |
-| `false` | Project is fully offline. `/security-audit` skips Category 2 only when `platform.multiplayer` is also false. |
+| `true` | 项目包含在线服务（云存档、排行榜、成就、遥测、IAP、任何在运行时调用外部 API 的东西）。当此值或 `platform.multiplayer` 为 true 或未设置时，`/security-audit` 运行 Category 2（网络和多人——包括明文令牌检查）；`/team-release` 添加 `security-engineer` 签核。 |
+| `false` | 项目完全离线。仅当 `platform.multiplayer` 也为 false 时，`/security-audit` 才跳过 Category 2。 |
 
 ---
 
-### Affected skills
+### 受影响的技能
 
-| Skill | online: true | online: false |
+| 技能 | online: true | online: false |
 |-------|--------------|---------------|
-| **security-audit** | Category 2 (network) runs — server authority, packet validation, rate limits, plaintext tokens | Category 2 skipped only when `platform.multiplayer` is also false |
-| **team-release** | `security-engineer` sign-off when the game is online or stores player data | No online-driven security sign-off |
+| **security-audit** | Category 2（网络）运行——服务器权威、数据包校验、速率限制、明文令牌 | 仅当 `platform.multiplayer` 也为 false 时跳过 Category 2 |
+| **team-release** | 当游戏在线或存储玩家数据时 `security-engineer` 签核 | 无在线驱动的安全签核 |
 
-No other skill reads this key: `/create-architecture`, `/dev-story`, `/team-live-ops`
-and `/gate-check` decide online scope from the documents in front of them.
+没有其他技能读取此键：`/create-architecture`、`/dev-story`、`/team-live-ops` 和 `/gate-check` 从它们面前的文档决定在线范围。
 
 ---
 
 ## platform.cert_tier
 
-> ### WIRED — this setting is live
+> ### 已接线——此设置生效
 >
-> `/launch-checklist` and `/release-checklist` both resolve it and branch on its
-> four values — `none` emits no certification section, `itch` and `steam` their
-> storefront's requirements, `console` full platform certification — and ask which
-> platforms are in scope when it is unset.
+> `/launch-checklist` 和 `/release-checklist` 都解析它并按其四个值分支——`none` 不发出认证章节，
+> `itch` 和 `steam` 发出其商店的要求，`console` 发出完整平台认证——并在未设置时询问哪些平台在范围内。
 
-**Controls:** Certification target — scopes what `/launch-checklist` asks for
-**Values:** `none` | `itch` | `steam` | `console`
-**Default:** *none* — unset stays unset, so the skills ask
-**Set by:** `/project-settings` — nothing else writes it, so it stays unset (and the skills ask) until you set it
-**Read by:** `/launch-checklist`, `/release-checklist`
+**控制：** 认证目标——限定 `/launch-checklist` 要求什么
+**值：** `none` | `itch` | `steam` | `console`
+**默认：** *无*——未设置保持未设置，因此技能会询问
+**设置者：** `/project-settings`——没有其他东西写入它，因此在你设置之前它保持未设置（且技能会询问）
+**读取者：** `/launch-checklist`、`/release-checklist`
 
-**Priority chain:** `platform.cert_tier` in `project.yaml` → unset (no default is
-substituted: unset is a missing decision, `none` is a made one, and the skills
-must tell them apart)
+**优先级链：** `project.yaml` 中的 `platform.cert_tier` → 未设置（不替换默认值：未设置是缺失的决策，`none` 是已做出的决策，技能必须区分它们）
 
 ---
 
-### Value intent
+### 值意图
 
-| Value | Required compliance | Best for |
+| 值 | 要求的合规 | 最适合 |
 |-------|---------------------|----------|
-| `none` | No certification | Internal releases, alphas, jam games (an explicit choice — unset is not `none`) |
-| `itch` | itch.io upload requirements (build size, page setup, age tags) | Indie web/desktop releases |
-| `steam` | Steamworks integration, store page, achievements, depot build, system requirements, common content rules | Commercial PC releases |
-| `console` | Platform certification (PlayStation/Xbox/Switch) — heavy compliance: TRC/XR/Lotcheck, save data rules, controller mapping rules, age rating boards | Console releases |
+| `none` | 无认证 | 内部发布、alpha、jam 游戏（显式选择——未设置不是 `none`） |
+| `itch` | itch.io 上传要求（构建大小、页面设置、年龄标签） | 独立网页/桌面发布 |
+| `steam` | Steamworks 集成、商店页面、成就、depot 构建、系统要求、通用内容规则 | 商业 PC 发布 |
+| `console` | 平台认证（PlayStation/Xbox/Switch）——重度合规：TRC/XR/Lotcheck、存档数据规则、控制器映射规则、年龄评级委员会 | 主机发布 |
 
 ---
 
-### Affected skills
+### 受影响的技能
 
-| Skill | none | itch | steam | console |
+| 技能 | none | itch | steam | console |
 |-------|------|------|-------|---------|
-| **launch-checklist** | Internal launch only — no external requirements | + itch.io page setup, butler upload, build size | + Steamworks integration, store page, achievements depot, common content checks | + Platform-specific TRC, certification submission, console save format compliance |
-| **release-checklist** | Smoke pass + version bump only | + itch.io page live, build uploaded to butler | + Steam store page live, depot pushed, achievements live | + Platform submission accepted, age rating boards cleared |
+| **launch-checklist** | 仅内部发布——无外部要求 | + itch.io 页面设置、butler 上传、构建大小 | + Steamworks 集成、商店页面、成就 depot、通用内容检查 | + 平台特定 TRC、认证提交、主机存档格式合规 |
+| **release-checklist** | 仅 smoke 通过 + 版本提升 | + itch.io 页面上线、构建上传到 butler | + Steam 商店页面上线、depot 推送、成就上线 | + 平台提交被接受、年龄评级委员会通过 |
 
 ---
 
 ## accessibility.target
 
-> ### RESERVED - NOT IMPLEMENTED
+> ### 保留——未实现
 >
-> **No skill or hook reads this setting. Setting it has no effect.** Everything
-> below describes the intended design, not current behaviour.
+> **没有技能或钩子读取此设置。设置它没有效果。** 下面的一切描述的是预期设计，而非当前行为。
 >
-> The value is checked for valid spelling when you set it, and then ignored.
-> The accessibility-specialist routing and the Polish-stage audit described
-> below **do not happen at any level** — `/team-ui`, `/team-level`,
-> `/team-polish` and `/gate-check` do not read this setting, and `/start`
-> does not ask for it.
+> 设置时会检查该值的拼写是否有效，然后忽略它。
+> 下面描述的 accessibility-specialist 路由和 Polish 阶段审计**在任何级别都不发生**——
+> `/team-ui`、`/team-level`、`/team-polish` 和 `/gate-check` 不读取此设置，`/start` 也不询问它。
 
-**Controls:** Accessibility commitment level — routes accessibility specialist and gates audit requirements
-**Values:** `none` | `standard` | `aaa`
-**Default:** `none`
-**Set by:** `/project-settings`
-**Read by:** nothing yet (intended readers: `/team-ui`, `/team-level`, `/team-polish`, `/gate-check`)
+**控制：** 无障碍承诺级别——路由无障碍专家并门控审计要求
+**值：** `none` | `standard` | `aaa`
+**默认：** `none`
+**设置者：** `/project-settings`
+**读取者：** 尚无（预期读取者：`/team-ui`、`/team-level`、`/team-polish`、`/gate-check`）
 
-**Priority chain:** `accessibility.target` in `project.yaml` → hardcoded default of `none`
+**优先级链：** `project.yaml` 中的 `accessibility.target` → 硬编码默认值 `none`
 
-> **Default is `none`, not `standard`.** Most Claude Code Game Studios users are solo devs and jam-game
-> makers — defaulting to `standard` would auto-spawn the accessibility specialist
-> for projects where it's overhead. `/start` does not ask about it; you set it with
-> `/project-settings`.
+> **默认是 `none`，不是 `standard`。** 大多数 Claude Code Game Studios 用户是单人开发者和 jam 游戏制作者——默认 `standard` 会为无障碍专家只是开销的项目自动生成它。`/start` 不询问它；你用 `/project-settings` 设置它。
 
 ---
 
-### Value intent
+### 值意图
 
-| Value | Required features | Specialist routing |
+| 值 | 要求的功能 | 专家路由 |
 |-------|-------------------|--------------------|
-| `none` | None enforced | `accessibility-specialist` not spawned |
-| `standard` | Colorblind-safe palette, subtitles for any voice content, key remapping | `accessibility-specialist` runs in team-ui, team-level |
-| `aaa` | Full Game Accessibility Guidelines: motor, vision, hearing, cognitive categories | `accessibility-specialist` runs in all team-* skills; mandatory audit at Polish stage |
+| `none` | 不执行任何 | 不生成 `accessibility-specialist` |
+| `standard` | 色盲安全调色板、任何语音内容的字幕、按键重映射 | `accessibility-specialist` 在 team-ui、team-level 中运行 |
+| `aaa` | 完整 Game Accessibility Guidelines：运动、视觉、听觉、认知类别 | `accessibility-specialist` 在所有 team-* 技能中运行；Polish 阶段强制审计 |
 
 ---
 
-### Affected skills
+### 受影响的技能
 
-| Skill | none | standard | aaa |
+| 技能 | none | standard | aaa |
 |-------|------|----------|-----|
-| **team-ui** | accessibility-specialist not spawned | accessibility-specialist included for HUD/menu reviews | accessibility-specialist included for every screen + accessibility audit pass |
-| **team-level** | accessibility-specialist not spawned | accessibility-specialist reviews level for colorblind safety and signposting | accessibility-specialist reviews for full mobility/audio/cognitive considerations |
-| **team-polish** | No accessibility pass | Final accessibility pass added | Full accessibility audit required before completion |
-| **gate-check** | No accessibility check at any stage | Polish gate checks for the standard required features | Polish gate requires full Game Accessibility Guidelines compliance audit |
+| **team-ui** | 不生成 accessibility-specialist | accessibility-specialist 包含在 HUD/菜单审查中 | accessibility-specialist 包含在每个屏幕 + 无障碍审计通过 |
+| **team-level** | 不生成 accessibility-specialist | accessibility-specialist 审查关卡的色盲安全和标识 | accessibility-specialist 审查完整的移动/音频/认知考虑 |
+| **team-polish** | 无无障碍通过 | 添加最终无障碍通过 | 完成前要求完整无障碍审计 |
+| **gate-check** | 任何阶段无无障碍检查 | Polish 门检查标准要求的功能 | Polish 门要求完整 Game Accessibility Guidelines 合规审计 |
 
 ---
 
-## cadence.sprint_length and cadence.milestone_length
+## cadence.sprint_length 和 cadence.milestone_length
 
-> ### RESERVED - NOT IMPLEMENTED
+> ### 保留——未实现
 >
-> **No skill or hook reads this setting. Setting it has no effect.** Everything
-> below describes the intended design, not current behaviour.
+> **没有技能或钩子读取此设置。设置它没有效果。** 下面的一切描述的是预期设计，而非当前行为。
 >
-> No reference anywhere outside this file.
+> 此文件之外没有任何引用。
 
-**Controls:** Default sprint and milestone durations for planning
-**Values:**
-- `sprint_length`: `1w` | `2w` | `3w` | `4w` | `none`
-- `milestone_length`: `4w` | `6w` | `8w` | `12w`
-**Defaults:** `sprint_length: 2w`, `milestone_length: 8w`
-**Set by:** `/project-settings`
-**Read by:** nothing yet (intended readers: `/sprint-plan`, `/milestone-review`, `/sprint-status`, future velocity tracking)
+**控制：** 用于规划的默认冲刺和里程碑时长
+**值：**
+- `sprint_length`：`1w` | `2w` | `3w` | `4w` | `none`
+- `milestone_length`：`4w` | `6w` | `8w` | `12w`
+**默认：** `sprint_length: 2w`、`milestone_length: 8w`
+**设置者：** `/project-settings`
+**读取者：** 尚无（预期读取者：`/sprint-plan`、`/milestone-review`、`/sprint-status`、未来的速度跟踪）
 
-**Priority chain:** `cadence.*` in `project.yaml` → hardcoded defaults
+**优先级链：** `project.yaml` 中的 `cadence.*` → 硬编码默认值
 
-> **`none` for `sprint_length`** means continuous-flow / kanban-style — no sprint boundaries.
-> `/sprint-plan` is then invoked manually as needed. Velocity tracking
-> is per-week rather than per-sprint.
+> **`sprint_length` 的 `none`** 意味着连续流 / kanban 风格——无冲刺边界。
+> 然后按需手动调用 `/sprint-plan`。速度跟踪按周而非按冲刺。
 
 ---
 
-### Affected skills
+### 受影响的技能
 
-| Skill | What changes |
+| 技能 | 什么改变 |
 |-------|--------------|
-| **sprint-plan** | Capacity calculated as `sprint_length × team.size velocity baseline`. `none` makes the skill emit a continuous-flow plan instead. |
-| **milestone-review** | Milestone window for retrospective scope = `milestone_length`. |
-| **sprint-status** | Burn-down chart x-axis spans `sprint_length`. |
-| **retrospective** | Sprint retro fires at `sprint_length` cadence (or weekly when sprint_length is `none`). |
+| **sprint-plan** | 容量计算为 `sprint_length × team.size velocity baseline`。`none` 使技能改为发出连续流计划。 |
+| **milestone-review** | 回顾范围的里程碑窗口 = `milestone_length`。 |
+| **sprint-status** | 燃尽图 x 轴跨越 `sprint_length`。 |
+| **retrospective** | 冲刺回顾按 `sprint_length` 节奏触发（或当 sprint_length 为 `none` 时按周）。 |
 
 ---
 
-## performance.target_framerate and performance.frame_budget_ms
+## performance.target_framerate 和 performance.frame_budget_ms
 
-**Controls:** The frame-rate target and its per-frame millisecond budget
-**Values:** integers (e.g. `60`, `16.67`)
-**Default:** none — unset means no budget was ever committed to
-**Set by:** the user, by hand or via `/project-settings`
-**Read by:** `/perf-profile`, `/gate-check`, `/team-polish`
+**控制：** 帧率目标及其每帧毫秒预算
+**值：** 整数（例如 `60`、`16.67`）
+**默认：** 无——未设置意味着从未承诺过预算
+**设置者：** 用户，手动或通过 `/project-settings`
+**读取者：** `/perf-profile`、`/gate-check`、`/team-polish`
 
-## performance.draw_call_limit and performance.memory_ceiling_mb
+## performance.draw_call_limit 和 performance.memory_ceiling_mb
 
-**Controls:** Per-frame draw-call ceiling and total memory ceiling
-**Values:** integers
-**Default:** none — unset means no budget was ever committed to
-**Set by:** the user, by hand or via `/project-settings`
-**Read by:** `/perf-profile`, `/gate-check`, `/team-polish`
+**控制：** 每帧 draw call 上限和总内存上限
+**值：** 整数
+**默认：** 无——未设置意味着从未承诺过预算
+**设置者：** 用户，手动或通过 `/project-settings`
+**读取者：** `/perf-profile`、`/gate-check`、`/team-polish`
 
-> **Every setting needs its own `## ` heading in this file, not just a table
-> row.** The dead-settings audit derives what it checks from those headings, so
-> a setting mentioned only inside a table is invisible to it — it can neither be
-> reported DEAD if it loses its reader, nor caught if it gains one. A setting
-> outside the audit's field of view is exactly how a documented-but-dead entry,
-> or a working-but-listed-as-dead one, survives unnoticed.
+> **每个设置都需要在此文件中有自己的 `## ` 标题，而不仅仅是一行表格。**
+> 死设置审计从这些标题派生它检查什么，因此仅在表格内提及的设置对它不可见——
+> 如果它失去读取者，它既不能被报告为 DEAD，如果它获得读取者也不能被捕获。
+> 位于审计视野之外的设置，正是已记录但已死的条目，或工作但被列为已死的条目，不被注意地存活的方式。
 >
-> **Unset is not zero and not a default.** A budget nobody set is not a budget
-> that was met — `/perf-profile` must report `NOT ASSESSED` for a metric with no
-> committed target rather than measuring against a placeholder. A headroom figure
-> computed against an invented budget, with no profiler data behind it, reads as
-> a pass and is not one; see obligations 1 and 2 in `.claude/rules/skill-authoring.md`.
+> **未设置不是零，也不是默认值。** 没人设置的预算不是被满足的预算——`/perf-profile`
+> 必须对没有承诺目标的指标报告 `NOT ASSESSED`，而不是对照占位符测量。针对虚构预算计算、
+> 背后没有 profiler 数据的余量数字读起来像通过，而实际上不是；见 `.claude/rules/skill-authoring.md`
+> 中的义务 1 和 2。
 
 ## performance.enforce
 
-**Controls:** Whether performance budget violations warn or block
-**Values:** `warn` | `block` | `off`
-**Default:** `warn`
-**Set by:** `/project-settings`
-**Read by:** `/perf-profile`, `/gate-check`, CI runner
+**控制：** 性能预算违规是警告还是阻塞
+**值：** `warn` | `block` | `off`
+**默认：** `warn`
+**设置者：** `/project-settings`
+**读取者：** `/perf-profile`、`/gate-check`、CI 运行器
 
-**Priority chain:** `performance.enforce` in `project.local.yaml` → `project.yaml` → hardcoded default of `warn`, resolved by `resolve_config --keys performance.enforce`
+**优先级链：** `project.local.yaml` 中的 `performance.enforce` → `project.yaml` → 硬编码默认值 `warn`，由 `resolve_config --keys performance.enforce` 解析
 
-> **Read it from the resolved block, never from `project.yaml` directly.** The key is on the `/project-settings --local` whitelist. `/perf-profile` Phase 0 and `/gate-check` Section 3 are the two readers the table above promises — a key that is enum-validated, accepted and displayed while nothing reads it is exactly the failure this warning guards against.
+> **从解析后的块读取它，绝不直接从 `project.yaml` 读取。** 该键在 `/project-settings --local` 白名单上。`/perf-profile` Phase 0 和 `/gate-check` Section 3 是上表承诺的两个读取者——一个经过枚举校验、被接受并显示而没有任何东西读取它的键，正是此警告所防范的失败。
 
-> **Mirrors the `testing.strict` pattern.** Defines what happens when a budget
-> defined in `performance.target_framerate`, `frame_budget_ms`, `draw_call_limit`,
-> or `memory_ceiling_mb` is exceeded.
+> **镜像 `testing.strict` 模式。** 定义当 `performance.target_framerate`、`frame_budget_ms`、`draw_call_limit` 或 `memory_ceiling_mb` 中定义的预算被超出时发生什么。
 
 ---
 
-### Value intent
+### 值意图
 
-| Value | Behavior |
+| 值 | 行为 |
 |-------|----------|
-| `warn` | Default. Profile runs flag violations as findings. CI logs them but doesn't fail. `/gate-check` surfaces them as concerns, not blockers. |
-| `block` | Profile failures block CI. `/gate-check` treats violations as FAIL verdict (Polish stage onward). |
-| `off` | Performance budgets are informational only — no profile runs gated, no findings surfaced. |
+| `warn` | 默认。profile 运行将违规标记为发现。CI 记录它们但不失败。`/gate-check` 将它们作为关注点呈现，而非阻塞项。 |
+| `block` | profile 失败阻塞 CI。`/gate-check` 将违规视为 FAIL 裁决（从 Polish 阶段起）。 |
+| `off` | 性能预算仅信息性——无 profile 运行受门控，无发现呈现。 |
 
 ---
 
 ## project.stage
 
-**Controls:** The current development phase — determines which gate-check
-validates and what artifacts are expected to exist  
-**Values:** `Concept` | `Systems Design` | `Technical Setup` | `Pre-Production` | `Production` | `Polish` | `Release`  
-**Default:** `Concept`  
-**Set by:** `/gate-check` on a PASS, or on a CONCERNS the user explicitly accepts (the accepted risks are recorded); a FAIL never advances it — never set manually  
-**Read by:** `gate-check`, `project-stage-detect`, `next-step`, `day-one-patch`, `team-release`, `launch-checklist`, `release-checklist`, `map-systems`, `team-qa`, `adopt`
+**控制：** 当前开发阶段——决定 gate-check 校验什么以及预期存在哪些产物
+**值：** `Concept` | `Systems Design` | `Technical Setup` | `Pre-Production` | `Production` | `Polish` | `Release`
+**默认：** `Concept`
+**设置者：** `/gate-check` 在 PASS 时，或在用户显式接受的 CONCERNS 时（接受的风险被记录）；FAIL 从不推进它——绝不手动设置
+**读取者：** `gate-check`、`project-stage-detect`、`next-step`、`day-one-patch`、`team-release`、`launch-checklist`、`release-checklist`、`map-systems`、`team-qa`、`adopt`
 
-> **Stage count:** This document uses the
-> 7-stage reality implemented by gate-check:
+> **阶段数：** 本文档使用 gate-check 实现的 7 阶段现实：
 > `Concept | Systems Design | Technical Setup | Pre-Production | Production | Polish | Release`
 
-> **This is a project attribute, not a mode.** It records where the project is
-> in its lifecycle. Only `/start` (at onboarding) and `/gate-check` write it —
-> `/gate-check` on a PASS verdict with user confirmation, or on a CONCERNS
-> verdict whose risks the user explicitly accepts (they are recorded); a FAIL never advances it.
-> Never write it manually mid-session except to correct an incorrect auto-detect.
+> **这是项目属性，不是模式。** 它记录项目在其生命周期中的位置。只有 `/start`（在入职时）和 `/gate-check` 写入它——`/gate-check` 在 PASS 裁决且用户确认时，或在 CONCERNS 裁决且用户显式接受其风险时（它们被记录）；FAIL 从不推进它。绝不在会话中途手动写入它，除非纠正错误的自动检测。
 
-> **Legacy fallback + dual-write.** Stage is read from `project.stage` in
-> `project.yaml` first, then legacy `production/stage.txt`, then artifact
-> auto-detection. When `/gate-check` advances the stage it dual-writes BOTH
-> `project.yaml` and `production/stage.txt`, so hooks that have not migrated
-> still resolve correctly. `/start` also dual-writes the initial stage. The
-> legacy `.txt` file is retired at `.claude/scripts/migrate-v1-config.sh --finalize`.
+> **旧版回退 + 双写。** 阶段首先从 `project.yaml` 中的 `project.stage` 读取，然后旧版 `production/stage.txt`，然后产物自动检测。当 `/gate-check` 推进阶段时，它双写 `project.yaml` 和 `production/stage.txt`，因此尚未迁移的钩子仍能正确解析。`/start` 也双写初始阶段。旧版 `.txt` 文件在 `.claude/scripts/migrate-v1-config.sh --finalize` 时退役。
 
 ---
 
-### Stage progression and gate requirements
+### 阶段推进与门要求
 
-Each row is the gate that must be passed to advance FROM that stage.
+每一行是从该阶段推进必须通过的门。
 
-| From stage | Key artifacts required to pass | gate-check writes |
+| 从阶段 | 通过所需的关键产物 | gate-check 写入 |
 |------------|-------------------------------|-------------------|
-| **Concept** | `game-concept.md`, design pillars, Visual Identity Anchor | `Systems Design` |
-| **Systems Design** | `systems-index.md`, all MVP GDDs reviewed, cross-GDD consistency check | `Technical Setup` |
-| **Technical Setup** | Engine configured, art bible sections 1–4 (at `standard`, only if visual stories exist), 3+ ADRs, architecture doc, traceability index, test framework, accessibility and interaction-pattern docs | `Pre-Production` |
-| **Pre-Production** | Epics defined, first sprint plan, UX specs, control manifest (a Vertical Slice is recommended, not required) | `Production` |
-| **Production** | Core mechanics implemented, main path playable, smoke check passes, QA sign-off | `Polish` |
-| **Polish** | All features complete, content complete, localization, security audit, no open S1–S3 bugs | `Release` |
+| **Concept** | `game-concept.md`、设计支柱、Visual Identity Anchor | `Systems Design` |
+| **Systems Design** | `systems-index.md`、所有 MVP GDD 已审查、跨 GDD 一致性检查 | `Technical Setup` |
+| **Technical Setup** | 引擎已配置、art bible 第 1–4 章节（在 `standard` 时，仅当存在视觉故事）、3+ ADR、架构文档、可追溯性索引、测试框架、无障碍和交互模式文档 | `Pre-Production` |
+| **Pre-Production** | epics 已定义、首个冲刺计划、UX 规格、control manifest（推荐 Vertical Slice，非必需） | `Production` |
+| **Production** | 核心机制已实现、主路径可玩、smoke 检查通过、QA 签核 | `Polish` |
+| **Polish** | 所有功能完成、内容完成、本地化、安全审计、无未解决的 S1–S3 bug | `Release` |
 
-Gates adjust per `modes.workflow` — see `modes.workflow` section for what is
-required at `standard` and `minimal` levels.
+门按 `modes.workflow` 调整——见 `modes.workflow` 章节了解 `standard` 和 `minimal` 级别要求什么。
 
 ---
 
-### Affected skills
+### 受影响的技能
 
-| Skill | How it uses stage |
+| 技能 | 如何使用阶段 |
 |-------|------------------|
-| **gate-check** | Reads current stage to determine which gate to validate. Writes next stage on PASS, or on a CONCERNS the user explicitly accepts. |
-| **project-stage-detect** | Reads `project.stage` first — if set, uses it as authoritative. Falls back to heuristic detection only if absent. |
-| **help** | Uses stage to determine "where are you in the pipeline" and surfaces the correct next steps. |
-| **sprint-status** | Displays current stage in status summary. |
-| **day-one-patch** | Proceeds only when the stage is `Release` or `Polish`; otherwise says it is not appropriate yet. |
-| **team-release** | Stops before Phase 1 unless the stage is `Release` ("run `/gate-check release` first"); proceeding takes an explicit override, recorded in the go/no-go record and the report. Never writes the stage. |
+| **gate-check** | 读取当前阶段以确定校验哪个门。在 PASS 时写入下一阶段，或在用户显式接受的 CONCERNS 时。 |
+| **project-stage-detect** | 首先读取 `project.stage`——如果已设置，将其用作权威。仅当缺失时才回退到启发式检测。 |
+| **help** | 使用阶段确定“你在流水线中的位置”并呈现正确的下一步。 |
+| **sprint-status** | 在状态摘要中显示当前阶段。 |
+| **day-one-patch** | 仅当阶段是 `Release` 或 `Polish` 时继续；否则说明尚不合适。 |
+| **team-release** | 除非阶段是 `Release`，否则在 Phase 1 之前停止（“先运行 `/gate-check release`”）；继续需要显式覆盖，记录在 go/no-go 记录和报告中。从不写入阶段。 |
 
 ---
 
 ## project.goal
 
-**Controls:** What the person wants from the game: a jam entry, something to learn on, a hobby,
-a portfolio piece, or a game to sell  
-**Values:** `jam` | `learn` | `hobby` | `portfolio` | `sell` | `early_access` | `publisher` | `mobile` | `other`  
-**Default:** none. A reader with no value guesses from the person's words, otherwise `hobby`  
-**Set by:** `/start`, which guesses it from the person's answers, shows it on the assumptions card
-where they can change it, and writes it only on `Save them`; `/project-settings`; `/cut`, only
-when the person changes the goal on its screen  
-**Read by:** `prototype` (the one-shot card's Your goal line, and the handover's note when a
-reference game's name or art would ship with a selling goal); `cut` (`sell`, `early_access` and
-`publisher` are asked a target date and offered a freeze date; the other goals get no date)
+**控制：** 这个人想从游戏中得到什么：jam 参赛作品、用来学习的东西、爱好、作品集作品，还是用来卖的游戏
+**值：** `jam` | `learn` | `hobby` | `portfolio` | `sell` | `early_access` | `publisher` | `mobile` | `other`
+**默认：** 无。没有值的读取者从该人的话语中猜测，否则为 `hobby`
+**设置者：** `/start`，它从该人的回答中猜测，在假设卡上显示供其更改，且仅在 `Save them` 时写入；`/project-settings`；`/cut`，仅当该人在其屏幕上更改目标时
+**读取者：** `prototype`（一次性卡片的 Your goal 行，以及当参考游戏的名称或美术会随销售目标一起发布时交接的说明）；`cut`（`sell`、`early_access` 和 `publisher` 会被询问目标日期并提供冻结日期；其他目标不获得日期）
 
-> **A project attribute, not a mode.** It changes no gate and no required artifact. It is never
-> asked as a question of its own: `/start` shows its guess on the card, and a project without the
-> key works as before.
+> **项目属性，不是模式。** 它不改变任何门或任何必需产物。它从不作为自己的问题被询问：`/start` 在卡片上显示其猜测，而没有该键的项目照常工作。
 
 ---
 
 ## project.kind
 
-> ### RESERVED - NOT IMPLEMENTED
+> ### 保留——未实现
 >
-> **No skill or hook reads this setting. Setting it has no effect.** Everything
-> below describes the intended design, not current behaviour.
+> **没有技能或钩子读取此设置。设置它没有效果。** 下面的一切描述的是预期设计，而非当前行为。
 >
-> No reference anywhere outside this file.
+> 此文件之外没有任何引用。
 
-**Controls:** What type of project this is — routes skill subsets
-**Values:** `game` | `tool` | `engine` | `mod` | `library`
-**Default:** `game`
-**Set by:** nothing
-**Read by:** nothing (the tables below are the unbuilt design)
+**控制：** 这是什么类型的项目——路由技能子集
+**值：** `game` | `tool` | `engine` | `mod` | `library`
+**默认：** `game`
+**设置者：** 无
+**读取者：** 无（下表是未构建的设计）
 
 ---
 
-### Value intent
+### 值意图
 
-| Value | Meaning | What's deactivated |
+| 值 | 含义 | 什么被停用 |
 |-------|---------|-------------------|
-| `game` | Default. Full Claude Code Game Studios framework applies. | Nothing |
-| `tool` | Developer tool, not a game | Skip art bible, narrative, level design, playtesting |
-| `engine` | Custom engine or library underneath games | Skip game-specific concerns entirely (narrative, art, playtest) |
-| `mod` | Mod for an existing game | Skip engine setup; assume parent engine; reduce architecture scope |
-| `library` | Reusable library | Emphasize tests + API design; design docs lighter; no asset pipeline |
+| `game` | 默认。完整 Claude Code Game Studios 框架适用。 | 无 |
+| `tool` | 开发者工具，不是游戏 | 跳过 art bible、叙事、关卡设计、playtest |
+| `engine` | 游戏之下的自定义引擎或库 | 完全跳过游戏特定关注点（叙事、美术、playtest） |
+| `mod` | 现有游戏的 mod | 跳过引擎设置；假设父引擎；缩减架构范围 |
+| `library` | 可复用库 | 强调测试 + API 设计；设计文档更轻；无资产流水线 |
 
 ---
 
-### Affected skills
+### 受影响的技能
 
-| Skill | game | tool | engine | mod | library |
+| 技能 | game | tool | engine | mod | library |
 |-------|------|------|--------|-----|---------|
-| **brainstorm** | Full game-concept output | Tool concept output (user, problem, solution) | Engine concept (target use cases, scope) | Mod concept (what changes) | Library concept (API surface, target consumers) |
-| **art-bible** | Required at appropriate workflow level | Skipped | Skipped | Optional (depends on visual scope) | Skipped |
-| **map-systems** | Full game systems decomposition | Tool subsystems | Engine subsystems | Modified-system map | Library module map |
-| **playtest-report** | Required at appropriate stages | Skipped or replaced with user testing | Skipped | Required (compatibility testing) | Skipped or replaced with API usage testing |
-| **setup-engine** | Game engine setup | Skipped or replaced with build tool setup | Self-referential — engine IS the project | Parent engine assumed | Skipped or replaced with library scaffolding |
+| **brainstorm** | 完整游戏概念输出 | 工具概念输出（用户、问题、解决方案） | 引擎概念（目标用例、范围） | Mod 概念（什么改变） | 库概念（API 表面、目标消费者） |
+| **art-bible** | 在适当的 workflow 级别必需 | 跳过 | 跳过 | 可选（取决于视觉范围） | 跳过 |
+| **map-systems** | 完整游戏系统分解 | 工具子系统 | 引擎子系统 | 修改系统映射 | 库模块映射 |
+| **playtest-report** | 在适当阶段必需 | 跳过或替换为用户测试 | 跳过 | 必需（兼容性测试） | 跳过或替换为 API 使用测试 |
+| **setup-engine** | 游戏引擎设置 | 跳过或替换为构建工具设置 | 自指——引擎就是项目 | 假设父引擎 | 跳过或替换为库脚手架 |
 
 ---
 
 ## engine.code_root
 
-**Controls:** The folder that holds the game's code, when it is not the engine's
-usual one (Godot `src/`, Unity `Assets/`, Unreal `Source/`, Web `src/`; the engine table,
-`.claude/engines/engines.tsv`)
-**Values:** a folder path relative to the project root, with `/`, such as
-`scripts` or `Source/MyGame`; `.` for the project root itself (a flat web game)
-**Default:** unset — the engine's folder (`.claude/docs/code-root-resolution.md`)
-**Set by:** hand, or `/project-settings engine.code_root=<folder>`. `project.yaml` only:
-like every `engine.*` key it is shared by the team, never read from
-`project.local.yaml`
-**Read by:** `resolve_code_root` in `yaml-helper.sh` (so `validate-commit.sh`,
-`detect-gaps.sh`, `session-start.sh`, `statusline.sh`) and `project-state.sh` (so
-`code-markers.sh` and the skills that read its `code_root` row)
+**控制：** 存放游戏代码的文件夹，当它不是引擎的通常文件夹时（Godot `src/`、Unity `Assets/`、Unreal `Source/`、Web `src/`；引擎表，`.claude/engines/engines.tsv`）
+**值：** 相对于项目根的文件夹路径，带 `/`，例如 `scripts` 或 `Source/MyGame`；`.` 表示项目根本身（扁平网页游戏）
+**默认：** 未设置——引擎的文件夹（`.claude/docs/code-root-resolution.md`）
+**设置者：** 手动，或 `/project-settings engine.code_root=<folder>`。仅 `project.yaml`：像每个 `engine.*` 键一样，它由团队共享，绝不从 `project.local.yaml` 读取
+**读取者：** `yaml-helper.sh` 中的 `resolve_code_root`（因此 `validate-commit.sh`、`detect-gaps.sh`、`session-start.sh`、`statusline.sh`）和 `project-state.sh`（因此 `code-markers.sh` 以及读取其 `code_root` 行的技能）
 
-A value that cannot be used — no such folder, different capitals on disk, `..`,
-an absolute path, or a framework folder (`.claude`, `.git`, `production`,
-`design`, `docs`, `tests`, `studio-tests`, `prototypes`) — makes the code root
-**invalid**, and every code check reports NOT ASSESSED with the reason. It never
-falls back to the engine's folder: a typo that read `src/` instead would scan
-nothing and look clean.
+无法使用的值——不存在该文件夹、磁盘上大小写不同、`..`、绝对路径，或框架文件夹（`.claude`、`.git`、`production`、`design`、`docs`、`tests`、`studio-tests`、`prototypes`）——使代码根**无效**，且每个代码检查报告 NOT ASSESSED 并说明原因。它从不回退到引擎的文件夹：一个读作 `src/` 的拼写错误否则会扫描不到任何东西并看起来干净。
 
 ---
 
 ## engine.test_root
 
-**Controls:** The folder that holds the tests, when it is not the engine's usual
-one (Godot and Web `tests/`, Unity `Assets/Tests/`, Unreal
-`Source/<Module>/Private/Tests/`; the engine table, `.claude/engines/engines.tsv`)
-**Values:** a folder path relative to the project root, with `/`, such as `spec`;
-the code root itself for a project whose tests sit beside its code
-**Default:** unset — the engine's row decides
-**Set by:** hand, or `/project-settings engine.test_root=<folder>`. `project.yaml` only,
-like every `engine.*` key
-**Read by:** `resolve_test_root` in `yaml-helper.sh`, through `resolve_config`'s
-`engine_row` line
+**控制：** 存放测试的文件夹，当它不是引擎的通常文件夹时（Godot 和 Web `tests/`、Unity `Assets/Tests/`、Unreal `Source/<Module>/Private/Tests/`；引擎表，`.claude/engines/engines.tsv`）
+**值：** 相对于项目根的文件夹路径，带 `/`，例如 `spec`；对于测试与代码并排的项目，为代码根本身
+**默认：** 未设置——引擎的行决定
+**设置者：** 手动，或 `/project-settings engine.test_root=<folder>`。仅 `project.yaml`，像每个 `engine.*` 键一样
+**读取者：** `yaml-helper.sh` 中的 `resolve_test_root`，通过 `resolve_config` 的 `engine_row` 行
 
-The checks are `engine.code_root`'s, except that it may name `tests`: a bad value
-is **invalid** with the reason, and never falls back to the engine's folder.
+检查与 `engine.code_root` 相同，除了它可以命名 `tests`：坏值是**无效**的并说明原因，且从不回退到引擎的文件夹。
 
 ---
 
-## engine.name and specialists
+## engine.name 和 specialists
 
-**Controls:** Which engine-specific specialist agents are routed to for code
-implementation, review, and architecture validation  
-**Values:** `Godot` | `Unity` | `Unreal` | `Web` (with the capital: the check is case-sensitive, so `web` reads as unset)  
-**Default:** `[UNSET]` — must be configured via `/setup-engine`  
-**Set by:** `/setup-engine`; `/prototype`'s grow step (One-shot 5) writes `Web` and `engine.version` when it is unset, and never changes a set one  
-**Read by:** `dev-story`, `code-review`, `architecture-decision`, `create-architecture`, `team-combat`, `team-ui`, `team-audio`
+**控制：** 代码实现、审查和架构校验时路由到哪些引擎特定专家 agent
+**值：** `Godot` | `Unity` | `Unreal` | `Web`（带大写：检查区分大小写，因此 `web` 读作未设置）
+**默认：** `[UNSET]`——必须通过 `/setup-engine` 配置
+**设置者：** `/setup-engine`；`/prototype` 的 grow 步骤（One-shot 5）在未设置时写入 `Web` 和 `engine.version`，且从不更改已设置的值
+**读取者：** `dev-story`、`code-review`、`architecture-decision`、`create-architecture`、`team-combat`、`team-ui`、`team-audio`
 
-> **Currently stored in `technical-preferences.md`**, not `project.yaml`. After
-> YAML expansion, `engine.name` and the specialist routing table move to
-> `project.yaml specialists` block. Skill behavior is unchanged — only the
-> source file changes.
+> **当前存储在 `technical-preferences.md` 中**，而非 `project.yaml`。YAML 扩展后，`engine.name` 和专家路由表移到 `project.yaml specialists` 块。技能行为不变——只有源文件改变。
 
-> **This is a project attribute, not a mode.** Engine choice drives specialist
-> routing the same way `platform.multiplayer` drives network routing — skills
-> respond to a fact about the project, not a process preference.
+> **这是项目属性，不是模式。** 引擎选择驱动专家路由，就像 `platform.multiplayer` 驱动网络路由——技能响应关于项目的事实，而非流程偏好。
 
 ---
 
-### Specialist routing by engine
+### 按引擎的专家路由
 
-| Engine | Language/code specialist | Shader specialist | UI specialist | Additional specialists |
+| 引擎 | 语言/代码专家 | 着色器专家 | UI 专家 | 额外专家 |
 |--------|--------------------------|-------------------|---------------|----------------------|
-| **Godot** | `godot-gdscript-specialist` (GDScript) or `godot-csharp-specialist` (C#) — driven by `engine.language` | `godot-shader-specialist` | `godot-specialist` | `godot-gdextension-specialist` |
-| **Unity** | `unity-specialist` | `unity-shader-specialist` | `unity-ui-specialist` | `unity-addressables-specialist`, `unity-dots-specialist` |
-| **Unreal** | `unreal-specialist` | `unreal-specialist` | `ue-umg-specialist` | `ue-gas-specialist`, `ue-blueprint-specialist`, `ue-replication-specialist` |
-| **Web** | `lead-programmer` (no web specialist agent; engine checks go against `docs/engine-reference/web/`) | `lead-programmer` | `lead-programmer` | None |
-| **[UNSET]** | No specialist spawned — warning emitted | No specialist spawned | No specialist spawned | None |
+| **Godot** | `godot-gdscript-specialist`（GDScript）或 `godot-csharp-specialist`（C#）——由 `engine.language` 驱动 | `godot-shader-specialist` | `godot-specialist` | `godot-gdextension-specialist` |
+| **Unity** | `unity-specialist` | `unity-shader-specialist` | `unity-ui-specialist` | `unity-addressables-specialist`、`unity-dots-specialist` |
+| **Unreal** | `unreal-specialist` | `unreal-specialist` | `ue-umg-specialist` | `ue-gas-specialist`、`ue-blueprint-specialist`、`ue-replication-specialist` |
+| **Web** | `lead-programmer`（无 web 专家 agent；引擎检查针对 `docs/engine-reference/web/`） | `lead-programmer` | `lead-programmer` | 无 |
+| **[UNSET]** | 不生成专家——发出警告 | 不生成专家 | 不生成专家 | 无 |
 
 ---
 
-### Affected skills
+### 受影响的技能
 
-| Skill | How engine.name is used |
+| 技能 | 如何使用 engine.name |
 |-------|------------------------|
-| **dev-story** | Routes code stories to a programmer agent, then hands the changed files to the language specialist (the generic engine specialist when none is set) for an engine-API check. |
-| **code-review** | Briefs its one engine helper with the configured code, shader and UI specialists' lens blocks for the file types under review. |
-| **architecture-decision** | Loads `docs/engine-reference/[engine]/VERSION.md` before authoring. Spawns engine specialist to validate ADR for API correctness and post-cutoff compatibility. |
-| **create-architecture** | Includes engine-specific constraints and patterns in architecture doc based on engine choice. |
-| **team-combat / team-ui / team-audio** | Spawn the engine specialist their pipeline names: team-combat the primary engine specialist (from `team.size: small`), team-ui the engine UI specialist (`specialists.ui`, at `studio`), team-audio the primary engine specialist (at `studio`). The other six `team-*` skills spawn none. |
+| **dev-story** | 将代码故事路由到程序员 agent，然后将更改的文件交给语言专家（未设置时为通用引擎专家）进行引擎 API 检查。 |
+| **code-review** | 用配置的代码、着色器和 UI 专家的视角块为正在审查的文件类型向其一个引擎助手提供简报。 |
+| **architecture-decision** | 编写前加载 `docs/engine-reference/[engine]/VERSION.md`。生成引擎专家以校验 ADR 的 API 正确性和截止后兼容性。 |
+| **create-architecture** | 根据引擎选择在架构文档中包含引擎特定约束和模式。 |
+| **team-combat / team-ui / team-audio** | 生成其流水线命名的引擎专家：team-combat 主引擎专家（从 `team.size: small` 起），team-ui 引擎 UI 专家（`specialists.ui`，在 `studio` 时），team-audio 主引擎专家（在 `studio` 时）。其他六个 `team-*` 技能不生成任何。 |
 
 ---
 
 ## commands
 
-> **Live since the run-and-observe step.** This block was RESERVED — written by
-> `/setup-engine`, read by nothing — through most of v1.1. `test`, `smoke` and
-> `build` gained readers as the parse-check and smoke gates landed; `run` gained
-> its reader last, when `/dev-story` Phase 6 step 4 started launching the game to
-> look at it. The per-skill table at the bottom is now current behaviour, not
-> intent. `validate-push.sh` was once named as a reader and never was.
+> **自运行并观察步骤起生效。** 此块在 v1.1 的大部分时间里是保留的——由 `/setup-engine` 写入，
+> 无任何东西读取。随着解析检查和 smoke 门落地，`test`、`smoke` 和 `build` 获得了读取者；
+> `run` 最后获得其读取者，当 `/dev-story` Phase 6 步骤 4 开始启动游戏以查看它时。
+> 底部的按技能表现在是当前行为，而非意图。`validate-push.sh` 曾被列为读取者，但从来不是。
 
-**Controls:** Explicit shell commands to build, test, run, and smoke-test the project
-**Values:** strings — shell-executable commands
-**Default:** `[UNSET]` — populated by `/setup-engine` with engine-typical defaults
-**Set by:** `/setup-engine`, `/project-settings`
-**Written by:** `/setup-engine`, `/project-settings`. **Read by:** `test` — `/smoke-check`, `/hotfix` (narrowed to the affected suite), `/bug-report` (verify mode, narrowed to the affected suite), `/day-one-patch` (targeted fix and, when set, the broader regression — NOT ASSESSED if unset), `/dev-story` (Godot parse-check executable resolution), `/test-setup` (the `<Project>.` filter root on Unreal), `project-coherence.sh`; `smoke` — `/dev-story` (Unity parse check), `/smoke-check` (build check when tests are WAIVED); `build` — `/smoke-check` (build check when tests are WAIVED and `smoke` is unset), `project-coherence.sh`; `run` — `/dev-story` (Phase 6 step 4, the run-and-observe step). `/launch-checklist` and `/regression-suite` name these commands but do not run them.
-  *(Derived by grep. A helper-based read would not show up, so treat this list as the verified floor, not a ceiling.)*
+**控制：** 用于构建、测试、运行和 smoke 测试项目的显式 shell 命令
+**值：** 字符串——shell 可执行命令
+**默认：** `[UNSET]`——由 `/setup-engine` 用引擎典型默认值填充
+**设置者：** `/setup-engine`、`/project-settings`
+**写入者：** `/setup-engine`、`/project-settings`。**读取者：** `test`——`/smoke-check`、`/hotfix`（缩小到受影响的套件）、`/bug-report`（验证模式，缩小到受影响的套件）、`/day-one-patch`（定向修复，以及当设置时更广泛的回归——未设置时为 NOT ASSESSED）、`/dev-story`（Godot 解析检查可执行文件解析）、`/test-setup`（Unreal 上的 `<Project>.` 过滤器根）、`project-coherence.sh`；`smoke`——`/dev-story`（Unity 解析检查）、`/smoke-check`（当测试为 WAIVED 时的构建检查）；`build`——`/smoke-check`（当测试为 WAIVED 且 `smoke` 未设置时的构建检查）、`project-coherence.sh`；`run`——`/dev-story`（Phase 6 步骤 4，运行并观察步骤）。`/launch-checklist` 和 `/regression-suite` 命名这些命令但不运行它们。
+  *（由 grep 派生。基于助手的读取不会显示，因此将此列表视为已验证的下限，而非上限。）*
 
-**Priority chain:** `commands.*` in `project.yaml` → engine-typical default → no command available
+**优先级链：** `project.yaml` 中的 `commands.*` → 引擎典型默认值 → 无可用命令
 
-> **Why explicit:** Without this block, Claude Code Game Studios has to guess engine-typical conventions
-> for invoking the project. Better to be explicit per-project — covers cases where
-> projects customize their build (e.g., a Godot project using gdunit4 for tests but
-> a custom export script for builds).
+> **为什么显式：** 没有此块，Claude Code Game Studios 必须猜测调用项目的引擎典型约定。按项目显式更好——覆盖项目自定义构建的情况（例如，一个 Godot 项目使用 gdunit4 进行测试，但使用自定义导出脚本进行构建）。
 
 ---
 
-### Fields
+### 字段
 
-Each command can be a simple string (used on all OSes) or an OS-aware map:
+每个命令可以是简单字符串（在所有操作系统上使用）或感知操作系统的映射：
 
-**Simple form** (one command, used on every OS):
+**简单形式**（一个命令，在每个操作系统上使用）：
 ```yaml
 commands:
   build: "godot --headless --export-debug '<PRESET>'"   # ask; see the note below
@@ -1846,11 +1571,9 @@ commands:
   smoke: "godot --headless --quit-after 5"
 ```
 
-Note that `build` is the one row the simple form suits least: an export preset
-names a *platform*, so a single build string is portable only for a project that
-builds one platform. The other three rows are genuinely OS-independent.
+注意 `build` 是简单形式最不适合的一行：导出预设命名一个*平台*，因此单个构建字符串仅对构建一个平台的项目可移植。其他三行真正与操作系统无关。
 
-**OS-aware form** (different commands per OS):
+**感知操作系统的形式**（每个操作系统不同命令）：
 ```yaml
 commands:
   build:
@@ -1865,221 +1588,151 @@ commands:
     default: "godot --headless --quit-after 5"
 ```
 
-**Resolution rule:** if the value is a string, use it as-is on any OS. If the
-value is a map, skills/hooks read the current OS and pick the matching key
-(`linux`, `windows`, `macos`). Fall back to `default` if no OS-specific key
-matches.
+**解析规则：** 如果值是字符串，在任何操作系统上按原样使用。如果值是映射，技能/钩子读取当前操作系统并挑选匹配的键（`linux`、`windows`、`macos`）。如果没有操作系统特定的键匹配，回退到 `default`。
 
-This solves the Windows/Linux/macOS path-and-binary-name differences without
-breaking the whitelist (commands stays locked to project.yaml — the OS-specific
-keys are inside the locked file, not a local override).
+这解决了 Windows/Linux/macOS 路径和二进制名称差异，而不破坏白名单（commands 保持锁定在 project.yaml——操作系统特定的键在锁定文件内，而非本地覆盖）。
 
-| Field | Purpose |
+| 字段 | 目的 |
 |-------|---------|
-| `build` | Full project build for CI or release. `/smoke-check` runs it only as the WAIVED-path build check when `commands.smoke` is unset; `project-coherence.sh` (which `/smoke-check` runs first) checks the export preset it names, and `/launch-checklist` only asks whether the build produces a valid artifact. |
-| `test` | Run the full test suite. Run by `/smoke-check` and, narrowed to the affected suite, by `/hotfix`, `/bug-report` (verify mode) and `/day-one-patch`; `project-coherence.sh` checks the runner it names. `/regression-suite` does **not** run it. |
-| `run` | Launch the **game** windowed at a fixed resolution — not the editor. Used by `/dev-story` Phase 6 step 4 to observe the feature and retain a screenshot; see `.claude/docs/run-and-observe.md` for the per-engine capture flags that are appended to it. |
-| `smoke` | Minimal "does it boot?" check. Run by `/dev-story` as the Unity parse check (Phase 6 step 2), and by `/smoke-check` as the build check when `qa.level: minimal` waives tests. |
+| `build` | 用于 CI 或发布的完整项目构建。`/smoke-check` 仅在 `commands.smoke` 未设置时将其作为 WAIVED 路径构建检查运行；`project-coherence.sh`（`/smoke-check` 首先运行它）检查它命名的导出预设，且 `/launch-checklist` 只询问构建是否产生有效产物。 |
+| `test` | 运行完整测试套件。由 `/smoke-check` 运行，并由 `/hotfix`、`/bug-report`（验证模式）和 `/day-one-patch` 缩小到受影响的套件运行；`project-coherence.sh` 检查它命名的运行器。`/regression-suite` **不**运行它。 |
+| `run` | 以固定分辨率窗口化启动**游戏**——不是编辑器。由 `/dev-story` Phase 6 步骤 4 用于观察功能并保留截图；见 `.claude/docs/run-and-observe.md` 了解追加到它的按引擎捕获标志。 |
+| `smoke` | 最小“它能启动吗？”检查。由 `/dev-story` 作为 Unity 解析检查（Phase 6 步骤 2）运行，并由 `/smoke-check` 在 `qa.level: minimal` 豁免测试时作为构建检查运行。 |
 
 ---
 
-### Engine defaults
+### 引擎默认值
 
-When `/setup-engine` runs, it populates `commands` based on engine choice — except
-the **build** row, which it must **ask** for. The build artifact is named by a
-project-defined string (a Godot export preset, a Unity build target), and no
-engine reference in this repo can source it. See `/setup-engine` §"The Godot
-`build` row must not hardcode `'Linux/X11'`".
+当 `/setup-engine` 运行时，它根据引擎选择填充 `commands`——除了 **build** 行，它必须**询问**。构建产物由项目定义的字符串命名（Godot 导出预设、Unity 构建目标），此仓库中没有引擎参考能提供它。见 `/setup-engine` §“The Godot `build` row must not hardcode `'Linux/X11'`”。
 
-| Engine | build | test | run | smoke |
+| 引擎 | build | test | run | smoke |
 |--------|-------|------|-----|-------|
 | Godot | `godot --headless --export-debug '<PRESET>'` | `godot --headless -s -d --remote-debug tcp://127.0.0.1:0 res://addons/gdUnit4/bin/GdUnitCmdTool.gd -a res://tests --ignoreHeadlessMode` | `godot --path . --windowed --resolution 1280x720` | `godot --headless --quit-after 5` |
 | Unity | `"<Unity editor>" -batchmode -quit -projectPath . -buildTarget <TARGET> -build<PLATFORM>Player Builds/<Target>/<Game>.exe` | `"<Unity editor>" -batchmode -runTests -projectPath . -testPlatform EditMode -testResults test-results/editmode.xml` | `Builds/<Target>/<Game>.exe -screen-width 1280 -screen-height 720 -screen-fullscreen 0` | `"<Unity editor>" -batchmode -quit -projectPath . -logFile -` |
 | Unreal | `"<UE root>/Engine/Binaries/DotNET/AutomationTool/AutomationTool.exe" BuildCookRun -project="$(pwd -W 2>/dev/null || pwd)/<project>.uproject" -platform=Win64 -build -cook` (confirm per project) | `"<UE root>/Engine/Binaries/Win64/UnrealEditor-Cmd.exe" "$(pwd -W 2>/dev/null || pwd)/<project>.uproject" -ExecCmds="Automation RunTests <project>.; Quit" -unattended -nullrhi -stdout -FullStdOutLogOutput` | `"<UE root>/Engine/Binaries/Win64/UnrealEditor.exe" "$(pwd -W 2>/dev/null || pwd)/<project>.uproject" -game -windowed -ResX=1280 -ResY=720` | `"<UE root>/Engine/Binaries/Win64/UnrealEditor-Cmd.exe" "$(pwd -W 2>/dev/null || pwd)/<project>.uproject" -game -nullrhi -unattended -stdout -ExecCmds="Quit"` |
 
-The Unreal row is Windows'. `/setup-engine` writes the Linux block (`Engine/Build/BatchFiles/RunUAT.sh`,
-`Engine/Binaries/Linux/UnrealEditor`) on Linux, and on macOS only `build`, leaving `test`, `run` and
-`smoke` unset, with a comment in `project.yaml` asking you to set them via `/project-settings` — see
-`docs/engine-reference/unreal/current-best-practices.md`, "Command Line".
+Unreal 行是 Windows 的。`/setup-engine` 在 Linux 上写入 Linux 块（`Engine/Build/BatchFiles/RunUAT.sh`、`Engine/Binaries/Linux/UnrealEditor`），在 macOS 上只写 `build`，将 `test`、`run` 和 `smoke` 留为未设置，并在 `project.yaml` 中加注释请你通过 `/project-settings` 设置它们——见 `docs/engine-reference/unreal/current-best-practices.md`，“Command Line”。
 
-> **`<PRESET>` and `<TARGET>` are placeholders, not values to copy.** A Godot
-> export preset is whatever string the operator typed into `export_presets.cfg`;
-> the shipped defaults are per-platform (`Windows Desktop`, `macOS`, `Web`,
-> `Linux/X11`). Copying a preset name you do not have gives you a build command
-> that fails with `Unknown export preset`; copying one you *do* have, but did not
-> mean, gives you a command that succeeds and builds the wrong platform. The
-> second is the dangerous one. If no presets exist yet — common, since
-> `/setup-engine` usually runs before the project has any — write
-> `[TO BE CONFIGURED]` rather than guessing a name.
+> **`<PRESET>` 和 `<TARGET>` 是占位符，不是要复制的值。** Godot 导出预设是操作者输入到 `export_presets.cfg` 的任何字符串；随附的默认值是按平台的（`Windows Desktop`、`macOS`、`Web`、`Linux/X11`）。复制一个你没有的预设名会给你一个以 `Unknown export preset` 失败的构建命令；复制一个你*有*但并非本意的预设名会给你一个成功并构建错误平台的命令。第二个是危险的。如果尚无预设——很常见，因为 `/setup-engine` 通常在项目有任何预设之前运行——写 `[TO BE CONFIGURED]` 而不是猜测名称。
 
-Users override per-project as needed via `/project-settings commands.<field>=<value>` or by editing `project.yaml` directly.
+用户按需通过 `/project-settings commands.<field>=<value>` 或直接编辑 `project.yaml` 按项目覆盖。
 
 ---
 
-### Affected skills
+### 受影响的技能
 
-| Skill | How `commands` is used |
+| 技能 | 如何使用 `commands` |
 |-------|------------------------|
-| **smoke-check** | Runs `commands.test`, or the engine's default when it is unset; on Unreal it builds the editor target first. Critical path for QA hand-off. |
-| **launch-checklist** | Emits a checklist **item** asking whether the build produces a valid artifact. It does **not** run `commands.build`; the verification is a human step. |
-| **validate-push.sh** | Does **not** read `commands.*`. It warns on pushes to protected branches (`main`/`master`/`release/*`) and runs no build or smoke command — the block path in it is commented out, so it never fails a push. |
-| **dev-story** | Phase 6 step 2 is the parse check: `.claude/scripts/godot-parse-check.gd` on Godot, `commands.smoke` on Unity, the editor-target build on Unreal. Phase 6 step 4 runs `commands.run` — the windowed game launch — to observe the feature and retain a screenshot (`.claude/docs/run-and-observe.md`). |
-| **regression-suite** | Maps coverage by **globbing test filenames**. It does **not** invoke `commands.test`, so coverage here means "a test file exists", never "a test passed". |
+| **smoke-check** | 运行 `commands.test`，或未设置时引擎的默认值；在 Unreal 上它先构建编辑器目标。QA 交接的关键路径。 |
+| **launch-checklist** | 发出一个检查清单**项**，询问构建是否产生有效产物。它**不**运行 `commands.build`；验证是人工步骤。 |
+| **validate-push.sh** | **不**读取 `commands.*`。它对推送到受保护分支（`main`/`master`/`release/*`）发出警告，且不运行任何构建或 smoke 命令——其中的阻塞路径被注释掉，因此它从不使推送失败。 |
+| **dev-story** | Phase 6 步骤 2 是解析检查：Godot 上 `.claude/scripts/godot-parse-check.gd`，Unity 上 `commands.smoke`，Unreal 上编辑器目标构建。Phase 6 步骤 4 运行 `commands.run`——窗口化游戏启动——以观察功能并保留截图（`.claude/docs/run-and-observe.md`）。 |
+| **regression-suite** | 通过 **glob 测试文件名**映射覆盖。它**不**调用 `commands.test`，因此这里的覆盖意味着“存在测试文件”，绝不是“测试通过”。 |
 
 ---
 
 ## naming
 
-**Controls:** Code naming conventions for the project
-**Values:** see field list below
-**Default:** engine-specific (auto-populated by `/setup-engine`)
-**Set by:** `/setup-engine`, `/project-settings`
-**Read by:** `/adopt`, `/architecture-review`, `/asset-spec`,
-`/create-architecture`, `/create-control-manifest`, `/dev-story`,
-`/vertical-slice` — each reads `naming.*` from `project.yaml` and feeds the
-conventions into a brief, manifest or spec. **NOT by `/code-review` and NOT by
-`validate-commit.sh`**.
-  *(Reader list derived by grep, so treat it as the verified floor rather than
-  a ceiling — a skill reading the value through a helper would not show up.)*
+**控制：** 项目的代码命名约定
+**值：** 见下方字段列表
+**默认：** 引擎特定（由 `/setup-engine` 自动填充）
+**设置者：** `/setup-engine`、`/project-settings`
+**读取者：** `/adopt`、`/architecture-review`、`/asset-spec`、`/create-architecture`、`/create-control-manifest`、`/dev-story`、`/vertical-slice`——每个从 `project.yaml` 读取 `naming.*` 并将约定送入简报、清单或规格。**不是 `/code-review`，也不是 `validate-commit.sh`**。
+  *（读取者列表由 grep 派生，因此将其视为已验证的下限而非上限——通过助手读取值的技能不会显示。）*
 
-> **These conventions are guidance, not a gate.** They reach your project by
-> being passed into briefs, manifests and specs for whoever writes the code.
-> Nothing checks the result: `/code-review` does not validate files against them
-> and `validate-commit.sh` does not warn on violations — neither contains any
-> naming logic. If you need enforcement, it has to be added.
+> **这些约定是指导，不是门。** 它们通过被传入简报、清单和规格到达你的项目，供编写代码的人使用。没有任何东西检查结果：`/code-review` 不针对它们校验文件，`validate-commit.sh` 不对违规发出警告——两者都不包含任何命名逻辑。如果你需要执行，必须添加它。
 >
-> **Asset filenames.** `validate-assets.sh` warns when a file under Godot's
-> `assets/` has an uppercase letter, a space or a hyphen in its name (it expects
-> lowercase with underscores), and it takes no config input. `/asset-spec`
-> specifies asset names from `naming.*`. Unity's `Assets/` and Unreal's `Content/`
-> are not naming-checked: those engines name assets in PascalCase. On Godot-C#,
-> where `/setup-engine` sets `naming.files: PascalCase`, the hook warns on assets
-> named exactly as `/asset-spec` specified them. `naming.files` describes
-> **source** files by its own examples (`PlayerController.cs`), and no key governs
-> asset filenames, so treat the hook's naming warning as advisory there.
+> **资产文件名。** 当 Godot 的 `assets/` 下的文件名称中有大写字母、空格或连字符时，`validate-assets.sh` 发出警告（它期望小写加下划线），且它不接受配置输入。`/asset-spec` 根据 `naming.*` 指定资产名称。Unity 的 `Assets/` 和 Unreal 的 `Content/` 不做命名检查：那些引擎以 PascalCase 命名资产。在 Godot-C# 上，`/setup-engine` 设置 `naming.files: PascalCase`，钩子会对完全按 `/asset-spec` 指定的资产发出警告。`naming.files` 按其自身示例（`PlayerController.cs`）描述**源**文件，且没有键管辖资产文件名，因此在那里将钩子的命名警告视为咨询性。
 
-> **Moved from `technical-preferences.md`**, which is being deleted. Naming
-> conventions are project-level facts shared by everyone on the project, so they
-> belong in `project.yaml` alongside the rest of your structured config.
+> **从 `technical-preferences.md` 移来**，该文件正在被删除。命名约定是项目上每个人共享的项目级事实，因此它们属于 `project.yaml`，与其余结构化配置并列。
 
 ---
 
-### Fields
+### 字段
 
-| Field | Values | Godot default | Unity default | Unreal default | Web default |
+| 字段 | 值 | Godot 默认 | Unity 默认 | Unreal 默认 | Web 默认 |
 |-------|--------|---------------|---------------|----------------|-------------|
 | `classes` | `PascalCase` \| `snake_case` \| `camelCase` | PascalCase | PascalCase | PascalCase | PascalCase |
 | `variables` | `snake_case` \| `camelCase` | snake_case | camelCase | camelCase | camelCase |
 | `constants` | `SCREAMING_SNAKE` \| `PascalCase` | SCREAMING_SNAKE | SCREAMING_SNAKE | SCREAMING_SNAKE | SCREAMING_SNAKE |
-| `signals` (Godot) / `events` (Unity, Unreal) | `past_tense` \| `on_event_name` | past_tense | on_event_name | OnEventName | on_event_name |
+| `signals`（Godot）/ `events`（Unity、Unreal） | `past_tense` \| `on_event_name` | past_tense | on_event_name | OnEventName | on_event_name |
 | `files` | `snake_case` \| `PascalCase` \| `kebab-case` | snake_case | PascalCase | PascalCase | kebab-case |
 | `scenes` / `prefabs` | `snake_case` \| `PascalCase` | snake_case | PascalCase | PascalCase | snake_case |
 
-> **`signals` vs `events`:** Godot uses signals natively; Unity uses C# events
-> or UnityEvents; Unreal uses delegates and dynamic multicast. The field stays
-> named `signals` in project.yaml for consistency across engines — interpret as
-> "event-like callbacks" regardless of engine.
+> **`signals` 与 `events`：** Godot 原生使用信号；Unity 使用 C# 事件或 UnityEvents；Unreal 使用委托和动态多播。该字段在 project.yaml 中保持命名为 `signals` 以跨引擎一致——无论引擎如何，都解释为“类事件回调”。
 
 ---
 
-### Affected skills
+### 受影响的技能
 
-| Skill | How naming is used |
+| 技能 | 如何使用命名 |
 |-------|--------------------|
-| **dev-story** | Passes the naming conventions to the programmer subagent as part of the implementation context |
-| **create-control-manifest** | Emits the conventions as manifest rows (classes, variables, signals/events, files, constants) |
-| **asset-spec** | Specifies asset naming per the configured convention |
-| **create-architecture** / **architecture-review** | Read as project config alongside `performance.*` |
-| **vertical-slice** / **adopt** | Read as project config; `/adopt` audits conformance at MEDIUM severity |
+| **dev-story** | 将命名约定作为实现上下文的一部分传递给程序员子 agent |
+| **create-control-manifest** | 将约定作为清单行发出（classes、variables、signals/events、files、constants） |
+| **asset-spec** | 按配置的约定指定资产命名 |
+| **create-architecture** / **architecture-review** | 与 `performance.*` 一起作为项目配置读取 |
+| **vertical-slice** / **adopt** | 作为项目配置读取；`/adopt` 以 MEDIUM 严重度审计合规性 |
 
-No skill or hook validates code *against* these conventions — see the note above.
+没有技能或钩子*针对*这些约定校验代码——见上方说明。
 
 ---
 
 ## features.session_state
 
-**Controls:** Whether the harness runs a full session tracking pipeline (hooks,
-log files, `active.md` checkpoint) or relies on
-skeleton-first output files for recovery  
-**Values:** `off` | `on`  
-**Default:** `on`  
-**Set by:** `/project-settings`  
-**Read by:** Five hooks — `session-start.sh` (its recovery preview only),
-`pre-compact.sh`, `session-stop.sh`, `log-agent.sh` and `log-agent-stop.sh`. No skill reads it, and neither does `statusline.sh`.
+**控制：** harness 是否运行完整会话跟踪流水线（钩子、日志文件、`active.md` 检查点），还是依赖骨架优先的输出文件进行恢复
+**值：** `off` | `on`
+**默认：** `on`
+**设置者：** `/project-settings`
+**读取者：** 五个钩子——`session-start.sh`（仅其恢复预览）、`pre-compact.sh`、`session-stop.sh`、`log-agent.sh` 和 `log-agent-stop.sh`。没有技能读取它，`statusline.sh` 也不读取。
 
-> **`on` is the recommended setting.** Long-form skills write self-describing
-> skeleton files upfront, which covers much of mid-task recovery on its own; the
-> session pipeline adds the checkpoint preview at session start, the session
-> archive and the subagent tally. Turn it `off` only to save that preview's
-> tokens.
+> **`on` 是推荐设置。** 长格式技能预先写入自描述的骨架文件，这本身就覆盖了大部分任务中途恢复；会话流水线增加会话启动时的检查点预览、会话归档和子 agent 计数。仅为了节省该预览的 token 才将其设为 `off`。
 
-> **Priority chain:** `features.session_state` in `project.local.yaml` →
-> `project.yaml` → hardcoded default of **`on`**. Hooks read it via
-> `session_state_enabled()` in `yaml-helper.sh` and exit early when `off`.
-> Skills do not read it: `/dev-story` and `/story-done` update the checkpoint in
-> `active.md` whatever its value.
+> **优先级链：** `project.local.yaml` 中的 `features.session_state` → `project.yaml` → 硬编码默认值 **`on`**。钩子通过 `yaml-helper.sh` 中的 `session_state_enabled()` 读取它，并在 `off` 时提前退出。技能不读取它：`/dev-story` 和 `/story-done` 无论其值如何都更新 `active.md` 中的检查点。
 
-> **The default is `on`, deliberately.** `.claude/docs/context-management.md`
-> tells you to rely on `production/session-state/active.md` as your
-> crash-recovery checkpoint, so defaulting this off would quietly take away
-> recovery, the session archive and the subagent tally. What `off` saves — the
-> checkpoint preview, at most ~750 tokens per session start — is an explicit
-> opt-out (`/project-settings features.session_state=off`), never a silent default.
+> **默认是 `on`，有意为之。** `.claude/docs/context-management.md` 告诉你依赖 `production/session-state/active.md` 作为崩溃恢复检查点，因此默认关闭它会悄悄拿走恢复、会话归档和子 agent 计数。`off` 节省的——检查点预览，每次会话启动最多约 750 token——是显式选择退出（`/project-settings features.session_state=off`），绝不是静默默认。
 
-> **`session-start.sh` is gated per-block, not at the top.** Its sprint,
-> milestone and git context is not part of the session-state pipeline; only the
-> `active.md` recovery preview is gated. Its check also fails OPEN — that hook
-> sources `yaml-helper.sh` conditionally, and an undefined function is falsey,
-> which would suppress the recovery checkpoint invisibly.
+> **`session-start.sh` 是按块门控的，不是顶部。** 它的冲刺、里程碑和 git 上下文不是会话状态流水线的一部分；只有 `active.md` 恢复预览受门控。它的检查也是失败开放的——该钩子有条件地 source `yaml-helper.sh`，未定义的函数为假值，这会不可见地抑制恢复检查点。
 
 ---
 
-### Value intent
+### 值意图
 
-| Value | Intent |
+| 值 | 意图 |
 |-------|--------|
-| `off` | Recovery via skeleton-first output files. Long-form skills write a complete skeleton (all section headers, empty bodies) before starting. If context clears or compacts, the agent reads the skeleton + relevant docs and resumes. The five session-state hooks do nothing, so no logs; skills still update the checkpoint in `active.md`, but session start does not show it. Saves at most ~750 tokens per session start. |
-| `on` | Full session tracking. Session-stop archival, compaction log and agent audit log all active. Adds the checkpoint preview to each session start, capped at 25 lines or 3,000 characters (at most ~750 tokens). Compaction hooks log to disk and add nothing to Claude's context. |
+| `off` | 通过骨架优先输出文件恢复。长格式技能在开始前写入完整骨架（所有章节标题、空正文）。如果上下文清除或压缩，agent 读取骨架 + 相关文档并恢复。五个会话状态钩子什么都不做，因此无日志；技能仍更新 `active.md` 中的检查点，但会话启动不显示它。每次会话启动最多节省约 750 token。 |
+| `on` | 完整会话跟踪。会话停止归档、压缩日志和 agent 审计日志全部活跃。每次会话启动添加检查点预览，上限 25 行或 3,000 字符（最多约 750 token）。压缩钩子记录到磁盘，不向 Claude 的上下文添加任何内容。 |
 
 ---
 
-### Hook behavior
+### 钩子行为
 
-> **Implementation note:** The feature flag check lives inside each hook script,
-> not at the harness level. Every session-state-aware hook calls
-> `session_state_enabled()` from `yaml-helper.sh` at its top (an awk read of
-> `project.local.yaml`, then `project.yaml`) and exits silently with no output if
-> the value is `off` — except `session-start.sh`, which skips only its recovery
-> preview. This ensures
-> the harness always fires the hook — the hook decides whether to act.
+> **实现说明：** 功能标志检查位于每个钩子脚本内部，而非 harness 级别。每个感知会话状态的钩子在其顶部调用 `yaml-helper.sh` 中的 `session_state_enabled()`（对 `project.local.yaml` 然后 `project.yaml` 的 awk 读取），如果值为 `off` 则静默退出无输出——除了 `session-start.sh`，它只跳过其恢复预览。这确保 harness 始终触发钩子——由钩子决定是否行动。
 
-| Hook | session_state: off | session_state: on |
+| 钩子 | session_state: off | session_state: on |
 |------|--------------------|-------------------|
-| **session-start.sh** | Runs normally (git/sprint context) — skips the `active.md` checkpoint preview | Runs fully, including the `active.md` checkpoint preview |
-| **detect-gaps.sh** | Runs unchanged — gap detection is independent of session state | Runs unchanged |
-| **pre-compact.sh** | No-op — exits silently (no compaction-log append) | Appends one line to `compaction-log.txt` and prints nothing (PreCompact output never reaches Claude; `session-start.sh` restores context) |
-| **session-stop.sh** | No-op — exits silently | Archives `active.md` to `session-log.md` when it has changed, appends commits and uncommitted file names, writes the spawn tally to `session-cost.md`; prints nothing |
-| **log-agent.sh** | No-op — exits silently | Appends to agent-audit.log |
-| **log-agent-stop.sh** | No-op — exits silently | Appends to agent-audit.log |
+| **session-start.sh** | 正常运行（git/冲刺上下文）——跳过 `active.md` 检查点预览 | 完整运行，包括 `active.md` 检查点预览 |
+| **detect-gaps.sh** | 不变运行——缺口检测独立于会话状态 | 不变运行 |
+| **pre-compact.sh** | 空操作——静默退出（无压缩日志追加） | 向 `compaction-log.txt` 追加一行且不打印任何内容（PreCompact 输出从不到达 Claude；`session-start.sh` 恢复上下文） |
+| **session-stop.sh** | 空操作——静默退出 | 当 `active.md` 已更改时将其归档到 `session-log.md`，追加提交和未提交文件名，将生成计数写入 `session-cost.md`；不打印任何内容 |
+| **log-agent.sh** | 空操作——静默退出 | 追加到 agent-audit.log |
+| **log-agent-stop.sh** | 空操作——静默退出 | 追加到 agent-audit.log |
 
 ---
 
-### File existence by mode
+### 按模式的文件存在性
 
-| File | session_state: off | session_state: on |
+| 文件 | session_state: off | session_state: on |
 |------|--------------------|-------------------|
-| `production/session-state/active.md` | Still written by skills; session start does not show it | Written by skills; session start shows its checkpoint |
-| `production/session-logs/session-log.md` | Not written | Append-only archive of each session's `active.md` |
-| `production/session-logs/compaction-log.txt` | Not written | Append-only timestamp log of compaction events |
-| `production/session-logs/agent-audit.log` | Not written | Append-only log of agent spawn/complete events |
+| `production/session-state/active.md` | 仍由技能写入；会话启动不显示它 | 由技能写入；会话启动显示其检查点 |
+| `production/session-logs/session-log.md` | 不写入 | 每个会话 `active.md` 的仅追加归档 |
+| `production/session-logs/compaction-log.txt` | 不写入 | 压缩事件的仅追加时间戳日志 |
+| `production/session-logs/agent-audit.log` | 不写入 | agent 生成/完成事件的仅追加日志 |
 
 ---
 
-### Skeleton-first pattern (session_state: off recovery mechanism)
+### 骨架优先模式（session_state: off 恢复机制）
 
-Long-form skills must write a skeleton file as their first action — before any
-section discussion begins. The skeleton contains all section headers with empty
-bodies and a `<!-- STATUS: incomplete -->` marker per section.
+长格式技能必须将骨架文件作为其第一个动作写入——在任何章节讨论开始之前。骨架包含所有章节标题、空正文，以及每章节的 `<!-- STATUS: incomplete -->` 标记。
 
 ```markdown
 # Combat System — GDD
@@ -2095,255 +1748,202 @@ bodies and a `<!-- STATUS: incomplete -->` marker per section.
 ...
 ```
 
-As each section is approved and written, the marker changes to `<!-- STATUS: done -->`.
-On recovery (after /clear or compaction), the agent reads the skeleton, identifies
-which sections are `done` vs `incomplete`, reads relevant ADRs and the systems index,
-and resumes at the first `incomplete` section. No `active.md` needed.
+随着每个章节被批准并写入，标记变为 `<!-- STATUS: done -->`。恢复时（在 /clear 或压缩之后），agent 读取骨架，识别哪些章节是 `done` 与 `incomplete`，读取相关 ADR 和系统索引，并在第一个 `incomplete` 章节恢复。无需 `active.md`。
 
-**Skills required to implement skeleton-first:**
+**要求实现骨架优先的技能：**
 
-| Skill | Output file | Skeleton written when |
+| 技能 | 输出文件 | 骨架写入时机 |
 |-------|-------------|----------------------|
-| **design-system** | `design/gdd/[system].md` | Before Phase 1 (section discussion) |
-| **art-bible** | `design/art/art-bible.md` | From `.claude/docs/templates/art-bible.md`, after asking, when section 1 is approved |
-| **create-architecture** | `docs/architecture/architecture.md` | Not skeleton-first: written once at Phase 7 after its ask (an existing document is updated in place) |
-| **ux-design** | `design/ux/[screen].md` | Before screen discussion |
-| **create-stories** | `production/epics/[epic-slug]/story-NNN-[slug].md` | Not skeleton-first: written in Step 6, after the ask names every file |
-| **create-epics** | `production/epics/[epic-slug]/EPIC.md` | Not skeleton-first: written after its per-epic "May I write `production/epics/[epic-slug]/EPIC.md` and add its row to `production/epics/index.md`" ask |
-| **map-systems** | `design/gdd/systems-index.md` | Before system enumeration |
-| **brainstorm** | `design/gdd/game-concept.md` (`standard`/`full`) · `design/game-brief.md` (`minimal`) | Before concept discussion |
+| **design-system** | `design/gdd/[system].md` | Phase 1（章节讨论）之前 |
+| **art-bible** | `design/art/art-bible.md` | 从 `.claude/docs/templates/art-bible.md`，在询问之后，当第 1 章节被批准时 |
+| **create-architecture** | `docs/architecture/architecture.md` | 非骨架优先：在 Phase 7 询问之后一次性写入（现有文档就地更新） |
+| **ux-design** | `design/ux/[screen].md` | 屏幕讨论之前 |
+| **create-stories** | `production/epics/[epic-slug]/story-NNN-[slug].md` | 非骨架优先：在 Step 6 写入，在询问命名每个文件之后 |
+| **create-epics** | `production/epics/[epic-slug]/EPIC.md` | 非骨架优先：在其按 epic 的“May I write `production/epics/[epic-slug]/EPIC.md` and add its row to `production/epics/index.md`”询问之后写入 |
+| **map-systems** | `design/gdd/systems-index.md` | 系统枚举之前 |
+| **brainstorm** | `design/gdd/game-concept.md`（`standard`/`full`）· `design/game-brief.md`（`minimal`） | 概念讨论之前 |
 
-> **Note on agents:** `world-builder` and `narrative-director` are agents, not
-> invocable skills — they do not have SKILL.md files. Long-form output from these
-> agents is produced via the skills above (design-system, art-bible, etc.) which
-> are responsible for skeleton-first enforcement.
+> **关于 agent 的说明：** `world-builder` 和 `narrative-director` 是 agent，不是可调用技能——它们没有 SKILL.md 文件。这些 agent 的长格式输出通过上述技能（design-system、art-bible 等）产生，这些技能负责骨架优先执行。
 
 ---
 
-### Status line behavior
+### 状态行行为
 
-> **Stage detection is always independent of session state.** `statusline.sh`
-> auto-detects stage from `project.yaml` `project.stage` or artifact heuristics regardless
-> of `session_state` value, and so is the breadcrumb: `statusline.sh` never reads
-> `session_state`. (At `workflow: minimal` the status line shows the story count
-> instead of the stage.)
+> **阶段检测始终独立于会话状态。** `statusline.sh` 无论 `session_state` 值如何都从 `project.yaml` 的 `project.stage` 或产物启发式自动检测阶段，面包屑也是如此：`statusline.sh` 从不读取 `session_state`。（在 `workflow: minimal` 时，状态行显示故事计数而非阶段。）
 
-| Feature | session_state: off | session_state: on |
+| 功能 | session_state: off | session_state: on |
 |---------|--------------------|-------------------|
-| Context % display | Always shown | Always shown |
-| Model display | Always shown | Always shown |
-| Stage display | From project.yaml or heuristics — except at `workflow: minimal`, where `Minimal · <done>/<total> stories` (or `Minimal · brief` before any story exists) replaces it | Same |
-| Epic/Feature/Task breadcrumb | Parsed from the `<!-- STATUS -->` block in `active.md` (not gated) | Parsed from the `<!-- STATUS -->` block in `active.md` |
+| 上下文 % 显示 | 始终显示 | 始终显示 |
+| 模型显示 | 始终显示 | 始终显示 |
+| 阶段显示 | 来自 project.yaml 或启发式——除了在 `workflow: minimal` 时，`Minimal · <done>/<total> stories`（或在任何故事存在之前 `Minimal · brief`）替换它 | 同上 |
+| Epic/Feature/Task 面包屑 | 从 `active.md` 中的 `<!-- STATUS -->` 块解析（不受门控） | 从 `active.md` 中的 `<!-- STATUS -->` 块解析 |
 
 ---
 
-### Affected skills
+### 受影响的技能
 
-Skills interact with session state in two ways: **inference** (reading `active.md`
-to resolve a missing argument) and **extraction** (appending a SESSION EXTRACT
-block after completing work). Neither is gated: no skill reads `session_state`,
-so both happen whatever its value.
+技能以两种方式与会话状态交互：**推断**（读取 `active.md` 以解析缺失参数）和**提取**（完成工作后追加 SESSION EXTRACT 块）。两者都不受门控：没有技能读取 `session_state`，因此无论其值如何两者都发生。
 
-#### Inference — skills that read `active.md` to fill in missing arguments
+#### 推断——读取 `active.md` 以填充缺失参数的技能
 
-When `active.md` holds nothing to infer from, these skills must receive the
-argument explicitly. If called without an argument, they should prompt the user
-rather than fail silently.
+当 `active.md` 没有可推断的内容时，这些技能必须显式接收参数。如果无参数调用，它们应提示用户而不是静默失败。
 
-| Skill | What it infers from `active.md` | Fallback when nothing is found |
+| 技能 | 从 `active.md` 推断什么 | 找不到时的回退 |
 |-------|----------------------------------|---------------------|
-| **dev-story** | Active story path (when no arg given) | Prompt user for story path |
-| **story-done** | In-progress story path (when no arg given) | Prompt user for story path |
-| **team-release** | Target version (when no arg given) | Prompt user for version |
-| **team-qa** | Active sprint (when no arg given) | Prompt user for sprint file |
-| **help** | Current task and STATUS block for context-aware suggestions | Responds without session context — surfaces next steps from sprint/epics only |
+| **dev-story** | 活跃故事路径（当未给参数时） | 提示用户故事路径 |
+| **story-done** | 进行中的故事路径（当未给参数时） | 提示用户故事路径 |
+| **team-release** | 目标版本（当未给参数时） | 提示用户版本 |
+| **team-qa** | 活跃冲刺（当未给参数时） | 提示用户冲刺文件 |
+| **help** | 当前任务和 STATUS 块用于上下文感知建议 | 无会话上下文响应——仅从冲刺/epics 呈现下一步 |
 
-#### Extraction — skills that write session state to active.md
+#### 提取——将会话状态写入 active.md 的技能
 
-These skills write a structured block after completing work, whatever
-`session_state` is. `/dev-story` and `/story-done` overwrite
-the `<!-- CHECKPOINT -->` block; the others append a SESSION EXTRACT.
+这些技能在完成工作后写入结构化块，无论 `session_state` 是什么。`/dev-story` 和 `/story-done` 覆盖 `<!-- CHECKPOINT -->` 块；其他追加 SESSION EXTRACT。
 
-| Skill | What it writes to active.md |
+| 技能 | 写入 active.md 的内容 |
 |-------|-----------------------------|
-| **dev-story** | Checkpoint: story path, next step, blockers, files changed, run result |
-| **story-done** | Checkpoint: verdict, story path, next story, tech debt count |
-| **architecture-review** | Verdict, TR coverage counts, new TR-IDs, GDD flags, ADR gaps, report path |
-| **prototype** | Prototype scope, current phase, key decisions |
-| **vertical-slice** | Slice concept, current phase, blocked items |
-| **team-qa** | QA phase comment, blocking issues |
-| **map-systems** | Task record: systems enumerated, current phase |
+| **dev-story** | 检查点：故事路径、下一步、阻塞项、更改的文件、运行结果 |
+| **story-done** | 检查点：裁决、故事路径、下一个故事、技术债务计数 |
+| **architecture-review** | 裁决、TR 覆盖计数、新 TR-ID、GDD 标记、ADR 缺口、报告路径 |
+| **prototype** | 原型范围、当前阶段、关键决策 |
+| **vertical-slice** | 切片概念、当前阶段、阻塞项 |
+| **team-qa** | QA 阶段评论、阻塞问题 |
+| **map-systems** | 任务记录：已枚举系统、当前阶段 |
 
 ---
 
-### Token cost summary
+### Token 成本摘要
 
-| Scenario | session_state: off | session_state: on |
+| 场景 | session_state: off | session_state: on |
 |----------|--------------------|-------------------|
-| Per session start | ~500 tokens (git/sprint context only) | ~500–1,250 tokens (+ checkpoint preview, at most ~750) |
-| Per compaction event | 0 (compaction hook output never reaches Claude) | 0 (logged to disk only) |
-| Per session end | 0 | File I/O only (no conversation tokens) |
-| Recovery after /clear | Read skeleton + 2–3 docs (~1,000–3,000 tokens) | Read `active.md` (~200–500 tokens) |
+| 每次会话启动 | 约 500 token（仅 git/冲刺上下文） | 约 500–1,250 token（+ 检查点预览，最多约 750） |
+| 每次压缩事件 | 0（压缩钩子输出从不到达 Claude） | 0（仅记录到磁盘） |
+| 每次会话结束 | 0 | 仅文件 I/O（无对话 token） |
+| /clear 后恢复 | 读取骨架 + 2–3 份文档（约 1,000–3,000 token） | 读取 `active.md`（约 200–500 token） |
 
-> **Note:** The `off` recovery cost (reading skeleton + docs) is paid only when
-> recovery is actually needed. The `on` session-start cost is paid every session
-> whether recovery is needed or not.
+> **注意：** `off` 的恢复成本（读取骨架 + 文档）仅在确实需要恢复时支付。`on` 的会话启动成本每次会话都支付，无论是否需要恢复。
 
 ---
 
 ## features.token_budget_warn_at
 
-> ### RESERVED - NOT IMPLEMENTED
+> ### 保留——未实现
 >
-> **No skill or hook reads this setting. Setting it has no effect.** Everything
-> below describes the intended design, not current behaviour.
+> **没有技能或钩子读取此设置。设置它没有效果。** 下面的一切描述的是预期设计，而非当前行为。
 >
-> The value is not checked when you set it, and nothing reads it.
-> Nothing warns at any threshold.
+> 设置时不会检查该值，也没有任何东西读取它。
+> 任何阈值都不会发出警告。
 
-**Controls:** Context usage threshold at which session warnings fire
-**Values:** float between 0.0 and 1.0
-**Default:** `0.7` (warn at 70%)
-**Set by:** `/project-settings`
-**Read by:** nothing yet (intended readers: `session-start.sh`, `statusline.sh`)
+**控制：** 会话警告触发的上下文使用阈值
+**值：** 0.0 到 1.0 之间的浮点数
+**默认：** `0.7`（70% 时警告）
+**设置者：** `/project-settings`
+**读取者：** 尚无（预期读取者：`session-start.sh`、`statusline.sh`）
 
-**Priority chain:** `features.token_budget_warn_at` in `project.yaml` → hardcoded default of `0.7`
+**优先级链：** `project.yaml` 中的 `features.token_budget_warn_at` → 硬编码默认值 `0.7`
 
-> Surfaces a warning when session context usage exceeds the threshold. Helps
-> cost-conscious users hit `/clear` before runaway sessions. Set to `1.0` to
-> disable.
+> 当会话上下文使用超过阈值时呈现警告。帮助注重成本的用户在失控会话之前执行 `/clear`。设为 `1.0` 以禁用。
 
 ---
 
-### Behavior
+### 行为
 
-| Threshold | What fires |
+| 阈值 | 触发什么 |
 |-----------|-----------|
-| Below `warn_at` | No warning |
-| At or above `warn_at` | `statusline.sh` shows context usage in yellow; next session-start hook emits a one-line note: *"Last session reached [X]% context — consider /clear if continuing work."* |
-| At 90%+ | Yellow becomes red regardless of `warn_at` value |
+| 低于 `warn_at` | 无警告 |
+| 等于或高于 `warn_at` | `statusline.sh` 以黄色显示上下文使用；下一次会话启动钩子发出单行说明：*“上次会话达到 [X]% 上下文——如果继续工作请考虑 /clear。”* |
+| 90%+ | 无论 `warn_at` 值如何，黄色变为红色 |
 
 ---
 
 ## features.read_guard
 
-**Controls:** Whether a whole-file Read of a large design doc is refused  
-**Values:** `on` | `off`; `true` and `false` also work  
-**Default:** `on`  
-**Set by:** `/project-settings`  
-**Read by:** `validate-read.sh` (PreToolUse Read), through `.claude/scripts/read-guard.sh check`
+**控制：** 是否拒绝大型设计文档的整文件 Read
+**值：** `on` | `off`；`true` 和 `false` 也可用
+**默认：** `on`
+**设置者：** `/project-settings`
+**读取者：** `validate-read.sh`（PreToolUse Read），通过 `.claude/scripts/read-guard.sh check`
 
-> **Priority chain:** `features.read_guard` in `project.local.yaml` →
-> `project.yaml` → default **`on`**.
+> **优先级链：** `project.local.yaml` 中的 `features.read_guard` → `project.yaml` → 默认 **`on`**。
 
-A Read with no offset and no limit of a file under `design/`, `docs/architecture/`
-or `production/session-state/` that is over `features.read_guard_kb` is refused.
-The refusal lists the doc's headings with their line numbers, so the next call
-reads one section with offset and limit. A ranged read always passes, so no skill
-can get stuck behind the guard; images and PDFs are never checked. It blocks
-rather than warns because a warning would let the whole read happen, and the
-read is the cost.
+对 `design/`、`docs/architecture/` 或 `production/session-state/` 下超过 `features.read_guard_kb` 的文件进行无 offset 且无 limit 的 Read 会被拒绝。拒绝会列出文档的标题及其行号，因此下一次调用用 offset 和 limit 读取一个章节。范围读取始终通过，因此没有技能会被守卫卡住；图像和 PDF 从不检查。它阻塞而非警告，因为警告会让整个读取发生，而读取就是成本。
 
 ---
 
 ## features.read_guard_kb
 
-**Controls:** The size over which `features.read_guard` refuses a whole-file read  
-**Values:** a whole number of KB (1 KB = 1,024 bytes)  
-**Default:** `40`  
-**Set by:** `/project-settings`  
-**Read by:** `validate-read.sh`, through `.claude/scripts/read-guard.sh check`
+**控制：** `features.read_guard` 拒绝整文件读取的大小阈值
+**值：** 整数 KB（1 KB = 1,024 字节）
+**默认：** `40`
+**设置者：** `/project-settings`
+**读取者：** `validate-read.sh`，通过 `.claude/scripts/read-guard.sh check`
 
-> **Priority chain:** `features.read_guard_kb` in `project.local.yaml` →
-> `project.yaml` → default **`40`**. A value that is not a whole number is
-> ignored, and `read-guard.sh check` names it on its `threshold` row.
+> **优先级链：** `project.local.yaml` 中的 `features.read_guard_kb` → `project.yaml` → 默认 **`40`**。不是整数的值被忽略，且 `read-guard.sh check` 在其 `threshold` 行上指出它。
 
-By file size, not lines: token cost follows bytes, and one table row can be 2 KB.
-40 KB is about 10,000 tokens and sits above every shipped template (the largest is
-33 KB).
+按文件大小，而非行数：token 成本跟随字节，且一行表格可以是 2 KB。40 KB 约 10,000 token，位于每个随附模板之上（最大的是 33 KB）。
 
 ---
 
 ## updates.check
 
-**Controls:** Whether session start tells you that a newer Claude Code Game
-Studios release is out  
-**Values:** `true` | `false`  
-**Default:** `true`  
-**Set by:** `/project-settings` (`/project-settings --local updates.check=false` turns it off
-for you only)  
-**Read by:** `session-start.sh`, through `update-check.sh`
+**控制：** 会话启动是否告诉你 Claude Code Game Studios 有更新的发布
+**值：** `true` | `false`
+**默认：** `true`
+**设置者：** `/project-settings`（`/project-settings --local updates.check=false` 仅为你关闭它）
+**读取者：** `session-start.sh`，通过 `update-check.sh`
 
-> When a newer release is out, session start shows one line: *"Update: Claude
-> Code Game Studios 1.3.1 is out (this project has 1.3.0). What changed and how
-> to upgrade: <release page> — to stop this notice: /project-settings --local
-> updates.check=false"*. Nothing is downloaded or changed; upgrading stays your
-> call (`UPGRADING.md`).
+> 当有更新的发布时，会话启动显示一行：*“更新：Claude Code Game Studios 1.3.1 已发布（此项目为 1.3.0）。更改内容和升级方法：<release page>——要停止此通知：/project-settings --local updates.check=false”*。不下载或更改任何内容；升级仍由你决定（`UPGRADING.md`）。
 
-> **Priority chain:** `updates.check` in `project.local.yaml` → `project.yaml` →
-> default **`true`**. A value other than `true` or `false` is skipped and named
-> in the session-start schema errors. The check is also off whenever the `CI`
-> environment variable is set: nobody reads session start there.
+> **优先级链：** `project.local.yaml` 中的 `updates.check` → `project.yaml` → 默认 **`true`**。不是 `true` 或 `false` 的值被跳过并在会话启动 schema 错误中指名。当设置了 `CI` 环境变量时检查也关闭：那里没人读取会话启动。
 
 ---
 
-### How it checks
+### 如何检查
 
-- At most once a day, a background job asks GitHub for the latest release
-  (`api.github.com/repos/Donchitos/Claude-Code-Game-Studios/releases/latest`)
-  and stores the answer in `~/.cache/claude-code-game-studios/latest-release`
-  (under `$XDG_CACHE_HOME` when that is set). The file is per user and outside
-  every project, so `git status` stays clean and one check covers every project
-  on the machine.
-- Session start only reads that file. It makes no network call and never waits;
-  a new answer shows from the next session on.
-- Offline, or with neither `curl` nor `wget`, it stays silent. The cache keeps
-  the last answer, plus an `error=` line saying why the last check failed.
-- Pre-releases are never offered.
-- The version compared is the one the framework's own hook files carry, not
-  `framework.version`: an upgrade that keeps your `project.yaml` leaves that
-  number behind, and the line would announce the release you already have.
-- With `false`, nothing is read and nothing is requested.
+- 每天最多一次，后台任务向 GitHub 询问最新发布（`api.github.com/repos/Donchitos/Claude-Code-Game-Studios/releases/latest`）并将答案存储在 `~/.cache/claude-code-game-studios/latest-release`（当设置了 `$XDG_CACHE_HOME` 时在其下）。该文件按用户且在每个项目之外，因此 `git status` 保持干净，且一次检查覆盖机器上的每个项目。
+- 会话启动只读取该文件。它不进行网络调用且从不等待；新答案从下一次会话起显示。
+- 离线，或既无 `curl` 也无 `wget` 时，它保持沉默。缓存保留最后答案，外加一行 `error=` 说明上次检查失败的原因。
+- 从不提供预发布版本。
+- 比较的版本是框架自身钩子文件携带的版本，而非 `framework.version`：保留你的 `project.yaml` 的升级会让该数字落后，而该行会宣布你已经拥有的发布。
+- 为 `false` 时，不读取任何内容也不请求任何内容。
 
 ---
 
 ## schema_version
 
-**Controls:** Which version of the project.yaml schema this file conforms to
-**Values:** integer
-**Default:** `1` (for v1.1 of Claude Code Game Studios)
-**Set by:** `/start`, `/adopt`
-**Read by:** All skills and hooks that parse project.yaml (for migration safety)
+**控制：** 此文件符合哪个版本的 project.yaml schema
+**值：** 整数
+**默认：** `1`（对于 Claude Code Game Studios v1.1）
+**设置者：** `/start`、`/adopt`
+**读取者：** 所有解析 project.yaml 的技能和钩子（用于迁移安全）
 
-> Lets future Claude Code Game Studios versions detect and migrate old project.yaml files. The
-> migration logic compares `schema_version` in the file against the current
-> Claude Code Game Studios' expected version. If newer, warn. If older, run migrations.
+> 让未来的 Claude Code Game Studios 版本检测并迁移旧的 project.yaml 文件。迁移逻辑将文件中的 `schema_version` 与当前 Claude Code Game Studios 的期望版本比较。如果更新，警告。如果更旧，运行迁移。
 
 ---
 
-### Migration behavior
+### 迁移行为
 
-| project.yaml schema_version | Current Claude Code Game Studios expects | Behavior |
+| project.yaml schema_version | 当前 Claude Code Game Studios 期望 | 行为 |
 |----------------------------|---------------------|----------|
-| Matches expected | — | Normal operation |
-| Lower than expected | — | `/adopt` warns and offers migration; skills run with deprecation warnings |
-| Higher than expected | — | All skills warn: "This project.yaml was created by a newer Claude Code Game Studios version. Some settings may be ignored." |
-| Missing | — | Treated as legacy (pre-v1.1); migration prompted on next `/adopt` |
+| 匹配期望 | — | 正常操作 |
+| 低于期望 | — | `/adopt` 警告并提供迁移；技能带弃用警告运行 |
+| 高于期望 | — | 所有技能警告：“此 project.yaml 由更新的 Claude Code Game Studios 版本创建。某些设置可能被忽略。” |
+| 缺失 | — | 视为旧版（v1.1 之前）；下次 `/adopt` 时提示迁移 |
 
 ---
 
 ## framework
 
-**Controls:** Tracks which Claude Code Game Studios version created or last touched this project
-**Values:** `framework.version` (semver string) + `framework.last_upgraded` (ISO date)
-**Default:** stamped in the template's `project.yaml` at each release
-**Set by:** the template; `/start` (through `set-stage.sh`), `/setup-engine` and `/gate-check` write the block into a `project.yaml` they create, and `migrate-v1-config.sh` (which `/adopt` runs) writes `framework.version` into the one it builds
-**Read by:** no skill branches on it — it is file metadata, not a behavioural setting. It appears in `/start`, `/gate-check`, `/project-settings` and `/setup-engine` as part of the `project.yaml` block they **write or display**, and in `yaml-helper.sh`.
-  *(The four skills above were verified to name it; whether each reads it or merely emits it was NOT separated, so this says 'appears in', not 'read by'.)*
+**控制：** 跟踪哪个 Claude Code Game Studios 版本创建或最后触及此项目
+**值：** `framework.version`（semver 字符串）+ `framework.last_upgraded`（ISO 日期）
+**默认：** 在每个发布时盖入模板的 `project.yaml`
+**设置者：** 模板；`/start`（通过 `set-stage.sh`）、`/setup-engine` 和 `/gate-check` 将它们创建的 `project.yaml` 写入该块，且 `migrate-v1-config.sh`（由 `/adopt` 运行）将它构建的 `project.yaml` 写入 `framework.version`
+**读取者：** 没有技能因它分支——它是文件元数据，不是行为设置。它出现在 `/start`、`/gate-check`、`/project-settings` 和 `/setup-engine` 中，作为它们**写入或显示**的 `project.yaml` 块的一部分，也出现在 `yaml-helper.sh` 中。
+  *（上述四个技能已验证指名它；是否每个读取它还是仅发出它未被区分，因此这里说“出现在”，而非“读取者”。）*
 
 ---
 
-### Fields
+### 字段
 
 ```yaml
 framework:
@@ -2351,104 +1951,79 @@ framework:
   last_upgraded: "2026-10-18"
 ```
 
-| Field | Purpose |
+| 字段 | 目的 |
 |-------|---------|
-| `version` | The Claude Code Game Studios version that created the project (or was last updated to — see `UPGRADING.md`). |
-| `last_upgraded` | ISO date of the most recent template update. |
+| `version` | 创建项目（或最后更新到——见 `UPGRADING.md`）的 Claude Code Game Studios 版本。 |
+| `last_upgraded` | 最近一次模板更新的 ISO 日期。 |
 
 ---
 
-### Affected skills
+### 受影响的技能
 
-None. No skill or hook reads `framework.version` or `last_upgraded` — `/adopt`
-does not consult them and no hook checks their age. They record which template
-version the project came from; `UPGRADING.md` is the upgrade path.
+无。没有技能或钩子读取 `framework.version` 或 `last_upgraded`——`/adopt` 不查询它们，也没有钩子检查它们的年龄。它们记录项目来自哪个模板版本；`UPGRADING.md` 是升级路径。
 
 ---
 
-## Migration from v1.0 → v1.1
+## 从 v1.0 → v1.1 的迁移
 
-When a v1.0 Claude Code Game Studios project upgrades to v1.1, migration tooling (run via `/adopt`)
-converts legacy files to `project.yaml`. This section specifies the intended
-behavior.
+当 v1.0 Claude Code Game Studios 项目升级到 v1.1 时，迁移工具（通过 `/adopt` 运行）将旧版文件转换为 `project.yaml`。此章节规定预期行为。
 
-### Detection
+### 检测
 
-A project is detected as needing migration when:
-- `project.yaml` does **NOT** exist at the repo root, AND
-- One or more legacy files exists:
+当以下情况时，项目被检测为需要迁移：
+- 仓库根**不**存在 `project.yaml`，且
+- 存在一个或多个旧版文件：
   - `production/stage.txt`
   - `production/review-mode.txt`
   - `.claude/docs/technical-preferences.md`
 
-### Preservation
+### 保留
 
-| Legacy source | Migrates to |
+| 旧版来源 | 迁移到 |
 |---------------|-------------|
-| `production/stage.txt` (single line) | `project.stage` |
-| `production/review-mode.txt` (single line) | `modes.review_mode` |
-| `.claude/docs/technical-preferences.md` → "Engine & Language" section | `engine.name`, `engine.version`, `engine.language`, `engine.rendering`, `engine.physics` |
-| `technical-preferences.md` → "Input & Platform" section | `platform.targets`, `platform.primary_input`, `platform.gamepad_support`, `platform.touch_support` |
-| `technical-preferences.md` → "Naming Conventions" section | `naming.classes`, `naming.variables`, `naming.constants`, `naming.signals`, `naming.files`, `naming.scenes` |
-| `technical-preferences.md` → "Performance Budgets" section | `performance.target_framerate`, `performance.frame_budget_ms`, `performance.draw_call_limit`, `performance.memory_ceiling_mb` |
-| `technical-preferences.md` → "Testing" section | `testing.framework`, `qa.coverage_minimum` (bare number only — prose is reported for manual entry) |
-| `technical-preferences.md` → "Engine Specialists" section | `specialists.code`, `specialists.shader`, `specialists.ui`, `specialists.additional` |
+| `production/stage.txt`（单行） | `project.stage` |
+| `production/review-mode.txt`（单行） | `modes.review_mode` |
+| `.claude/docs/technical-preferences.md` → “Engine & Language”章节 | `engine.name`、`engine.version`、`engine.language`、`engine.rendering`、`engine.physics` |
+| `technical-preferences.md` → “Input & Platform”章节 | `platform.targets`、`platform.primary_input`、`platform.gamepad_support`、`platform.touch_support` |
+| `technical-preferences.md` → “Naming Conventions”章节 | `naming.classes`、`naming.variables`、`naming.constants`、`naming.signals`、`naming.files`、`naming.scenes` |
+| `technical-preferences.md` → “Performance Budgets”章节 | `performance.target_framerate`、`performance.frame_budget_ms`、`performance.draw_call_limit`、`performance.memory_ceiling_mb` |
+| `technical-preferences.md` → “Testing”章节 | `testing.framework`、`qa.coverage_minimum`（仅裸数字——散文被报告以供手动输入） |
+| `technical-preferences.md` → “Engine Specialists”章节 | `specialists.code`、`specialists.shader`、`specialists.ui`、`specialists.additional` |
 
-**Value rename — `review_mode: none` → `solo`.** v1.0 used `none` for the "no
-director reviews" tier; v1.1 renamed that tier to `solo` (the enum is
-`full | lean | solo`). Migration **coerces** a legacy `none` to `solo` and reports
-the rename in the migration report's Warnings. This is the one documented value
-rename, so it is mapped-and-flagged rather than preserved raw: writing `none`
-verbatim would produce an enum-invalid `project.yaml` that `resolve_config` rejects
-and falls back to the `modes.rigor` value — at `standard` that is `lean`, reviews *on* —
-inverting the user's intent. The
-`--finalize` preservation check applies the same mapping so it does not falsely
-refuse. Every *other* non-v1.1 stage/review value is a fork, not a rename:
-preserved raw and flagged for manual resolution, never coerced.
+**值重命名——`review_mode: none` → `solo`。** v1.0 使用 `none` 表示“无总监审查”层级；v1.1 将该层级重命名为 `solo`（枚举是 `full | lean | solo`）。迁移**强制**将旧版 `none` 转为 `solo`，并在迁移报告的 Warnings 中报告重命名。这是唯一记录在案的值重命名，因此它被映射并标记，而非原样保留：原样写入 `none` 会产生枚举无效的 `project.yaml`，`resolve_config` 会拒绝它并回退到 `modes.rigor` 值——在 `standard` 时那是 `lean`，审查*开启*——反转用户的意图。`--finalize` 保留检查应用同样的映射，因此它不会错误地拒绝。每个*其他*非 v1.1 阶段/审查值是分叉，不是重命名：原样保留并标记以供手动解决，绝不强制。旧版文件中缺失的设置（新的 v1.1 设置如 `qa.level`、`docs.density`、`team.size` 等）获得 v1.1 schema 的硬编码默认值。
 
-Settings absent from the legacy files (new v1.1 settings like `qa.level`,
-`docs.density`, `team.size`, etc.) get hardcoded defaults from the v1.1 schema.
+### 清理（可选，非破坏性）
 
-### Cleanup (optional, non-destructive)
+迁移在 v1.1 中是**非破坏性的**：旧版文件不自动删除。迁移产生 `project.yaml` 并将旧版文件留在原位。钩子和技能先读取 `project.yaml`；如果特定键缺失，它们回退到旧版文件。
 
-Migration is **non-destructive in v1.1**: legacy files are NOT auto-deleted.
-Migration produces `project.yaml` and leaves the legacy files in place. Hooks
-and skills read `project.yaml` first; they fall back to the legacy file if a
-specific key is missing.
+仅当用户运行 `.claude/scripts/migrate-v1-config.sh --finalize`（由 `/adopt` 驱动，它在 Phase 2g 自动检测 v1.0 项目）时才删除旧版文件。清理步骤在删除前验证每个旧版文件的内容已保留在 `project.yaml` 中。
 
-Legacy files are deleted only when the user runs
-`.claude/scripts/migrate-v1-config.sh --finalize` (driven by `/adopt`, which
-detects a v1.0 project automatically at Phase 2g). The cleanup step verifies
-that every legacy file's content has been preserved in `project.yaml` before
-deleting.
+### 失败模式
 
-### Failure modes
-
-| Problem | Behavior |
+| 问题 | 行为 |
 |---------|----------|
-| Legacy file is malformed (can't parse) | Migration emits warning per file, leaves it untouched, continues with the others. `project.yaml` gets the parseable values + defaults for the rest. |
-| Parsed value doesn't match v1.1 enum (e.g. `stage: Alpha` from a fork) | Migration writes the raw value with a `_migration_warning` comment in `project.yaml`. User resolves manually. |
-| Both `project.yaml` AND a legacy file exist (split-brain) | Migration tooling refuses to run. Error: "Both project.yaml and legacy files exist — resolve which is authoritative before migrating." |
-| Custom sections in forked `technical-preferences.md` | Custom content logged to `production/migration-report.md` as "not migrated — please integrate manually." |
+| 旧版文件格式错误（无法解析） | 迁移按文件发出警告，保持其不变，继续处理其他文件。`project.yaml` 获得可解析的值 + 其余部分的默认值。 |
+| 解析的值不匹配 v1.1 枚举（例如来自分叉的 `stage: Alpha`） | 迁移在 `project.yaml` 中写入原始值并附 `_migration_warning` 注释。用户手动解决。 |
+| `project.yaml` 和旧版文件都存在（脑裂） | 迁移工具拒绝运行。错误：“project.yaml 和旧版文件都存在——在迁移前解决哪个是权威。” |
+| 分叉的 `technical-preferences.md` 中的自定义章节 | 自定义内容记录到 `production/migration-report.md`，作为“未迁移——请手动整合。” |
 
-### Migration report
+### 迁移报告
 
-Every migration run writes `production/migration-report.md`:
+每次迁移运行都写入 `production/migration-report.md`：
 
-- Source files detected
-- Values preserved (per file → per setting)
-- Defaults applied (for v1.1-new settings)
-- Warnings encountered (malformed, mismatched enums, etc.)
-- Manual review items
+- 检测到的源文件
+- 保留的值（按文件 → 按设置）
+- 应用的默认值（对于 v1.1 新设置）
+- 遇到的警告（格式错误、枚举不匹配等）
+- 手动审查项
 
-User reads the report before running `--finalize`.
+用户在运行 `--finalize` 之前阅读报告。
 
 ---
 
-## Complete example `project.yaml`
+## 完整示例 `project.yaml`
 
-A full project.yaml with every setting, showing sensible defaults for a solo
-Godot project. Use this as the reference shape when authoring or migrating.
+一个包含每个设置的完整 project.yaml，展示单人 Godot 项目的合理默认值。在编写或迁移时将其用作参考形状。
 
 ```yaml
 schema_version: 1
@@ -2566,7 +2141,7 @@ updates:
   check: true                # false: no new-release line at session start
 ```
 
-And a minimal sparse `project.local.yaml` example — a single developer who wants autonomous mode locally:
+以及一个最小稀疏 `project.local.yaml` 示例——一位想在本地使用 autonomous 模式的开发者：
 
 ```yaml
 modes:
@@ -2575,5 +2150,4 @@ features:
   session_state: on
 ```
 
-Only the overridden keys are present; everything else cascades from `project.yaml`.
-See "Local Override Pattern" section for full whitelist of what can/cannot be overridden locally.
+只存在被覆盖的键；其他一切从 `project.yaml` 级联。见“本地覆盖模式”章节了解可在本地覆盖/不可覆盖的完整白名单。

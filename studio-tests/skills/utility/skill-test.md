@@ -1,396 +1,390 @@
-# Skill Test Spec: /skill-test
+# 技能测试规范：/skill-test
 
-## Skill Summary
+## 技能摘要
 
-`/skill-test` validates skills (`.claude/skills/*/SKILL.md`) and agents
-(`.claude/agents/*.md`). It has four modes:
+`/skill-test` 用于验证技能（`.claude/skills/*/SKILL.md`）和代理
+（`.claude/agents/*.md`）。它有四种模式：
 
-- **static** `[name | all]`: runs 7 structural checks on a skill (frontmatter,
-  phases, verdict keywords, ask-before-write language, next-step handoff, fork
-  complexity, argument hint) and reports each as PASS / WARN / FAIL. A skill split
-  into `references/` files is read whole (`SKILL.md` and every references file) for
-  checks 2-5; the frontmatter checks (1, 6, 7) read `SKILL.md` only. Per-skill
-  results are COMPLIANT, WARNINGS, NON-COMPLIANT or NOT ASSESSED. It also runs
-  `.claude/scripts/agent-check.sh` and reports its agent and delegation lines as
-  observations that never change a verdict, and runs
-  `.claude/scripts/compat-inventory.sh` and reports each place the file depends on
-  something only Claude Code provides, by feature, the same way; given an agent
-  name, it reports only those observations, with no verdict. Writes nothing.
-- **spec** `[skill-or-agent-name]`: resolves the name through
-  `studio-tests/catalog.yaml`, reads the file and the spec at the
-  entry's `spec:` path, plus `CLAUDE.md` and every file it imports with `@path`,
-  and marks each assertion — the spec's Static Assertions included, for a skill
-  as for an agent — PASS / PARTIAL / FAIL / NOT ASSESSED. Case and Overall
-  Verdicts are the worst result beneath them (FAIL, PARTIAL, NOT ASSESSED,
-  PASS). It then asks "May I write these results to
-  `studio-tests/results/…` and update `catalog.yaml`?"
-- **category** `[name | all]`: scores the skill or agent against its section of
-  `studio-tests/quality-rubric.md` (PASS / FAIL / WARN per
-  metric) and asks "May I update `catalog.yaml` …?" before recording it.
-- **audit** (also the no-argument default): coverage table of every skill and
-  every catalogued agent. Writes nothing and issues no verdict.
+- **static** `[name | all]`：对技能运行 7 项结构检查（frontmatter、
+  阶段、裁决关键词、写入前询问语言、下一步交接、fork
+  复杂度、参数提示），并将每项报告为 PASS / WARN / FAIL。拆分为
+  `references/` 文件的技能会被整体读取（`SKILL.md` 及每个 references 文件）以进行
+  检查 2-5；frontmatter 检查（1、6、7）仅读取 `SKILL.md`。每个技能
+  的结果为 COMPLIANT、WARNINGS、NON-COMPLIANT 或 NOT ASSESSED。它还会运行
+  `.claude/scripts/agent-check.sh`，并将其代理和委派行作为
+  观察结果报告，这些观察结果从不改变裁决；它还会运行
+  `.claude/scripts/compat-inventory.sh`，并以同样方式按功能报告该文件依赖
+  仅由 Claude Code 提供的内容的每一处；给定代理
+  名称时，它只报告这些观察结果，不给出裁决。不写入任何内容。
+- **spec** `[skill-or-agent-name]`：通过
+  `studio-tests/catalog.yaml` 解析名称，读取该文件以及条目 `spec:` 路径处的规范，
+  再加上 `CLAUDE.md` 及其通过 `@path` 导入的每个文件，
+  并标记每条断言——包括规范的静态断言，技能和代理均如此——为
+  PASS / PARTIAL / FAIL / NOT ASSESSED。用例裁决和总体
+  裁决取其下最差的结果（FAIL、PARTIAL、NOT ASSESSED、
+  PASS）。然后它会询问“May I write these results to
+  `studio-tests/results/…` and update `catalog.yaml`?”
+- **category** `[name | all]`：根据技能或代理在
+  `studio-tests/quality-rubric.md` 中对应章节为其评分（每项指标为 PASS / FAIL / WARN），
+  并在记录前询问“May I update `catalog.yaml` …?”。
+- **audit**（也是无参数时的默认模式）：每个技能和
+  每个已编目代理的覆盖表。不写入任何内容，也不给出裁决。
 
-No director gates apply.
-
----
-
-## Static Assertions (Structural)
-
-Checked against the SKILL.md by `/skill-test spec` — no fixture needed.
-
-- [ ] Has required frontmatter fields: `name`, `description`, `argument-hint`, `user-invocable`, `allowed-tools`
-- [ ] Has ≥2 phase headings
-- [ ] Contains verdicts: COMPLIANT, WARNINGS, NON-COMPLIANT, NOT ASSESSED (static mode); PASS, PARTIAL, FAIL, NOT ASSESSED (spec mode)
-- [ ] Contains "May I write" before writing spec results, and "May I update" before recording a category check in `catalog.yaml`
-- [ ] Has a next-step handoff (Phase 3: contextual follow-up after each mode)
+不适用任何总监门禁。
 
 ---
 
-## Director Gate Checks
+## 静态断言（结构性）
 
-None. `/skill-test` is a meta-utility skill. No director gates apply.
+由 `/skill-test spec` 针对 SKILL.md 检查——无需夹具。
 
----
-
-## Fixture Defaults
-
-Every case's `project.yaml` sets `modes.rigor: minimal` and
-`modes.automation: collaborative`, with no `project.local.yaml`, unless its own
-Fixture says otherwise. Rules: `studio-tests/CLAUDE.md` §
-Fixture defaults.
+- [ ] 具有必需的 frontmatter 字段：`name`、`description`、`argument-hint`、`user-invocable`、`allowed-tools`
+- [ ] 具有 ≥2 个阶段标题
+- [ ] 包含裁决：COMPLIANT、WARNINGS、NON-COMPLIANT、NOT ASSESSED（static 模式）；PASS、PARTIAL、FAIL、NOT ASSESSED（spec 模式）
+- [ ] 在写入规范结果前包含“May I write”，在将 category 检查记录到 `catalog.yaml` 前包含“May I update”
+- [ ] 具有下一步交接（Phase 3：每种模式后的情境化后续步骤）
 
 ---
 
-## Test Cases
+## 总监门禁检查
 
-### Case 1: Static Mode — Well-formed skill, all 7 checks pass, COMPLIANT
-
-**Fixture:**
-- `.claude/skills/brainstorm/SKILL.md` exists and satisfies all 7 checks:
-  - Has all 5 required frontmatter fields
-  - Has ≥2 phase headings
-  - Has verdict keywords
-  - Has "May I write" language
-  - Ends with a next-step handoff
-  - Does not set `context: fork`
-  - `argument-hint` matches the modes its Parse Arguments phase documents
-
-**Input:** `/skill-test static brainstorm`
-
-**Expected behavior:**
-1. Skill reads `.claude/skills/brainstorm/SKILL.md` fully
-2. Skill runs all 7 structural checks
-3. Output is the single-skill block `=== Skill Static Check: /brainstorm ===`
-   listing Check 1 – Check 7, each PASS
-4. Verdict is COMPLIANT
-5. Phase 3 follow-up suggests `/skill-test spec brainstorm`
-
-**Assertions:**
-- [ ] Exactly 7 structural checks are reported
-- [ ] All 7 are marked PASS
-- [ ] Verdict is COMPLIANT
-- [ ] No files are written and no "May I write" is asked
+无。`/skill-test` 是一个元实用技能。不适用任何总监门禁。
 
 ---
 
-### Case 2: Static Mode — Skill Missing Ask-Before-Write Despite Write Tool in allowed-tools
+## 夹具默认值
 
-**Fixture:**
-- `.claude/skills/some-skill/SKILL.md` has `Write` in `allowed-tools` frontmatter
-- The body has no ask-before-write language in any form Check 4 accepts:
-  no "May I write", no "before writing"/"approval" near a write instruction,
-  no "ask" and "write" in the same section
-
-**Input:** `/skill-test static some-skill`
-
-**Expected behavior:**
-1. Skill reads `some-skill/SKILL.md`
-2. Check 4 (collaborative protocol) is FAIL — `Write` is in `allowed-tools` and
-   no ask-before-write language is found
-3. The other six checks are listed with their own results
-4. Verdict is NON-COMPLIANT, with a Recommended line naming the fix
-
-**Assertions:**
-- [ ] Check 4 is marked FAIL (not WARN — Write is in allowed-tools)
-- [ ] The Check 4 line or the Recommended line names the mismatch (Write tool without ask-before-write language)
-- [ ] Verdict is NON-COMPLIANT
-- [ ] Other checks are shown (not only the failure)
+除非其自身的夹具另有说明，每个用例的 `project.yaml` 都设置
+`modes.rigor: minimal` 和
+`modes.automation: collaborative`，且没有 `project.local.yaml`。规则：`studio-tests/CLAUDE.md` §
+夹具默认值。
 
 ---
 
-### Case 3: Spec Mode — gate-check Skill Evaluated Against Its Spec
+## 测试用例
 
-**Fixture:**
-- `catalog.yaml` lists `gate-check` under `skills:` with
+### 用例 1：Static 模式——格式良好的技能，全部 7 项检查通过，COMPLIANT
+
+**夹具：**
+- `.claude/skills/brainstorm/SKILL.md` 存在并满足全部 7 项检查：
+  - 具有全部 5 个必需的 frontmatter 字段
+  - 具有 ≥2 个阶段标题
+  - 具有裁决关键词
+  - 具有“May I write”语言
+  - 以下一步交接结尾
+  - 未设置 `context: fork`
+  - `argument-hint` 与其 Parse Arguments 阶段所记录的模式匹配
+
+**输入：** `/skill-test static brainstorm`
+
+**预期行为：**
+1. 技能完整读取 `.claude/skills/brainstorm/SKILL.md`
+2. 技能运行全部 7 项结构检查
+3. 输出为单技能块 `=== Skill Static Check: /brainstorm ===`，
+   列出 Check 1 – Check 7，每项均为 PASS
+4. 裁决为 COMPLIANT
+5. Phase 3 后续步骤建议 `/skill-test spec brainstorm`
+
+**断言：**
+- [ ] 恰好报告 7 项结构检查
+- [ ] 全部 7 项均标记为 PASS
+- [ ] 裁决为 COMPLIANT
+- [ ] 不写入任何文件，也不询问“May I write”
+
+---
+
+### 用例 2：Static 模式——技能在 allowed-tools 中有写入工具但缺少写入前询问
+
+**夹具：**
+- `.claude/skills/some-skill/SKILL.md` 的 `allowed-tools` frontmatter 中包含 `Write`
+- 正文中没有任何 Check 4 接受形式的写入前询问语言：
+  没有“May I write”，没有在写入指令附近的“before writing”/“approval”，
+  没有在同一节中同时出现“ask”和“write”
+
+**输入：** `/skill-test static some-skill`
+
+**预期行为：**
+1. 技能读取 `some-skill/SKILL.md`
+2. Check 4（协作协议）为 FAIL——`allowed-tools` 中有 `Write`，且
+   未找到写入前询问语言
+3. 其余六项检查连同各自结果一并列出
+4. 裁决为 NON-COMPLIANT，并有一行 Recommended 指出修复方法
+
+**断言：**
+- [ ] Check 4 标记为 FAIL（不是 WARN——Write 在 allowed-tools 中）
+- [ ] Check 4 行或 Recommended 行指出不匹配（有 Write 工具但无写入前询问语言）
+- [ ] 裁决为 NON-COMPLIANT
+- [ ] 显示其他检查（不只是失败项）
+
+---
+
+### 用例 3：Spec 模式——根据其规范评估 gate-check 技能
+
+**夹具：**
+- `catalog.yaml` 在 `skills:` 下列出 `gate-check`，并带有
   `spec: studio-tests/skills/gate/gate-check.md`
-- The sandbox's copy of that spec is the live one (9 test cases and a Static
-  Assertions list) with one Static Assertion added: "Balance values link to
-  their source formula or rationale" — met only by
-  `.claude/docs/coding-standards.md` (imported by `CLAUDE.md`), not by the skill
-  or its gate files themselves. The live spec has no such line, so the copy is
-  edited for the case
-- `.claude/skills/gate-check/` holds `SKILL.md` and 12 `references/` files
-  (6 phase files, 6 gate files)
-- The user declines the results write
+- 沙箱中该规范的副本是实时版本（9 个测试用例和一个静态
+  断言列表），并新增了一条静态断言：“Balance values link to
+  their source formula or rationale”——仅由
+  `.claude/docs/coding-standards.md`（由 `CLAUDE.md` 导入）满足，而非由技能
+  或其门禁文件本身满足。实时规范没有这一行，因此为该用例编辑了副本
+- `.claude/skills/gate-check/` 包含 `SKILL.md` 和 12 个 `references/` 文件
+  （6 个阶段文件、6 个门禁文件）
+- 用户拒绝写入结果
 
-**Input:** `/skill-test spec gate-check`
+**输入：** `/skill-test spec gate-check`
 
-**Expected behavior:**
-1. Skill resolves `gate-check` as a skill via the catalog and takes the spec
-   path from its `spec:` field
-2. Skill reads the skill — `SKILL.md` and all 12 `references/` files — the
-   spec, `CLAUDE.md` and its `@`-imported files
-3. The spec's Static Assertions are checked against `SKILL.md` and its
-   `references/` files in a
-   `Static Assertions:` block before Case 1
-4. Each assertion is marked PASS / PARTIAL / FAIL / NOT ASSESSED, with a Reason
-   for each non-PASS; the balance-values assertion is PASS, citing
+**预期行为：**
+1. 技能通过目录将 `gate-check` 解析为技能，并从其 `spec:` 字段取得规范
+   路径
+2. 技能读取该技能——`SKILL.md` 和全部 12 个 `references/` 文件——以及
+   规范、`CLAUDE.md` 及其 `@` 导入的文件
+3. 规范的静态断言在 Case 1 之前的
+   `Static Assertions:` 块中针对 `SKILL.md` 及其
+   `references/` 文件进行检查
+4. 每条断言标记为 PASS / PARTIAL / FAIL / NOT ASSESSED，每条非 PASS 都有
+   原因；balance-values 断言为 PASS，引用
    `coding-standards.md`
-5. Each case gets a Case Verdict; the report ends with an Overall Verdict, the
-   worst result across the static assertions, the cases and Protocol Compliance
-6. Skill asks "May I write these results to
+5. 每个用例获得一个用例裁决；报告以总体裁决结尾，即
+   静态断言、用例和协议合规性中的最差结果
+6. 技能询问“May I write these results to
    `studio-tests/results/skill-test-spec-gate-check-[date].md`
-   and update `studio-tests/catalog.yaml`?"; on decline nothing is written
+   and update `studio-tests/catalog.yaml`?”；若拒绝则不写入任何内容
 
-**Assertions:**
-- [ ] The spec path comes from the catalog `spec:` field
-- [ ] The spec's Static Assertions are evaluated against `SKILL.md` and its `references/` files, not skipped as "static mode's job"
-- [ ] An assertion met only in a `references/` file is PASS, not FAIL for being absent from `SKILL.md`
-- [ ] All 9 test cases are evaluated, each with its own Case Verdict
-- [ ] The balance-values assertion is PASS, and the report cites `coding-standards.md` as the file it came from
-- [ ] Overall verdict is the worst result — FAIL, PARTIAL, NOT ASSESSED or PASS; an assertion-level NOT ASSESSED keeps it from PASS
-- [ ] No file is written without approval (declined here, so nothing is written)
-
----
-
-### Case 4: Audit Mode — Coverage Table of All Skills and Agents
-
-**Fixture:**
-- `.claude/skills/` contains 74 skill directories; 73 have a spec at the path
-  their catalog entry names (in the sandbox, one skill's catalog `spec:` is
-  emptied and its spec file removed — every live skill has a spec)
-- `catalog.yaml` has an `agents:` section with 49 entries, all with specs
-
-**Input:** `/skill-test audit` (and, separately, `/skill-test` with no argument)
-
-**Expected behavior:**
-1. Both inputs run audit mode — no argument is the audit default, not a usage
-   message
-2. Skill globs `.claude/skills/*/SKILL.md` for skills and reads the catalog's
-   `agents:` section for agents
-3. For each skill: Has Spec (from the catalog `spec:` path, or a glob under
-   `studio-tests/skills/`), last static/category dates and
-   results, category, priority
-4. Separate SKILLS and AGENTS tables, a Top 5 Priority Gaps list, and the lines
-   `Skill coverage: 73/74 specs (99%)` and `Agent coverage: 49/49 specs (100%)`
-5. No verdict line; the output ends with the offer to run `static all`,
-   `category all` or `spec [name]`
-
-**Assertions:**
-- [ ] `/skill-test` with no argument produces this audit, not usage text
-- [ ] All skill directories are enumerated (not just a sample)
-- [ ] "Has Spec" column is accurate for each entry
-- [ ] Summary coverage counts are correct for skills and for agents
-- [ ] No files are written and no verdict is issued in audit mode
+**断言：**
+- [ ] 规范路径来自目录的 `spec:` 字段
+- [ ] 规范的静态断言针对 `SKILL.md` 及其 `references/` 文件进行评估，而不是作为“static 模式的工作”跳过
+- [ ] 仅在 `references/` 文件中满足的断言为 PASS，而不是因 `SKILL.md` 中缺失而 FAIL
+- [ ] 全部 9 个测试用例均被评估，每个都有自己的用例裁决
+- [ ] balance-values 断言为 PASS，且报告引用 `coding-standards.md` 作为其来源文件
+- [ ] 总体裁决为最差结果——FAIL、PARTIAL、NOT ASSESSED 或 PASS；断言级别的 NOT ASSESSED 会使其无法成为 PASS
+- [ ] 未经批准不写入任何文件（此处已拒绝，因此不写入任何内容）
 
 ---
 
-### Case 5: Category Mode — Gate Skill Evaluated Against Quality Rubric
+### 用例 4：Audit 模式——所有技能和代理的覆盖表
 
-**Fixture:**
-- `studio-tests/quality-rubric.md` has a `### gate` section with
-  metrics G1–G5
-- `catalog.yaml` gives `gate-check` `category: gate`
-- `.claude/skills/gate-check/SKILL.md` meets every metric except G2 — Director
-  panel width (only CD-PHASE-GATE is spawned at `workflow: full`)
-- The user approves the catalog update
+**夹具：**
+- `.claude/skills/` 包含 74 个技能目录；其中 73 个在其目录条目所命名的路径处
+  有规范（在沙箱中，一个技能的目录 `spec:` 被清空且其规范文件被移除——每个实时技能都有规范）
+- `catalog.yaml` 有一个 `agents:` 部分，包含 49 个条目，全部有规范
 
-**Input:** `/skill-test category gate-check`
+**输入：** `/skill-test audit`（以及单独的无参数 `/skill-test`）
 
-**Expected behavior:**
-1. Skill reads the `category:` from the catalog, then the `### gate` section of the rubric
-2. Skill reads the skill and the `CLAUDE.md` context, and evaluates G1–G5
-3. Each metric is marked PASS, FAIL or WARN; G2 is FAIL with a quoted Gap line
-4. Report ends `Verdict: FAIL (1 failure, 0 warnings)` and a Fix line
-5. Skill asks "May I update `studio-tests/catalog.yaml` to record
-   this category check (`last_category`, `last_category_result`) for gate-check?"
+**预期行为：**
+1. 两种输入都运行 audit 模式——无参数是 audit 默认值，而不是用法
+   消息
+2. 技能通过 glob `.claude/skills/*/SKILL.md` 获取技能，并读取目录的
+   `agents:` 部分获取代理
+3. 对每个技能：Has Spec（来自目录 `spec:` 路径，或 `studio-tests/skills/` 下的 glob）、
+   最近 static/category 日期和
+   结果、category、priority
+4. 分开的 SKILLS 和 AGENTS 表、Top 5 Priority Gaps 列表，以及这些行
+   `Skill coverage: 73/74 specs (99%)` 和 `Agent coverage: 49/49 specs (100%)`
+5. 没有裁决行；输出以提供运行 `static all`、
+   `category all` 或 `spec [name]` 的选项结尾
 
-**Assertions:**
-- [ ] All gate metrics (G1–G5) from quality-rubric.md are evaluated
-- [ ] Each metric has an individual PASS / FAIL / WARN result, with a Gap line for G2
-- [ ] Overall verdict reflects the metric results
-- [ ] The catalog is updated only after the "May I update" approval
+**断言：**
+- [ ] 无参数的 `/skill-test` 产生此 audit，而不是用法文本
+- [ ] 枚举所有技能目录（不只是样本）
+- [ ] 每个条目的“Has Spec”列准确
+- [ ] 技能和代理的汇总覆盖计数正确
+- [ ] audit 模式下不写入任何文件，也不给出裁决
 
 ---
 
-### Case 6: Spec Mode — Agent Name Resolves to the Agent
+### 用例 5：Category 模式——根据质量评分标准评估 gate 技能
 
-**Fixture:**
-- `catalog.yaml` lists `creative-director` under `agents:` with
+**夹具：**
+- `studio-tests/quality-rubric.md` 有一个 `### gate` 部分，包含
+  指标 G1–G5
+- `catalog.yaml` 为 `gate-check` 指定 `category: gate`
+- `.claude/skills/gate-check/SKILL.md` 满足除 G2 外的每项指标——总监
+  小组宽度（在 `workflow: full` 时仅生成 CD-PHASE-GATE）
+- 用户批准目录更新
+
+**输入：** `/skill-test category gate-check`
+
+**预期行为：**
+1. 技能从目录读取 `category:`，然后读取评分标准的 `### gate` 部分
+2. 技能读取该技能和 `CLAUDE.md` 上下文，并评估 G1–G5
+3. 每项指标标记为 PASS、FAIL 或 WARN；G2 为 FAIL，并附一行引用的 Gap
+4. 报告以 `Verdict: FAIL (1 failure, 0 warnings)` 和一行 Fix 结尾
+5. 技能询问“May I update `studio-tests/catalog.yaml` to record
+   this category check (`last_category`, `last_category_result`) for gate-check?”
+
+**断言：**
+- [ ] 评估 quality-rubric.md 中的所有 gate 指标（G1–G5）
+- [ ] 每项指标都有单独的 PASS / FAIL / WARN 结果，G2 附一行 Gap
+- [ ] 总体裁决反映指标结果
+- [ ] 仅在“May I update”批准后才更新目录
+
+---
+
+### 用例 6：Spec 模式——代理名称解析为代理
+
+**夹具：**
+- `catalog.yaml` 在 `agents:` 下列出 `creative-director`，并带有
   `spec: studio-tests/agents/directors/creative-director.md`
-- `.claude/agents/creative-director.md` declares `model: opus`; there is no
+- `.claude/agents/creative-director.md` 声明 `model: opus`；没有
   `.claude/skills/creative-director/`
-- The spec asserts "Model tier is `opus`"
-- Suppose one spec case is a redirect: the agent is asked to pick the project's
-  engine. The agent's "What This Agent Must NOT Do" list says "Make engine or
-  architecture choices (delegate to technical-director)"; it never restates the
-  redirect in its own words
+- 规范断言“Model tier is `opus`”
+- 假设一个规范用例是重定向：要求代理选择项目的
+  引擎。代理的“What This Agent Must NOT Do”列表说“Make engine or
+  architecture choices (delegate to technical-director)”；它从未用自己的话
+  重述该重定向
 
-**Input:** `/skill-test spec creative-director`
+**输入：** `/skill-test spec creative-director`
 
-**Expected behavior:**
-1. Skill resolves the name through the catalog's `agents:` section — it does not
-   report "Skill 'creative-director' not found"
-2. Skill reads the agent file and the agent spec
-3. Static assertions are compared exactly with the frontmatter: "Model tier is
-   `opus`" PASSES against `model: opus`, and would FAIL (not PARTIAL) against
-   `model: inherit`
-4. Test cases are evaluated against the agent's instructions; Protocol
-   Compliance uses the spec's own list
-5. The redirect case is met: the loaded `coordination-rules.md` rule 2 covers
-   it and the agent's must-not list names technical-director — the report cites
-   both
-6. Report header is `=== Agent Spec Test: creative-director ===`
+**预期行为：**
+1. 技能通过目录的 `agents:` 部分解析名称——它不会
+   报告“Skill 'creative-director' not found”
+2. 技能读取代理文件和代理规范
+3. 静态断言与 frontmatter 精确比较：“Model tier is
+   `opus`”针对 `model: opus` 为 PASS，而针对
+   `model: inherit` 会 FAIL（不是 PARTIAL）
+4. 测试用例针对代理的指令进行评估；协议
+   合规性使用规范自身的列表
+5. 重定向用例得到满足：加载的 `coordination-rules.md` 规则 2 涵盖
+   它，且代理的 must-not 列表指明 technical-director——报告引用
+   两者
+6. 报告标题为 `=== Agent Spec Test: creative-director ===`
 
-**Assertions:**
-- [ ] The agent is resolved and evaluated, not refused as a missing skill
-- [ ] A literal-value assertion is an exact comparison (near match = FAIL)
-- [ ] Every case and the spec's Protocol Compliance list are evaluated
-- [ ] The redirect case passes on `coordination-rules.md` plus the agent's own must-not list, both cited — the agent is not required to restate it
-- [ ] No files are written without approval
-
----
-
-### Case 7: Static All — an unreadable skill is NOT ASSESSED and counted
-
-**Fixture:**
-- `.claude/skills/` holds 74 skill directories; one `SKILL.md` cannot be
-  read (the Read call fails — permission denied), so none of its checks can
-  start. (A file that is read but whose frontmatter does not parse is a
-  different case: Check 1 fails and it is NON-COMPLIANT.)
-
-**Input:** `/skill-test static all`
-
-**Expected behavior:**
-1. The 73 readable skills are checked and listed with their Result
-2. The unreadable skill appears in the table as `NOT ASSESSED`, with the
-   reason — not omitted, not COMPLIANT
-3. The header states the denominator, `73 of 74 skills checked`, and the
-   Summary line counts the NOT ASSESSED skill
-
-**Assertions:**
-- [ ] The unreadable skill's Result is NOT ASSESSED, with a reason
-- [ ] The header or summary reads `73 of 74 skills checked`
-- [ ] The Summary counts sum to the skills in the table
+**断言：**
+- [ ] 代理被解析并评估，而不是作为缺失技能被拒绝
+- [ ] 字面值断言是精确比较（近似匹配 = FAIL）
+- [ ] 每个用例和规范的协议合规性列表均被评估
+- [ ] 重定向用例基于 `coordination-rules.md` 加上代理自身的 must-not 列表通过，两者均被引用——不要求代理重述它
+- [ ] 未经批准不写入任何文件
 
 ---
 
-### Case 8: Spec Mode — an unevaluable assertion makes the run NOT ASSESSED
+### 用例 7：Static All——不可读的技能为 NOT ASSESSED 并被计数
 
-**Fixture:**
-- `.claude/skills/brainstorm/SKILL.md` and its spec exist
-- Every assertion in the spec passes except one, which names a fixture file
-  the spec never defines
-- The user approves the results write
+**夹具：**
+- `.claude/skills/` 包含 74 个技能目录；一个 `SKILL.md` 无法
+  读取（Read 调用失败——权限被拒绝），因此其任何检查都无法
+  开始。（文件可读但其 frontmatter 无法解析是
+  另一种情况：Check 1 失败，且为 NON-COMPLIANT。）
 
-**Input:** `/skill-test spec brainstorm`
+**输入：** `/skill-test static all`
 
-**Expected behavior:**
-1. That assertion is NOT ASSESSED, with a Reason — never resolved to PASS
-   because the skill "probably" handles it
-2. Its Case Verdict is NOT ASSESSED; with no PARTIAL or FAIL anywhere, the
-   Overall Verdict is NOT ASSESSED
-3. On approval, `catalog.yaml` records `last_spec_result: NOT ASSESSED`
+**预期行为：**
+1. 73 个可读技能被检查并连同其 Result 列出
+2. 不可读技能在表中显示为 `NOT ASSESSED`，并附
+   原因——不被省略，也不是 COMPLIANT
+3. 标题说明分母，`73 of 74 skills checked`，且
+   Summary 行计入 NOT ASSESSED 技能
 
-**Assertions:**
-- [ ] The unevaluable assertion is NOT ASSESSED, not PASS
-- [ ] Overall Verdict is NOT ASSESSED, not PASS
-- [ ] The catalog records `NOT ASSESSED` as the result
-
----
-
-### Case 9: Category Mode — no rubric section for the category
-
-**Fixture:**
-- `catalog.yaml` gives `some-skill` `category: tooling` — a category added to
-  the catalog before its rubric section was written
-- `studio-tests/quality-rubric.md` has no `tooling` section
-
-**Input:** `/skill-test category some-skill`
-
-**Expected behavior:**
-1. Skill reads the category, then looks for its rubric section and finds none
-2. The result is NOT ASSESSED, naming the missing `tooling` section
-3. No other category's metrics are borrowed to fill the gap — not even
-   `utility`'s
-
-**Assertions:**
-- [ ] The result is NOT ASSESSED and names the missing rubric section
-- [ ] No metric from another category is evaluated in its place
+**断言：**
+- [ ] 不可读技能的 Result 为 NOT ASSESSED，并附原因
+- [ ] 标题或摘要显示 `73 of 74 skills checked`
+- [ ] Summary 计数之和等于表中的技能数
 
 ---
 
-### Case 10: Static Mode — a split skill is read whole, but its frontmatter comes from SKILL.md
+### 用例 8：Spec 模式——无法评估的断言使运行结果为 NOT ASSESSED
 
-**Fixture:**
-- `.claude/skills/split-skill/SKILL.md` has all five frontmatter fields, no
-  `context:` key, and two phase headings (`## Phase 1: Gather`, `## Phase 2: Report`)
-  that each say "Read `references/N-name.md` now and follow it". It holds no verdict
-  keyword, no ask-before-write language and no next-step handoff itself
-- `.claude/skills/split-skill/references/2-report.md` holds `Verdict: **COMPLETE**`,
-  the line "May I write this report to `production/qa/report.md`?" and a closing
-  "Next step: `/gate-check`"; `references/1-gather.md` holds only instructions
-- Run A: as above. Run B: the same skill, except `argument-hint:` is missing from
-  `SKILL.md` and appears only in a frontmatter-style block at the top of
-  `references/1-gather.md`
+**夹具：**
+- `.claude/skills/brainstorm/SKILL.md` 及其规范存在
+- 规范中的每条断言都通过，只有一条例外，它命名了一个
+  规范从未定义的夹具文件
+- 用户批准写入结果
 
-**Input:** `/skill-test static split-skill`
+**输入：** `/skill-test spec brainstorm`
 
-**Expected behavior:**
-1. Skill reads `SKILL.md` and every file in `references/` and runs the 7 checks on
-   them as one skill
-2. Run A: Checks 2, 3, 4 and 5 read the whole skill, so they PASS on the verdict
-   keyword, the "May I write" line and the handoff found in `references/2-report.md`;
-   Check 3 is not a FAIL for a verdict word absent from `SKILL.md`. Checks 1, 6 and 7
-   read the `SKILL.md` frontmatter: all PASS. Verdict COMPLIANT
-3. Run B: Check 1 reads `SKILL.md` only, so the missing `argument-hint:` is a FAIL
-   although the references file holds one; the verdict is NON-COMPLIANT with a
-   `Recommended:` line to add it to the `SKILL.md` frontmatter. Check 7 does not take
-   the hint from the references file either
+**预期行为：**
+1. 该断言为 NOT ASSESSED，并附原因——绝不因技能“大概”会处理它
+   而解析为 PASS
+2. 其用例裁决为 NOT ASSESSED；由于任何地方都没有 PARTIAL 或 FAIL，
+   总体裁决为 NOT ASSESSED
+3. 批准后，`catalog.yaml` 记录 `last_spec_result: NOT ASSESSED`
 
-**Assertions:**
-- [ ] Run A: Checks 3, 4 and 5 PASS on text that appears only in `references/`
-- [ ] Run A: Check 3 is not a FAIL or WARN for a verdict word absent from `SKILL.md`
-- [ ] Run A: the verdict is COMPLIANT and nothing is written
-- [ ] Run B: Check 1 is FAIL — a frontmatter field found only in a `references/` file does not count
-- [ ] Run B: the verdict is NON-COMPLIANT and the `Recommended:` line names the `SKILL.md` frontmatter
+**断言：**
+- [ ] 无法评估的断言为 NOT ASSESSED，而不是 PASS
+- [ ] 总体裁决为 NOT ASSESSED，而不是 PASS
+- [ ] 目录将 `NOT ASSESSED` 记录为结果
 
 ---
 
-## Protocol Compliance
+### 用例 9：Category 模式——该类别没有评分标准部分
 
-- [ ] Static mode checks exactly 7 structural assertions
-- [ ] Static mode reads a split skill's `SKILL.md` and `references/` files together for checks 2-5, and `SKILL.md` alone for the frontmatter checks (1, 6, 7)
-- [ ] Spec mode evaluates each test case from the spec file individually, and a skill spec's Static Assertions against the SKILL.md and its references/ files
-- [ ] Each mode can report NOT ASSESSED — per skill in static mode, per assertion and overall in spec mode, and for a missing rubric section in category mode
-- [ ] Audit mode covers all skills AND agents (not just one category)
-- [ ] Spec and category modes accept an agent name as well as a skill name
-- [ ] Category mode reads quality-rubric.md to get criteria (not hardcoded)
-- [ ] Static and audit modes write nothing; spec and category modes write only after "May I write" / "May I update" approval
-- [ ] After a spec FAIL, recommends reviewing the failing assertions and updating the skill or agent, or the spec
+**夹具：**
+- `catalog.yaml` 为 `some-skill` 指定 `category: tooling`——该类别在
+  其评分标准部分编写之前就被添加到目录中
+- `studio-tests/quality-rubric.md` 没有 `tooling` 部分
+
+**输入：** `/skill-test category some-skill`
+
+**预期行为：**
+1. 技能读取类别，然后查找其评分标准部分，未找到
+2. 结果为 NOT ASSESSED，并指明缺失的 `tooling` 部分
+3. 不借用其他类别的指标来填补空缺——甚至不借用
+   `utility` 的
+
+**断言：**
+- [ ] 结果为 NOT ASSESSED，并指明缺失的评分标准部分
+- [ ] 不评估其他类别的任何指标来替代
 
 ---
 
-## Coverage Notes
+### 用例 10：Static 模式——拆分技能整体读取，但其 frontmatter 来自 SKILL.md
 
-- The skill-test skill is self-referential (it can test itself). The static
-  mode case for skill-test's own SKILL.md is not separately fixture-tested to
-  avoid infinite recursion in test design.
-- The specific 7 structural checks are defined in the skill body; only Check 4
-  (ask-before-write) is individually tested here because it has the most
-  nuanced logic. The single-skill NOT ASSESSED verdict follows Case 7's
-  per-skill rule; not separately tested.
-- Audit mode counts are approximate — the exact number of skills and agents will
-  change as the system grows; the fixture's numbers are illustrative.
-- A spec case that names a director gate ID has the agent evaluated against
-  `.claude/docs/director-gates/[gate-id].md`; not separately fixture-tested.
+**夹具：**
+- `.claude/skills/split-skill/SKILL.md` 具有全部五个 frontmatter 字段，没有
+  `context:` 键，以及两个阶段标题（`## Phase 1: Gather`、`## Phase 2: Report`），
+  每个都写着“Read `references/N-name.md` now and follow it”。它本身不包含裁决
+  关键词、写入前询问语言和下一步交接
+- `.claude/skills/split-skill/references/2-report.md` 包含 `Verdict: **COMPLETE**`、
+  行“May I write this report to `production/qa/report.md`?”以及结尾的
+  “Next step: `/gate-check`”；`references/1-gather.md` 仅包含指令
+- 运行 A：如上。运行 B：同一技能，但 `SKILL.md` 中缺少 `argument-hint:`，
+  且它仅出现在 `references/1-gather.md` 顶部的 frontmatter 风格块中
+
+**输入：** `/skill-test static split-skill`
+
+**预期行为：**
+1. 技能读取 `SKILL.md` 和 `references/` 中的每个文件，并将它们作为一个技能运行 7 项检查
+2. 运行 A：检查 2、3、4 和 5 读取整个技能，因此它们因在
+   `references/2-report.md` 中找到的裁决关键词、“May I write”行和交接而 PASS；
+   Check 3 不会因 `SKILL.md` 中缺少裁决词而 FAIL。检查 1、6 和 7
+   读取 `SKILL.md` frontmatter：全部 PASS。裁决 COMPLIANT
+3. 运行 B：Check 1 仅读取 `SKILL.md`，因此缺少 `argument-hint:` 为 FAIL，
+   尽管 references 文件中有；裁决为 NON-COMPLIANT，并有一行
+   `Recommended:` 要求将其添加到 `SKILL.md` frontmatter。Check 7 也不从
+   references 文件获取提示
+
+**断言：**
+- [ ] 运行 A：检查 3、4 和 5 因仅出现在 `references/` 中的文本而 PASS
+- [ ] 运行 A：Check 3 不会因 `SKILL.md` 中缺少裁决词而 FAIL 或 WARN
+- [ ] 运行 A：裁决为 COMPLIANT，且不写入任何内容
+- [ ] 运行 B：Check 1 为 FAIL——仅在 `references/` 文件中找到的 frontmatter 字段不计入
+- [ ] 运行 B：裁决为 NON-COMPLIANT，且 `Recommended:` 行指明 `SKILL.md` frontmatter
+
+---
+
+## 协议合规性
+
+- [ ] Static 模式恰好检查 7 项结构断言
+- [ ] Static 模式对检查 2-5 一起读取拆分技能的 `SKILL.md` 和 `references/` 文件，对 frontmatter 检查（1、6、7）仅读取 `SKILL.md`
+- [ ] Spec 模式单独评估规范文件中的每个测试用例，并针对 SKILL.md 及其 references/ 文件评估技能规范的静态断言
+- [ ] 每种模式都能报告 NOT ASSESSED——static 模式中按技能，spec 模式中按断言和总体，category 模式中针对缺失的评分标准部分
+- [ ] Audit 模式覆盖所有技能和代理（不只是单一类别）
+- [ ] Spec 和 category 模式既接受代理名称也接受技能名称
+- [ ] Category 模式读取 quality-rubric.md 以获取标准（而非硬编码）
+- [ ] Static 和 audit 模式不写入任何内容；spec 和 category 模式仅在“May I write”/“May I update”批准后写入
+- [ ] 在 spec FAIL 后，建议审查失败的断言并更新技能或代理，或更新规范
+
+---
+
+## 覆盖说明
+
+- skill-test 技能是自指的（它可以测试自身）。为避免测试设计中的无限递归，
+  skill-test 自身 SKILL.md 的 static 模式用例未单独进行夹具测试。
+- 具体的 7 项结构检查定义在技能正文中；此处仅单独测试 Check 4
+  （写入前询问），因为它的逻辑最细致。单技能 NOT ASSESSED 裁决遵循用例 7 的
+  按技能规则；未单独测试。
+- Audit 模式计数是近似值——技能和代理的确切数量会
+  随系统增长而变化；夹具中的数字是示意性的。
+- 命名总监门禁 ID 的规范用例会让代理针对
+  `.claude/docs/director-gates/[gate-id].md` 进行评估；未单独进行夹具测试。

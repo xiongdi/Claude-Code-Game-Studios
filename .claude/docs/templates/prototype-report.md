@@ -1,114 +1,113 @@
-# Concept Prototype Report: [Concept Name]
+# 概念原型报告：[概念名称]
 
-> **Date**: [YYYY-MM-DD]
-> **Prototype Path**: [HTML / Engine / Paper]
-> **Concept File**: design/gdd/game-concept.md, or design/game-brief.md (if either exists)
-
----
-
-## Hypothesis
-
-[The falsifiable hypothesis this prototype set out to test:
-"If the player [does X], they will feel [Y] — evidenced by [measurable signal Z]."]
+> **日期**：[YYYY-MM-DD]
+> **原型路径**：[HTML / Engine / Paper]
+> **概念文件**：design/gdd/game-concept.md，或 design/game-brief.md（若其中任一存在）
 
 ---
 
-## Riskiest Assumption Tested
+## 假设
 
-[What was identified as the biggest risk in the concept, and whether it proved out.]
-
----
-
-## Approach
-
-[What was built, how long it took, what shortcuts were taken deliberately.]
-
-**Path chosen:** [HTML / Engine / Paper]
-**Reason for path:** [Why this path was appropriate for this hypothesis]
-
-**Shortcuts taken (intentional):**
-- [e.g., hardcoded values, placeholder art, no menus, etc.]
+[本原型旨在检验的可证伪假设：
+“如果玩家[执行 X]，他们会感到[Y]——以[可测量的信号 Z]为证。”]
 
 ---
 
-## Result
+## 所测试的最高风险假设
 
-[What actually happened — specific observations, not opinions. Quote playtesters
-directly where possible.]
+[概念中被识别为最大风险的是什么，以及它是否被证实。]
 
 ---
 
-## Metrics
+## 方法
 
-| Metric | Value |
+[构建了什么、花了多长时间、有意采取了哪些捷径。]
+
+**所选路径：**[HTML / Engine / Paper]
+**选择该路径的原因：**[为什么该路径适合此假设]
+
+**有意采取的捷径：**
+- [例如：硬编码数值、占位美术、无菜单等]
+
+---
+
+## 结果
+
+[实际发生了什么——具体的观察，而非观点。尽可能直接引用试玩者的原话。]
+
+---
+
+## 指标
+
+| 指标 | 值 |
 |--------|-------|
-| Path used | [HTML / Engine / Paper] |
-| Iterations to playable | [N — Engine path only; N/A otherwise] |
-| Prototype duration | [e.g., 4 hours] |
-| Playtesters | [N internal / N external] |
-| Feel assessment | [Specific — "response felt sluggish at 200ms" not "felt bad"] |
-| Hypothesis verdict | [CONFIRMED / PARTIALLY CONFIRMED / REFUTED] |
+| 所用路径 | [HTML / Engine / Paper] |
+| 达到可玩状态的迭代次数 | [N——仅限 Engine 路径；否则为 N/A] |
+| 原型耗时 | [例如：4 小时] |
+| 试玩者 | [N 名内部 / N 名外部] |
+| 手感评估 | [具体——“200ms 时响应感觉迟钝”而非“感觉不好”] |
+| 假设判定 | [CONFIRMED / PARTIALLY CONFIRMED / REFUTED] |
 
 ---
 
-## Recommendation: [PROCEED / PIVOT / KILL / NOT ASSESSED — built but nobody has played it]
+## 建议：[PROCEED / PIVOT / KILL / NOT ASSESSED——已构建但无人试玩]
 
-[One paragraph explaining the recommendation with evidence from the result above.]
+[一段话，结合上述结果中的证据解释该建议。]
 
 ---
 
-## If Proceeding
+## 若继续推进
 
-[What the prototype revealed that should directly inform GDD writing:]
+[原型揭示了哪些应直接指导 GDD 编写的内容：]
 
-- **Core tuning values discovered:** [e.g., "jump height of 3.5 units felt best"]
-- **Assumptions confirmed:** [What the concept doc assumed that proved true]
-- **Assumptions disproved:** [What the concept doc assumed that proved wrong]
-- **Emergent mechanics:** [Behaviors that appeared during testing worth formalizing]
+- **发现的核心调优数值：**[例如：“跳跃高度 3.5 单位手感最佳”]
+- **被证实的假设：**[概念文档中假设且被证明为真的内容]
+- **被证伪的假设：**[概念文档中假设但被证明为错的内容]
+- **涌现机制：**[测试期间出现、值得正式化的行为]
 
-> Note: If HTML path was used and feel is uncertain, consider an engine prototype
-> targeting feel specifically before committing to GDDs.
+> 注意：如果使用了 HTML 路径且手感不确定，考虑在确定 GDD 之前
+> 专门针对手感做一个引擎原型。
 
-**Next steps:**
+**后续步骤：**
 1. `/design-review design/gdd/game-concept.md`
 2. `/gate-check`
 3. `/map-systems`
-4. `/design-system [mechanic]` (use learnings in Tuning Knobs and Formulas sections)
+4. `/design-system [mechanic]`（在 Tuning Knobs 和 Formulas 部分运用所学）
 
 ---
 
-## If Pivoting
+## 若转向
 
-[What alternative direction the results suggest — what felt almost right and what
-to adjust. Be specific about what to change, not just that something needs changing.]
+[结果所暗示的替代方向——哪些部分几乎对了、需要调整什么。
+要具体说明需要改变什么，而不只是说某些东西需要改变。]
 
-**Pivot direction:** [What to try differently]
-**What to keep:** [What worked and should be preserved]
-**Next step:** `/prototype [revised-concept]`
-
----
-
-## If Killing
-
-[Why this concept does not work — what specific signal led to this verdict.
-This report is the deliverable; no further action needed on this concept.]
-
-**Next step:** `/brainstorm [new-direction]`
+**转向方向：**[尝试哪些不同的做法]
+**保留内容：**[哪些做法有效且应保留]
+**下一步：**`/prototype [revised-concept]`
 
 ---
 
-## Lessons Learned
+## 若终止
 
-- **What assumptions were broken by actually building this?**
+[为什么这个概念行不通——导致该判定的具体信号是什么。
+本报告即为交付物；此概念无需进一步行动。]
+
+**下一步：**`/brainstorm [new-direction]`
+
+---
+
+## 经验教训
+
+- **实际构建后打破了哪些假设？**
   [...]
 
-- **What surprised us that didn't show up in the brainstorm?**
+- **有哪些在头脑风暴中未出现、却令我们意外的情况？**
   [...]
 
-- **What would we test differently next time?**
+- **下次我们会以哪些不同的方式测试？**
   [...]
 
 ---
 
-> *Prototype code location: `prototypes/[concept-name]-concept/`*
-> *This code is throwaway. Never refactor into production.*
+> *原型代码位置：`prototypes/[concept-name]-concept/`*
+> *此代码为一次性代码。切勿重构进生产代码。*

@@ -1,59 +1,43 @@
-# Chipset: sailing
+# 芯片组：航海
 
-There is no tested way to build a real sea simulation yet: a one-shot ship turns, speeds and slows from
-simple rules of its own, one wind and a sail setting, never a simulation of waves or buoyancy.
+目前还没有经过测试的方法来构建真正的海洋模拟：一艘一次性生成的船会根据自身的简单规则转向、加速和减速，只有一种风和一个帆的设置，从不模拟波浪或浮力。
 
-**Camera:** `chase`, behind and above the ship; `topdown` for a sea seen from above.
-**Research:** needs primary research: our research has four sailing entries, all from Sea of Thieves
-and Black Flag, on water, waves, flooding and how the wind shapes a chase. It has no entry for
-broadside cannons, sails as the throttle, or a goal for the voyage.
+**相机：** `chase`，位于船的后方和上方；`topdown` 用于从上方俯瞰海面。
+**研究：** 需要一手研究：我们的研究中有四条航海条目，全部来自《盗贼之海》和《黑旗》，涉及水面、波浪、进水以及风如何塑造追逐。没有关于舷侧炮、以帆作为油门或航行目标的条目。
 
-## Card defaults
+## 卡片默认值
 
-- **sink-to-port**: Hits make leaks that slowly fill the ship and can be patched; a ship that sinks
-  washes up at the last port with its cargo lost, not the game. Why: a lost fight costs a haul,
-  never the voyage. Break it when: one ship and one life, a hard run.
+- **sink-to-port**：命中会造成漏水，漏水会缓慢灌满船只，并且可以修补；沉没的船会在最后停靠的港口被冲上岸，货物丢失，但游戏不会结束。原因：输掉一场战斗损失一批货物，绝不会损失整个航程。何时打破：一艘船、一条命，一次艰难的航行。
 
-## Feel
+## 手感
 
-- **read-the-wind**: One wind blows, shown by a flag, an arrow and the sails filling; across it is
-  fastest, and straight into it the ship slows to a crawl. Why: the sea has a rule the player can
-  read and use. Break it when: a motor boat, where the wind is only weather.
-- **ship-on-swell**: The ship rolls and pitches on the swell, spray rises at the bow with speed, and
-  a wake trails behind. Why: speed and weight are felt without a number on screen. Break it when: a
-  flat sea seen from above, where the wake alone shows speed.
+- **read-the-wind**：只有一种风在吹，由旗帜、箭头和鼓起的帆来显示；横风航行最快，正对风航行时船会减速到几乎停滞。原因：大海有一条玩家可以读懂并利用的规则。何时打破：摩托艇，在那里风只是天气。
+- **ship-on-swell**：船随涌浪横摇和纵摇，船首随速度溅起水花，船后拖出尾迹。原因：无需屏幕上的数字就能感受到速度和重量。何时打破：从上方俯瞰的平静海面，在那里仅凭尾迹就能显示速度。
 
-## Feel variants
+## 手感变体
 
-- **voyage**: Calm voyage: a wide sea, islands to find, rare fights, the wind the only clock.
-- **battle**: Heavy and tactical: slow ships, broadsides traded at close range, a duel won by
-  position and the wind.
-- **nimble**: Light and nimble: a small fast boat, quick turns through the wind, races round buoys.
+- **voyage**：平静的航行：广阔的海面、有待发现的岛屿、罕见的战斗，风是唯一的时钟。
+- **battle**：沉重而讲究战术：缓慢的船只，近距离互射舷侧炮，靠位置和风赢得决斗。
+- **nimble**：轻快而灵活：一艘小而快的船，在风中快速转向，绕浮标竞速。
 
-## Choices that shape the pitch
+## 塑造提案的选择
 
-- **What you do:** sail between islands to find treasure (default) · fight other ships with
-  broadsides · trade cargo between ports for profit · race round buoys.
-- **Stakes:** a sunk ship washes up at port with its cargo lost (default) · one ship, and
-  sinking ends it · no fighting, a calm voyage.
-- **Crew:** you sail alone (default) · two players on one screen, one steers and one fires.
-- **What the player sees:** behind the ship, `chase` (default) · from above, `topdown`.
-- **Feeling:** the player feels seamanship by catching the wind to close on a fleeing ship and
-  turning to fire, because the wind's rule was theirs to learn.
+- **你做什么：** 在岛屿之间航行寻找宝藏（默认）· 用舷侧炮与其他船只战斗 · 在港口之间交易货物以获利 · 绕浮标竞速。
+- **风险：** 沉没的船在港口被冲上岸，货物丢失（默认）· 一艘船，沉没即结束 · 不战斗，平静的航行。
+- **船员：** 你独自航行（默认）· 两名玩家在同一屏幕上，一人掌舵一人开火。
+- **玩家看到什么：** 船后方，`chase`（默认）· 从上方，`topdown`。
+- **感受：** 玩家通过借风逼近一艘逃跑的船并转向开火来感受航海技艺，因为风的规则是他们自己学会的。
 
-## Later, never in a one-shot
+## 以后再做，绝不在一次性生成中
 
-- Real waves and buoyancy, ships that flood and list → not tested yet: ask for it after play and the AI will try it untested
-- Waves that hide ships and spoil aim → not tested yet: ask for it after play and the AI will try it untested
-- Rival ships that sail, chase and flee on their own → not tested yet: ask for it after play and the AI will try it untested
-- A crew of players sharing jobs in a storm → needs a server: not built yet
-- Trade between ports with changing prices → add it as a feature
-- Storms and a wind that changes → change it after play
-- Boarding fights on deck → add it as a feature
+- 真实的波浪和浮力，会进水并倾斜的船只 → 尚未测试：游玩后提出要求，AI 会尝试未经测试的实现
+- 能隐藏船只并破坏瞄准的波浪 → 尚未测试：游玩后提出要求，AI 会尝试未经测试的实现
+- 能自行航行、追逐和逃跑的对手船只 → 尚未测试：游玩后提出要求，AI 会尝试未经测试的实现
+- 在风暴中分担工作的玩家船员 → 需要服务器：尚未构建
+- 港口之间价格变化的贸易 → 将其作为功能添加
+- 风暴和会变化的风 → 游玩后再更改
+- 甲板上的登船战斗 → 将其作为功能添加
 
-## In a mashup
+## 在混搭中
 
-Sailing leads the ship, the wind and the sea. A trading half leads prices and cargo, and sailing is
-the trip between ports. An action-adventure half leads the islands on foot. A fishing half leads the
-catch, and sailing reaches the spots. A naval strategy half leads fleets and turns, and sailing
-gives each ship its handling.
+航海主导船只、风和海洋。贸易部分主导价格和货物，航海则是港口之间的行程。动作冒险部分主导徒步探索岛屿。钓鱼部分主导渔获，航海负责到达钓点。海战策略部分主导舰队和回合，航海则为每艘船提供操控手感。

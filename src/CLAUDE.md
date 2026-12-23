@@ -1,39 +1,37 @@
-# Source Directory
+# 源目录
 
-When writing or editing game code in this directory, follow these standards.
+在此目录中编写或编辑游戏代码时，请遵循以下标准。
 
-## Engine Version Warning
+## 引擎版本警告
 
-The LLM's training data predates the pinned engine version.
-**Always check `docs/engine-reference/` before using any engine API.**
-Do not guess at post-cutoff API signatures — look them up first.
+LLM 的训练数据早于所固定的引擎版本。
+**在使用任何引擎 API 之前，务必先查看 `docs/engine-reference/`。**
+不要猜测截止日期之后的 API 签名——请先查阅。
 
-## Coding Standards
+## 编码标准
 
-- All public APIs require doc comments
-- Gameplay values must be **data-driven** (external config files), never hardcoded
-- Prefer dependency injection over singletons for testability
-- Architecture decisions go in `docs/architecture/` as ADRs — **how many depends on
-  `modes.workflow`**: all at `full`, critical only at `standard`, none required at
-  `minimal` (the decision log carries them)
-- Commits must reference the relevant story ID or design document
+- 所有公共 API 都需要文档注释
+- 游戏数值必须是**数据驱动**的（外部配置文件），绝不能硬编码
+- 优先使用依赖注入而非单例，以便于测试
+- 架构决策以 ADR 形式记录在 `docs/architecture/` 中——**数量取决于
+  `modes.workflow`**：`full` 模式下全部记录，`standard` 模式下仅记录关键决策，`minimal` 模式下无需记录（决策日志会承载这些内容）
+- 提交必须引用相关的 story ID 或设计文档
 
-## File Routing
+## 文件路由
 
-Match the engine-specialist agent to the file type being written.
-`/setup-engine` records which specialist handles code, shaders and UI in the
-`specialists` block of `project.yaml`.
+将引擎专家 agent 与正在编写的文件类型相匹配。
+`/setup-engine` 会在 `project.yaml` 的 `specialists` 块中记录由哪位专家负责代码、着色器和 UI。
 
-When in doubt, use `specialists.code` from `project.yaml`.
+如有疑问，请使用 `project.yaml` 中的 `specialists.code`。
 
-## Tests
+## 测试
 
-Tests live in `tests/` — not in `src/`.
-Run `/test-setup` to scaffold the test framework if it doesn't exist yet.
-Every gameplay system should have unit tests covering its formulas and edge cases.
+测试位于 `tests/` 中——而非 `src/` 中。
+如果测试框架尚不存在，请运行 `/test-setup` 来搭建它。
+每个游戏系统都应有单元测试，覆盖其公式和边界情况。
 
-## Verification-Driven Development
+## 验证驱动开发
 
-Write tests first when adding gameplay systems.
-For UI changes, verify with screenshots.
-Compare expected output to actual output before marking work complete.
+添加游戏系统时先编写测试。
+对于 UI 更改，请通过截图进行验证。
+在将工作标记为完成之前，请将预期输出与实际输出进行对比。

@@ -1,70 +1,44 @@
-# Chipset: async-multiplayer
+# 芯片组：异步多人
 
-**Camera:** `static` for a board played by turns; `follow2d` or `chase` for a ghost race; `orbit`
-for a world where others leave signs.
-**Online:** The other players are simulated in this browser: two people pass one device, a bot
-takes the other side's turns, or a ghost and signs are saved for "the next player". Sending turns,
-ghosts and signs between machines, notifications and accounts need a server: not built yet.
-**Research:** needs primary research: our research for this genre is about leaving help for other
-players and thanking them. It has no entry for sending turns or ghosts between players, or for
-replaying the other side's move when you return.
+**相机：** 回合制棋盘游戏用 `static`；幽灵竞速用 `follow2d` 或 `chase`；他人留下标记的世界用 `orbit`。
+**在线：** 其他玩家在此浏览器中模拟：两人共用一台设备、机器人替另一方走回合，或为“下一位玩家”保存幽灵和标记。在机器之间发送回合、幽灵和标记，以及通知和账户，需要服务器：尚未构建。
+**研究：** 需要一手研究：我们针对这一类型的研究是关于为其他玩家留下帮助并感谢他们。其中没有关于在玩家之间发送回合或幽灵的条目，也没有关于在你回来时重放另一方走法的条目。
 
-## Card defaults
+## 卡片默认项
 
-- **stand-ins**: The others are played here: two people pass the device, with a cover screen between
-  turns, or a bot takes the other side and leaves the ghosts and signs, and the game says it is a
-  bot. Why: the whole loop can be tried by one person or two on one machine. Break it when: it is
-  played only against your own earlier runs, with no other side.
-- **saved-between**: Every turn, ghost and sign is saved the moment it is made, so the game can
-  close and pick up later exactly where it was. Why: async play lives around the rest of the day.
-  Break it when: the whole game is one sitting, a pass-the-device game on one evening.
-- **since-you-left**: Back at the game, the first screen shows what changed while you were away: the
-  other side's move, a new ghost time, thanks for a sign you left. Why: the other player's move is
-  the news, and coming back has a reason. Break it when: turns follow each other at once on one
-  device, with nothing to catch up on.
+- **替身**：其他方在这里进行：两人共用设备，回合之间有遮挡屏幕，或机器人替另一方行动并留下幽灵和标记，且游戏会说明它是机器人。原因：整个循环可以由一个人或两个人在一台机器上体验。打破它当：只与你自己之前的记录对战，没有另一方。
+- **回合间保存**：每个回合、幽灵和标记在产生的那一刻即被保存，因此游戏可以关闭，之后能精确地从原处继续。原因：异步游玩存在于一天中的其余时间周围。打破它当：整个游戏是一次性坐完的，比如某个晚上的一局传设备游戏。
+- **自你离开以来**：回到游戏时，第一个屏幕显示你离开期间发生了什么变化：另一方的走法、新的幽灵时间、对你留下的标记的感谢。原因：另一方的走法是新闻，回来也有理由。打破它当：回合在一台设备上接连进行，没有什么需要追赶的。
 
-## Feel
+## 感受
 
-- **no-rush**: A turn takes as long as you like, and being away never costs anything: the game waits
-  and greets you back. Why: the player returns because they want to, never out of fear. Break it
-  when: a fast game with a short clock on each turn, as the person asked.
-- **thanks-back**: One key thanks a sign, a ghost or a good move, and a thank-you for your own
-  greets you next time. Why: help is easy to give and is noticed. Break it when: the async play is a
-  rivalry, a ghost to beat and nothing to be grateful for.
+- **不催促**：一个回合想花多久就花多久，离开从不会有任何代价：游戏会等待并欢迎你回来。原因：玩家回来是因为他们想回来，绝不是出于恐惧。打破它当：按对方要求做成每回合有短计时器的快节奏游戏。
+- **回谢**：一个按键即可感谢一个标记、一个幽灵或一步好棋，而对你自己的感谢会在下次迎接你。原因：帮助容易给出，也会被注意到。打破它当：异步游玩是一种竞争，一个要打败的幽灵，没有什么可感激的。
 
-## Feel variants
+## 感受变体
 
-- **turns**: Patient turns: a word or board game, one move each, at the pace of a day.
-- **ghosts**: Ghost chase: race the ghost of an earlier run, yours or a bot's, and beat its time.
-- **strangers**: Kind strangers: signs and ladders left by others help you through, and you leave
-  your own for the next player.
+- **回合**：耐心的回合：文字或棋盘游戏，各走一步，以一天为节奏。
+- **幽灵**：幽灵追逐：与之前一次运行（你自己的或机器人的）的幽灵竞速，并打破它的时间。
+- **陌生人**：友善的陌生人：他人留下的标记和梯子帮助你通过，你也为下一位玩家留下自己的。
 
-## Choices that shape the pitch
+## 塑造提案的选择
 
-- **What is shared:** turns in a word or board game (default) · a ghost of an earlier run to race ·
-  signs and help left in the world for the next player.
-- **Who stands in:** a bot plays the other side (default) · two people pass one device · your own
-  earlier runs.
-- **Signs:** picked from a short list of words, so each is useful and none is rude (default) · free
-  text, for a game between friends only.
-- **What the player sees:** a board, `static` (default) · a side view, `follow2d` · a 3D world,
-  `orbit`.
-- **Feeling:** the player feels camaraderie by finding a sign that saves them and leaving one back,
-  because help is easy to give and the thanks come the next time.
+- **共享什么：** 文字或棋盘游戏中的回合（默认）· 之前一次运行留下的幽灵供竞速 · 留在世界中供下一位玩家使用的标记和帮助。
+- **谁来充当：** 机器人扮演另一方（默认）· 两人共用一台设备 · 你自己之前的运行。
+- **标记：** 从简短词表中选取，因此每个都有用且没有粗鲁的（默认）· 自由文本，仅用于朋友之间的游戏。
+- **玩家看到什么：** 棋盘，`static`（默认）· 侧视图，`follow2d` · 3D 世界，`orbit`。
+- **感受：** 玩家通过找到一个拯救自己的标记并回留一个来感受到情谊，因为帮助容易给出，而感谢会在下次到来。
 
-## Later, never in a one-shot
+## 以后，绝不在一次性版本中
 
-- Turns, ghosts and signs sent between real players' machines → needs a server: not built yet
-- A note when it is your turn, outside the game → needs a server: not built yet
-- Accounts, friend lists and ghost leaderboards → needs a server: not built yet
-- Help from other players at the ending → needs a server: not built yet
-- Structures left by others that wear down and can be repaired → add it as a feature
-- Reporting and hiding signs → needs a server: not built yet
-- A daily puzzle that is the same for everyone → needs a server: not built yet
+- 在真实玩家的机器之间发送回合、幽灵和标记 → 需要服务器：尚未构建
+- 轮到你了时在游戏外发出通知 → 需要服务器：尚未构建
+- 账户、好友列表和幽灵排行榜 → 需要服务器：尚未构建
+- 结局时来自其他玩家的帮助 → 需要服务器：尚未构建
+- 他人留下的结构会磨损且可以修复 → 作为功能添加
+- 举报和隐藏标记 → 需要服务器：尚未构建
+- 对所有人相同的每日谜题 → 需要服务器：尚未构建
 
-## In a mashup
+## 在混搭中
 
-Async play leads what is left for others, what is saved, and what a return shows. A word, board or
-card game leads the rules of a turn. A racer or platformer leads the run, and async play leads the
-ghost. An exploration or survival game leads the world, and async play leads the signs and what
-others leave in it.
+异步游玩主导为他人留下什么、保存什么，以及回来时显示什么。文字、棋盘或卡牌游戏主导回合规则。竞速或平台游戏主导运行，异步游玩主导幽灵。探索或生存游戏主导世界，异步游玩主导标记以及他人在其中留下的东西。

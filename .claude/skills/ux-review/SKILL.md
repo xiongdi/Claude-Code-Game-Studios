@@ -9,233 +9,198 @@ model: sonnet
 
 !`bash "${CLAUDE_SKILL_DIR}/../../hooks/yaml-helper.sh" resolve_config --keys workflow`
 
-Resolved above — use as-is. No block → defaults in
-`.claude/docs/config-resolution.md`.
+以上为解析结果——按原样使用。若无配置块 → 使用
+`.claude/docs/config-resolution.md` 中的默认值。
 
-# UX Review
+# UX 审查
 
-## Overview
+## 概述
 
-Validates UX design documents before they enter the implementation pipeline.
-Acts as the quality gate between UX Design and Visual Design/Implementation in
-the `/team-ui` pipeline.
+在 UX 设计文档进入实现流水线之前对其进行验证。
+在 `/team-ui` 流水线中充当 UX 设计与视觉设计/实现之间的质量关卡。
 
-**Run this skill:**
-- After completing a UX spec with `/ux-design`
-- Before handing off to `ui-programmer` or `art-director`
-- Before the Pre-Production to Production gate check (which requires key screens
-  to have reviewed UX specs)
-- After major revisions to a UX spec
+**运行此技能的时机：**
+- 使用 `/ux-design` 完成 UX 规格说明之后
+- 移交给 `ui-programmer` 或 `art-director` 之前
+- 预制作到制作关卡检查之前（该检查要求关键界面拥有已审查的 UX 规格说明）
+- 对 UX 规格说明进行重大修订之后
 
-**Verdict levels:**
-- **APPROVED** — spec is complete, consistent, and implementation-ready
-- **NOT ASSESSED** — one or more review dimensions had no criterion to check
-  against, or the spec could not be read; name which
-- **NEEDS REVISION** — specific gaps found; fix before handoff but not a full redesign
-- **MAJOR REVISION NEEDED** — fundamental issues with scope, player need, or
-  completeness; needs significant rework
+**判定级别：**
+- **APPROVED** — 规格说明完整、一致且已具备实现条件
+- **NOT ASSESSED** — 一个或多个审查维度没有可对照检查的标准，或规格说明无法读取；需指明是哪些
+- **NEEDS REVISION** — 发现具体缺口；移交前需修复，但不需要全面重新设计
+- **MAJOR REVISION NEEDED** — 在范围、玩家需求或完整性方面存在根本性问题；需要大量返工
 
-**`NOT ASSESSED` ranks above APPROVED and below the two revision verdicts.** A
-review that could not evaluate a dimension has not shown the spec is
-implementation-ready; but a gap somebody found is more actionable than one nobody
-could look for, so it must not displace them. Emit it when the spec file cannot
-be read, when a checklist dimension has no source of truth to compare against, or
-when the accessibility tier is uncommitted (below).
+**`NOT ASSESSED` 的排序高于 APPROVED，低于两个修订判定。** 无法评估某个维度的审查
+并未证明该规格说明已具备实现条件；但有人发现的缺口比无人能查找的缺口更具可操作性，
+因此它不能取代后者。当规格说明文件无法读取、某个检查清单维度没有可对照的事实来源，
+或无障碍等级尚未确定（见下文）时，应输出此判定。
 
 ---
 
-## Phase 1: Parse Arguments
+## 阶段 1：解析参数
 
-- **Specific file path** (e.g., `/ux-review design/ux/inventory.md`): validate
-  that one document
-- **`all`**: find all files in `design/ux/` and validate each
-- **`hud`**: validate `design/ux/hud.md` specifically
-- **`patterns`**: validate `design/ux/interaction-patterns.md` specifically
-- **No argument**: ask the user which spec to validate
+- **具体文件路径**（例如 `/ux-review design/ux/inventory.md`）：验证该单个文档
+- **`all`**：查找 `design/ux/` 中的所有文件并逐一验证
+- **`hud`**：专门验证 `design/ux/hud.md`
+- **`patterns`**：专门验证 `design/ux/interaction-patterns.md`
+- **无参数**：询问用户要验证哪份规格说明
 
-For `all`, output a summary table first (file | verdict | primary issue) then
-full detail for each.
+对于 `all`，先输出汇总表（文件 | 判定 | 主要问题），然后输出每个文件的完整详情。
 
-**Which checklist a file gets** (a file path, or each file under `all`): its
-`> **Template**:` header line, which `/ux-design` writes — `UX Spec` → Phase 3A,
-`HUD Design` → 3B, `Interaction Pattern Library` → 3C. A file without that line
-is classified by name — `hud.md` → 3B, `interaction-patterns.md` → 3C, anything
-else → 3A — and the report says which checklist it assumed, and why.
+**文件使用哪份检查清单**（单个文件路径，或 `all` 下的每个文件）：依据其
+`> **Template**:` 标题行（由 `/ux-design` 写入）——`UX Spec` → 阶段 3A，
+`HUD Design` → 3B，`Interaction Pattern Library` → 3C。没有该行的文件按文件名分类——
+`hud.md` → 3B，`interaction-patterns.md` → 3C，其他 → 3A——报告中需说明假定了哪份
+检查清单以及原因。
 
 ---
 
-## Phase 2: Load Cross-Reference Context
+## 阶段 2：加载交叉引用上下文
 
-Before validating any spec, load:
+在验证任何规格说明之前，加载：
 
-1. **Input & Platform config**: Read the `platform` block from `project.yaml`
-   (`platform.targets`, `platform.primary_input`, `platform.gamepad_support`,
-   `platform.touch_support`); if `project.yaml` has no `platform` block, fall
-   back to the `## Input & Platform` section of
-   `.claude/docs/technical-preferences.md`. For the set of supported input
-   methods: when reading from `project.yaml`, derive it — keyboard/mouse if
-   `PC` or `Web` is in `targets`; gamepad if `gamepad_support` is Full or
-   Partial; touch if `touch_support` is Full or Partial; plus `primary_input`.
-   When falling back to `technical-preferences.md`, use its explicit Input
-   Methods field instead. This is the authoritative source for the Input Method
-   Coverage checks in Phase 3A — not the spec's own header. If neither source is
-   configured, fall back to the spec header.
-2. The accessibility tier committed to in `design/accessibility-requirements.md`
-   (if it exists)
-3. The interaction pattern library at `design/ux/interaction-patterns.md` (if
-   it exists)
-4. The GDDs referenced in the spec's header (read their UI Requirements sections:
-   find the headings with the Grep tool (pattern `^#`, content mode) and Read
-   those ranges with offset and limit)
-5. The player journey map at `design/player-journey.md` (if it exists) for
-   context-arrival validation
+1. **输入与平台配置**：从 `project.yaml` 读取 `platform` 块
+   （`platform.targets`、`platform.primary_input`、`platform.gamepad_support`、
+   `platform.touch_support`）；如果 `project.yaml` 没有 `platform` 块，则回退到
+   `.claude/docs/technical-preferences.md` 的 `## Input & Platform` 部分。对于受支持的
+   输入方式集合：从 `project.yaml` 读取时，按如下推导——若 `targets` 中包含 `PC` 或
+   `Web`，则为键盘/鼠标；若 `gamepad_support` 为 Full 或 Partial，则为手柄；若
+   `touch_support` 为 Full 或 Partial，则为触摸；再加上 `primary_input`。
+   回退到 `technical-preferences.md` 时，改用其显式的 Input Methods 字段。这是阶段 3A
+   中输入方式覆盖检查的权威来源——而非规格说明自身的头部。如果两个来源都未配置，
+   则回退到规格说明头部。
+2. `design/accessibility-requirements.md` 中已确定的无障碍等级（如果存在）
+3. `design/ux/interaction-patterns.md` 中的交互模式库（如果存在）
+4. 规格说明头部引用的 GDD（读取其 UI Requirements 部分：使用 Grep 工具查找标题
+   （模式 `^#`，内容模式），然后用 offset 和 limit 读取这些范围）
+5. `design/player-journey.md` 中的玩家旅程图（如果存在），用于上下文到达验证
 
 ---
 
-## Phase 3A: UX Spec Validation Checklist
+## 阶段 3A：UX 规格说明验证检查清单
 
-Run all checks against a `ux-spec.md`-based document.
+对基于 `ux-spec.md` 的文档运行所有检查。
 
-### Completeness (required sections)
+### 完整性（必需章节）
 
-- [ ] Document header present with Status, Author, Platform Target
-- [ ] Purpose & Player Need — has a player-perspective need statement (not
-  developer-perspective)
-- [ ] Player Context on Arrival — describes player's state and prior activity
-- [ ] Navigation Position — shows where screen sits in hierarchy
-- [ ] Entry & Exit Points — all entry sources and exit destinations documented
-- [ ] Layout Specification — zones defined, component inventory table present
-- [ ] States & Variants — at minimum: loading, empty/populated, and error states
-  documented
-- [ ] Interaction Map — covers all target input methods (check platform target
-  in header)
-- [ ] Data Requirements — every displayed data element has a source system and owner
-- [ ] Events Fired — every player action has a corresponding event or null
-  explanation
-- [ ] Transitions & Animations — at least enter/exit transitions specified
-- [ ] Input Method Completeness Checklist — a block for each input method in
-  the Platform Target line; any unticked item is listed under Open Questions
-- [ ] Accessibility Requirements — screen-level requirements present
-- [ ] Localization Considerations — max character counts for text elements
-- [ ] Acceptance Criteria — at least 5 specific testable criteria
+- [ ] 文档头部存在，包含 Status、Author、Platform Target
+- [ ] 目的与玩家需求——具有玩家视角的需求陈述（而非开发者视角）
+- [ ] 到达时的玩家上下文——描述玩家的状态和先前活动
+- [ ] 导航位置——显示界面在层级结构中的位置
+- [ ] 进入与退出点——记录所有进入来源和退出目的地
+- [ ] 布局规格——定义区域，存在组件清单表
+- [ ] 状态与变体——至少记录：加载、空/有数据、错误状态
+- [ ] 交互映射——覆盖所有目标输入方式（检查头部中的平台目标）
+- [ ] 数据需求——每个显示的数据元素都有来源系统和负责人
+- [ ] 触发的事件——每个玩家操作都有对应事件或空值说明
+- [ ] 过渡与动画——至少指定进入/退出过渡
+- [ ] 输入方式完整性检查清单——Platform Target 行中每种输入方式都有一个块；
+  任何未勾选项都列在 Open Questions 下
+- [ ] 无障碍需求——存在界面级需求
+- [ ] 本地化考量——文本元素的最大字符数
+- [ ] 验收标准——至少 5 条具体可测试的标准
 
-### Quality Checks
+### 质量检查
 
-**Player Need Clarity**
-- [ ] Purpose is written from player perspective, not system/developer perspective
-- [ ] Player goal on arrival is unambiguous ("The player arrives wanting to ___")
-- [ ] The player context on arrival is specific (not just "they opened the
-  inventory")
+**玩家需求清晰度**
+- [ ] 目的从玩家视角撰写，而非系统/开发者视角
+- [ ] 到达时的玩家目标明确无歧义（"玩家到达时想要 ___"）
+- [ ] 到达时的玩家上下文具体（不只是"他们打开了物品栏"）
 
-**Completeness of States**
-- [ ] Error state is documented (not just happy path)
-- [ ] Empty state is documented (no data scenario)
-- [ ] Loading state is documented if the screen fetches async data
-- [ ] Any state with a timer or auto-dismiss is documented with duration
+**状态完整性**
+- [ ] 记录了错误状态（不只是正常路径）
+- [ ] 记录了空状态（无数据场景）
+- [ ] 如果界面异步获取数据，则记录了加载状态
+- [ ] 任何带计时器或自动关闭的状态都记录了持续时间
 
-**Input Method Coverage**
-- [ ] If platform includes PC: keyboard-only navigation is fully specified
-- [ ] If platform includes console/gamepad: d-pad navigation and face button
-  mapping documented
-- [ ] No interaction requires mouse-like precision on gamepad
-- [ ] Focus order is defined (Tab order for keyboard, d-pad order for gamepad)
+**输入方式覆盖**
+- [ ] 如果平台包含 PC：完整指定了仅键盘导航
+- [ ] 如果平台包含主机/手柄：记录了方向键导航和面键映射
+- [ ] 没有任何交互需要手柄上的鼠标式精度
+- [ ] 定义了焦点顺序（键盘的 Tab 顺序，手柄的方向键顺序）
 
-**Data Architecture**
-- [ ] No data element has "UI" listed as the owner (UI must not own game state)
-- [ ] Update frequency is specified for all real-time data (not just "realtime" —
-  what triggers update?)
-- [ ] Null handling is specified for all data elements (what shows when data is
-  unavailable?)
+**数据架构**
+- [ ] 没有任何数据元素将 "UI" 列为负责人（UI 不得拥有游戏状态）
+- [ ] 所有实时数据都指定了更新频率（不只是"实时"——什么触发更新？）
+- [ ] 所有数据元素都指定了空值处理（数据不可用时显示什么？）
 
-**Accessibility**
-- [ ] Accessibility tier from `accessibility-requirements.md` is matched or exceeded
-- [ ] If Basic tier: no color-only information indicators
-- [ ] If Standard tier+: focus order documented, text contrast ratios specified
-- [ ] If Comprehensive tier+: screen reader announcements for key state changes
-- [ ] Colorblind check: any color-coded elements have non-color alternatives
+**无障碍**
+- [ ] 达到或超过 `accessibility-requirements.md` 中的无障碍等级
+- [ ] 如果为 Basic 等级：没有仅靠颜色区分的信息指示器
+- [ ] 如果为 Standard 等级及以上：记录了焦点顺序，指定了文本对比度
+- [ ] 如果为 Comprehensive 等级及以上：关键状态变化有屏幕阅读器播报
+- [ ] 色盲检查：任何颜色编码元素都有非颜色替代方案
 
-**GDD Alignment**
-- [ ] Every GDD UI Requirement referenced in the header is addressed in this spec
-- [ ] No UI element displays or modifies game state without a corresponding GDD
-  requirement
-- [ ] No GDD UI Requirement is missing from this spec (cross-check the referenced
-  GDD sections)
+**GDD 对齐**
+- [ ] 头部引用的每个 GDD UI Requirement 都在本规格说明中得到处理
+- [ ] 没有任何 UI 元素在没有对应 GDD 需求的情况下显示或修改游戏状态
+- [ ] 本规格说明没有遗漏任何 GDD UI Requirement（交叉核对引用的 GDD 章节）
 
-**Pattern Library Consistency**
-- [ ] All interactive components reference the pattern library (or note they are
-  new patterns)
-- [ ] No pattern behavior is re-specified from scratch if it already exists in
-  the pattern library
-- [ ] Any new patterns invented in this spec are flagged for addition to the
-  pattern library
+**模式库一致性**
+- [ ] 所有交互组件都引用了模式库（或注明它们是新模式）
+- [ ] 如果模式库中已存在某模式行为，则不再从头重新指定
+- [ ] 本规格说明中发明的任何新模式都被标记为需添加到模式库
 
-**Localization**
-- [ ] Character limit warnings present for all text-heavy elements
-- [ ] Any layout-critical text has been flagged for 40% expansion accommodation
+**本地化**
+- [ ] 所有文本密集元素都有字符限制警告
+- [ ] 任何对布局关键的文本都被标记为需容纳 40% 的扩展
 
-**Acceptance Criteria Quality**
-- [ ] Criteria are specific enough for a QA tester who hasn't seen the design docs
-- [ ] Performance criterion present (screen opens within Xms)
-- [ ] Resolution criterion present
-- [ ] No criterion requires reading another document to evaluate
+**验收标准质量**
+- [ ] 标准足够具体，未看过设计文档的 QA 测试员也能理解
+- [ ] 存在性能标准（界面在 Xms 内打开）
+- [ ] 存在分辨率标准
+- [ ] 没有标准需要阅读另一份文档才能评估
 
 ---
 
-## Phase 3B: HUD Validation Checklist
+## 阶段 3B：HUD 验证检查清单
 
-Run all checks against a `hud-design.md`-based document.
+对基于 `hud-design.md` 的文档运行所有检查。
 
-### Completeness
+### 完整性
 
-- [ ] HUD Philosophy defined
-- [ ] Information Architecture table covers ALL systems with UI Requirements in GDDs
-- [ ] Layout Zones defined with safe zone margins for all target platforms
-- [ ] Every HUD element has a full specification (zone, visibility trigger, data
-  source, priority)
-- [ ] HUD States by Gameplay Context covers at minimum: exploration, combat,
-  dialogue/cutscene, paused
-- [ ] Information Hierarchy gives every HUD element a priority tier (MUST KEEP /
-  SHOULD KEEP / CAN HIDE / ALWAYS HIDE)
-- [ ] Visual Budget defined (max simultaneous elements, max screen %)
-- [ ] Platform Adaptation covers all target platforms
-- [ ] Tuning Knobs present for player-adjustable elements
-- [ ] Acceptance Criteria — at least 5 specific testable criteria
+- [ ] 定义了 HUD 理念
+- [ ] 信息架构表覆盖 GDD 中所有带 UI Requirements 的系统
+- [ ] 定义了布局区域，并给出所有目标平台的安全区边距
+- [ ] 每个 HUD 元素都有完整规格（区域、可见性触发条件、数据来源、优先级）
+- [ ] 按游戏情境划分的 HUD 状态至少覆盖：探索、战斗、对话/过场、暂停
+- [ ] 信息层级为每个 HUD 元素给出优先级层级（MUST KEEP / SHOULD KEEP / CAN HIDE /
+  ALWAYS HIDE）
+- [ ] 定义了视觉预算（最大同时元素数、最大屏幕占比 %）
+- [ ] 平台适配覆盖所有目标平台
+- [ ] 为玩家可调元素提供了调优旋钮
+- [ ] 验收标准——至少 5 条具体可测试的标准
 
-### Quality Checks
+### 质量检查
 
-- [ ] No HUD element covers the center play area without a visibility rule to
-  hide it
-- [ ] Every information item that exists in any GDD is either in the HUD or
-  explicitly categorized as "hidden/demand"
-- [ ] All color-coded HUD elements have colorblind variants
-- [ ] HUD elements in the Feedback & Notification section have queue/priority
-  behavior defined
-- [ ] Visual Budget compliance: total simultaneous elements is within budget
+- [ ] 没有任何 HUD 元素在没有隐藏可见性规则的情况下覆盖中央游玩区域
+- [ ] 任何 GDD 中存在的信息项要么在 HUD 中，要么明确归类为"隐藏/按需"
+- [ ] 所有颜色编码的 HUD 元素都有色盲变体
+- [ ] 反馈与通知部分中的 HUD 元素定义了队列/优先级行为
+- [ ] 视觉预算合规：同时元素总数在预算之内
 
-### GDD Alignment
+### GDD 对齐
 
-- [ ] All systems in `design/gdd/systems-index.md` with UI category have
-  representation in HUD (or justified absence)
+- [ ] `design/gdd/systems-index.md` 中所有 UI 类别的系统都在 HUD 中有体现（或有合理
+  的缺席理由）
 
 ---
 
-## Phase 3C: Pattern Library Validation Checklist
+## 阶段 3C：模式库验证检查清单
 
-- [ ] Pattern catalog index is current (matches actual patterns in document)
-- [ ] All standard control patterns are specified: button variants, toggle,
-  slider, dropdown, list, grid, modal, dialog, toast, tooltip, progress bar,
-  input field, tab bar, scroll
-- [ ] All game-specific patterns needed by current UX specs are present
-- [ ] Each pattern has: When to Use, When NOT to Use, full state specification,
-  accessibility spec, implementation notes
-- [ ] Animation Standards table present
-- [ ] Sound Standards table present
-- [ ] No conflicting behaviors between patterns (e.g., "Back" behavior consistent
-  across all navigation patterns)
+- [ ] 模式目录索引是最新的（与文档中的实际模式一致）
+- [ ] 所有标准控件模式都已指定：按钮变体、开关、滑块、下拉菜单、列表、网格、模态框、
+  对话框、轻提示、工具提示、进度条、输入框、标签栏、滚动
+- [ ] 当前 UX 规格说明所需的所有游戏专属模式都已存在
+- [ ] 每个模式都有：何时使用、何时不使用、完整状态规格、无障碍规格、实现说明
+- [ ] 存在动画标准表
+- [ ] 存在声音标准表
+- [ ] 模式之间没有冲突行为（例如，"返回"行为在所有导航模式中保持一致）
 
 ---
 
-## Phase 4: Output the Verdict
+## 阶段 4：输出判定
 
 ```markdown
 ## UX Review: [Document Name]
@@ -312,22 +277,19 @@ Recommend returning to `/ux-design` to rework [sections].
 
 ---
 
-## Phase 5: Collaborative Protocol
+## 阶段 5：协作协议
 
-This skill is READ-ONLY — it never edits or writes files. It reports findings only.
+此技能为只读——它从不编辑或写入文件。它只报告发现的问题。
 
-After delivering the verdict:
-- For **APPROVED**: suggest running `/team-ui` to begin implementation coordination
-- For **NOT ASSESSED**: name the missing input per dimension and offer to help
-  produce it (`/ux-design accessibility` for an uncommitted tier, the GDD path
-  for absent UI requirements). Do not re-run the review against the same missing
-  inputs and report a different verdict — only new inputs change this one
-- For **NEEDS REVISION**: offer to help fix specific gaps ("Would you like me to
-  help draft the missing error state?") — but do not auto-fix; wait for user
-  instruction
-- For **MAJOR REVISION NEEDED**: suggest returning to `/ux-design` with the
-  specific sections to rework
+交付判定后：
+- 对于 **APPROVED**：建议运行 `/team-ui` 开始实现协调
+- 对于 **NOT ASSESSED**：指明每个维度缺失的输入，并主动提出帮助产出它
+  （未确定的等级用 `/ux-design accessibility`，缺失的 UI 需求用 GDD 路径）。
+  不要针对相同的缺失输入重新运行审查并报告不同的判定——只有新的输入才能改变此判定
+- 对于 **NEEDS REVISION**：主动提出帮助修复具体缺口（"需要我帮你起草缺失的错误状态吗？"）
+  ——但不要自动修复；等待用户指示
+- 对于 **MAJOR REVISION NEEDED**：建议返回 `/ux-design` 并给出需要返工的具体章节
 
-Never block the user from proceeding — the verdict is advisory. Document risks,
-present findings, let the user decide whether to proceed despite concerns. A user
-who chooses to proceed with a NEEDS REVISION spec takes on the documented risk.
+绝不要阻止用户继续推进——判定仅供参考。记录风险、呈现发现，让用户决定是否
+尽管有顾虑仍继续推进。选择在 NEEDS REVISION 规格说明上继续推进的用户需承担
+已记录的风险。

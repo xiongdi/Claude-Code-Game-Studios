@@ -8,16 +8,16 @@ allowed-tools: Skill(next-step)
 model: haiku
 ---
 
-# /help — old name of /next-step
+# /help — /next-step 的旧名称
 
-Most AI tools keep `/help` for a command of their own, so this skill is now
-`/next-step`.
+大多数 AI 工具都会把 `/help` 保留给自己的命令，因此此技能现在名为
+`/next-step`。
 
-1. Print this line exactly, as the first line of your reply:
+1. 按原样打印这一行，作为你回复的第一行：
 
-   /help is now /next-step. Running /next-step.
+   /help 现在改为 /next-step。正在运行 /next-step。
 
-2. Run the `next-step` skill with the Skill tool, passing these arguments unchanged
-   (none, if this is empty): $ARGUMENTS
+2. 使用 Skill 工具运行 `next-step` 技能，原样传递这些参数
+   （如果为空，则不传）：$ARGUMENTS
 
-Do nothing else here: `/next-step` does the work.
+此处不要做其他任何事情：`/next-step` 会完成工作。

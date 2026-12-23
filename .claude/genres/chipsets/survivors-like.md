@@ -1,71 +1,44 @@
-# Chipset: survivors-like
+# 芯片组：类幸存者
 
-**Camera:** `topdown`, kept on the player as the field scrolls; `static` for one arena that fits
-the window.
+**相机：** `topdown`，随场地滚动而跟随玩家；`static` 用于一个能装进窗口的竞技场。
 
-## Card defaults
+## 卡片默认值
 
-- **timed-run**: The run is a clock: survive until it runs out, with a boss at the end, and the time
-  left and your level are always on screen. Why: the player knows how far the finish is, and each
-  minute is harder than the last. Break it when: an endless run for a high score.
-- **level-up-pick**: Each level pauses the horde and offers one of a few weapons or upgrades, each
-  saying what it does, and a weapon already held goes up a level; the build has a few slots. Why:
-  the build is the player's own, made of their choices. Break it when: the loadout is fixed before
-  the run and nothing is picked in it.
-- **evolve-recipe**: A weapon at its top level plus the right passive item evolves into a stronger
-  one with a new effect, and the recipe is shown on both. Why: the player has a build goal to chase,
-  and a combo nobody can find is no combo. Break it when: the run is too short for any weapon to
-  reach its top level.
+- **timed-run**：一局就是一场计时赛：存活到时间耗尽，结尾有一个首领，剩余时间和你的等级始终显示在屏幕上。原因：玩家知道离终点还有多远，而且每一分钟都比上一分钟更难。何时打破：为追求高分而进行的无尽模式。
+- **level-up-pick**：每次升级都会暂停怪群，并提供几种武器或升级中的一种，每种都会说明其作用，已持有的武器则升一级；构筑只有几个槽位。原因：构筑是玩家自己的，由他们的选择组成。何时打破：装备在开局前就已固定，局内不做任何选择。
+- **evolve-recipe**：一把达到最高等级的武器加上正确的被动道具，会进化成一把具有新效果的更强武器，且配方会显示在两者之上。原因：玩家有一个可追求的构筑目标，而没人能找到的组合就不算组合。何时打破：一局太短，任何武器都达不到最高等级。
 
-## Feel
+## 手感
 
-- **move-only**: You only steer: every weapon fires on its own, at the nearest enemy or in its own
-  pattern, and moving starts and stops at once. Why: one hand plays, and where you stand is the
-  whole skill. Break it when: the person wants to aim by hand, a twin-stick shooter.
-- **gem-magnet**: Beaten enemies drop gems that fly to you once you are near, and an upgrade can
-  widen the pull. Why: the reward is seen and swept up without breaking the dodge. Break it when:
-  levels come from time alone, with nothing to pick up.
-- **horde-swells**: The crowd thickens minute by minute, a new kind of enemy arrives every so often,
-  and each kind differs in one way you can see: fast, tough or shooting. Why: the pressure rises
-  with the build, so the power is felt against something. Break it when: a calm run with a few
-  enemies at a time.
-- **power-shows**: Each weapon level changes what you see: one more blade, a wider ring, a bigger
-  blast, never only a number, and your own effects stay paler than the enemies. Why: the build grows
-  where the player is looking, and danger still reads at the peak. Break it when: upgrades are
-  hidden numbers on purpose, a spreadsheet build the person asked for.
+- **move-only**：你只负责移动：每把武器都会自动开火，瞄准最近的敌人或按自己的模式射击，移动即启即停。原因：单手即可游玩，站位就是全部技巧。何时打破：玩家想手动瞄准，即双摇杆射击。
+- **gem-magnet**：被击败的敌人会掉落宝石，靠近后宝石会飞向你，而某项升级可以扩大吸引范围。原因：奖励看得见、能顺手拾取，且不打断闪避。何时打破：等级只由时间决定，没有任何东西可拾取。
+- **horde-swells**：怪群每分钟都在变密，每隔一段时间会出现一种新敌人，每种敌人都在一个可见的方面有所不同：快、耐打或会射击。原因：压力随构筑一同上升，因此力量能在对抗中感受到。何时打破：一场平静的、每次只有几个敌人的游戏。
+- **power-shows**：每个武器等级都会改变你看到的东西：多一把刀刃、更宽的一圈、更大的爆炸，绝不只是数字，并且你自己的效果始终比敌人更淡。原因：构筑在玩家注视之处成长，而在力量巅峰时危险依然清晰可辨。何时打破：升级故意是隐藏的数字，即玩家要求的表格化构筑。
 
-## Feel variants
+## 手感变体
 
-- **swarm**: Swarm: a slow walk through huge crowds of weak enemies, a build that clears the screen.
-- **arena**: Arena waves: short timed waves in one arena, fewer and tougher enemies, a shop between
-  waves.
-- **dodge**: Dodge: fewer enemies that fire patterns, quick movement, weaving between shots.
+- **swarm**：蜂群：缓慢穿行于大量弱小敌人之中，构筑能清空屏幕。
+- **arena**：竞技场波次：在一个竞技场中进行短时计时波次，敌人更少但更强，波次之间有商店。
+- **dodge**：闪避：敌人更少但会发射弹幕，移动迅速，在弹幕间穿梭。
 
-## Choices that shape the pitch
+## 塑造提案的选择
 
-- **The run:** a timed run on an open field with a boss at the end (default) · short waves in one
-  arena with a shop between them · endless, for a high score.
-- **Builds:** one of a few on each level-up (default) · a few characters, each starting with its own
-  weapon · items bought in a shop between waves.
-- **Between runs:** gold for small permanent upgrades, saved (default) · new characters and weapons
-  unlocked, no stat gains · nothing, each run alone.
-- **What the player sees:** from above, following, `topdown` (default) · one arena, `static`.
-- **Feeling:** the player feels power turn into release by walking through a crowd that chased them
-  minutes before, because each level added a piece they chose.
+- **这一局：** 在开阔场地上进行计时赛，结尾有首领（默认）· 在一个竞技场中进行短波次，波次之间有商店 · 无尽模式，追求高分。
+- **构筑：** 每次升级时从几种中选择一种（默认）· 几个角色，每个角色开局自带武器 · 在波次之间的商店购买道具。
+- **局与局之间：** 用金币购买小型永久升级并保存（默认）· 解锁新角色和武器，没有属性增益 · 什么都没有，每局独立。
+- **玩家看到什么：** 俯视、跟随，`topdown`（默认）· 一个竞技场，`static`。
+- **感受：** 玩家感受到力量转化为释放，因为几分钟前还在追赶他们的怪群，如今被他们穿行而过，而每一次升级都添加了一块他们自己选择的拼图。
 
-## Later, never in a one-shot
+## 以后再做，绝不在一次成型中
 
-- Many characters and stages → grow it
-- A book of evolutions and unlocks found over many runs → grow it
-- A chest that spins for several rewards at once → change it after play
-- Protection from long runs of bad offers → change it after play
-- A collection screen of every weapon and enemy seen → change it after play
-- Two players on one screen → change it after play
-- Daily seeded runs and leaderboards shared online → needs a server: not built yet
+- 许多角色和关卡 → 逐步扩展
+- 一本通过多局游戏发现的进化与解锁图鉴 → 逐步扩展
+- 一个可旋转、一次给出多项奖励的宝箱 → 试玩后修改
+- 防止连续出现糟糕选项的保护机制 → 试玩后修改
+- 一个展示所有见过的武器和敌人的收集界面 → 试玩后修改
+- 同屏双人 → 试玩后修改
+- 每日种子局和在线共享排行榜 → 需要服务器：尚未构建
 
-## In a mashup
+## 在混搭中
 
-The survivors-like leads the build and the horde: what the player picks, and how the crowd grows to
-meet it. Movement leads the immediate feel, and aim and threats stay readable as the build grows. A
-roguelite leads what a death resets and what carries over. A tower defense half leads placement, and
-the horde walks a path. An RPG half leads the characters and their stats.
+类幸存者主导构筑和怪群：玩家选择什么，以及怪群如何增长以应对它。移动主导即时手感，而瞄准和威胁在构筑成长时保持清晰可辨。类 Rogue 主导死亡重置什么、保留什么。塔防那一半主导放置，怪群沿路径行进。RPG 那一半主导角色及其属性。

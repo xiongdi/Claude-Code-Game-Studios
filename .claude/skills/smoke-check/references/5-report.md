@@ -1,165 +1,134 @@
-# /smoke-check — Phase 5: Generate Report
+# /smoke-check — 阶段 5：生成报告
 
-> Part of `/smoke-check`. `SKILL.md` names when to read this file; the settings it
-> resolved and the rules under its later headings still apply here.
+> 属于 `/smoke-check` 的一部分。`SKILL.md` 说明了何时读取本文件；它所解析的设置以及其后续标题下的规则在此仍然适用。
 
-## Phase 5: Generate Report
+## 阶段 5：生成报告
 
-**In this file:**
+**本文件内容：**
 
-- The report template, with the verdict rules
-- `NOT ASSESSED` and where it ranks
+- 报告模板，以及判定规则
+- `NOT ASSESSED` 及其排序位置
 
-Assemble the full smoke check report:
+组装完整的冒烟检查报告：
 
 ````markdown
-## Smoke Check Report
-**Date**: [date]
-**Sprint**: [sprint name / number, or "Not identified"]
-**Engine**: [engine]
-**QA Plan**: [path, or "Not found — run /qa-plan first"]
-**Argument**: [sprint | quick | blank]
+## 冒烟检查报告
+**日期**: [date]
+**冲刺**: [sprint name / number, or "Not identified"]
+**引擎**: [engine]
+**QA 计划**: [path, or "Not found — run /qa-plan first"]
+**参数**: [sprint | quick | blank]
 
 ---
 
-### Automated Tests
+### 自动化测试
 
-**Status**: [PASS ([N] tests, [N] passing) | PASS WITH WARNINGS ([N] tests
+**状态**: [PASS ([N] tests, [N] passing) | PASS WITH WARNINGS ([N] tests
 passing; [the runner's warning, e.g. [N] orphan nodes leaked]) | FAIL ([N]
 failures, or did not complete: [timeout | compile, parse or build error | no
 results file]) | NOT ASSESSED ([reason, e.g. zero tests executed, runner could
 not run]) | NOT RUN ([reason]) | WAIVED (qa.level: minimal — no game tests)]
 
-[Unity: one Status line per test platform — `EditMode:` and `PlayMode:`.]
+[Unity：每个测试平台一行状态 — `EditMode:` 和 `PlayMode:`。]
 
-[WAIVED only:] **Build check**: [PASS — `[command]` exit 0 | FAIL — [reason] |
+[仅 WAIVED 时：] **构建检查**: [PASS — `[command]` exit 0 | FAIL — [reason] |
 NOT RUN — [commands.smoke and commands.build unset | executable not found]]
 
-[If FAIL, list failing tests:]
+[如果 FAIL，列出失败的测试：]
 - `[test name]` — [brief failure description from runner output]
 
-[If NOT RUN:]
-"Manual confirmation required: did tests pass in your local IDE or CI? This
-will determine whether the automated test row contributes to a FAIL verdict."
+[如果 NOT RUN：]
+"需要手动确认：测试在你的本地 IDE 或 CI 中是否通过？这将决定自动化测试这一行是否对 FAIL 判定产生影响。"
 
 ---
 
-### Test Coverage
+### 测试覆盖率
 
-| Story | Type | Test File | Coverage Status |
+| 故事 | 类型 | 测试文件 | 覆盖状态 |
 |-------|------|-----------|----------------|
 | [title] | Logic | `tests/unit/[system]/[slug]_test.[ext]` | COVERED |
 | [title] | Visual/Feel | `production/qa/evidence/[slug]-screenshots.md` | MANUAL |
 | [title] | Logic | — | MISSING ⚠ |
 | [title] | Config/Data | — | EXPECTED |
 
-**Summary**: [N] covered, [N] manual, [N] missing, [N] expected.
+**摘要**: [N] 已覆盖，[N] 手动，[N] 缺失，[N] 预期。
 
-[If `quick`:] "Coverage: not checked (quick run) — run `/smoke-check sprint`
-before hand-off." in place of the table and summary.
-
----
-
-### Manual Smoke Checks
-
-- [x] Build launched this session — yes [or: `NOT RUN — build not launched this session`; the batches below were not asked]
-- [x] Game launches without crash — PASS
-- [x] New game starts — PASS
-- [x] [Core mechanic] — PASS
-- [ ] [Other check] — FAIL: [user's description]
-- [x] Save / load — PASS
-- [-] Performance — not checked this session
+[如果为 `quick`：] 用 "覆盖率：未检查（快速运行）——在交接前请运行 `/smoke-check sprint`。" 替代表格和摘要。
 
 ---
 
-### Missing Test Evidence
+### 手动冒烟检查
 
-Stories that must have test evidence before they can be marked COMPLETE via
-`/story-done`:
-
-- **[story title]** (`[path]`) — Logic story has no test file.
-  Expected location: `tests/unit/[system]/[story-slug]_test.[ext]`
-
-[If none:] "All Logic and Integration stories have test coverage."
-[If `quick`:] "Not checked (quick run)." — never the line above, which a quick
-run has not shown.
+- [x] 本次会话已启动构建 — 是 [或：`NOT RUN — build not launched this session`；未询问以下批次]
+- [x] 游戏启动无崩溃 — PASS
+- [x] 新游戏开始 — PASS
+- [x] [核心机制] — PASS
+- [ ] [其他检查] — FAIL：[用户的描述]
+- [x] 保存 / 加载 — PASS
+- [-] 性能 — 本次会话未检查
 
 ---
 
-### Platform-Specific Results *(only if `--platform` was provided)*
+### 缺失的测试证据
 
-| Platform | Checks Run | Passed | Failed | Platform Verdict |
+在通过 `/story-done` 标记为 COMPLETE 之前必须有测试证据的故事：
+
+- **[故事标题]** (`[path]`) — Logic 故事没有测试文件。
+  预期位置：`tests/unit/[system]/[story-slug]_test.[ext]`
+
+[如果没有：] "所有 Logic 和 Integration 故事都有测试覆盖。"
+[如果为 `quick`：] "未检查（快速运行）。" — 绝不要使用上面那句话，因为快速运行并未证明这一点。
+
+---
+
+### 平台特定结果 *（仅在提供了 `--platform` 时）*
+
+| 平台 | 已运行检查数 | 通过 | 失败 | 平台判定 |
 |----------|-----------|--------|--------|-----------------|
 | PC | [N] | [N] | [N] | PASS / FAIL |
 | Console | [N] | [N] | [N] | PASS / FAIL |
 | Mobile | [N] | [N] | [N] | PASS / FAIL |
 
-**Platform notes**: [any platform-specific observations not captured in pass/fail]
+**平台备注**: [任何未在通过/失败中体现的平台特定观察]
 
-Any platform with one or more FAIL checks contributes to the overall FAIL verdict.
+任何有一个或多个 FAIL 检查的平台都会对整体 FAIL 判定产生影响。
 
 ---
 
-### Verdict: [PASS | PASS WITH WARNINGS | NOT ASSESSED | FAIL]
+### 判定：[PASS | PASS WITH WARNINGS | NOT ASSESSED | FAIL]
 
-[Verdict rules — first matching rule wins:]
+[判定规则 — 第一条匹配的规则生效：]
 
-**FAIL** if ANY of:
-- Automated test suite ran and reported one or more test failures
-- The automated suite did not complete: a timeout, a compile, parse or build
-  error, or no results file after the run (Phase 2 names each engine's form)
-- The build check (WAIVED path) failed: a non-zero exit, a timeout, or a Godot
-  `SCRIPT ERROR` or no-main-scene line
-- Any Batch 1 (core stability) check returned FAIL
-- Any Batch 2 (primary sprint mechanic or regression check) returned FAIL
+**FAIL** 如果满足以下任一条件：
+- 自动化测试套件已运行并报告了一个或多个测试失败
+- 自动化套件未完成：超时、编译、解析或构建错误，或运行后没有结果文件（阶段 2 列出了各引擎的具体形式）
+- 构建检查（WAIVED 路径）失败：非零退出、超时，或 Godot 出现 `SCRIPT ERROR` 或无主场景行
+- 任何批次 1（核心稳定性）检查返回 FAIL
+- 任何批次 2（主要冲刺机制或回归检查）返回 FAIL
 
-**NOT ASSESSED** if ANY of:
-- The automated suite is **unconfirmed NOT RUN** — nobody has reported a result
-- The runner could not run (gdUnit4 103 or 104, gdUnit4 or the Unity Test
-  Framework not installed), or it ran and executed zero tests
-  (`No test cases found`, `testcasecount="0"`, `No automation tests matched`)
-- Unity Play Mode tests exist and are `PlayMode: NOT RUN`, unconfirmed — the
-  Edit Mode result does not cover them
-- A Batch 1 or Batch 2 check could not be executed (no build, engine not
-  configured, platform unavailable) as opposed to executing and failing —
-  including a Batch 1 answer that the build was not launched this session
-- **Any story's coverage row is `UNKNOWN`** (Phase 3: story file missing or
-  unreadable). A story nobody could read is not a story with no gaps — without
-  this line, a run where *every* row is UNKNOWN and the suite passes matches
-  **PASS**, because PASS only requires "no MISSING entries"
-- **Batch 3 was offered and skipped** ("Performance not checked this session").
-  It is not a FAIL, not an execution failure, and not "PASS or N/A", so without
-  this line it matches no rule at all and renders as `[-]` beside a PASS
+**NOT ASSESSED** 如果满足以下任一条件：
+- 自动化套件**未确认 NOT RUN** — 没有人报告结果
+- 运行器无法运行（gdUnit4 103 或 104，未安装 gdUnit4 或 Unity Test Framework），或它运行了但执行了零个测试（`No test cases found`、`testcasecount="0"`、`No automation tests matched`）
+- Unity Play Mode 测试存在且为 `PlayMode: NOT RUN`，未确认 — Edit Mode 结果不覆盖它们
+- 批次 1 或批次 2 检查无法执行（没有构建、引擎未配置、平台不可用），而非执行后失败 — 包括批次 1 回答本次会话未启动构建
+- **任何故事的覆盖率行为 `UNKNOWN`**（阶段 3：故事文件缺失或不可读）。没人能读到的故事并不等于没有缺口的故事 — 如果没有这一行，当*每一*行都是 UNKNOWN 且套件通过时，会匹配 **PASS**，因为 PASS 只要求"没有 MISSING 条目"
+- **批次 3 被提供但被跳过**（"性能本次会话未检查"）。它不是 FAIL，不是执行失败，也不是"PASS 或 N/A"，因此如果没有这一行，它不匹配任何规则，并会在 PASS 旁边显示为 `[-]`
 
-**PASS WITH WARNINGS** if ALL of:
-- Automated tests PASS or PASS WITH WARNINGS, WAIVED at `qa.level: minimal`, or
-  NOT RUN **and the person has confirmed the result from their local IDE or CI**
-- All Batch 1 and Batch 2 smoke checks PASS
-- At least one warning: a Logic/Integration story with MISSING test evidence,
-  a runner warning on a passing suite (gdUnit4 101 — orphan nodes leaked), or
-  a NOT RUN suite the person confirmed
+**PASS WITH WARNINGS** 如果满足以下全部条件：
+- 自动化测试为 PASS 或 PASS WITH WARNINGS，在 `qa.level: minimal` 时为 WAIVED，或为 NOT RUN **且该人员已确认其本地 IDE 或 CI 中的结果**
+- 所有批次 1 和批次 2 冒烟检查均为 PASS
+- 至少有一个警告：Logic/Integration 故事存在 MISSING 测试证据、通过的套件上有运行器警告（gdUnit4 101 — 孤立节点泄漏），或该人员已确认的 NOT RUN 套件
 
-**PASS** if ALL of:
-- Automated tests PASS, or WAIVED (`qa.level: minimal` and no game tests exist —
-  the build check, when `commands.smoke` or `commands.build` is set, and the
-  launch and critical-path batches below then carry the verdict)
-- All smoke checks in all batches PASS or N/A
-- No MISSING test evidence entries
+**PASS** 如果满足以下全部条件：
+- 自动化测试为 PASS，或为 WAIVED（`qa.level: minimal` 且不存在游戏测试 — 当设置了 `commands.smoke` 或 `commands.build` 时，构建检查以及下方的启动和关键路径批次将承担判定）
+- 所有批次中的所有冒烟检查均为 PASS 或 N/A
+- 没有 MISSING 测试证据条目
 
-[On a `quick` run, any verdict carries the label: `PASS (quick — coverage and
-Batch 3 not checked)`. A quick run can pass; it never reads as a full one.]
+[在 `quick` 运行中，任何判定都带有标签：`PASS (quick — coverage and Batch 3 not checked)`。快速运行可以通过；但它永远不会被读作完整运行。]
 ````
 
-**`NOT ASSESSED` — the build nobody could check.** Rank: it **outranks PASS and
-PASS WITH WARNINGS** and **ranks below FAIL**. A suite that never ran has not
-shown the build is healthy; a suite that ran and failed is the more actionable
-finding and must not be demoted behind one that did not run.
+**`NOT ASSESSED` — 无人能检查的构建。** 排序：它**高于 PASS 和 PASS WITH WARNINGS**，且**低于 FAIL**。从未运行的套件并未证明构建是健康的；运行了且失败的套件是更具可操作性的发现，绝不能降级到未运行的套件之后。
 
-The rule below — **never treat NOT RUN as an automatic FAIL** — still holds:
-NOT ASSESSED is not a FAIL, and it ranks below one. But an unrun suite never
-resolves to a *pass* verdict while waiting for a confirmation that may never
-come. Confirmed NOT RUN (the person reports the
-result from their own IDE or CI) still lands at PASS WITH WARNINGS, because
-somebody did look.
+下面的规则 — **绝不将 NOT RUN 视为自动 FAIL** — 仍然成立：NOT ASSESSED 不是 FAIL，且其排序低于 FAIL。但未运行的套件在等待可能永远不会到来的确认时，绝不会解析为*通过*判定。已确认的 NOT RUN（该人员报告其自己 IDE 或 CI 中的结果）仍落在 PASS WITH WARNINGS，因为确实有人查看过。
 
 ---

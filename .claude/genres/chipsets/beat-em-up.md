@@ -1,68 +1,45 @@
-# Chipset: beat-em-up
+# 芯片组：清版动作游戏
 
-**Camera:** `follow2d`, a side view with a strip of depth to walk up and down; `fixed` for a 3D
-brawler at a set angle.
+**镜头：** `follow2d`，侧视图，带有一条可以上下走动的纵深带；`fixed` 用于固定角度的 3D 格斗游戏。
 
-## Card defaults
+## 卡牌默认项
 
-- **stop-and-go**: The stage scrolls on; the screen stops at each fight until the group is beaten,
-  then an arrow and the word Go point the way on. Why: the player always knows when to fight and
-  when to move. Break it when: the fights are all in one arena, a survival mode of endless waves.
-- **food-in-crates**: Barrels and crates break, and some hold food that heals or a bag of points.
-  Why: a hurt player has a reason to smash the scenery, and some hope. Break it when: health never
-  comes back on purpose, a one-life score run.
-- **enemy-bar**: The enemy you hit shows its name and health at the top of the screen. Why: the
-  player sees how close the thug is to falling. Break it when: crowds are so big that one bar means
-  nothing, a horde game.
+- **走走停停**：关卡向前滚动；屏幕在每场战斗处停下，直到这一群敌人被击败，然后一个箭头和“前进”二字指明方向。原因：玩家始终知道何时该战斗、何时该前进。何时打破：所有战斗都在同一个竞技场里，无尽波次的生存模式。
+- **箱子里的食物**：木桶和箱子会被打碎，其中一些装着能回血的食物或一袋分数。原因：受伤的玩家有理由砸碎场景物件，也有一丝希望。何时打破：生命值故意永不恢复，一条命计分跑局。
+- **敌人血条**：你击中的敌人会在屏幕顶部显示其名称和生命值。原因：玩家能看到这个混混离倒下还有多远。何时打破：人群太大，一条血条毫无意义，尸潮游戏。
 
-## Feel
+## 手感
 
-- **combo-knockdown**: Tapping attack strings a few hits, and the last one knocks the enemy off
-  their feet and away. Why: a combo has a beginning and a big end. Break it when: every hit is one
-  heavy blow, a slow brawler of single punches.
-- **grab-and-throw**: Walking into a dazed enemy grabs them, and a throw sends them into the crowd,
-  knocking down whoever they hit. Why: one enemy becomes a weapon against the rest. Break it when:
-  enemies are too big or too few to throw, a fight with one giant.
-- **lane-align**: Attacks nudge you into line with the enemy you face, so standing a little above or
-  below never makes a swing miss. Why: the depth strip is the genre's old trap, a miss that looked
-  like a hit. Break it when: the stage is flat, one line of fighters with no depth.
-- **crowd-breaker**: A special clears the enemies all around you at a small cost to your health.
-  Why: being surrounded is never being stuck. Break it when: being surrounded is the danger to
-  avoid, a careful fight with no way out.
+- **连击击倒**：连按攻击会打出一串连击，最后一击把敌人打倒在地并击飞。原因：连击有开头，也有一个盛大的结尾。何时打破：每一击都是沉重的一拳，慢节奏的单拳格斗。
+- **抓取投掷**：走向一个眩晕的敌人会抓住他，投掷会把他扔向人群，撞倒被他撞到的人。原因：一个敌人变成了对付其余敌人的武器。何时打破：敌人太大或太少而无法投掷，与一个巨人的战斗。
+- **对齐通道**：攻击会把你轻推到与你面对敌人对齐的位置，所以站得稍高或稍低都不会让挥击落空。原因：纵深带是这一类型的老陷阱，看起来打中了却落空。何时打破：关卡是平面的，只有一排没有纵深的格斗者。
+- **破围**：一个特殊技会以少量生命值为代价清除你周围的所有敌人。原因：被包围永远不会是走投无路。何时打破：被包围正是要避免的危险，一场没有出路的谨慎战斗。
 
-## Feel variants
+## 手感变体
 
-- **arcade**: Arcade: quick and punchy, enemies drop fast, a score at the end of each stage.
-- **heavy**: Heavy and grounded: slower blows that land hard and send people flying.
-- **juggle**: Juggles: launch enemies and keep them in the air, a combo game with levels.
+- **街机**：街机：快速而有力，敌人倒下很快，每个关卡结束时计分。
+- **沉重**：沉重而扎实：更慢的打击，但落点很重，把人打飞。
+- **浮空**：浮空连击：把敌人击飞并让他们留在空中，一个带等级的连击游戏。
 
-## Choices that shape the pitch
+## 塑造提案的选择
 
-- **Players:** one (default) · two on one keyboard or gamepads, the classic couch co-op (local
-  co-op).
-- **Stakes:** a few lives, a lost life restarting on the spot (default) · one life, an arcade
-  score run · no lives, a retry from the last fight.
-- **Growth:** the moves you start with (default) · levels and new moves between stages · weapons
-  picked up from the ground, pipes and knives.
-- **What the player sees:** side view, `follow2d` (default) · a 3D street at a set angle,
-  `fixed`.
-- **Feeling:** the player feels cathartic power by throwing one thug into a crowd and knocking them
-  all down, because the throw is easy and the crowd falls in a chain.
+- **玩家：** 一人（默认）· 两人共用键盘或手柄，经典的沙发合作（本地合作）。
+- **赌注：** 几条命，失去一条命就在原地重来（默认）· 一条命，街机计分跑局 · 没有命，从上一场战斗重试。
+- **成长：** 开局就有的招式（默认）· 关卡之间的等级和新招式 · 从地上捡起的武器，铁管和刀。
+- **玩家看到的：** 侧视图，`follow2d`（默认）· 固定角度的 3D 街道，`fixed`。
+- **感受：** 玩家通过把一个混混扔向人群并把他们全部撞倒，感受到宣泄般的力量，因为投掷很简单，而人群会连锁倒下。
 
-## Later, never in a one-shot
+## 以后再做，绝不在一次性生成中
 
-- Enemy groups whose roles work together, a shield, a thrower, a leader
-  → not tested yet: ask for it after play and the AI will try it untested
-- Many stages, each ending on a boss → grow it
-- A cast of heroes with different moves → grow it
-- A late moveset that adds a new tool → grow it
-- Weapons that break after a few hits → change it after play
-- Bonus stages, a car to smash → change it after play
-- Co-op online → needs a server: not built yet
+- 角色互补协作的敌人群体，一个持盾者、一个投掷者、一个头目
+  → 尚未测试：在试玩后提出，AI 会尝试但未经测试
+- 许多关卡，每关以头目战结束 → 逐步扩展
+- 一群招式各异的英雄 → 逐步扩展
+- 后期加入新工具的招式组 → 逐步扩展
+- 打几下就碎的武器 → 试玩后修改
+- 奖励关卡，一辆可以砸的车 → 试玩后修改
+- 在线合作 → 需要服务器：尚未构建
 
-## In a mashup
+## 在混搭中
 
-The beat-em-up leads crowds, combos and the stage's stop and go. A character-action half leads
-style, dodges and juggles. An RPG half leads levels and gear, and the brawling stays simple. A
-platformer half leads the jumps between fights. A fighting half leads move lists, and the stage
-stays a street full of thugs.
+清版动作游戏主导人群、连击以及关卡的走走停停。角色动作游戏那一半主导风格、闪避和浮空连击。RPG 那一半主导等级和装备，而格斗保持简单。平台跳跃那一半主导战斗之间的跳跃。格斗游戏那一半主导招式表，而关卡仍是一条满是混混的街道。

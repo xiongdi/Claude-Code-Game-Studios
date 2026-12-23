@@ -1,105 +1,71 @@
-# /prototype — One-shot 0: Bring it in
+# /prototype — 一次性 0：引入
 
-> Part of `/prototype`. `SKILL.md` names when to read this file; the settings it
-> resolved and the rules under its later headings still apply here.
+> 属于 `/prototype` 的一部分。`SKILL.md` 说明了何时阅读本文件；它解析出的设置以及其后续标题下的规则在此仍然适用。
 
-The person already has a game that runs in a browser: one `.html` file, or a folder with an
-`index.html`. This brings a copy in, exactly as it is, so it can be changed, tuned and grown like
-a one-shot. The original is only ever read: nothing in it is edited, moved or deleted.
+对方已经有一个能在浏览器中运行的游戏：一个 `.html` 文件，或一个包含 `index.html` 的文件夹。这一步会原样引入一份副本，以便像一次性项目那样对它进行修改、调优和扩展。原始文件只会被读取：其中的任何内容都不会被编辑、移动或删除。
 
-**In this file:** 1 When it runs · 2 Look first · 3 The one question · 4 Copy, commit, tag ·
-5 Screenshots · 6 The brief · 7 Where its files came from · 8 Exports from an engine or tool ·
-9 After the door
+**本文件内容：** 1 何时运行 · 2 先查看 · 3 唯一的问题 · 4 复制、提交、打标签 · 5 截图 · 6 简报 · 7 其文件来自何处 · 8 来自引擎或工具的导出 · 9 引入之后
 
-## 1. When it runs
+## 1. 何时运行
 
-`/prototype --from <path>`, or a message that brings a game without it (a path to a game,
-"bring in my game"). `/start` sends people here when it finds a game in the project.
+`/prototype --from <path>`，或一条未带该参数却引入游戏的消息（指向游戏的路径、"bring in my game"）。当 `/start` 在项目中发现游戏时，会把用户送到这里。
 
-## 2. Look first
+## 2. 先查看
 
 ```bash
 bash .claude/scripts/door-in.sh <path> --dry-run
 ```
 
-It writes nothing. Its rows say what it found:
+它不写入任何内容。它的各行会说明发现了什么：
 
-- **`kind game`:** go on. The `name` row is the folder it will use (from the page's title), the
-  `file` rows each file with its size, `skipped` what is left out and why, `big` a file over 50
-  MB.
-- **`kind export <what>`:** made by an engine or tool (Godot, Unity, Construct, Twine...): section 8.
-- **`kind web_project`:** it has a `package.json`, so it has its own build. Say: "This is a web
-  project with its own build. `/setup-engine web` sets Claude Code Game Studios up around it as it is." Stop.
-- **`kind not_a_game`:** say what is missing in plain words ("I can't find a game in it: the page
-  has no script") and ask for the right file. Stop. When the `refused` row names the folder's page
-  (a game saved as one page with its own name), ask whether to bring that page in; on a yes, this
-  step again with its path.
+- **`kind game`：** 继续。`name` 行是将要使用的文件夹名（来自页面标题），`file` 行列出每个文件及其大小，`skipped` 列出被排除的内容及原因，`big` 标出超过 50 MB 的文件。
+- **`kind export <what>`：** 由引擎或工具制作（Godot、Unity、Construct、Twine……）：见第 8 节。
+- **`kind web_project`：** 它带有 `package.json`，因此有自己的构建。说："这是一个自带构建的 Web 项目。`/setup-engine web` 会按现状围绕它设置 Claude Code Game Studios。"然后停止。
+- **`kind not_a_game`：** 用平实的语言说明缺少什么（"我在里面找不到游戏：页面没有脚本"），并索要正确的文件。停止。当 `refused` 行指出了该文件夹的页面（一个以自身名称保存为单页的游戏）时，询问是否引入该页面；若回答是，则用其路径重新执行这一步。
 
-## 3. The one question
+## 3. 唯一的问题
 
-Ask with the question tool: "Bring <the page's title> in as `prototypes/<name>/`, exactly as it
-is, committed and tagged `baseline/<name>`?" Under it, in plain lines: how many files and how
-big, what is left out (`skipped`), any file over 50 MB, and when the original is inside this
-project, that it stays where it is and the copy is the one you will change.
+用提问工具询问："将 <页面标题> 原样引入为 `prototypes/<name>/`，提交并打上标签 `baseline/<name>`？"在其下方用平实的行说明：有多少个文件、多大，排除了什么（`skipped`），是否有超过 50 MB 的文件，以及当原始文件位于本项目内时，它留在原处，而副本才是你将修改的那一份。
 
-- Options: **Bring it in** / **Not now**. With no git: **Start git here and bring it in** /
-  **Bring it in without git** / **Not now**.
-- This one yes covers the copy, the commit and the tag. Ask nothing else before section 6.
+- 选项：**引入** / **暂不**。没有 git 时：**在此启动 git 并引入** / **不启用 git 直接引入** / **暂不**。
+- 这一次确认涵盖复制、提交和打标签。在第 6 节之前不要再问其他问题。
 
-## 4. Copy, commit, tag
+## 4. 复制、提交、打标签
 
 ```bash
 bash .claude/scripts/door-in.sh <path>
 ```
 
-It copies every file byte for byte (a single file becomes `index.html`), checks each copy's
-SHA-256 against the original (`copied <n> same`), and tells git to keep the game's bytes as they
-are (`attributes`). Then, with git:
+它逐字节复制每个文件（单个文件会变成 `index.html`），将每份副本的 SHA-256 与原始文件核对（`copied <n> same`），并告知 git 保持游戏字节原样（`attributes`）。然后，在有 git 的情况下：
 
 1. `git add -- prototypes/<name>`
-2. `git commit -m "feat: bring in <name> as it is" -- prototypes/<name>`: only the game's files.
+2. `git commit -m "feat: bring in <name> as it is" -- prototypes/<name>`：只提交游戏的文件。
 3. `git tag baseline/<name>`
-4. `bash .claude/scripts/door-in.sh --verify <name> <path>`: every `verify` row must say `same`.
-   One that differs or is missing stops the door: say which file, and that nothing else was done.
+4. `bash .claude/scripts/door-in.sh --verify <name> <path>`：每个 `verify` 行都必须显示 `same`。若有不同或缺失，则中止引入：说明是哪个文件，并说明没有做其他任何事。
 
-Without git: say "Not a git project: your original is the backup, and there are no checkpoints."
+没有 git 时：说"这不是 git 项目：你的原始文件就是备份，没有检查点。"
 
-## 5. Screenshots
+## 5. 截图
 
-The game is played a little, untouched, so every later change can be checked against how it
-came in. First read its controls in the code: the keys its `keydown` listeners check, which one
-starts a game (`Enter`, `Space`, a click) and which move and act. Then:
+在不改动游戏的情况下稍微玩一下，以便之后每次修改都能与引入时的状态对照检查。首先从代码中读取其操作方式：它的 `keydown` 监听器检查哪些按键，哪个按键开始游戏（`Enter`、`Space`、点击），以及哪些按键用于移动和行动。然后：
 
 ```bash
 bash .claude/scripts/door-in.sh --shots <name> --start <start keys> --play "<a few seconds of play>"
 ```
 
-`--play` is an input log as `one-shot-run.sh` reads it (`KeyW:1 KeyJ KeyD:1 Space`), repeated to
-fill 30 seconds. A game started by a button, or by a menu of buttons, takes
-`click:text=<its words>` (underscores for spaces: `click:text=Start_game`), which scrolls the
-button into view first; a run's `text` rows say what words the page shows and where. It plays a temp copy four times the same way, with no change to the game: the
-first screen, after the start key, and after 10 and 30 seconds of play, into
-`evidence/baseline/` with the inputs. Look at the four pictures.
+`--play` 是 `one-shot-run.sh` 所读取的输入日志（`KeyW:1 KeyJ KeyD:1 Space`），重复填充 30 秒。由按钮或按钮菜单启动的游戏使用 `click:text=<its words>`（空格用下划线：`click:text=Start_game`），它会先将按钮滚动到视野内；一次运行的 `text` 行会说明页面显示了哪些文字以及位置。它会对一个临时副本以相同方式运行四次，不改动游戏：第一屏、按下开始键之后、以及游玩 10 秒和 30 秒之后，连同输入一起存入 `evidence/baseline/`。查看这四张图片。
 
-- **`blank`:** that screen drew nothing. Say so; a first screen that waits for a click can be blank.
-- **`errors` above 0:** the untouched game threw errors; say so plainly. They are the game's own.
-- **`not_assessed`:** that run could not play (no browser here, or a page that must be served);
-  say which and why.
+- **`blank`：** 该屏幕没有绘制任何内容。说明这一点；等待点击的第一屏可能是空白的。
+- **`errors` 大于 0：** 未改动的游戏抛出了错误；如实说明。这些是游戏自身的错误。
+- **`not_assessed`：** 该次运行无法游玩（此处没有浏览器，或页面必须通过服务器提供）；说明是哪一种以及原因。
 
-Then `bash .claude/scripts/door-in.sh --after <name> <path>`: it adds `assets/provenance.yaml`
-(section 7), `evidence/door.md` (the record of where the game came from, with every file's
-hash) and a line in the project's `.gitattributes` that keeps the game's bytes as they are in
-any copy of the project. None of them changes a file the game brought.
+然后运行 `bash .claude/scripts/door-in.sh --after <name> <path>`：它会添加 `assets/provenance.yaml`（第 7 节）、`evidence/door.md`（游戏来源记录，包含每个文件的哈希），以及在项目的 `.gitattributes` 中添加一行，使游戏字节在项目的任何副本中都保持原样。这些都不会改动游戏引入的任何文件。
 
-## 6. The brief
+## 6. 简报
 
-Read `.claude/skills/reverse-document/references/from-a-game.md` and follow its sections 1 to 6
-for `prototypes/<name>/`: it reads the game into the brief and its Features, built ones marked
-`[x]` with evidence in `evidence/door.md`, and names what it could not read. Without that file,
-the step is switched off: say so in one line, write `brief.md` with the title, the person's words
-about the game, and the Features list left for them to fill in, and go on.
+阅读 `.claude/skills/reverse-document/references/from-a-game.md`，并针对 `prototypes/<name>/` 遵循其第 1 至 6 节：它将游戏读入简报及其 Features，已构建的功能标记为 `[x]` 并在 `evidence/door.md` 中附上证据，并列出无法读取的内容。若没有该文件，则此步骤关闭：用一行说明，写出 `brief.md`，包含标题、对方关于该游戏的描述，以及留给他们填写的 Features 列表，然后继续。
 
-Then the card, with a line left out when it has nothing in it:
+然后是卡片，若某行没有内容则省略该行：
 
 ```text
 <Pitch> · <Genre> · Controls: <controls>
@@ -114,52 +80,28 @@ Checked: <the four screenshots, and what they reached> · not assessed: <what, a
 Writes: prototypes/<name>/brief.md, assets/provenance.yaml, evidence/, .gitattributes [, design/game-brief.md]
 ```
 
-Ask before writing the brief: "Write this brief?" (`Looks right` / `Change something`). On the
-yes, commit what the door added: `git add -- prototypes/<name> .gitattributes` then `git commit
--m "docs: brief and screenshots for <name>" -- prototypes/<name> .gitattributes`.
-`design/game-brief.md` is written with it, as for any one-shot.
+在写简报之前询问："写出这份简报？"（`Looks right` / `Change something`）。若回答是，提交引入步骤添加的内容：`git add -- prototypes/<name> .gitattributes`，然后 `git commit -m "docs: brief and screenshots for <name>" -- prototypes/<name> .gitattributes`。`design/game-brief.md` 会随之写出，与任何一次性项目一样。
 
-## 7. Where its files came from
+## 7. 其文件来自何处
 
-Every file brought in is listed in `assets/provenance.yaml` with its `sha256` and `origin:
-unknown`. Nobody knows yet whether it was made by a person, an AI or bought, so it stays unknown
-until the person says. When they do ("I made it with Claude", "the music is from a CC0 pack"),
-set those entries' `origin` (`ai` with `tool`, `you`, `cc0`, `licensed`).
+引入的每个文件都列在 `assets/provenance.yaml` 中，带有其 `sha256` 和 `origin: unknown`。目前没人知道它是由人、AI 制作还是购买的，因此在对方说明之前保持 unknown。当他们说明时（"我用 Claude 做的"、"音乐来自 CC0 素材包"），设置这些条目的 `origin`（`ai` 并附 `tool`、`you`、`cc0`、`licensed`）。
 
-**A fan game:** when the game uses a named game's name, characters, art or UI (its title, text
-or files say so), the card shows the Fan game line above, whatever the goal. A game that
-only plays like another needs none.
+**同人游戏：** 当游戏使用了某个具名游戏的名称、角色、美术或 UI（其标题、文本或文件表明了这一点）时，无论目标如何，卡片都会显示上面的 Fan game 行。仅仅玩法相似的游戏不需要。
 
-## 8. Exports from an engine or tool
+## 8. 来自引擎或工具的导出
 
-A `kind export <what>` row means its code was made by that engine or tool, so changes belong in
-the tool: an export changed here is lost on the next export. It comes in as a reference for a
-remake instead:
+`kind export <what>` 行意味着其代码由该引擎或工具制作，因此修改应回到该工具中进行：在此处修改的导出会在下次导出时丢失。它改为作为重制的参考引入：
 
-- The same question, worded for it: "Bring <title> in as a reference in `references/<name>/`, so
-  a new game can be made from it here?" Then `door-in.sh <path>` copies it there. No tag, no
-  `config.js` offer.
-- One screenshot of its first screen: `bash .claude/scripts/page-shot.sh
-  references/<name>/index.html references/<name>-first.png`.
-- A brief from what can be seen and read (Twine passages and Bitsy text are readable), then the
-  offer: **Remake it here**, which builds a new one-shot from that brief (One-shot 1).
-- For Godot or Unity also say: "To keep working on this game itself, bring its project, not the
-  export, and run `/setup-engine`."
+- 同样的问题，针对它措辞："将 <title> 作为参考引入到 `references/<name>/`，以便在此处基于它制作新游戏？"然后 `door-in.sh <path>` 将其复制到那里。不打标签，不提供 `config.js`。
+- 其第一屏的一张截图：`bash .claude/scripts/page-shot.sh references/<name>/index.html references/<name>-first.png`。
+- 根据可见和可读的内容制作简报（Twine 段落和 Bitsy 文本是可读的），然后提供：**在此重制**，它会基于该简报构建一个新的一次性项目（一次性 1）。
+- 对于 Godot 或 Unity，还要说："若要继续开发这个游戏本身，请引入其项目而非导出，并运行 `/setup-engine`。"
 
-## 9. After the door
+## 9. 引入之后
 
-- **Tuning values** (after the brief): "Move its tuning values into `config.js`, so you can tune
-  them with sliders? It becomes checkpoint iteration 1; the baseline stays as it came in." On yes:
-  the numbers a designer would tune (speeds, damage, timings) become `window.CONFIG` entries with
-  value, min, max and step (plus `seed` only when the game has a seeded random), the code reads
-  `tune.<name>`, and the page gains the `config.js` and `tune.js` lines (`one-shot-files.md`).
-  Then `bash .claude/scripts/door-in.sh --shots <name> --check` must say `same` four times: the
-  game still plays exactly as it came in. Commit it as One-shot 4 commits a change. On no: it is
-  changed without sliders, and not asked again unless they ask to tune.
-- **Then** it is a one-shot after its handover: each change is One-shot 4's, a checkpoint each.
-  Skip the play request in One-shot 3 section 3: they played it before they brought it.
-- **Going back to the start:** `baseline/<name>` is how it came in (One-shot 4, Going back).
-- **Claude Code Game Studios' game-state hook** (`window.game`) is not added by the door: it is a change the person
-  can ask for, like any other.
-- **Growing it** works as for any one-shot (One-shot 5).
-- The door writes nothing to `project.yaml`.
+- **调优数值**（在简报之后）："把它的调优数值移入 `config.js`，这样你就能用滑块调优？这会成为检查点迭代 1；基线保持引入时的样子。"若回答是：设计师会调优的数值（速度、伤害、时序）变成 `window.CONFIG` 条目，带有 value、min、max 和 step（仅当游戏有带种子的随机时再加 `seed`），代码读取 `tune.<name>`，页面增加 `config.js` 和 `tune.js` 行（`one-shot-files.md`）。然后 `bash .claude/scripts/door-in.sh --shots <name> --check` 必须四次都显示 `same`：游戏仍然与引入时完全一样地运行。像一次性 4 提交修改那样提交它。若回答否：则在没有滑块的情况下修改，除非他们要求调优，否则不再询问。
+- **然后**，在交接之后它就是一个一次性项目：每次修改都按一次性 4 进行，每次一个检查点。跳过一次性 3 第 3 节中的游玩请求：他们在引入之前已经玩过了。
+- **回到起点：** `baseline/<name>` 就是它引入时的样子（一次性 4，回到起点）。
+- **Claude Code Game Studios 的游戏状态钩子**（`window.game`）不由引入步骤添加：它是对方可以像其他任何修改一样请求的改动。
+- **扩展它**与任何一次性项目一样（一次性 5）。
+- 引入步骤不会向 `project.yaml` 写入任何内容。

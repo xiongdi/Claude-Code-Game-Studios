@@ -1,207 +1,207 @@
-# Skill Flow Diagrams
+# 技能流程图
 
-Visual maps of how skills chain together across the 7 development phases.
-These show what runs before and after each skill, and what artifacts flow between them.
+展示技能如何在 7 个开发阶段之间串联的可视化地图。
+这些图展示了每个技能之前和之后运行什么，以及它们之间流转哪些产物。
 
 ---
 
-## Default Path: Rigor Minimal (Make a Game First)
+## 默认路径：最小严谨度（先做一个游戏）
 
-`modes.rigor: minimal` is the default. The main path starts with a playable game, not an
-engine. The one-page brief is the design record and its build order is the plan, so there
-is no epic planning, sprint or phase gate to run. Every skill below still runs at any tier;
-rigor changes what is required, not what is allowed. `/next-step` follows this route at
-`minimal`.
+`modes.rigor: minimal` 是默认值。主路径从一个可玩的游戏开始，而不是一个
+引擎。一页纸的简报就是设计记录，其构建顺序就是计划，因此
+没有史诗规划、冲刺或阶段门禁需要运行。下面的每个技能在任何层级仍然可以运行；
+严谨度改变的是要求什么，而不是允许什么。`/next-step` 在
+`minimal` 下遵循这条路线。
 
 ```
-MINIMAL PATH (modes.rigor: minimal — the default; no /gate-check, stage stays Concept)
-  /prototype ("make me a game") ───────────────────────────────► design/game-brief.md (one page)
-        │                                                          + prototypes/[name]/ (playable browser game)
+最小路径（modes.rigor: minimal — 默认值；无 /gate-check，阶段保持为 Concept）
+  /prototype（"make me a game"）───────────────────────────────► design/game-brief.md（一页纸）
+        │                                                          + prototypes/[name]/（可玩的浏览器游戏）
         ▼
-  play it · ask for changes in plain words ───────────────────► each change checked, accepted or undone
+  试玩 · 用平实的语言提出修改 ───────────────────────────────► 每项修改都会被检查、接受或撤销
         │
-        ▼ (you like it)
-  /prototype, say "grow it" ───────────────────────────────────► web project at the project root (engine: Web)
+        ▼（你喜欢它）
+  /prototype，说 "grow it" ───────────────────────────────────► 项目根目录下的 web 项目（engine: Web）
         │
-        ▼ (one feature a sitting)
-  say the next feature to /prototype ──────────────────────────► built, its touched parts checked,
-        │                                                        kept as a commit or undone
+        ▼（每次一个功能）
+  向 /prototype 说出下一个功能 ──────────────────────────────► 构建完成，其涉及的部分被检查，
+        │                                                        保留为一次提交或撤销
         │
-        └── again for the next feature; /cut when it is close to finished
+        └── 下一个功能重复此过程；接近完成时使用 /cut
 
-  Stories only when you ask for them, or in studio mode:
-  /create-stories → /dev-story ↔ /story-done (the brief's build order is the plan)
+  仅在你要求时，或在 studio 模式下才创建故事：
+  /create-stories → /dev-story ↔ /story-done（简报的构建顺序就是计划）
 
-  Side roads: /setup-engine for an engine other than web, or later · /prototype --spike
-  for a quick test of one mechanic · /brainstorm when there is no idea yet
+  支线：/setup-engine 用于 web 以外的引擎，或稍后使用 · /prototype --spike
+  用于快速测试单个机制 · /brainstorm 用于尚无想法时
 ```
 
-The overview below is the `standard`/`full` pipeline.
+下面的概览是 `standard`/`full` 流水线。
 
 ---
 
-## Full Pipeline Overview (Zero to Ship)
+## 完整流水线概览（从零到发布）
 
 ```
-PHASE 1: CONCEPT
-  /start ──────────────────────────────────────────────────────► routes to A/B/C/D
+阶段 1：概念
+  /start ──────────────────────────────────────────────────────► 路由到 A/B/C/D
   /brainstorm ──────────────────────────────────────────────────► design/gdd/game-concept.md
   /setup-engine ────────────────────────────────────────────────► project.yaml + CLAUDE.md
   /prototype [core-mechanic] ───────────────────────────────────► prototypes/[name]-concept/REPORT.md
-        │ PROCEED                                                  (validate idea BEFORE writing GDDs)
+        │ PROCEED                                                  （在编写 GDD 之前验证想法）
         ▼
-  /design-review [game-concept.md] ────────────────────────────► concept validated
+  /design-review [game-concept.md] ────────────────────────────► 概念已验证
   /art-bible ──────────────────────────────────────────────────► design/art/art-bible.md
   /map-systems ────────────────────────────────────────────────► design/gdd/systems-index.md
-  /gate-check ─────────────────────────────────────────────────► PASS → advance to systems-design
+  /gate-check ─────────────────────────────────────────────────► PASS → 进入 systems-design
         │
         ▼
-PHASE 2: SYSTEMS DESIGN
-  /map-systems next ───────────────────────────────────────────► picks the next system to design
+阶段 2：系统设计
+  /map-systems next ───────────────────────────────────────────► 选择下一个要设计的系统
         │
-        ▼ (for each system, in dependency order)
+        ▼（对每个系统，按依赖顺序）
   /design-system [name] ──────────────────────────────────────► design/gdd/[system].md
-  /design-review [system].md ─────────────────────────────────► per-GDD review comments
+  /design-review [system].md ─────────────────────────────────► 每个 GDD 的评审意见
         │
-        ▼ (after all MVP GDDs done)
+        ▼（所有 MVP GDD 完成后）
   /review-all-gdds ────────────────────────────────────────────► design/gdd/gdd-cross-review-[date].md
-  /gate-check ─────────────────────────────────────────────────► PASS → advance to technical-setup
+  /gate-check ─────────────────────────────────────────────────► PASS → 进入 technical-setup
         │
         ▼
-PHASE 3: TECHNICAL SETUP
+阶段 3：技术设置
   /create-architecture ────────────────────────────────────────► docs/architecture/architecture.md
-  /architecture-decision (×N) ─────────────────────────────────► docs/architecture/[adr-nnn].md
-  /architecture-review ────────────────────────────────────────► review report + docs/architecture/tr-registry.yaml
+  /architecture-decision（×N）─────────────────────────────────► docs/architecture/[adr-nnn].md
+  /architecture-review ────────────────────────────────────────► 评审报告 + docs/architecture/tr-registry.yaml
   /create-control-manifest ────────────────────────────────────► docs/architecture/control-manifest.md
-  /test-setup ─────────────────────────────────────────────────► test framework + CI/CD pipeline
-  /test-helpers ───────────────────────────────────────────────► tests/helpers/ (engine-specific library)
+  /test-setup ─────────────────────────────────────────────────► 测试框架 + CI/CD 流水线
+  /test-helpers ───────────────────────────────────────────────► tests/helpers/（引擎专用库）
   /ux-design accessibility ─────────────────────────────────────► design/accessibility-requirements.md
   /ux-design patterns ──────────────────────────────────────────► design/ux/interaction-patterns.md
-  /gate-check ─────────────────────────────────────────────────► PASS → advance to pre-production
+  /gate-check ─────────────────────────────────────────────────► PASS → 进入 pre-production
         │
         ▼
-PHASE 4: PRE-PRODUCTION
-  [UX — before epics, so specs exist when stories are written]
+阶段 4：预制作
+  [UX — 在史诗之前，以便编写故事时规格已存在]
   /ux-design [screen/hud] ──────────────────────────────────────► design/ux/*.md
-  /ux-review ──────────────────────────────────────────────────► UX specs approved (HARD gate for /team-ui)
+  /ux-review ──────────────────────────────────────────────────► UX 规格已批准（/team-ui 的硬性门禁）
 
-  [Vertical slice — before epics, validate full game loop]
+  [垂直切片 — 在史诗之前，验证完整游戏循环]
   /vertical-slice ─────────────────────────────────────────────► prototypes/[name]-vertical-slice/REPORT.md
   /playtest-report ────────────────────────────────────────────► production/qa/playtests/
 
-  [Stories + sprint plan — only after vertical slice PROCEEDS]
+  [故事 + 冲刺计划 — 仅在垂直切片 PROCEEDS 之后]
   /create-epics [layer] ───────────────────────────────────────► production/epics/*/EPIC.md
   /create-stories [epic-slug] ─────────────────────────────────► production/epics/*/story-*.md
   /sprint-plan new ────────────────────────────────────────────► production/sprints/sprint-001.md
-  /gate-check ─────────────────────────────────────────────────► PASS → advance to production
+  /gate-check ─────────────────────────────────────────────────► PASS → 进入 production
         │
         ▼
-PHASE 5: PRODUCTION (repeating sprint loop)
-  /sprint-status ──────────────────────────────────────────────► sprint snapshot
-  /story-readiness [story] ────────────────────────────────────► story validated READY
+阶段 5：制作（重复的冲刺循环）
+  /sprint-status ──────────────────────────────────────────────► 冲刺快照
+  /story-readiness [story] ────────────────────────────────────► 故事验证为 READY
         │
-        ▼ (pick up and implement)
-  /dev-story [story] ──────────────────────────────────────────► routes to correct programmer agent
+        ▼（领取并实现）
+  /dev-story [story] ──────────────────────────────────────────► 路由到正确的程序员代理
         │
-        ▼ (during implementation, as needed)
-  /code-review ────────────────────────────────────────────────► code review report
-  /scope-check ────────────────────────────────────────────────► scope creep detected / clear
-  /content-audit ──────────────────────────────────────────────► GDD content gaps identified
+        ▼（实现期间，按需）
+  /code-review ────────────────────────────────────────────────► 代码评审报告
+  /scope-check ────────────────────────────────────────────────► 检测到范围蔓延 / 无问题
+  /content-audit ──────────────────────────────────────────────► 识别出 GDD 内容缺口
   /bug-report ─────────────────────────────────────────────────► production/qa/bugs/BUG-NNNN.md
-  /bug-triage ─────────────────────────────────────────────────► bugs re-prioritized + assigned
+  /bug-triage ─────────────────────────────────────────────────► 缺陷重新排定优先级 + 分配
 
-  [Team skills for feature areas — spawn when working a full feature]
+  [功能领域的团队技能 — 处理完整功能时启动]
   /team-combat / /team-narrative / /team-ui / /team-level / /team-audio
 
-  [QA cycle per sprint]
+  [每个冲刺的 QA 循环]
   /qa-plan ────────────────────────────────────────────────────► production/qa/qa-plan-[sprint-slug]-[date].md
-  /smoke-check ────────────────────────────────────────────────► smoke test gate (PASS/FAIL)
-  /regression-suite ───────────────────────────────────────────► coverage gaps + missing regression tests
-  /test-evidence-review ───────────────────────────────────────► evidence quality report
-  /test-flakiness ─────────────────────────────────────────────► flaky test report
+  /smoke-check ────────────────────────────────────────────────► 冒烟测试门禁（PASS/FAIL）
+  /regression-suite ───────────────────────────────────────────► 覆盖缺口 + 缺失的回归测试
+  /test-evidence-review ───────────────────────────────────────► 证据质量报告
+  /test-flakiness ─────────────────────────────────────────────► 不稳定测试报告
         │
         ▼
-  /story-done [story] ─────────────────────────────────────────► story closed + next surfaced
-  /sprint-plan [next] ─────────────────────────────────────────► next sprint
+  /story-done [story] ─────────────────────────────────────────► 故事关闭 + 呈现下一个
+  /sprint-plan [next] ─────────────────────────────────────────► 下一个冲刺
         │
-        ▼ (after Production milestone)
-  /milestone-review ───────────────────────────────────────────► milestone report
-  /gate-check ─────────────────────────────────────────────────► PASS → advance to polish
+        ▼（制作里程碑之后）
+  /milestone-review ───────────────────────────────────────────► 里程碑报告
+  /gate-check ─────────────────────────────────────────────────► PASS → 进入 polish
         │
         ▼
-PHASE 6: POLISH
-  /perf-profile ───────────────────────────────────────────────► perf report + fixes
-  /balance-check ──────────────────────────────────────────────► balance report + fixes
-  /asset-audit ────────────────────────────────────────────────► asset compliance report
+阶段 6：打磨
+  /perf-profile ───────────────────────────────────────────────► 性能报告 + 修复
+  /balance-check ──────────────────────────────────────────────► 平衡性报告 + 修复
+  /asset-audit ────────────────────────────────────────────────► 资产合规报告
   /tech-debt ──────────────────────────────────────────────────► docs/tech-debt-register.md
-  /soak-test ──────────────────────────────────────────────────► soak test protocol + results
-  /team-polish ────────────────────────────────────────────────► polish sprint orchestrated
-  /team-qa ────────────────────────────────────────────────────► full QA cycle sign-off
+  /soak-test ──────────────────────────────────────────────────► 浸泡测试协议 + 结果
+  /team-polish ────────────────────────────────────────────────► 打磨冲刺已编排
+  /team-qa ────────────────────────────────────────────────────► 完整 QA 循环签核
   /security-audit ─────────────────────────────────────────────► production/security/security-audit-[date]-[scope].md
   /localize qa ────────────────────────────────────────────────► production/localization/loc-qa-[locale]-[date].md
   /release-checklist ──────────────────────────────────────────► production/releases/release-checklist-[version].md
   /write-changelog ──────────────────────────────────────────────────► docs/CHANGELOG.md
-  /patch-notes ────────────────────────────────────────────────► docs/patch-notes/[version].md (draft)
-  /gate-check ─────────────────────────────────────────────────► PASS → advance to release
+  /patch-notes ────────────────────────────────────────────────► docs/patch-notes/[version].md（草稿）
+  /gate-check ─────────────────────────────────────────────────► PASS → 进入 release
         │
         ▼
-PHASE 7: RELEASE
-  /launch-checklist ───────────────────────────────────────────► launch readiness report
-  /team-release ───────────────────────────────────────────────► release pipeline orchestrated
+阶段 7：发布
+  /launch-checklist ───────────────────────────────────────────► 发布就绪报告
+  /team-release ───────────────────────────────────────────────► 发布流水线已编排
         │
-        ▼ (post-launch, ongoing)
-  /hotfix ─────────────────────────────────────────────────────► emergency fix with audit trail
-  /team-live-ops ──────────────────────────────────────────────► live-ops content plan
+        ▼（发布后，持续进行）
+  /hotfix ─────────────────────────────────────────────────────► 带审计追踪的紧急修复
+  /team-live-ops ──────────────────────────────────────────────► 运营内容计划
 ```
 
 ---
 
-## Skill Chain: /design-system in Detail
+## 技能链：/design-system 详解
 
-How a single GDD gets authored, reviewed, and handed to architecture:
+单个 GDD 如何被编写、评审并移交给架构：
 
 ```
-systems-index.md (input)
-game-concept.md (input)
-upstream GDDs (input, if any)
+systems-index.md（输入）
+game-concept.md（输入）
+上游 GDD（输入，如有）
         │
         ▼
 /design-system [name]
         │
-        ├── Pre-check: feasibility table + engine risk flags
+        ├── 预检查：可行性表 + 引擎风险标记
         │
-        ├── Section cycle × 8:
-        │     question → options → decision → draft → approval → WRITE
-        │     [each section written to file immediately after approval]
+        ├── 章节循环 × 8：
+        │     提问 → 选项 → 决策 → 草稿 → 批准 → WRITE
+        │     [每个章节在批准后立即写入文件]
         │
-        └── Output: design/gdd/[system].md (complete, all 8 sections)
+        └── 输出：design/gdd/[system].md（完整，全部 8 个章节）
                 │
                 ▼
         /design-review design/gdd/[system].md
                 │
-                ├── APPROVED → mark DONE in systems-index, proceed to next system
-                ├── NEEDS REVISION → agent shows specific issues, re-enter section cycle
-                └── MAJOR REVISION → significant redesign needed before next system
+                ├── APPROVED → 在 systems-index 中标记 DONE，继续下一个系统
+                ├── NEEDS REVISION → 代理展示具体问题，重新进入章节循环
+                └── MAJOR REVISION → 在下一个系统之前需要重大重新设计
                         │
-                        ▼ (after all MVP GDDs + cross-review)
+                        ▼（所有 MVP GDD + 交叉评审之后）
                 /review-all-gdds
                         │
-                        └── Output: gdd-cross-review-[date].md
+                        └── 输出：gdd-cross-review-[date].md
 ```
 
 ---
 
-## Skill Chain: UX / UI Pipeline in Detail
+## 技能链：UX / UI 流水线详解
 
-Screen and HUD specs are authored in Phase 4 (Pre-Production), before epics are
-written, so that story acceptance criteria can reference specific UX artifacts.
-Accessibility and interaction-pattern specs are authored earlier, in Phase 3
-(Technical Setup), since at `full` the Technical Setup → Pre-Production gate
-requires them (at `standard` they are recommended; at `minimal` they drop).
+屏幕和 HUD 规格在阶段 4（预制作）编写，在史诗编写之前，
+以便故事验收标准可以引用具体的 UX 产物。
+无障碍和交互模式规格更早编写，在阶段 3
+（技术设置），因为在 `full` 下，技术设置 → 预制作门禁
+要求它们（在 `standard` 下它们是推荐的；在 `minimal` 下它们被省略）。
 
 ```
-design/gdd/*.md (UI/UX requirements extracted)
-design/player-journey.md (emotional arc, if authored)
+design/gdd/*.md（提取的 UI/UX 需求）
+design/player-journey.md（情感弧线，如已编写）
         │
         ▼
 /ux-design hud              → design/ux/hud.md
@@ -211,196 +211,196 @@ design/player-journey.md (emotional arc, if authored)
         ▼
 /ux-review design/ux/
         │
-        ├── APPROVED → UX specs ready, proceed to /create-epics
-        ├── NEEDS REVISION → blocking issues listed → fix → re-run review
-        └── MAJOR REVISION → fundamental UX problems → redesign before epics
+        ├── APPROVED → UX 规格就绪，继续 /create-epics
+        ├── NEEDS REVISION → 列出阻塞问题 → 修复 → 重新运行评审
+        └── MAJOR REVISION → 根本性 UX 问题 → 在史诗之前重新设计
                 │
-                ▼ (after APPROVED — in Phase 5 when implementing UI features)
+                ▼（APPROVED 之后 — 在阶段 5 实现 UI 功能时）
         /team-ui
                 │
-                ├── Phase 1: /ux-design (if any specs still missing) + /ux-review
-                ├── Phase 2: visual design (art-director)
-                ├── Phase 3: layout implementation (ui-programmer)
-                ├── Phase 4: accessibility audit (accessibility-specialist)
-                └── Phase 5: final review
+                ├── 阶段 1：/ux-design（如有规格仍缺失）+ /ux-review
+                ├── 阶段 2：视觉设计（art-director）
+                ├── 阶段 3：布局实现（ui-programmer）
+                ├── 阶段 4：无障碍审计（accessibility-specialist）
+                └── 阶段 5：最终评审
 
-Note: /ux-design accessibility and /ux-design patterns belong in Phase 3
-      (Technical Setup); /ux-design screen/hud and /ux-review belong in Phase 4
-      (Pre-Production). /team-ui belongs in Phase 5 (Production) when a UI
-      feature is being built.
+注意：/ux-design accessibility 和 /ux-design patterns 属于阶段 3
+      （技术设置）；/ux-design screen/hud 和 /ux-review 属于阶段 4
+      （预制作）。/team-ui 属于阶段 5（制作），在构建 UI
+      功能时使用。
 ```
 
 ---
 
-## Skill Chain: Dev Story Flow in Detail
+## 技能链：开发故事流程详解
 
-How a story moves from backlog to closed:
+故事如何从待办列表走向关闭：
 
 ```
 /story-readiness [story]
         │
-        ├── READY → Status: ready-for-dev → pick up for implementation
-        ├── NEEDS WORK → agent shows specific gaps → resolve → re-run readiness
-        └── BLOCKED → ADR still Proposed, or upstream story incomplete
+        ├── READY → 状态：ready-for-dev → 领取以实现
+        ├── NEEDS WORK → 代理展示具体缺口 → 解决 → 重新运行就绪检查
+        └── BLOCKED → ADR 仍为 Proposed，或上游故事未完成
                 │
-                ▼ (after READY)
+                ▼（READY 之后）
         /dev-story [story]
                 │
-                ├── Reads: story file, linked GDD requirement, ADR decisions, control manifest
-                ├── Routes to: gameplay-programmer / engine-programmer / ui-programmer / etc.
+                ├── 读取：故事文件、关联的 GDD 需求、ADR 决策、控制清单
+                ├── 路由到：gameplay-programmer / engine-programmer / ui-programmer / 等
                 │
-                └── Implementation begins
+                └── 实现开始
                         │
-                        ▼ (optional, during/after implementation)
-                /code-review          → architectural review of changeset
-                /scope-check          → verify no scope creep vs. original story criteria
-                /test-evidence-review → validate test files and manual evidence quality
+                        ▼（可选，在实现期间/之后）
+                /code-review          → 变更集的架构评审
+                /scope-check          → 验证相对于原始故事标准没有范围蔓延
+                /test-evidence-review → 验证测试文件和手动证据的质量
                         │
                         ▼
                 /story-done [story]
                         │
-                        ├── COMPLETE → Status: Complete, sprint-status.yaml updated, next story surfaced
-                        ├── COMPLETE WITH NOTES → complete but some criteria deferred (logged)
-                        └── BLOCKED → acceptance criteria cannot be verified → investigate blocker
+                        ├── COMPLETE → 状态：Complete，sprint-status.yaml 已更新，呈现下一个故事
+                        ├── COMPLETE WITH NOTES → 完成但部分标准被推迟（已记录）
+                        └── BLOCKED → 验收标准无法验证 → 调查阻塞项
 ```
 
 ---
 
-## Skill Chain: Story Lifecycle (Backlog to Closed)
+## 技能链：故事生命周期（从待办到关闭）
 
-How a story gets from backlog to closed (summary view):
+故事如何从待办列表走向关闭（摘要视图）：
 
 ```
 /create-epics [layer]
         │
-        └── Output: production/epics/[slug]/EPIC.md
+        └── 输出：production/epics/[slug]/EPIC.md
                 │
                 ▼
         /create-stories [epic-slug]
                 │
-                └── Output: production/epics/[slug]/story-NNN-[slug].md
-                            (Status: Ready or Blocked if ADR is Proposed)
+                └── 输出：production/epics/[slug]/story-NNN-[slug].md
+                            （状态：Ready，或若 ADR 为 Proposed 则为 Blocked）
                 │
                 ▼
         /story-readiness [story]
                 │
-                ├── READY → /dev-story → implement → /story-done
-                ├── NEEDS WORK → resolve gaps → re-run
-                └── BLOCKED → fix upstream dependency first
+                ├── READY → /dev-story → 实现 → /story-done
+                ├── NEEDS WORK → 解决缺口 → 重新运行
+                └── BLOCKED → 先修复上游依赖
 ```
 
 ---
 
-## Skill Chain: QA Pipeline in Detail
+## 技能链：QA 流水线详解
 
 ```
-[Phase 3 — one-time infrastructure setup]
-/test-setup ────────────────────────────────────────────────────► test framework scaffolded + CI/CD wired
-/test-helpers ──────────────────────────────────────────────────► tests/helpers/ (GDUnit4, NUnit, etc.)
+[阶段 3 — 一次性基础设施设置]
+/test-setup ────────────────────────────────────────────────────► 测试框架已搭建 + CI/CD 已接入
+/test-helpers ──────────────────────────────────────────────────► tests/helpers/（GDUnit4、NUnit 等）
 
-[Phase 5 — per-sprint QA cycle]
+[阶段 5 — 每个冲刺的 QA 循环]
 /qa-plan [sprint or feature]
         │
-        ├── Reads: story files, GDDs, acceptance criteria
-        ├── Classifies each story by test type:
-        │     Logic → automated unit test (BLOCKING by default)
-        │     Integration → integration test or documented playtest (BLOCKING by default)
-        │     Visual/Feel → retained screenshot + lead sign-off (BLOCKING by default)
-        │     UI → retained screenshot of each screen (BLOCKING by default)
-        │     Config/Data → smoke check (ADVISORY by default)
-        │     (gate levels are overridable per type via testing.strict in project.yaml)
-        └── Output: production/qa/qa-plan-[sprint-slug]-[date].md
+        ├── 读取：故事文件、GDD、验收标准
+        ├── 按测试类型对每个故事分类：
+        │     Logic → 自动化单元测试（默认 BLOCKING）
+        │     Integration → 集成测试或记录在案的试玩（默认 BLOCKING）
+        │     Visual/Feel → 保留的截图 + 负责人签核（默认 BLOCKING）
+        │     UI → 每个屏幕保留的截图（默认 BLOCKING）
+        │     Config/Data → 冒烟检查（默认 ADVISORY）
+        │     （门禁级别可通过 project.yaml 中的 testing.strict 按类型覆盖）
+        └── 输出：production/qa/qa-plan-[sprint-slug]-[date].md
                 │
                 ▼
         /smoke-check
                 │
-                ├── PASS → QA hand-off cleared
-                └── FAIL → block sprint close → fix critical paths first
+                ├── PASS → QA 交接已通过
+                └── FAIL → 阻止冲刺关闭 → 先修复关键路径
                         │
                         ▼
                 /regression-suite
                         │
-                        └── Coverage gaps + list of fixed bugs without regression tests
+                        └── 覆盖缺口 + 没有回归测试的已修复缺陷列表
                                 │
                                 ▼
                         /test-evidence-review
                                 │
-                                └── Validates evidence quality, not just existence
+                                └── 验证证据质量，而不仅仅是存在性
                                         │
-                                        ▼ (if CI run history available)
+                                        ▼（如果有 CI 运行历史）
                         /test-flakiness
                                 │
-                                └── Flaky test report + fix recommendations
+                                └── 不稳定测试报告 + 修复建议
 
-[Phase 6 — extended stability testing]
-/soak-test ─────────────────────────────────────────────────────► soak test protocol + observed results
-/team-qa ───────────────────────────────────────────────────────► full QA cycle sign-off for release gate
+[阶段 6 — 扩展稳定性测试]
+/soak-test ─────────────────────────────────────────────────────► 浸泡测试协议 + 观察结果
+/team-qa ───────────────────────────────────────────────────────► 发布门禁的完整 QA 循环签核
 
-[Ongoing — bug management]
+[持续进行 — 缺陷管理]
 /bug-report ────────────────────────────────────────────────────► production/qa/bugs/BUG-NNNN.md
-/bug-triage ────────────────────────────────────────────────────► open bugs re-prioritized + assigned
+/bug-triage ────────────────────────────────────────────────────► 未关闭缺陷重新排定优先级 + 分配
 
-[Meta — harness validation]
-/skill-test [static|spec|category|audit] ───────────────────────► skill file structural + behavioral check
+[元 — 测试框架验证]
+/skill-test [static|spec|category|audit] ───────────────────────► 技能文件结构 + 行为检查
 ```
 
 ---
 
-## Brownfield Onboarding Flow
+## 棕地项目接入流程
 
-For projects with existing work (use `/start` option D or run directly):
+适用于已有工作的项目（使用 `/start` 选项 D 或直接运行）：
 
 ```
-/project-stage-detect    → stage detection report
+/project-stage-detect    → 阶段检测报告
         │
         ▼
 /adopt
         │
-        ├── Phase 1: detect what exists
-        ├── Phase 2: FORMAT audit (not just existence)
-        ├── Phase 3: classify gaps (BLOCKING / HIGH / MEDIUM / LOW)
-        ├── Phase 4: ordered migration plan
-        ├── Phase 5: write docs/adoption-plan-[date].md
-        └── Phase 6: fix most urgent gap inline (optional)
+        ├── 阶段 1：检测已存在的内容
+        ├── 阶段 2：FORMAT 审计（不仅仅是存在性）
+        ├── 阶段 3：对缺口分类（BLOCKING / HIGH / MEDIUM / LOW）
+        ├── 阶段 4：有序的迁移计划
+        ├── 阶段 5：写入 docs/adoption-plan-[date].md
+        └── 阶段 6：就地修复最紧急的缺口（可选）
                 │
                 ▼
-        /design-system retrofit [path]    → fills missing GDD sections
-        /architecture-decision retrofit [path] → fills missing ADR sections
-        /gate-check                       → where are you in the pipeline?
+        /design-system retrofit [path]    → 填补缺失的 GDD 章节
+        /architecture-decision retrofit [path] → 填补缺失的 ADR 章节
+        /gate-check                       → 你在流水线的哪个位置？
 ```
 
 ---
 
-## How to Read These Diagrams
+## 如何阅读这些图
 
-| Symbol | Meaning |
+| 符号 | 含义 |
 |--------|---------|
-| `──►` | Produces this artifact |
-| `│ ▼` | Flows into next step |
-| `├──` | Branch (multiple possible outcomes) |
-| `×N` | Runs N times (once per system, story, etc.) |
-| `(input)` | Read by the skill but not produced here |
-| `[optional]` | Not required for the gate to pass |
-| `WRITE` (caps) | File written to disk immediately |
+| `──►` | 产出此产物 |
+| `│ ▼` | 流入下一步 |
+| `├──` | 分支（多种可能结果） |
+| `×N` | 运行 N 次（每个系统、故事等一次） |
+| `(input)` | 由技能读取但非此处产出 |
+| `[optional]` | 门禁通过所不要求的 |
+| `WRITE`（大写） | 文件立即写入磁盘 |
 
 ---
 
-## Common Entry Points
+## 常见入口点
 
-| Where you are | Run this |
+| 你所在的位置 | 运行此命令 |
 |---------------|---------|
-| Brand new, no idea | `/start` → `/brainstorm` |
-| Have a concept, no engine | `/setup-engine` |
-| Have concept + engine | `/map-systems` |
-| Mid-systems design | `/design-system [next system]` or `/map-systems next` |
-| All GDDs done | `/review-all-gdds` → `/gate-check` |
-| In technical setup | `/create-architecture` → `/architecture-decision` |
-| Starting UX design | `/ux-design screen [name]` or `/ux-design hud` |
-| Scaffolding tests | `/test-setup` → `/test-helpers` |
-| Have stories, ready to code | `/story-readiness [story]` → `/dev-story [story]` |
-| Story done | `/story-done [story]` |
-| Running QA for a sprint | `/qa-plan` → `/smoke-check` → `/regression-suite` |
-| Bug backlog needs sorting | `/bug-triage` |
-| Extended stability testing | `/soak-test` |
-| Not sure | `/next-step` |
-| Existing project | `/adopt` |
+| 全新项目，没有想法 | `/start` → `/brainstorm` |
+| 有概念，没有引擎 | `/setup-engine` |
+| 有概念 + 引擎 | `/map-systems` |
+| 系统设计进行中 | `/design-system [next system]` 或 `/map-systems next` |
+| 所有 GDD 已完成 | `/review-all-gdds` → `/gate-check` |
+| 在技术设置中 | `/create-architecture` → `/architecture-decision` |
+| 开始 UX 设计 | `/ux-design screen [name]` 或 `/ux-design hud` |
+| 搭建测试 | `/test-setup` → `/test-helpers` |
+| 有故事，准备编码 | `/story-readiness [story]` → `/dev-story [story]` |
+| 故事完成 | `/story-done [story]` |
+| 为冲刺运行 QA | `/qa-plan` → `/smoke-check` → `/regression-suite` |
+| 缺陷积压需要整理 | `/bug-triage` |
+| 扩展稳定性测试 | `/soak-test` |
+| 不确定 | `/next-step` |
+| 已有项目 | `/adopt` |

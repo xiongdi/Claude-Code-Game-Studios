@@ -1,27 +1,23 @@
-# /ux-design — Section 3: Create File Skeleton
+# /ux-design — 第 3 节：创建文件骨架
 
-> Part of `/ux-design`. `SKILL.md` names when to read this file; the settings it
-> resolved and the rules under its later headings still apply here.
+> 属于 `/ux-design` 的一部分。`SKILL.md` 说明了何时阅读本文件；它所解析的设置以及其后续标题下的规则在此仍然适用。
 
-## 3. Create File Skeleton
+## 3. 创建文件骨架
 
-**In this file:**
+**本文件内容：**
 
-- Skeleton for UX Spec (screen or flow)
-- Skeleton for HUD Design
-- Skeleton for Interaction Pattern Library
-- Skeleton for Accessibility Requirements
+- UX 规格（界面或流程）的骨架
+- HUD 设计的骨架
+- 交互模式库的骨架
+- 无障碍需求的骨架
 
-Once the user confirms, **immediately** create the output file with empty section
-headers. This ensures incremental writes have a target and work survives interruptions.
+一旦用户确认，**立即**创建带有空章节标题的输出文件。这确保增量写入有目标，且工作成果在中断后仍能保留。
 
-Ask: "May I create the skeleton file at `design/ux/[filename].md`?" — except in
-`accessibility` mode, where the path is `design/accessibility-requirements.md`
-(see the mode table in Section 1; it is deliberately not under `design/ux/`).
+询问：“我可以在 `design/ux/[filename].md` 创建骨架文件吗？”——但在 `accessibility` 模式下，路径为 `design/accessibility-requirements.md`（参见第 1 节的模式表；它有意不放在 `design/ux/` 下）。
 
 ---
 
-### Skeleton for UX Spec (screen or flow)
+### UX 规格（界面或流程）的骨架
 
 ```markdown
 # UX Spec: [Screen/Flow Name]
@@ -140,7 +136,7 @@ Ask: "May I create the skeleton file at `design/ux/[filename].md`?" — except i
 
 ---
 
-### Skeleton for HUD Design
+### HUD 设计的骨架
 
 ```markdown
 # HUD Design
@@ -238,7 +234,7 @@ Ask: "May I create the skeleton file at `design/ux/[filename].md`?" — except i
 
 ---
 
-### Skeleton for Interaction Pattern Library
+### 交互模式库的骨架
 
 ```markdown
 # Interaction Pattern Library
@@ -281,10 +277,9 @@ Ask: "May I create the skeleton file at `design/ux/[filename].md`?" — except i
 
 ---
 
-### Skeleton for Accessibility Requirements
+### 无障碍需求的骨架
 
-Section list mirrors `.claude/docs/templates/accessibility-requirements.md` — if
-the template gains or loses a section, this skeleton follows it, not the reverse.
+章节列表与 `.claude/docs/templates/accessibility-requirements.md` 保持一致——如果模板增加或删除了某个章节，此骨架随之调整，而不是反过来。
 
 ```markdown
 # Accessibility Requirements
@@ -365,17 +360,13 @@ the template gains or loses a section, this skeleton follows it, not the reverse
 [To be designed]
 ```
 
-> **The tier commitment is the gated part.** `gate-pre-production.md` requires
-> the file to exist *with an accessibility tier committed*, and
-> `gate-production.md` checks that tier is addressed in every key screen spec.
-> A skeleton whose Tier Definition is still `[To be designed]` satisfies the
-> glob but not the gate — author that section first.
+> **等级承诺是受门禁约束的部分。** `gate-pre-production.md` 要求该文件存在*且已承诺无障碍等级*，而 `gate-production.md` 会检查该等级是否在每个关键界面规格中得到处理。一个等级定义仍为 `[To be designed]` 的骨架虽然满足 glob 匹配，但不满足门禁——请先撰写该章节。
 
 ---
 
-After writing the skeleton, update `production/session-state/active.md` with:
-- Task: Designing [screen/flow name] UX spec
-- Current section: Starting (skeleton created)
-- File: design/ux/[filename].md (or `design/accessibility-requirements.md` in `accessibility` mode)
+写入骨架后，更新 `production/session-state/active.md`，内容为：
+- 任务：设计 [界面/流程名称] UX 规格
+- 当前章节：开始（已创建骨架）
+- 文件：design/ux/[filename].md（或在 `accessibility` 模式下为 `design/accessibility-requirements.md`）
 
 ---

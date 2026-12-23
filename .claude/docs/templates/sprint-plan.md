@@ -1,54 +1,54 @@
-# Sprint [N] — [Start Date] to [End Date]
+# Sprint [N] — [Start Date] 至 [End Date]
 
-## Sprint Goal
-[One sentence describing what this sprint achieves toward the milestone]
+## Sprint 目标
+[用一句话描述本 Sprint 在里程碑方向上要实现什么]
 
-## Goal Prerequisites
-| Needed to show the goal | Status |
+## 目标前置条件
+| 展示目标所需条件 | 状态 |
 |-------------------------|--------|
 
-## Milestone Context
-- Current Milestone: [Name]
-- Milestone Deadline: [Date]
-- Sprints Remaining: [N]
+## 里程碑背景
+- 当前里程碑：[Name]
+- 里程碑截止日期：[Date]
+- 剩余 Sprint 数：[N]
 
-## Capacity
-- Total days: [X]
-- Buffer (20%): [Y days reserved for unplanned work]
-- Available: [Z days]
+## 容量
+- 总天数：[X]
+- 缓冲（20%）：[Y days reserved for unplanned work]
+- 可用天数：[Z days]
 
-## Tasks
+## 任务
 
-### Must Have (Critical Path)
-| ID | Task | Agent/Owner | Est. Days | Dependencies | Acceptance Criteria |
+### 必须完成（关键路径）
+| ID | 任务 | Agent/Owner | 预估天数 | 依赖项 | 验收标准 |
 |----|------|-------------|-----------|-------------|-------------------|
 
-### Should Have
-| ID | Task | Agent/Owner | Est. Days | Dependencies | Acceptance Criteria |
+### 应该完成
+| ID | 任务 | Agent/Owner | 预估天数 | 依赖项 | 验收标准 |
 |----|------|-------------|-----------|-------------|-------------------|
 
-### Nice to Have
-| ID | Task | Agent/Owner | Est. Days | Dependencies | Acceptance Criteria |
+### 最好完成
+| ID | 任务 | Agent/Owner | 预估天数 | 依赖项 | 验收标准 |
 |----|------|-------------|-----------|-------------|-------------------|
 
-## Carryover from Previous Sprint
-| Task | Reason | New Estimate |
+## 上一 Sprint 遗留事项
+| 任务 | 原因 | 新预估 |
 |------|--------|-------------|
 
-## Risks
-| Risk | Probability | Impact | Mitigation |
+## 风险
+| 风险 | 概率 | 影响 | 缓解措施 |
 |------|------------|--------|------------|
 
-## Dependencies on External Factors
-- [List any external dependencies]
+## 对外部因素的依赖
+- [列出任何外部依赖]
 
-## Definition of Done for this Sprint
-- [ ] All Must Have tasks completed
-- [ ] All tasks pass acceptance criteria
-- [ ] QA plan exists (`production/qa/qa-plan-[sprint-slug]-[date].md`, from `/qa-plan sprint`)
-- [ ] All Logic/Integration stories have passing unit/integration tests
-- [ ] Smoke check passed (`/smoke-check sprint`)
-- [ ] QA sign-off report: APPROVED or APPROVED WITH CONDITIONS (`/team-qa sprint`)
-- [ ] No S1 or S2 bugs in delivered features
-- [ ] Design documents updated for any deviations
-- [ ] Code reviewed and merged
+## 本 Sprint 的完成定义
+- [ ] 所有必须完成的任务均已完成
+- [ ] 所有任务均通过验收标准
+- [ ] 存在 QA 计划（`production/qa/qa-plan-[sprint-slug]-[date].md`，来自 `/qa-plan sprint`）
+- [ ] 所有逻辑/集成故事均有通过的单元/集成测试
+- [ ] 冒烟检查已通过（`/smoke-check sprint`）
+- [ ] QA 签核报告：APPROVED 或 APPROVED WITH CONDITIONS（`/team-qa sprint`）
+- [ ] 交付功能中没有 S1 或 S2 缺陷
+- [ ] 任何偏差均已更新设计文档
+- [ ] 代码已审查并合并

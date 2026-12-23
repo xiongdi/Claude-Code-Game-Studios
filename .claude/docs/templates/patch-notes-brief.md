@@ -1,15 +1,15 @@
-# Patch [Version] — [Title]
+# 补丁 [版本] — [标题]
 
-**New**
-- [Feature 1]
-- [Feature 2]
+**新增**
+- [功能 1]
+- [功能 2]
 
-**Changes**
-- [Balance/mechanic change with before → after values]
+**改动**
+- [平衡性/机制改动，包含改动前 → 改动后的数值]
 
-**Fixes**
-- [Bug fix 1]
-- [Bug fix 2]
+**修复**
+- [错误修复 1]
+- [错误修复 2]
 
-**Known Issues**
-- [Issue 1]
+**已知问题**
+- [问题 1]

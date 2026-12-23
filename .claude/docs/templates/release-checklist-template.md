@@ -1,92 +1,90 @@
-## Release Checklist: [Version] -- [Platform]
+## 发布检查清单：[版本] -- [平台]
 
-Generated: [Date]
+生成日期：[日期]
 
-### Codebase Health
-- Scanned: [N] source files (or `NOT ASSESSED — [reason]`, per Phase 3)
-- TODO count: [N] ([list top 5 if many])
-- FIXME count: [N] ([list all -- these are potential blockers])
-- HACK count: [N] ([list all -- these need review])
+### 代码库健康状况
+- 已扫描：[N] 个源文件（或 `NOT ASSESSED — [原因]`，依据第 3 阶段）
+- TODO 数量：[N]（若数量较多，列出前 5 项）
+- FIXME 数量：[N]（全部列出——这些是潜在阻塞项）
+- HACK 数量：[N]（全部列出——这些需要审查）
 
-### Build Verification
-- [ ] Clean build succeeds on all target platforms
-- [ ] No compiler warnings (zero-warning policy)
-- [ ] All assets included and loading correctly
-- [ ] Build size within budget ([target size])
-- [ ] Build version number correctly set ([version])
-- [ ] Build is reproducible from tagged commit
+### 构建验证
+- [ ] 所有目标平台上的干净构建均成功
+- [ ] 无编译器警告（零警告策略）
+- [ ] 所有资源均已包含且加载正常
+- [ ] 构建大小在预算范围内（[目标大小]）
+- [ ] 构建版本号设置正确（[版本]）
+- [ ] 构建可从已打标签的提交复现
 
-### Quality Gates
-- Open bugs (`production/qa/bugs/`): [N] S1, [N] S2, [N] S3 -- or `NOT ASSESSED — no bug records`
-- [ ] Zero open S1 (Critical) bugs
-- [ ] Zero open S2 (High) bugs, no exceptions -- this row at `workflow: full` only; at `standard`/`minimal` open S2 bugs go in the Rationale as risks
-- [ ] Zero S3 (Medium) bugs open, no exceptions -- this row at `workflow: full` only; at `standard`/`minimal` open S3 bugs go in the Rationale as risks
-- [ ] All critical path features tested and signed off by QA
-- [ ] Performance within budgets:
-  - [ ] Target FPS met on minimum spec hardware
-  - [ ] Memory usage within budget
-  - [ ] Load times within budget
-  - [ ] No memory leaks over extended play sessions
-- [ ] No regression from previous build
-- [ ] Soak test passed (4+ hours continuous play)
+### 质量门禁
+- 未关闭缺陷（`production/qa/bugs/`）：[N] 个 S1、[N] 个 S2、[N] 个 S3——或 `NOT ASSESSED — 无缺陷记录`
+- [ ] 未关闭的 S1（严重）缺陷为零
+- [ ] 未关闭的 S2（高）缺陷为零，无例外——此行仅在 `workflow: full` 时适用；在 `standard`/`minimal` 时，未关闭的 S2 缺陷作为风险写入理由说明
+- [ ] 未关闭的 S3（中）缺陷为零，无例外——此行仅在 `workflow: full` 时适用；在 `standard`/`minimal` 时，未关闭的 S3 缺陷作为风险写入理由说明
+- [ ] 所有关键路径功能均已测试并由 QA 签字确认
+- [ ] 性能在预算范围内：
+  - [ ] 在最低配置硬件上达到目标帧率
+  - [ ] 内存使用在预算范围内
+  - [ ] 加载时间在预算范围内
+  - [ ] 长时间游玩会话中无内存泄漏
+- [ ] 与上一构建相比无回归
+- [ ] 浸泡测试通过（连续游玩 4 小时以上）
 
-> The release gate (`/gate-check release`) blocks any open S1–S3 bug at `workflow: full`,
-> with no exceptions; at `standard` and `minimal` it blocks open S1 only, and an open
-> S2 or S3 is a risk to record in the Rationale.
+> 发布门禁（`/gate-check release`）在 `workflow: full` 时会阻止任何未关闭的 S1–S3 缺陷，
+> 无例外；在 `standard` 和 `minimal` 时仅阻止未关闭的 S1，而未关闭的
+> S2 或 S3 则作为风险记录在理由说明中。
 
-### Content Complete
-- [ ] All placeholder assets replaced with final versions
-- [ ] All TODO/FIXME in content files resolved or documented
-- [ ] All player-facing text proofread
-- [ ] All text localization-ready (no hardcoded strings)
-- [ ] Audio mix finalized and approved
-- [ ] Credits complete and accurate
+### 内容完整性
+- [ ] 所有占位资源均已替换为最终版本
+- [ ] 内容文件中的所有 TODO/FIXME 均已解决或记录在案
+- [ ] 所有面向玩家的文本均已校对
+- [ ] 所有文本均已做好本地化准备（无硬编码字符串）
+- [ ] 音频混音已定稿并获批准
+- [ ] 制作人员名单完整且准确
 
-[Platform Requirements: one block per device the platform argument names (`pc`, `console`, `mobile`; `all` is all three), copied from `release-platform-requirements.md`]
+[平台要求：平台参数所指定的每个设备对应一个区块（`pc`、`console`、`mobile`；`all` 表示三者全部），从 `release-platform-requirements.md` 复制]
 
-[Certification: the one block for this project's `platform.cert_tier`, copied from `certification-none.md`, `certification-itch.md`, `certification-steam.md` or `certification-console.md`; `certification-unknown.md` when the tier cannot be determined]
+[认证：本项目 `platform.cert_tier` 对应的区块，从 `certification-none.md`、`certification-itch.md`、`certification-steam.md` 或 `certification-console.md` 复制；无法确定等级时使用 `certification-unknown.md`]
 
-### Store / Distribution
-- [ ] Store page metadata complete and proofread
-  - [ ] Short description
-  - [ ] Long description
-  - [ ] Feature list
-  - [ ] System requirements (PC)
-- [ ] Screenshots up to date and per-platform resolution requirements met
-- [ ] Trailers up to date
-- [ ] Key art and capsule images current
-- [ ] Age rating obtained and configured:
+### 商店 / 分发
+- [ ] 商店页面元数据完整且已校对
+  - [ ] 简短描述
+  - [ ] 详细描述
+  - [ ] 功能列表
+  - [ ] 系统要求（PC）
+- [ ] 截图已更新，并满足各平台分辨率要求
+- [ ] 预告片已更新
+- [ ] 主视觉图和胶囊图均为最新
+- [ ] 年龄分级已获取并配置：
   - [ ] ESRB
   - [ ] PEGI
-  - [ ] Other regional ratings as required
-- [ ] Legal notices, EULA, and privacy policy in place
-- [ ] Third-party license attributions complete
-- [ ] Pricing configured for all regions
+  - [ ] 其他所需地区分级
+- [ ] 法律声明、EULA 和隐私政策已就位
+- [ ] 第三方许可证署名完整
+- [ ] 所有地区的定价已配置
 
-### Launch Readiness
-- [ ] Analytics / telemetry verified and receiving data
-- [ ] Crash reporting configured and dashboard accessible
-- [ ] Day-one patch prepared and tested (if needed)
-- [ ] On-call team schedule set for first 72 hours
-- [ ] Community launch announcements drafted
-- [ ] Press/influencer keys prepared for distribution
-- [ ] Support team briefed on known issues and FAQ
-- [ ] Rollback plan documented (if critical issues found post-launch)
+### 发布就绪情况
+- [ ] 分析 / 遥测已验证并正在接收数据
+- [ ] 崩溃报告已配置且仪表板可访问
+- [ ] 首日补丁已准备并测试（如需要）
+- [ ] 前 72 小时的值班团队排班已确定
+- [ ] 社区发布公告已起草
+- [ ] 媒体 / 网红密钥已准备分发
+- [ ] 支持团队已了解已知问题和常见问题解答
+- [ ] 回滚方案已记录（若发布后发现严重问题）
 
-### Go / No-Go: [READY / NOT ASSESSED / NOT READY]
+### 放行 / 不放行：[READY / NOT ASSESSED / NOT READY]
 
-First match wins: **NOT READY** if any blocking item fails; else **NOT ASSESSED**
-if any section or item came out `NOT ASSESSED` (name each one); else **READY**. NOT
-ASSESSED outranks READY — an unassessed section is not a passed one — and ranks
-below NOT READY, so a known blocker is never buried behind it.
+以最先匹配者为准：若任何阻塞项未通过，则为 **NOT READY**；否则，若任何章节或条目结果为 `NOT ASSESSED`（逐一列出），则为 **NOT ASSESSED**；否则为 **READY**。NOT
+ASSESSED 优先于 READY——未评估的章节不等于已通过——且
+低于 NOT READY，因此已知阻塞项绝不会被其掩盖。
 
-**Rationale:**
-[Summary of readiness assessment. List any blocking items that must be
-resolved before launch. If NOT READY, list the specific items that need
-resolution and estimated time to address them.]
+**理由说明：**
+[就绪评估摘要。列出发布前必须解决的任何阻塞项。若为 NOT READY，请列出需要
+解决的具体条目以及预计解决时间。]
 
-**Sign-offs Required:**
-- [ ] QA Lead
-- [ ] Technical Director
-- [ ] Producer
-- [ ] Creative Director
+**需要签字确认：**
+- [ ] QA 负责人
+- [ ] 技术总监
+- [ ] 制作人
+- [ ] 创意总监

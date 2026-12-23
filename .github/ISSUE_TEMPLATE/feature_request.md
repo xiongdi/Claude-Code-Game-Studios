@@ -6,35 +6,35 @@ labels: enhancement
 assignees: ''
 ---
 
-## Summary
+## 摘要
 
-A brief description of what you'd like added or changed.
+简要描述您希望添加或更改的内容。
 
-## Type
+## 类型
 
-- [ ] New agent
-- [ ] New skill (slash command)
-- [ ] New hook
-- [ ] New rule
-- [ ] New template
-- [ ] Improvement to existing component
-- [ ] Other:
+- [ ] 新 agent
+- [ ] 新 skill（斜杠命令）
+- [ ] 新 hook
+- [ ] 新规则
+- [ ] 新模板
+- [ ] 对现有组件的改进
+- [ ] 其他：
 
-## Problem / Motivation
+## 问题 / 动机
 
-What problem does this solve? What workflow does it improve?
+这解决了什么问题？它改进了什么工作流程？
 
-## Proposed Solution
+## 建议的解决方案
 
-How do you think this should work? Include details like:
-- For agents: what domain, what tier, what tools
-- For skills: what the workflow looks like, what it outputs
-- For hooks: what event triggers it, what it validates
+您认为这应该如何运作？请包含以下细节：
+- 对于 agent：什么领域、什么层级、什么工具
+- 对于 skill：工作流程是什么样的、它输出什么
+- 对于 hook：什么事件触发它、它验证什么
 
-## Alternatives Considered
+## 考虑过的替代方案
 
-Any other approaches you've thought about.
+您考虑过的任何其他方法。
 
-## Additional Context
+## 其他上下文
 
-Examples, references, or screenshots that help explain the request.
+有助于解释该请求的示例、参考资料或截图。

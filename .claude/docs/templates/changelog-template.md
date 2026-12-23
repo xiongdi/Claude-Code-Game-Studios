@@ -1,29 +1,23 @@
-# What is New in [Version]
+# [版本] 中的新内容
 
-**Release Date**: [Date]
+**发布日期**：[日期]
 
-## New Features
-- **[Feature Name]**: [Player-friendly description of what they can now do
-  and why it is exciting. Focus on the experience, not the implementation.]
+## 新功能
+- **[功能名称]**：[以玩家友好的方式描述他们现在能做什么，以及为什么这令人兴奋。重点关注体验，而非实现细节。]
 
-## Improvements
-- **[What improved]**: [How this makes the game better for the player.
-  Be specific but avoid jargon.]
+## 改进
+- **[改进内容]**：[这如何让游戏对玩家来说变得更好。要具体，但避免使用行话。]
 
-## Bug Fixes
-- Fixed an issue where [describe what the player experienced, not what was
-  wrong in the code]
-- Fixed [player-visible symptom]
+## 错误修复
+- 修复了一个问题，玩家此前会遇到[描述玩家所经历的情况，而不是代码中哪里出了问题]
+- 修复了[玩家可见的症状]
 
-## Balance Changes
-- [What changed in player-understandable terms and the design intent.
-  Example: "Healing potions now restore 50 HP (up from 30) -- we felt
-  players needed more recovery options in late-game encounters."]
+## 平衡性调整
+- [用玩家能理解的方式说明改动了什么，以及设计意图。例如：“治疗药水现在恢复 50 点生命值（此前为 30 点）——我们认为玩家在后期遭遇战中需要更多恢复手段。”]
 
-## Known Issues
-- We are aware of [issue description in player terms] and are working on a
-  fix. [Workaround if one exists.]
+## 已知问题
+- 我们已知晓[以玩家视角描述的问题]并正在修复。[如果存在变通方法，请说明。]
 
 ---
-Thank you for playing! Your feedback helps us make the game better.
-Report issues at [link].
+感谢游玩！你的反馈帮助我们让游戏变得更好。
+请在[链接]报告问题。

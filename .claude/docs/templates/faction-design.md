@@ -1,166 +1,166 @@
-# Faction Design: [Faction Name]
+# 阵营设计：[阵营名称]
 
-*Created: [Date]*
-*Owner: world-builder*
-*Status: [Draft / Approved / Implemented]*
+*创建日期：[日期]*
+*负责人：world-builder*
+*状态：[草稿 / 已批准 / 已实现]*
 
 ---
 
-## Identity
+## 身份
 
-| Aspect | Detail |
+| 方面 | 详情 |
 | ---- | ---- |
-| **Full Name** | [Official faction name] |
-| **Common Name** | [What people call them] |
-| **Type** | [Nation / Guild / Cult / Corporation / Tribe / etc.] |
-| **Alignment** | [Not D&D alignment — their moral complexity in 1 sentence] |
-| **Symbol** | [Description of their emblem/flag/sigil] |
-| **Colors** | [Primary and secondary colors associated with this faction] |
-| **Motto** | [Their defining phrase or creed] |
+| **全称** | [官方阵营名称] |
+| **通称** | [人们如何称呼他们] |
+| **类型** | [国家 / 公会 / 教派 / 企业 / 部落 / 等] |
+| **阵营倾向** | [不是 D&D 阵营——用一句话描述他们的道德复杂性] |
+| **标志** | [对其徽章/旗帜/印记的描述] |
+| **颜色** | [与该阵营相关的主色和辅色] |
+| **格言** | [他们标志性的短语或信条] |
 
 ---
 
-## Overview
+## 概述
 
-[2-3 paragraphs describing who this faction is, what they want, and why they
-matter to the game world. Write as if briefing someone who knows nothing.]
-
----
-
-## History
-
-### Origin
-[How did this faction form? What event or need brought them together?]
-
-### Key Historical Events
-1. **[Event Name]** ([Date/Era]): [What happened and how it shaped the faction]
-2. **[Event Name]** ([Date/Era]): [Impact]
-3. **[Event Name]** ([Date/Era]): [Impact]
-
-### Current State
-[Where is this faction now? Are they ascendant, declining, stable, fractured?]
+[用 2-3 段描述这个阵营是谁、他们想要什么，以及他们为何对游戏世界
+重要。写作时假设读者对此一无所知，如同在做简报。]
 
 ---
 
-## Beliefs and Values
+## 历史
 
-### Core Beliefs
-- [Belief 1 — what they hold as fundamental truth]
-- [Belief 2]
-- [Belief 3]
+### 起源
+[这个阵营是如何形成的？是什么事件或需求让他们走到一起？]
 
-### What They Value
-- [Value 1 — what they reward and respect]
-- [Value 2]
+### 关键历史事件
+1. **[事件名称]**（[日期/时代]）：[发生了什么，以及它如何塑造了这个阵营]
+2. **[事件名称]**（[日期/时代]）：[影响]
+3. **[事件名称]**（[日期/时代]）：[影响]
 
-### What They Despise
-- [Thing 1 — what they punish or reject]
-- [Thing 2]
+### 当前状态
+[这个阵营现在处于什么境地？他们是在崛起、衰落、稳定，还是分裂？]
 
 ---
 
-## Structure and Leadership
+## 信仰与价值观
 
-### Hierarchy
-[How is the faction organized? Military ranks? Council of elders? Meritocracy?
-Describe the power structure.]
+### 核心信仰
+- [信仰 1——他们奉为根本真理的东西]
+- [信仰 2]
+- [信仰 3]
 
-### Key Figures
-| Name | Role | Personality | Motivation |
+### 他们珍视什么
+- [价值观 1——他们奖励和尊重的东西]
+- [价值观 2]
+
+### 他们憎恶什么
+- [事物 1——他们惩罚或排斥的东西]
+- [事物 2]
+
+---
+
+## 结构与领导
+
+### 层级
+[这个阵营如何组织？军衔？长老议会？精英制度？
+描述其权力结构。]
+
+### 关键人物
+| 姓名 | 角色 | 性格 | 动机 |
 | ---- | ---- | ---- | ---- |
-| [Leader] | [Title] | [2-3 adjectives] | [What drives them] |
-| [Second] | [Title] | [Personality] | [Motivation] |
-| [Notable] | [Title] | [Personality] | [Motivation] |
+| [领袖] | [头衔] | [2-3 个形容词] | [是什么驱动着他们] |
+| [二号人物] | [头衔] | [性格] | [动机] |
+| [知名人物] | [头衔] | [性格] | [动机] |
 
-### Membership
-- **How to join**: [Birth? Initiation? Purchase? Invitation?]
-- **How to leave**: [Can they? What happens?]
-- **Population**: [Rough size and composition]
-
----
-
-## Territory and Resources
-
-### Holdings
-[Where does this faction control territory? What are their key locations?]
-
-### Resources
-- **Primary resource**: [What they have abundance of]
-- **Scarcity**: [What they lack and need]
-- **Trade goods**: [What they export/sell]
-
-### Military Strength
-[How powerful are they? Standing army? Special forces? Magical capabilities?
-Technology level?]
+### 成员资格
+- **如何加入**：[出生？入会仪式？购买？邀请？]
+- **如何离开**：[可以离开吗？会发生什么？]
+- **人口**：[大致规模与构成]
 
 ---
 
-## Relationships
+## 领地与资源
 
-| Faction | Relationship | Reason | Trend |
+### 领地
+[这个阵营控制哪些领土？他们的关键地点有哪些？]
+
+### 资源
+- **主要资源**：[他们拥有丰富的东西]
+- **稀缺资源**：[他们缺乏且需要的东西]
+- **贸易商品**：[他们出口/出售的东西]
+
+### 军事实力
+[他们有多强大？常备军？特种部队？魔法能力？
+技术水平？]
+
+---
+
+## 关系
+
+| 阵营 | 关系 | 原因 | 趋势 |
 | ---- | ---- | ---- | ---- |
-| [Faction A] | [Allied / Friendly / Neutral / Tense / Hostile / War] | [Why] | [Improving / Stable / Deteriorating] |
-| [Faction B] | [Relationship] | [Why] | [Trend] |
-| [Player] | [Starting disposition] | [Why] | [Player-influenced] |
+| [阵营 A] | [结盟 / 友好 / 中立 / 紧张 / 敌对 / 战争] | [原因] | [改善 / 稳定 / 恶化] |
+| [阵营 B] | [关系] | [原因] | [趋势] |
+| [玩家] | [初始态度] | [原因] | [受玩家影响] |
 
 ---
 
-## Reputation System (if applicable)
+## 声望系统（如适用）
 
-| Tier | Points | Benefits | Requirements |
+| 等级 | 点数 | 福利 | 要求 |
 | ---- | ---- | ---- | ---- |
-| Hostile | [-1000 to -500] | [Attacked on sight] | [Betrayal, war crimes] |
-| Unfriendly | [-500 to -100] | [No services, higher prices] | [Opposing actions] |
-| Neutral | [-100 to 100] | [Basic services] | [Default] |
-| Friendly | [100 to 500] | [Discounts, quests] | [Complete tasks] |
-| Honored | [500 to 1000] | [Unique items, areas, abilities] | [Major questline] |
-| Exalted | [1000+] | [Best rewards, title, housing] | [Full faction commitment] |
+| 敌对 | [-1000 至 -500] | [见面即攻击] | [背叛、战争罪行] |
+| 不友好 | [-500 至 -100] | [不提供服务，价格更高] | [敌对行为] |
+| 中立 | [-100 至 100] | [基础服务] | [默认] |
+| 友好 | [100 至 500] | [折扣、任务] | [完成任务] |
+| 尊敬 | [500 至 1000] | [独特物品、区域、能力] | [主要任务线] |
+| 崇敬 | [1000+] | [最佳奖励、头衔、住房] | [完全效忠阵营] |
 
 ---
 
-## Gameplay Role
+## 玩法角色
 
-### Player Interaction
-[How does the player encounter and interact with this faction? Quests?
-Trading? Combat? Diplomacy?]
+### 玩家互动
+[玩家如何遭遇并与这个阵营互动？任务？
+交易？战斗？外交？]
 
-### Unique Mechanics
-[Does this faction introduce any unique gameplay mechanics? Crafting recipes?
-Combat styles? Magic systems?]
+### 独特机制
+[这个阵营是否引入了任何独特的玩法机制？制作配方？
+战斗风格？魔法系统？]
 
-### Questlines
-[Brief overview of the major questlines associated with this faction.]
-
----
-
-## Aesthetic Guide
-
-### Architecture
-[What do their buildings look like? Materials, shapes, scale.]
-
-### Clothing/Armor
-[What do members wear? Identifying visual elements.]
-
-### Technology/Magic Level
-[What tools, weapons, and abilities do they use?]
-
-### Audio Palette
-[What sounds are associated with this faction? Musical themes, ambient sounds.]
+### 任务线
+[简要概述与该阵营相关的主要任务线。]
 
 ---
 
-## Lore Consistency Notes
+## 美学指南
 
-- **Canon level**: [Core / Extended / Flavor — how important is this to the main story?]
-- **Contradictions to watch**: [Any potential conflicts with other lore]
-- **Open questions**: [Things not yet decided about this faction]
-- **Off-limits**: [Things that must NOT be true about this faction]
+### 建筑
+[他们的建筑是什么样子？材料、形状、规模。]
+
+### 服装/护甲
+[成员穿什么？可识别的视觉元素。]
+
+### 技术/魔法水平
+[他们使用什么工具、武器和能力？]
+
+### 音频调色板
+[哪些声音与该阵营相关？音乐主题、环境音效。]
 
 ---
 
-## Dependencies
+## 设定一致性说明
 
-- Related factions: [List factions that interact with this one]
-- Related areas: [Levels/regions where this faction appears]
-- Related questlines: [Story arcs involving this faction]
-- Affects: [economy, combat encounters, narrative branches]
+- **正典级别**：[核心 / 扩展 / 点缀——这对主线故事有多重要？]
+- **需注意的矛盾**：[与其他设定可能存在的冲突]
+- **未决问题**：[关于这个阵营尚未确定的事项]
+- **禁区**：[关于这个阵营绝不能成立的事项]
+
+---
+
+## 依赖关系
+
+- 相关阵营：[列出与该阵营互动的阵营]
+- 相关区域：[该阵营出现的关卡/地区]
+- 相关任务线：[涉及该阵营的故事线]
+- 影响：[经济、战斗遭遇、叙事分支]

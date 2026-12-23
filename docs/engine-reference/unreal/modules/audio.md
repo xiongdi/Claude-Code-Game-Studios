@@ -1,32 +1,32 @@
-# Unreal Engine 5.8 — Audio Module Reference
+# Unreal Engine 5.8 — 音频模块参考
 
-**Last verified:** 2026-10-17 (UE 5.8 changes block); 2026-02-13 (rest of file, written against 5.7)
-**Knowledge Gap:** UE 5.7 MetaSounds production-ready; UE 5.8 WASAPI default on Windows
+**最后验证：** 2026-10-17（UE 5.8 变更块）；2026-02-13（文件其余部分，基于 5.7 编写）
+**知识缺口：** UE 5.7 MetaSounds 已可用于生产；UE 5.8 在 Windows 上默认使用 WASAPI
 
-> **UE 5.8 changes:** The default Windows audio backend is now WASAPI
-> (XAudio2 is an opt-in fallback; Epic: "No changes are required on the
-> developers end"). `au.EnableRelativeRenderCostVoiceLimit` is on by default,
-> so fewer sounds may play under the same voice count — revisit voice-count
-> tuning. Attenuation submix sends that were implicitly disabled by
-> `bEnableSubmixSends` may now be audible. Audio Insights is production-ready;
-> Audio Subtitles is Beta; MetaSound Node Configuration and Templates are
-> Experimental. Custom MetaSound nodes: `FNodeClassMetadata::DefaultInterface`
-> now takes `FClassInterface`. Source: UE 5.8 release notes, https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-5-8-release-notes?application_version=5.8
-
----
-
-## Overview
-
-UE 5.8 audio systems:
-- **MetaSounds**: Node-based procedural audio (RECOMMENDED, production-ready)
-- **Sound Cues**: Legacy node-based audio (use for simple cases)
-- **Audio Component**: Play sounds on actors
+> **UE 5.8 变更：** Windows 默认音频后端现为 WASAPI
+> （XAudio2 为可选回退方案；Epic：“开发者端无需做任何更改”）。
+> `au.EnableRelativeRenderCostVoiceLimit` 默认开启，
+> 因此在相同语音数下可播放的声音可能更少——请重新审视语音数
+> 调优。此前被 `bEnableSubmixSends` 隐式禁用的衰减子混音发送
+> 现在可能变得可听。Audio Insights 已可用于生产；
+> Audio Subtitles 为 Beta；MetaSound Node Configuration 和 Templates 为
+> 实验性功能。自定义 MetaSound 节点：`FNodeClassMetadata::DefaultInterface`
+> 现在接受 `FClassInterface`。来源：UE 5.8 发行说明，https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-5-8-release-notes?application_version=5.8
 
 ---
 
-## Basic Audio Playback
+## 概述
 
-### Play Sound at Location
+UE 5.8 音频系统：
+- **MetaSounds**：基于节点的程序化音频（推荐，已可用于生产）
+- **Sound Cues**：旧版基于节点的音频（用于简单场景）
+- **Audio Component**：在 Actor 上播放声音
+
+---
+
+## 基本音频播放
+
+### 在指定位置播放声音
 
 ```cpp
 #include "Kismet/GameplayStatics.h"
@@ -43,9 +43,9 @@ UGameplayStatics::PlaySoundAtLocation(GetWorld(), ExplosionSound, GetActorLocati
 
 ---
 
-## Audio Component
+## 音频组件
 
-### Audio Component (Persistent Sound)
+### 音频组件（持久声音）
 
 ```cpp
 // Create audio component
@@ -68,9 +68,9 @@ AudioComp->SetPitchMultiplier(1.2f);
 
 ---
 
-## 3D Spatial Audio
+## 3D 空间音频
 
-### Attenuation Settings
+### 衰减设置
 
 ```cpp
 // Create Sound Attenuation asset:
@@ -85,7 +85,7 @@ AudioComp->SetPitchMultiplier(1.2f);
 AudioComp->AttenuationSettings = AttenuationAsset;
 ```
 
-### Attenuation Override in Code
+### 在代码中覆盖衰减设置
 
 ```cpp
 FSoundAttenuationSettings AttenuationOverride;
@@ -99,20 +99,20 @@ AudioComp->bOverrideAttenuation = true;
 
 ---
 
-## MetaSounds (Procedural Audio)
+## MetaSounds（程序化音频）
 
-### Create MetaSound Source
+### 创建 MetaSound Source
 
 1. Content Browser > Sounds > MetaSound Source
-2. Open MetaSound editor
-3. Build node graph:
-   - **Inputs**: Triggers, parameters
-   - **Generators**: Oscillators, noise, samples
-   - **Modulators**: Envelopes, LFOs
-   - **Effects**: Filters, reverb, delay
-   - **Output**: Audio output
+2. 打开 MetaSound 编辑器
+3. 构建节点图：
+   - **输入**：触发器、参数
+   - **生成器**：振荡器、噪声、采样
+   - **调制器**：包络、LFO
+   - **效果**：滤波器、混响、延迟
+   - **输出**：音频输出
 
-### Play MetaSound
+### 播放 MetaSound
 
 ```cpp
 // Play MetaSound like any sound
@@ -123,7 +123,7 @@ AudioComp->SetSound(MetaSoundSource);
 AudioComp->Play();
 ```
 
-### Set MetaSound Parameters
+### 设置 MetaSound 参数
 
 ```cpp
 // Define parameter in MetaSound (Input node with exposed parameter)
@@ -135,15 +135,15 @@ AudioComp->SetBoolParameter(FName("EnableReverb"), true);
 
 ---
 
-## Sound Cues (Legacy)
+## Sound Cues（旧版）
 
-### Create Sound Cue
+### 创建 Sound Cue
 
 1. Content Browser > Sounds > Sound Cue
-2. Open Sound Cue editor
-3. Add nodes: Random, Modulator, Mixer, etc.
+2. 打开 Sound Cue 编辑器
+3. 添加节点：Random、Modulator、Mixer 等
 
-### Use Sound Cue
+### 使用 Sound Cue
 
 ```cpp
 // Play like any sound
@@ -152,9 +152,9 @@ UGameplayStatics::PlaySound2D(GetWorld(), SoundCue);
 
 ---
 
-## Sound Classes & Sound Mixes
+## 声音类与声音混音
 
-### Sound Class (Volume Groups)
+### 声音类（音量分组）
 
 ```cpp
 // Create Sound Class: Content Browser > Sounds > Sound Class
@@ -168,7 +168,7 @@ UAudioSettings* AudioSettings = GetMutableDefault<UAudioSettings>();
 // Configure via Sound Class hierarchy
 ```
 
-### Sound Mix (Dynamic Mixing)
+### 声音混音（动态混音）
 
 ```cpp
 // Create Sound Mix asset
@@ -183,9 +183,9 @@ UGameplayStatics::PopSoundMixModifier(GetWorld(), DuckedMusicMix);
 
 ---
 
-## Audio Occlusion & Reverb
+## 音频遮挡与混响
 
-### Audio Occlusion (Walls Block Sound)
+### 音频遮挡（墙壁阻挡声音）
 
 ```cpp
 // Enable in Audio Component:
@@ -194,7 +194,7 @@ AudioComp->bEnableOcclusion = true;
 // Requires geometry with collision
 ```
 
-### Reverb Volumes
+### 混响体积
 
 ```cpp
 // Add Audio Volume to level (Volumes > Audio Volume)
@@ -204,9 +204,9 @@ AudioComp->bEnableOcclusion = true;
 
 ---
 
-## Common Patterns
+## 常见模式
 
-### Footstep Sounds (Random Variation)
+### 脚步声（随机变化）
 
 ```cpp
 // Use Sound Cue with Random node, or:
@@ -219,7 +219,7 @@ void PlayFootstep() {
 }
 ```
 
-### Music Crossfade
+### 音乐交叉淡入淡出
 
 ```cpp
 UAudioComponent* MusicA;
@@ -231,7 +231,7 @@ void CrossfadeMusic(float Duration) {
 }
 ```
 
-### Check if Sound is Playing
+### 检查声音是否正在播放
 
 ```cpp
 if (AudioComp->IsPlaying()) {
@@ -241,9 +241,9 @@ if (AudioComp->IsPlaying()) {
 
 ---
 
-## Audio Concurrency
+## 音频并发
 
-### Limit Concurrent Sounds
+### 限制并发声音数
 
 ```cpp
 // Create Sound Concurrency asset:
@@ -259,9 +259,9 @@ if (AudioComp->IsPlaying()) {
 
 ---
 
-## Performance Tips
+## 性能提示
 
-### Audio Optimization
+### 音频优化
 
 ```cpp
 // Compression settings (Sound Wave asset):
@@ -280,9 +280,9 @@ if (Distance > MaxAudibleDistance) {
 
 ---
 
-## Debugging
+## 调试
 
-### Audio Debug Commands
+### 音频调试命令
 
 ```cpp
 // Console commands:
@@ -294,6 +294,6 @@ if (Distance > MaxAudibleDistance) {
 
 ---
 
-## Sources
+## 来源
 - https://docs.unrealengine.com/5.7/en-US/audio-in-unreal-engine/
 - https://docs.unrealengine.com/5.7/en-US/metasounds-in-unreal-engine/

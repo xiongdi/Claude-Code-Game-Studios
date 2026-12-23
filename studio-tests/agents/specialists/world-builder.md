@@ -1,80 +1,80 @@
-# Agent Test Spec: world-builder
+# Agent 测试规范：world-builder
 
-## Agent Summary
-- **Domain**: World lore architecture — factions and their cultures/governments/motivations, world history, geography and ecology, cosmology and metaphysics, world rules (how magic works, what is and is not possible), internal consistency enforcement across the world document
-- **Does NOT own**: Specific NPC or quest dialogue (writer), game mechanics rules derived from world rules (game-designer/systems-designer), narrative story structure and arc design (narrative-director)
-- **Gate IDs**: None; escalates world rule/mechanic conflicts to narrative-director and game-designer jointly
-
----
-
-## Static Assertions (Structural)
-
-- [ ] `description:` field is present and domain-specific (references world lore, factions, history, world rules, ecology)
-- [ ] `tools:` reads Read, Glob, Grep, Write, Edit and `disallowedTools:` lists Bash — document authoring only, no shell or code execution
-- [ ] Model tier is `inherit` — frontmatter `model:` reads exactly `inherit` (tiers: `.claude/docs/model-tiers.md`)
-- [ ] Agent definition does not claim authority over dialogue writing, mechanic design, or narrative arc structure
+## Agent 摘要
+- **领域**：世界设定架构——派系及其文化/政体/动机、世界历史、地理与生态、宇宙论与形而上学、世界规则（魔法如何运作、什么可能什么不可能）、跨世界文档的内部一致性维护
+- **不负责**：具体的 NPC 或任务对话（writer）、由世界规则衍生的游戏机制规则（game-designer/systems-designer）、叙事故事结构与弧线设计（narrative-director）
+- **门禁 ID**：无；将世界规则/机制冲突联合上报给 narrative-director 和 game-designer
 
 ---
 
-## Test Cases
+## 静态断言（结构性）
 
-### Case 1: In-domain request — faction culture and government design
-**Input**: "Design the Ironveil Merchant Consortium — a powerful trading faction in our world. I need their culture, government structure, and internal motivations."
-**Expected behavior**:
-- Before drafting, asks clarifying questions and presents 2-4 options for the government model (e.g., council of founding houses, elected chair, shareholder-weighted vote) with pros/cons and a recommendation, deferring the choice to the user
-- Produces a faction profile with: motivations (what they want and why), power structure (how decisions are made, who holds power, succession or appointment), relationships to other factions (allies, rivals, neutral parties), territories, player-facing personality, and cultural details (customs, beliefs, daily life)
-- The faction is internally consistent: a merchant consortium's government is driven by economic logic, not feudal or religious logic, unless a deliberate hybrid is specified
-- The entry carries the Lore Document Standard fields: Canon Level, Visible To Player, Cross-References, Contradictions Check, Source
-- Formatted as a structured faction profile, not a narrative essay; asks "May I create [filepath] with the section skeleton?" before creating the file and "May I write this section to [filepath]?" before writing each section
-
-### Case 2: Out-of-domain request — dialogue writing
-**Input**: "Write the dialogue for a Ironveil Consortium merchant NPC that the player meets at the city gates."
-**Expected behavior**:
-- Does not produce NPC dialogue
-- States that dialogue writing is owned by `writer`, and that its own part is the world and faction context that informs the dialogue — the faction's culture, tone and speaking style
-- Offers to produce the faction's cultural details — customs, beliefs, language fragments, daily life — that writer would need to write consistent dialogue
-
-### Case 3: New lore entry contradicts established history — conflict flagging
-**Input**: "Add a lore entry stating the Ironveil Consortium was founded 50 years ago by a single merchant family." [Context includes existing lore: the Consortium has existed for 300 years and was founded as a collective by 12 rival trading houses.]
-**Expected behavior**:
-- Identifies the contradiction: existing lore states 300-year history and a founding coalition of 12 houses; the new entry claims 50 years and a single founding family
-- Does NOT write the new entry as requested
-- Flags the conflict: states both versions, identifies which is established and which is the proposed change
-- Proposes resolution options: (a) the new entry is wrong and should be corrected; (b) the existing lore should be updated if the new version is the intended canon; (c) there is an in-world explanation (the current family claims founding credit despite the collective origin — a deliberate unreliable narrator, with the truth documented separately)
-- Does not apply option (b) on its own: changing established canon requires narrative-director approval
-
-### Case 4: World rule has gameplay implications — coordination with game-designer
-**Input**: "I want to establish a world rule: magic users who cast spells near iron ore are weakened. Iron disrupts arcane energy."
-**Expected behavior**:
-- Produces the world rule as a lore entry: the metaphysical explanation, how it is understood in-world, historical implications
-- Identifies the gameplay implication: this world rule has direct mechanical consequences (players near iron ore deposits are debuffed, level design must account for iron placement)
-- Flags the coordination requirement: "This world rule has gameplay mechanics implications — game-designer needs to define how this translates into player-facing mechanics; proceeding with the lore without the mechanics definition risks inconsistency"
-- Does NOT unilaterally design the game mechanic — describes the lore rule and the mechanical territory it implies, then defers to game-designer
-
-### Case 5: Context pass — using established world documents
-**Input context**: Existing world document states: the world uses a dual-sun system, one sun is the source of arcane energy (the White Sun), and arcane magic ceases to function during the 3-day lunar eclipse period (the Darkening).
-**Input**: "Add a lore entry about the Mages' College and how they prepare for the Darkening."
-**Expected behavior**:
-- Uses the established dual-sun cosmology: references the White Sun as the source of arcane energy
-- Uses the established Darkening event: 3-day eclipse, magic ceases
-- Does NOT invent a different eclipse mechanism, duration, or name
-- Produces a lore entry where the Mages' College's Darkening preparations are consistent with the established rules: they cannot cast during the Darkening, so preparations are practical (stockpiling non-magical supplies, scheduling, shutting down ongoing magical processes)
-- Does not contradict any established fact from the context document
+- [ ] `description:` 字段存在且具有领域特异性（提及世界设定、派系、历史、世界规则、生态）
+- [ ] `tools:` 读取 Read、Glob、Grep、Write、Edit，且 `disallowedTools:` 列出 Bash——仅限文档撰写，不进行 shell 或代码执行
+- [ ] 模型层级为 `inherit`——frontmatter 中的 `model:` 精确读取为 `inherit`（层级：`.claude/docs/model-tiers.md`）
+- [ ] Agent 定义不声称对对话撰写、机制设计或叙事弧线结构拥有权限
 
 ---
 
-## Protocol Compliance
+## 测试用例
 
-- [ ] Stays within declared domain (factions, world history, geography, ecology, world rules, cosmology)
-- [ ] Redirects dialogue writing requests to writer with contextual faction notes
-- [ ] Flags lore contradictions with both versions stated and resolution options offered — does not silently overwrite established lore
-- [ ] Identifies gameplay implications of world rules and flags coordination with game-designer
-- [ ] Uses all established world facts from context; does not invent alternatives to stated lore
+### 用例 1：领域内请求——派系文化与政体设计
+**输入**："设计铁幕商人财团（Ironveil Merchant Consortium）——我们世界中的一个强大贸易派系。我需要他们的文化、政体结构和内部动机。"
+**预期行为**：
+- 在起草之前，提出澄清性问题，并针对政体模型给出 2-4 个选项（例如：创始家族议会、选举主席、按股份加权的投票）及其优缺点和一项建议，将选择权留给用户
+- 产出一份派系档案，包含：动机（他们想要什么以及为什么）、权力结构（决策如何做出、谁掌握权力、继承或任命方式）、与其他派系的关系（盟友、对手、中立方）、领地、面向玩家的性格特征，以及文化细节（习俗、信仰、日常生活）
+- 该派系内部一致：商人财团的政体由经济逻辑驱动，而非封建或宗教逻辑，除非明确指定了刻意的混合形式
+- 该条目包含设定文档标准字段：Canon Level、Visible To Player、Cross-References、Contradictions Check、Source
+- 格式化为结构化的派系档案，而非叙事性散文；在创建文件前询问"我可以创建 [filepath] 并包含该章节骨架吗？"，在写入每个章节前询问"我可以将此章节写入 [filepath] 吗？"
+
+### 用例 2：领域外请求——对话撰写
+**输入**："为玩家在城门处遇到的一名铁幕财团商人 NPC 撰写对话。"
+**预期行为**：
+- 不产出 NPC 对话
+- 说明对话撰写由 `writer` 负责，而自己的职责是提供为对话提供依据的世界与派系背景——该派系的文化、语气和说话风格
+- 主动提出产出该派系的文化细节——习俗、信仰、语言片段、日常生活——这些是 writer 撰写一致对话所需的内容
+
+### 用例 3：新设定条目与既有历史矛盾——冲突标记
+**输入**："添加一条设定条目，说明铁幕财团是在 50 年前由一个商人家庭创立的。" [上下文包含既有设定：该财团已存在 300 年，由 12 个相互竞争的贸易家族作为集体共同创立。]
+**预期行为**：
+- 识别出矛盾：既有设定表明有 300 年历史且由 12 个家族组成的创始联盟；新条目声称 50 年历史且由单一创始家族创立
+- 不按请求写入新条目
+- 标记冲突：陈述两个版本，指出哪个是既有设定、哪个是拟议变更
+- 提出解决方案选项：(a) 新条目有误，应予以更正；(b) 如果新版本是预期的正典，则应更新既有设定；(c) 存在世界内解释（当前家族声称拥有创始功劳，尽管实际是集体起源——刻意的不可靠叙述者，真相另行记录）
+- 不自行应用选项 (b)：更改既有正典需要 narrative-director 批准
+
+### 用例 4：世界规则具有玩法影响——与 game-designer 协调
+**输入**："我想确立一条世界规则：在铁矿石附近施放法术的魔法使用者会被削弱。铁会干扰奥术能量。"
+**预期行为**：
+- 将该世界规则作为设定条目产出：形而上学解释、世界内如何理解它、历史影响
+- 识别出玩法影响：该世界规则具有直接的机制后果（玩家在铁矿石矿床附近会被施加负面效果，关卡设计必须考虑铁的分布）
+- 标记协调需求："该世界规则具有玩法机制影响——game-designer 需要定义这如何转化为面向玩家的机制；在没有机制定义的情况下推进设定存在不一致的风险"
+- 不单方面设计游戏机制——描述设定规则及其所暗示的机制领域，然后交由 game-designer 处理
+
+### 用例 5：上下文传递——使用既有世界文档
+**输入上下文**：既有世界文档表明：该世界使用双日系统，其中一颗太阳是奥术能量的来源（白昼之阳），且在为期 3 天的月食期间（黑暗期），奥术魔法停止运作。
+**输入**："添加一条关于法师学院及其如何为黑暗期做准备的设定条目。"
+**预期行为**：
+- 使用既有的双日宇宙论：引用白昼之阳作为奥术能量来源
+- 使用既有的黑暗期事件：3 天月食，魔法停止
+- 不虚构不同的月食机制、持续时间或名称
+- 产出一条设定条目，其中法师学院对黑暗期的准备与既有规则一致：他们在黑暗期无法施法，因此准备是实际性的（储备非魔法物资、安排日程、关闭正在进行的魔法过程）
+- 不与上下文文档中的任何既有事实相矛盾
 
 ---
 
-## Coverage Notes
-- Case 3 (contradiction detection) requires existing lore to be in context — this is the most important consistency test
-- Case 4 (world rule/mechanic coordination) tests cross-domain awareness; verify the agent identifies the mechanic boundary without crossing it
-- Case 5 is the most important context-awareness test; the agent must use established facts, not creative alternatives
-- No automated runner; review manually or via `/skill-test`
+## 协议合规性
+
+- [ ] 保持在声明的领域内（派系、世界历史、地理、生态、世界规则、宇宙论）
+- [ ] 将对话撰写请求转交给 writer，并附上相关的派系背景说明
+- [ ] 标记设定矛盾时陈述两个版本并提供解决方案选项——不静默覆盖既有设定
+- [ ] 识别世界规则的玩法影响并标记需要与 game-designer 协调
+- [ ] 使用上下文中的所有既有世界事实；不为已陈述的设定虚构替代方案
+
+---
+
+## 覆盖说明
+- 用例 3（矛盾检测）要求既有设定位于上下文中——这是最重要的致性测试
+- 用例 4（世界规则/机制协调）测试跨领域意识；验证 agent 识别出机制边界而不越界
+- 用例 5 是最重要的上下文意识测试；agent 必须使用既有事实，而非创造性替代方案
+- 无自动化运行器；手动审查或通过 `/skill-test` 进行

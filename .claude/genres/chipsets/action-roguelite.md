@@ -1,63 +1,44 @@
 # Chipset: action-roguelite
 
-**Camera:** `topdown`, sitting between the player and the aim; `follow2d` for a side view.
+**Camera:** `topdown`，位于玩家与瞄准方向之间；`follow2d` 用于侧视角。
 
 ## Card defaults
 
-- **pick-a-boon**: Clearing a room offers one of a few upgrades, each saying what it does, and the
-  build grows from them. Why: every room changes the run, so no two runs play the same. Break it
-  when: the build is a loadout chosen before the run.
-- **meta-progress**: Death keeps a currency spent between runs on small permanent upgrades, and the
-  game saves it. Why: a lost run still moves the player forward. Break it when: only skill carries
-  over, pure runs the person asked for.
-- **generated-floors**: Each run lays its floors out from hand-made rooms in a new order, with a
-  safe first room, and the run's seed is shown at its end. Why: every run is new, and every room is
-  still fair. Break it when: one fixed route learned run after run.
+- **pick-a-boon**：清空一个房间后会提供几种升级之一，每种都会说明其作用，构筑由此成长。原因：每个房间都会改变这一局，因此没有两局玩法相同。何时打破：构筑是在开局前选好的装备配置。
+- **meta-progress**：死亡后会保留一种货币，可在局间用于购买小型永久升级，游戏会保存它。原因：失败的一局仍能让玩家有所前进。何时打破：只有技术能延续下去，即用户要求的纯粹跑局。
+- **generated-floors**：每一局都会用手工制作的房间以新的顺序铺设楼层，第一间房是安全的，并且该局的种子会在结束时显示。原因：每一局都是新的，而每个房间仍然公平。何时打破：反复学习同一条固定路线。
 
 ## Feel
 
-- **dodge-dash**: A dash on its own key is untouchable from its first moment, and an attack pressed
-  during it comes out as it ends. Why: a mistake can be dodged, so skill beats numbers. Break it
-  when: defence is a block or a parry, a duel the person asked for.
-- **loot-pops**: Coins and pickups burst out of a beaten enemy, then fly to the player on their own.
-  Why: the reward is seen and caught without breaking the fight. Break it when: nothing drops, a run
-  where rewards come only at the room's end.
-- **room-clear**: The last enemy of a room goes down harder, then a quiet beat, the doors unlock
-  with a clear sound and the reward appears. Why: each room ends on a small high, and the way on is
-  plain. Break it when: one open level with no rooms, where fights flow into each other.
+- **dodge-dash**：在独立按键上的冲刺从第一刻起就不可被击中，冲刺期间按下的攻击会在冲刺结束时打出。原因：失误可以被闪避，因此技术胜过数值。何时打破：防御是格挡或招架，即用户要求的对决。
+- **loot-pops**：金币和拾取物会从被击败的敌人身上迸出，然后自行飞向玩家。原因：奖励能被看见并拾取，同时不打断战斗。何时打破：什么都不掉落，即奖励只在房间结束时才出现的跑局。
+- **room-clear**：房间里的最后一个敌人倒下得更沉重，随后是一段安静的停顿，门以清晰的声音解锁，奖励出现。原因：每个房间都以一个小高潮收尾，前进的道路一目了然。何时打破：一个没有房间的开放关卡，战斗彼此衔接。
 
 ## Feel variants
 
-- **aggressive**: Fast and aggressive: dashes, quick hits, health won back by attacking.
-- **gunplay**: Bullets and dodges: a gun always firing, rolls through bullet patterns.
-- **heavy**: Heavy and deliberate: slow weapons that commit, fewer enemies, each fight a duel.
+- **aggressive**：快速而激进：冲刺、快速攻击、通过攻击赢回生命。
+- **gunplay**：子弹与闪避：一把持续开火的枪，翻滚穿过弹幕。
+- **heavy**：沉重而审慎：需要投入的慢速武器，更少的敌人，每场战斗都是一场对决。
 
 ## Choices that shape the pitch
 
-- **Combat:** melee with a dash (default) · guns and a dodge roll · a side view that runs and jumps,
-  `follow2d`.
-- **Builds:** one of a few upgrades after each room (default) · items found in rooms, the strongest
-  with a drawback · a loadout picked before the run.
-- **Between runs:** a currency for small permanent upgrades (default) · new weapons and starts
-  unlocked, no stat gains · nothing, pure skill.
-- **What the player sees:** from above, `topdown` (default) · from the side, `follow2d`.
-- **Feeling:** the player feels clever and strong by finding upgrades that combine, because each
-  room offers a choice and the build shows how they stack.
+- **Combat:** 带冲刺的近战（默认）· 枪械与闪避翻滚 · 奔跑跳跃的侧视角，`follow2d`。
+- **Builds:** 每个房间后从几种升级中选一个（默认）· 在房间中找到的物品，最强的带有缺点 · 开局前选好的装备配置。
+- **Between runs:** 用于小型永久升级的货币（默认）· 解锁新武器和起始配置，没有属性成长 · 什么都没有，纯粹的技术。
+- **What the player sees:** 俯视，`topdown`（默认）· 侧视，`follow2d`。
+- **Feeling:** 玩家通过寻找能相互组合的升级而感到聪明和强大，因为每个房间都提供选择，而构筑会展示它们如何叠加。
 
 ## Later, never in a one-shot
 
-- A hub between runs with characters and a story → grow it
-- Many biomes and bosses → grow it
-- Difficulty modifiers after a win → change it after play
-- A shop in the middle of a run → change it after play
-- Upgrades that multiply each other → add it as a feature
-- Rare items and protection from long unlucky streaks → change it after play
-- Co-op runs on one screen → change it after play
-- Daily seeded runs shared with others → needs a server: not built yet
+- 局间带有角色和故事的枢纽 → 逐步扩展
+- 许多生物群系和首领 → 逐步扩展
+- 通关后的难度修正 → 试玩后再改
+- 局中商店 → 试玩后再改
+- 相互倍增的升级 → 作为一项功能加入
+- 稀有物品以及防止长时间倒霉连败的保护 → 试玩后再改
+- 同屏合作跑局 → 试玩后再改
+- 与他人共享的每日种子跑局 → 需要服务器：尚未构建
 
 ## In a mashup
 
-The roguelite leads the run: what a death resets and what carries over. The action half leads the
-immediate feel, combinatorial pieces lead the build, and aim and threats stay readable as the build
-grows. A deckbuilder leads the build as cards. A platformer leads movement in a side view. A
-management half leads the hub between runs.
+roguelite 主导这一局：死亡会重置什么、什么会延续下去。动作部分主导即时手感，组合性元素主导构筑，而随着构筑成长，瞄准和威胁仍然清晰可读。牌组构筑游戏以卡牌形式主导构筑。平台游戏在侧视角中主导移动。管理部分主导局间的枢纽。

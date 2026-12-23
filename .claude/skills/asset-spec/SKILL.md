@@ -9,53 +9,51 @@ model: sonnet
 
 !`bash "${CLAUDE_SKILL_DIR}/../../hooks/yaml-helper.sh" resolve_config --keys review_mode,automation`
 
-# Asset Spec
+# 资产规格
 
 
 
-If no argument is provided, check whether `design/assets/entity-inventory.md` exists:
-- If it exists: read it, find the first entity or screen with status "Needed" but no spec file yet, and use `AskUserQuestion`:
-  - Prompt: "The next unspecced item is **[name]**. Generate specs for it?"
-  - Options: `[A] Yes — spec [name]` / `[B] Pick a different item` / `[C] Stop here`
-- If no entity inventory: check `design/assets/asset-manifest.md`. If manifest exists, same flow above but reading from manifest.
-- If neither exists: **start the Entity & Screen Inventory flow** (Phase 0b below) rather than failing.
+如果未提供参数，请检查 `design/assets/entity-inventory.md` 是否存在：
+- 如果存在：读取它，找到第一个状态为 "Needed" 但尚无规格文件的实体或界面，并使用 `AskUserQuestion`：
+  - 提示："下一个尚未编写规格的项目是 **[name]**。要为其生成规格吗？"
+  - 选项：`[A] 是 — 为 [name] 编写规格` / `[B] 选择其他项目` / `[C] 到此为止`
+- 如果没有实体清单：检查 `design/assets/asset-manifest.md`。如果清单存在，则执行与上述相同的流程，但从清单中读取。
+- 如果两者都不存在：**启动实体与界面清单流程**（见下方 Phase 0b），而不是直接失败。
 
 ---
 
-Every `AskUserQuestion` call follows `.claude/docs/automation-modes.md`
-(collaborative asks always · guided major-only · autonomous logs and proceeds;
-`automation_always_ask` categories always prompt). **Note**: actually invoking an external image
-generator (calling an image API) always prompts regardless of
-`modes.automation` — it is an irreversible external action guarded
-unconditionally, independent of whether `external_calls` is listed in
-`automation_always_ask`. (Today this skill only emits generation-prompt
-*text*; the guard applies if live generation is ever wired in.)
+每次 `AskUserQuestion` 调用都遵循 `.claude/docs/automation-modes.md`
+（协作模式始终询问 · 引导模式仅重大事项询问 · 自主模式记录并继续；
+`automation_always_ask` 类别始终提示）。**注意**：实际调用外部图像
+生成器（调用图像 API）无论 `modes.automation` 如何设置都始终会提示——
+这是一项不可逆的外部操作，会被无条件保护，
+与 `external_calls` 是否列在 `automation_always_ask` 中无关。
+（目前此技能只输出生成提示词
+*文本*；如果将来接入实时生成，该保护机制即适用。）
 
-## Phase 0b: Entity & Screen Inventory (runs when no arguments and no existing inventory)
+## Phase 0b：实体与界面清单（在无参数且无现有清单时运行）
 
-This flow produces `design/assets/entity-inventory.md` — the master list of everything
-the game needs visually. Run once before asset spec work begins.
+此流程生成 `design/assets/entity-inventory.md`——游戏在视觉上所需的一切的
+总清单。在资产规格工作开始前运行一次。
 
-### Step 1 — Gather from docs
-Read all available source material in parallel, each doc by section: find the
-headings you need with the Grep tool (pattern `^#`, content mode) and Read those
-ranges with offset and limit.
-- `design/gdd/systems-index.md` — extract every system listed
-- GDD asset content — do **not** full-read every GDD. The two wanted sections are
-  standard headings, and named entities live in the registry:
+### 步骤 1 — 从文档中收集
+并行读取所有可用的源材料，每份文档按章节读取：使用 Grep 工具（模式 `^#`，内容模式）
+找到所需标题，然后用 offset 和 limit 读取这些范围。
+- `design/gdd/systems-index.md` — 提取其中列出的每个系统
+- GDD 资产内容 — **不要**完整读取每份 GDD。所需的两节是
+  标准标题，而具名实体位于注册表中：
   ```
   Grep pattern="## (Visual/Audio Requirements|UI Requirements)" glob="design/gdd/*.md" output_mode="content" -A 25
   ```
-  For named entities (characters, enemies, buildings, items), read
-  `design/registry/entities.yaml` (`entities`/`items`) if it exists and has
-  entries; otherwise grep the GDDs for named content. Full-read a GDD only when
-  its Visual/Audio section is missing or reads `[To be designed]` (Phase 1 already
-  handles that case). VFX events surface in the Visual/Audio grep context.
-- `design/art/art-bible.md` — extract: any named visual categories, asset type expectations
-- `design/narrative/` — scan for any character or world entity documents if they exist (optional — not required)
+  对于具名实体（角色、敌人、建筑、物品），如果 `design/registry/entities.yaml`
+  （`entities`/`items`）存在且有条目，则读取它；否则在 GDD 中 grep 具名内容。
+  仅当某份 GDD 的 Visual/Audio 章节缺失或写着 `[To be designed]` 时才完整读取它
+  （Phase 1 已处理该情况）。VFX 事件会出现在 Visual/Audio 的 grep 上下文中。
+- `design/art/art-bible.md` — 提取：任何具名的视觉类别、资产类型预期
+- `design/narrative/` — 扫描是否存在任何角色或世界实体文档（可选——非必需）
 
-### Step 2 — Build proposed inventory
-Organize everything found into categories:
+### 步骤 2 — 构建拟议清单
+将找到的所有内容整理到以下类别中：
 
 ```
 Characters / Protagonists
@@ -70,25 +68,25 @@ Audio (SFX, music — descriptions only, no generation prompts)
 Other
 ```
 
-For each item, note the source doc it was found in.
+对于每个项目，注明它是在哪份源文档中找到的。
 
-### Step 3 — Present and collaborate
-Present the full proposed inventory to the user in conversation. Then use `AskUserQuestion`:
-- Prompt: "I found **[N] visual entities and [N] UI screens** across your GDDs and art bible. Review the list — what's missing, what's not needed?"
-- Options:
-  - `[A] Looks good — save this inventory`
-  - `[B] Add items I'll describe`
-  - `[C] Remove items that don't apply`
-  - `[D] Both add and remove — let me edit`
+### 步骤 3 — 呈现并协作
+在对话中向用户呈现完整的拟议清单。然后使用 `AskUserQuestion`：
+- 提示："我在你的 GDD 和美术圣经中找到了 **[N] 个视觉实体和 [N] 个 UI 界面**。请审阅列表——缺少什么，哪些不需要？"
+- 选项：
+  - `[A] 看起来不错 — 保存此清单`
+  - `[B] 添加我将描述的项目`
+  - `[C] 移除不适用的项目`
+  - `[D] 同时添加和移除 — 让我编辑`
 
-If [B] or [D]: ask the user to describe additional items. Accept brief descriptions ("a medieval keep, used as a level background") or detailed ones — either works. Work through them collaboratively until the user is satisfied.
+如果选择 [B] 或 [D]：请用户描述额外项目。接受简短描述（"一座中世纪城堡，用作关卡背景"）或详细描述——两者都可以。与用户协作处理，直到用户满意。
 
-If [C] or [D]: ask which items to remove and why. Remove them from the list.
+如果选择 [C] 或 [D]：询问要移除哪些项目以及原因。将它们从列表中移除。
 
-### Step 4 — Write inventory
-After user approval, ask: "May I write the entity inventory to `design/assets/entity-inventory.md`?"
+### 步骤 4 — 写入清单
+用户批准后，询问："我可以将实体清单写入 `design/assets/entity-inventory.md` 吗？"
 
-Write the file:
+写入文件：
 
 ```markdown
 # Visual Entity & Screen Inventory
@@ -119,144 +117,138 @@ Write the file:
 |---|------|------------------------------|-------------|--------|--------|
 ```
 
-After writing, tell the user:
-> "Entity inventory saved. Next steps:
-> - Run `/ux-design [screen name]` for each UI screen in the inventory
-> - Run `/asset-spec system:[name]`, `level:[name]` or `character:[name]` for each
->   visual entity — whichever of the three the entity belongs to
-> - Or run `/asset-spec` again to work through the inventory one item at a time"
+写入后，告诉用户：
+> "实体清单已保存。后续步骤：
+> - 为清单中的每个 UI 界面运行 `/ux-design [screen name]`
+> - 为每个视觉实体运行 `/asset-spec system:[name]`、`level:[name]` 或 `character:[name]`
+>   ——根据实体所属类型选择三者之一
+> - 或者再次运行 `/asset-spec`，逐项处理清单"
 
 ---
 
-## Phase 0: Parse Arguments
+## Phase 0：解析参数
 
-Extract:
-- **Target type**: `system`, `level`, or `character`
-- **Target name**: the name after the colon (normalize to kebab-case)
-- **Review mode**: `--review [full|lean|solo]` if present
+提取：
+- **目标类型**：`system`、`level` 或 `character`
+- **目标名称**：冒号后的名称（规范化为 kebab-case）
+- **审阅模式**：`--review [full|lean|solo]`（如果存在）
 
-The effective mode is the one already resolved at the top of this skill via
-`resolve_config --keys review_mode`, which applies the full chain; with nothing
-set it follows `modes.rigor` — `solo` at `minimal` (the default), `lean` at
-`standard`, `full` at `full`. A `--review` argument overrides it for this
-run only.
+有效模式是在本技能顶部通过 `resolve_config --keys review_mode` 已解析出的模式，
+它应用了完整链条；未设置任何值时遵循 `modes.rigor`——`minimal` 时为 `solo`（默认），
+`standard` 时为 `lean`，`full` 时为 `full`。`--review` 参数仅覆盖本次运行。
 
-**Mode behavior:**
-- `full`: spawn both `art-director` and `technical-artist` in parallel
-- `lean`: spawn `art-director` only — faster, skips technical constraint pass
-- `solo`: no agent spawning — main session writes specs from art bible rules alone. Use for simple asset categories or when speed matters more than depth.
+**模式行为：**
+- `full`：并行启动 `art-director` 和 `technical-artist`
+- `lean`：仅启动 `art-director`——更快，跳过技术约束环节
+- `solo`：不启动任何 agent——主会话仅依据美术圣经规则编写规格。适用于简单的资产类别，或速度比深度更重要时。
 
 ---
 
-## Phase 1: Gather Context
+## Phase 1：收集上下文
 
-Read all source material **before** asking the user anything. Read the art bible and
-the GDD by section: find the headings you need with the Grep tool (pattern `^#`,
-content mode) and Read those ranges with offset and limit.
+在向用户询问任何问题**之前**读取所有源材料。按章节读取美术圣经和
+GDD：使用 Grep 工具（模式 `^#`，内容模式）找到所需标题，然后用 offset 和 limit 读取这些范围。
 
-### Required reads:
-- **Art bible**: Read `design/art/art-bible.md` — fail if missing:
-  > "No art bible found. Run `/art-bible` first — asset specs are anchored to the art bible's visual rules and asset standards."
+### 必需读取：
+- **美术圣经**：读取 `design/art/art-bible.md`——如果缺失则失败：
+  > "未找到美术圣经。请先运行 `/art-bible`——资产规格锚定于美术圣经的视觉规则和资产标准。"
 
-  **Exception — the minimal path.** If there is no art bible but
-  `design/game-brief.md` exists (at `rigor: minimal` no art bible is required),
-  do not fail: anchor the specs in the brief's **Label** line (**Art & audio
-  direction** in older briefs),
-  and say so at the top of the output — "Anchored to the brief's one-line art
-  direction; there is no art bible, so colour, shape and asset-standard rules
-  below are proposals, not constraints." Offer `/art-bible` once, as optional.
-  The written spec follows the same anchor: its header reads
+  **例外——最小路径。** 如果没有美术圣经但
+  `design/game-brief.md` 存在（在 `rigor: minimal` 下不要求美术圣经），
+  不要失败：将规格锚定于简报的 **Label** 行（旧版简报中为 **Art & audio
+  direction**），
+  并在输出顶部说明——"锚定于简报的一行美术方向；没有美术圣经，因此下方的颜色、形状和资产标准规则是提案，而非约束。" 可选地提供一次 `/art-bible`。
+  书面规格遵循相同的锚定：其头部写为
   `> **Art direction**: design/game-brief.md (Label) — no art bible`
-  in place of the `> **Art Bible**:` line, each asset carries
-  `**Brief anchor:** [the brief line applied]` in place of the **Art Bible
-  Anchors** block, and no spec cites an Art Bible section or §8 tier.
-  Extract: Visual Identity Statement, Color System (semantic colors), Shape Language, Asset Standards (art bible Section 8 — dimensions, formats, polycount budgets, texture resolution tiers).
+  以替代 `> **Art Bible**:` 行，每个资产带有
+  `**Brief anchor:** [应用的简报行]` 以替代 **Art Bible
+  Anchors** 块，且没有任何规格引用美术圣经章节或 §8 层级。
+  提取：视觉标识声明、色彩系统（语义颜色）、形状语言、资产标准（美术圣经第 8 节——尺寸、格式、多边形预算、纹理分辨率层级）。
 
-- **Project config**: Read `performance.*` and `naming.*` from `project.yaml`; for any key absent or empty (including when `project.yaml` has no `performance` or `naming` block), fall back to `.claude/docs/technical-preferences.md`. Extract performance budgets and naming conventions.
+- **项目配置**：从 `project.yaml` 读取 `performance.*` 和 `naming.*`；对于任何缺失或为空的键（包括 `project.yaml` 没有 `performance` 或 `naming` 块的情况），回退到 `.claude/docs/technical-preferences.md`。提取性能预算和命名约定。
 
-### Source doc reads (by target type):
-- **system**: Read `design/gdd/[target-name].md`. Extract the **Visual/Audio Requirements** section. If it doesn't exist or reads `[To be designed]`:
-  > "The Visual/Audio section of `design/gdd/[target-name].md` is empty. Either run `/design-system [target-name]` to complete the GDD, or describe the visual needs manually."
-  Use `AskUserQuestion`: `[A] Describe needs manually` / `[B] Stop — complete the GDD first`
-- **level**: Read `design/levels/[target-name].md`. Extract art requirements, asset list, VFX needs, and the art-director's production concept specs from Step 4.
-- **character** or **entity**: Read `design/narrative/characters/[target-name].md` or search `design/narrative/` and `design/assets/entity-inventory.md` for a matching entry. Extract visual description, role, and any specified distinguishing features.
-  - **If no source doc exists**: do not fail. Instead, use `AskUserQuestion`:
-    - Prompt: "No profile found for **[name]**. Describe it briefly — a sentence or two is enough."
-    - Options: `[A] Describe it now` / `[B] Skip this entity` / `[C] Stop here`
-    - If [A]: the user's description becomes the source. Brief answers produce concise specs; detailed answers produce detailed specs. Accept whatever level of detail the user provides and work from it.
+### 源文档读取（按目标类型）：
+- **system**：读取 `design/gdd/[target-name].md`。提取 **Visual/Audio Requirements** 章节。如果它不存在或写着 `[To be designed]`：
+  > "`design/gdd/[target-name].md` 的 Visual/Audio 章节为空。要么运行 `/design-system [target-name]` 完成 GDD，要么手动描述视觉需求。"
+  使用 `AskUserQuestion`：`[A] 手动描述需求` / `[B] 停止——先完成 GDD`
+- **level**：读取 `design/levels/[target-name].md`。提取美术需求、资产列表、VFX 需求，以及美术总监在步骤 4 中的制作概念规格。
+- **character** 或 **entity**：读取 `design/narrative/characters/[target-name].md`，或在 `design/narrative/` 和 `design/assets/entity-inventory.md` 中搜索匹配条目。提取视觉描述、角色定位以及任何指定的显著特征。
+  - **如果不存在源文档**：不要失败。改用 `AskUserQuestion`：
+    - 提示："未找到 **[name]** 的档案。请简要描述它——一两句话即可。"
+    - 选项：`[A] 现在描述` / `[B] 跳过此实体` / `[C] 到此为止`
+    - 如果选择 [A]：用户的描述即成为源。简短的回答产生简洁的规格；详细的回答产生详细的规格。接受用户提供的任何详细程度并据此工作。
 
-### Optional reads:
-- **This target's existing spec**: if `design/assets/specs/[target-name]-assets.md` exists, read it — this is a re-run, and Phase 2 proposes only what is new or changed since (Phase 5 updates the file in place).
-- **Existing manifest**: Read `design/assets/asset-manifest.md` if it exists — extract already-specced assets for this target to avoid duplicates.
-- **Related specs**: Glob `design/assets/specs/*.md` — scan for assets that could be shared (e.g., a common UI element specced for one system might apply here too).
+### 可选读取：
+- **此目标的现有规格**：如果 `design/assets/specs/[target-name]-assets.md` 存在，则读取它——这是一次重新运行，Phase 2 仅提出自那以后新增或变更的内容（Phase 5 会就地更新该文件）。
+- **现有清单**：如果 `design/assets/asset-manifest.md` 存在，则读取它——提取此目标已编写规格的资产以避免重复。
+- **相关规格**：Glob `design/assets/specs/*.md`——扫描可能共享的资产（例如，为某个系统编写规格的通用 UI 元素可能也适用于此处）。
 
-### Present context summary:
-> **Asset Spec: [Target Type] — [Target Name]**
-> - Source doc: [path] — [N] asset types identified
-> - Art bible: found — Asset Standards at Section 8
-> - Existing specs for this target: [N already specced / none]
-> - Shared assets found in other specs: [list or "none"]
-
----
-
-## Phase 2: Asset Identification
-
-From the source doc, extract every asset type mentioned — explicit and implied.
-
-**For systems**: look for VFX events, sprite references, UI elements, audio triggers, particle effects, icon needs, and any "visual feedback" language.
-
-**For levels**: look for unique environment props, atmospheric VFX, lighting setups, ambient audio, skybox/background, and any area-specific materials.
-
-**For characters**: look for sprite sheets (idle, walk, attack, death), portrait/avatar, VFX attached to abilities, UI representation (icon, health bar skin).
-
-Group assets into categories:
-- **Sprite / 2D Art** — character sprites, UI icons, tile sheets
-- **VFX / Particles** — hit effects, ambient particles, screen effects
-- **Environment** — props, tiles, backgrounds, skyboxes
-- **UI** — HUD elements, menu art, fonts (if custom)
-- **Audio** — SFX, music tracks, ambient loops *(note: audio specs are descriptions only — no generation prompts)*
-- **3D Assets** — meshes, materials (if applicable per engine)
-
-Present the full identified list to the user. Use `AskUserQuestion`:
-- Prompt: "I identified [N] assets across [N] categories for **[target]**. Review before speccing:"
-- Show the grouped list in conversation text first
-- Options: `[A] Proceed — spec all of these` / `[B] Remove some assets` / `[C] Add assets I didn't catch` / `[D] Adjust categories`
-
-Do not proceed to Phase 3 without user confirmation of the asset list.
+### 呈现上下文摘要：
+> **资产规格：[目标类型] — [目标名称]**
+> - 源文档：[路径] — 识别出 [N] 种资产类型
+> - 美术圣经：已找到 — 资产标准位于第 8 节
+> - 此目标的现有规格：[N 个已编写规格 / 无]
+> - 在其他规格中找到的共享资产：[列表或 "无"]
 
 ---
 
-## Phase 3: Spec Generation
+## Phase 2：资产识别
 
-Spawn specialist agents based on review mode. **Issue all `Agent` calls simultaneously — do not wait for one before starting the next.**
+从源文档中提取提到的每一种资产类型——显式的和隐含的。
 
-### Full mode — spawn in parallel:
+**对于系统**：查找 VFX 事件、精灵引用、UI 元素、音频触发器、粒子效果、图标需求，以及任何"视觉反馈"相关表述。
 
-**`art-director`** via `Agent`:
-- Provide: full asset list from Phase 2, art bible Visual Identity Statement, Color System, Shape Language, the source doc's visual requirements, and any reference games/art mentioned in the art bible Section 9
-- Ask: "For each asset in this list, produce: (1) a 2–3 sentence visual description anchored to the art bible's shape language and color system — be specific enough that two different artists would produce consistent results; (2) a generation prompt ready for use with AI image tools (Midjourney/Stable Diffusion style — include style keywords, composition, color palette anchors, negative prompts); (3) which art bible rules directly govern this asset (cite by section). For audio assets, describe the sonic character instead of a generation prompt."
+**对于关卡**：查找独特的环境道具、氛围 VFX、光照设置、环境音频、天空盒/背景，以及任何区域特定的材质。
 
-**`technical-artist`** via `Agent`:
-- Provide: full asset list, art bible Asset Standards (Section 8), performance budgets (`performance.*` from `project.yaml`, else `technical-preferences.md`), engine name and version
-- Ask: "For each asset in this list, specify: (1) exact dimensions or polycount (match the art bible Asset Standards tiers — do not invent new sizes); (2) file format and export settings; (3) naming convention (`naming.*` from `project.yaml`, else `technical-preferences.md`); (4) any engine-specific constraints this asset type must respect; (5) LOD requirements if applicable. Flag any asset type where the art bible's preferred standard conflicts with the engine's constraints."
+**对于角色**：查找精灵表（待机、行走、攻击、死亡）、肖像/头像、附着于能力的 VFX、UI 表现（图标、血条皮肤）。
 
-### Lean mode — spawn art-director only (skip technical-artist).
+将资产分组到以下类别：
+- **Sprite / 2D Art** — 角色精灵、UI 图标、图块表
+- **VFX / Particles** — 命中效果、环境粒子、屏幕效果
+- **Environment** — 道具、图块、背景、天空盒
+- **UI** — HUD 元素、菜单美术、字体（如果是自定义的）
+- **Audio** — SFX、音乐曲目、环境循环 *(注意：音频规格仅为描述——不含生成提示词)*
+- **3D Assets** — 网格、材质（如果引擎适用）
 
-### Solo mode — skip both. Derive specs from art bible rules alone, noting that technical constraints were not validated.
+向用户呈现完整的已识别列表。使用 `AskUserQuestion`：
+- 提示："我为 **[target]** 在 [N] 个类别中识别出 [N] 个资产。请在编写规格前审阅："
+- 先在对话文本中显示分组列表
+- 选项：`[A] 继续 — 为所有这些编写规格` / `[B] 移除一些资产` / `[C] 添加我遗漏的资产` / `[D] 调整类别`
 
-**Announce every skipped agent by name in the output**, before the specs:
-"technical-artist skipped — Lean mode: technical constraints not validated." /
-"art-director and technical-artist skipped — Solo mode: specs derived in this
-session; technical constraints not validated." A spec drafted without an agent
-must not read like one an agent reviewed.
-
-**Collect both responses before Phase 4.** If any conflict exists between art-director and technical-artist (e.g., art-director specifies 4K textures but technical-artist flags the engine budget requires 512px), surface it explicitly — do not silently resolve.
+在用户确认资产列表之前，不要进入 Phase 3。
 
 ---
 
-## Phase 4: Compile and Review
+## Phase 3：规格生成
 
-Combine the agent outputs into a draft spec per asset. Present all specs in conversation text using this format:
+根据审阅模式启动专家 agent。**同时发出所有 `Agent` 调用——不要等一个完成再开始下一个。**
+
+### Full 模式 — 并行启动：
+
+**`art-director`** 通过 `Agent`：
+- 提供：Phase 2 的完整资产列表、美术圣经的视觉标识声明、色彩系统、形状语言、源文档的视觉需求，以及美术圣经第 9 节中提到的任何参考游戏/美术
+- 要求："对于此列表中的每个资产，产出：(1) 一段 2–3 句的视觉描述，锚定于美术圣经的形状语言和色彩系统——具体到两位不同的美术师能产出一致的结果；(2) 可直接用于 AI 图像工具的生成提示词（Midjourney/Stable Diffusion 风格——包含风格关键词、构图、调色板锚点、负面提示词）；(3) 哪些美术圣经规则直接约束此资产（按章节引用）。对于音频资产，描述其声音特征而非生成提示词。"
+
+**`technical-artist`** 通过 `Agent`：
+- 提供：完整资产列表、美术圣经资产标准（第 8 节）、性能预算（`project.yaml` 中的 `performance.*`，否则 `technical-preferences.md`）、引擎名称和版本
+- 要求："对于此列表中的每个资产，指定：(1) 精确尺寸或多边形数量（匹配美术圣经资产标准层级——不要发明新尺寸）；(2) 文件格式和导出设置；(3) 命名约定（`project.yaml` 中的 `naming.*`，否则 `technical-preferences.md`）；(4) 此资产类型必须遵守的任何引擎特定约束；(5) LOD 要求（如适用）。标记任何美术圣经首选标准与引擎约束冲突的资产类型。"
+
+### Lean 模式 — 仅启动 art-director（跳过 technical-artist）。
+
+### Solo 模式 — 两者都跳过。仅依据美术圣经规则推导规格，并注明技术约束未经校验。
+
+**在规格之前，在输出中按名称宣布每个被跳过的 agent**：
+"technical-artist 已跳过 — Lean 模式：技术约束未经校验。" /
+"art-director 和 technical-artist 已跳过 — Solo 模式：规格在本会话中推导；
+技术约束未经校验。" 未经 agent 起草的规格不得读起来像经过 agent 审阅的规格。
+
+**在 Phase 4 之前收集两个响应。** 如果 art-director 和 technical-artist 之间存在任何冲突（例如，art-director 指定 4K 纹理，但 technical-artist 指出引擎预算要求 512px），明确呈现——不要静默解决。
+
+---
+
+## Phase 4：汇编与审阅
+
+将 agent 输出合并为每个资产的规格草稿。使用以下格式在对话文本中呈现所有规格：
 
 ```
 ## ASSET-[NNN] — [Asset Name]
@@ -283,27 +275,25 @@ Combine the agent outputs into a draft spec per asset. Present all specs in conv
 **Status:** Needed
 ```
 
-After presenting all specs, use `AskUserQuestion`:
-- Prompt: "Asset specs for **[target]** — [N] assets. Review complete?"
-- Options: `[A] Approve all — write to file` / `[B] Revise a specific asset` / `[C] Regenerate with different direction`
+呈现所有规格后，使用 `AskUserQuestion`：
+- 提示："**[target]** 的资产规格——[N] 个资产。审阅完成了吗？"
+- 选项：`[A] 全部批准 — 写入文件` / `[B] 修订某个特定资产` / `[C] 以不同方向重新生成`
 
-If [B]: ask which asset and what to change. Revise inline and re-present. Do not re-spawn agents for minor text revisions — only re-spawn if the visual direction itself needs to change.
+如果选择 [B]：询问哪个资产以及要更改什么。就地修订并重新呈现。对于小的文本修订不要重新启动 agent——仅当视觉方向本身需要改变时才重新启动。
 
-If [C]: ask what direction to change. Re-spawn the relevant agent with the updated brief.
+如果选择 [C]：询问要更改什么方向。用更新后的简报重新启动相关 agent。
 
 ---
 
-## Phase 5: Write Spec File
+## Phase 5：写入规格文件
 
-After approval, ask: "May I write the spec to `design/assets/specs/[target-name]-assets.md`?"
+批准后，询问："我可以将规格写入 `design/assets/specs/[target-name]-assets.md` 吗？"
 
-**If that file already exists** (a re-run for the same target), update it in
-place — never overwrite it wholesale. Keep its existing `ASSET-NNN` blocks and
-IDs, apply only the changes the user approved, and append new assets with the
-next project-wide IDs. Show what changes, then ask "May I update
-`design/assets/specs/[target-name]-assets.md`?" instead of "May I write".
+**如果该文件已存在**（对同一目标的重新运行），就地更新它——绝不要整体覆盖。保留其现有的 `ASSET-NNN` 块和
+ID，仅应用用户批准的更改，并用下一个项目范围的 ID 追加新资产。展示更改内容，然后询问"我可以更新
+`design/assets/specs/[target-name]-assets.md` 吗？"而不是"我可以写入吗"。
 
-Write the file with:
+使用以下内容写入文件：
 
 ```markdown
 # Asset Specs — [Target Type]: [Target Name]
@@ -316,7 +306,7 @@ Write the file with:
 [all asset specs in ASSET-NNN format]
 ```
 
-Then update `design/assets/asset-manifest.md`. If it doesn't exist, create it:
+然后更新 `design/assets/asset-manifest.md`。如果它不存在，则创建它：
 
 ```markdown
 # Asset Manifest
@@ -337,81 +327,81 @@ Then update `design/assets/asset-manifest.md`. If it doesn't exist, create it:
 | ASSET-001 | [name] | [category] | Needed | design/assets/specs/[target]-assets.md |
 ```
 
-If the manifest already exists, append the new context block — on a re-run for this target, add the new rows to its existing block instead of appending a second one — and update the Progress Summary counts.
+如果清单已存在，追加新的上下文块——对同一目标的重新运行时，将新行添加到其现有块中，而不是追加第二个块——并更新 Progress Summary 计数。
 
-Ask: "May I update `design/assets/asset-manifest.md`?"
-
----
-
-## Phase 6: Close
-
-Use `AskUserQuestion`:
-- Prompt: "Asset specs complete for **[target]**. What's next?"
-- Options:
-  - `[A] Spec another system — /asset-spec system:[next-system]`
-  - `[B] Spec a level — /asset-spec level:[level-name]`
-  - `[C] Spec a character — /asset-spec character:[character-name]`
-  - `[D] Run /asset-audit — validate delivered assets against specs`
-  - `[E] Stop here`
+询问："我可以更新 `design/assets/asset-manifest.md` 吗？"
 
 ---
 
-## Asset ID Assignment
+## Phase 6：收尾
 
-Asset IDs are assigned sequentially across the entire project — not per-context. Read the manifest before assigning IDs to find the current highest number:
+使用 `AskUserQuestion`：
+- 提示："**[target]** 的资产规格已完成。接下来做什么？"
+- 选项：
+  - `[A] 为另一个系统编写规格 — /asset-spec system:[next-system]`
+  - `[B] 为关卡编写规格 — /asset-spec level:[level-name]`
+  - `[C] 为角色编写规格 — /asset-spec character:[character-name]`
+  - `[D] 运行 /asset-audit — 对照规格校验已交付资产`
+  - `[E] 到此为止`
+
+---
+
+## 资产 ID 分配
+
+资产 ID 在整个项目中按顺序分配——而非按上下文。在分配 ID 之前读取清单以找到当前最大编号：
 
 ```
 Grep pattern="ASSET-" path="design/assets/asset-manifest.md"
 ```
 
-Start new assets from `ASSET-[highest + 1]`. This ensures IDs are stable and unique across the whole project.
+新资产从 `ASSET-[highest + 1]` 开始。这确保 ID 在整个项目中稳定且唯一。
 
-If no manifest exists yet, start from `ASSET-001`.
-
----
-
-## Shared Asset Protocol
-
-Before speccing an asset, check if an equivalent already exists in another context's spec:
-
-- Common UI elements (health bars, score displays) are often shared across systems
-- Generic environment props may appear in multiple levels
-- Character VFX (hit sparks, death effects) may reuse a base spec with color variants
-
-If a match is found: reference the existing ASSET-ID rather than creating a duplicate. Note the shared usage in the manifest's referenced-by column.
-
-> "ASSET-012 (Generic Hit Spark) already specced for Combat system. Reusing for Tower Defense — adding tower-defense to referenced-by."
+如果尚无清单，则从 `ASSET-001` 开始。
 
 ---
 
-## Error Recovery Protocol
+## 共享资产协议
 
-If any spawned agent returns BLOCKED or cannot complete:
+在为资产编写规格之前，检查其他上下文的规格中是否已存在等效资产：
 
-1. Surface immediately: "[AgentName]: BLOCKED — [reason]"
-2. In `lean` mode or if `technical-artist` blocks: proceed with art-director output only — note that technical constraints were not validated
-3. In `solo` mode or if `art-director` blocks: derive descriptions from art bible rules — flag as "Art director not consulted — verify against art bible before production"
-4. Always produce a partial spec — never discard work because one agent blocked
+- 通用 UI 元素（血条、分数显示）通常跨系统共享
+- 通用环境道具可能出现在多个关卡中
+- 角色 VFX（命中火花、死亡效果）可能复用基础规格并带有颜色变体
 
----
+如果找到匹配：引用现有的 ASSET-ID 而不是创建重复项。在清单的 referenced-by 列中注明共享用法。
 
-## Collaborative Protocol
-
-**Applies in `collaborative` mode (the default).** For `guided` and
-`autonomous` modes, see `.claude/docs/automation-modes.md` — the rules below
-describe what collaborative mode requires, not universal behavior.
-
-Every phase follows: **Identify → Confirm → Generate → Review → Approve → Write**
-
-- Never spec assets without first confirming the asset list with the user
-- Always anchor specs to the art bible — a spec that contradicts the art bible is wrong
-- Surface all agent disagreements — do not silently pick one
-- Write the spec file only after explicit approval
-- Update the manifest immediately after writing the spec
+> "ASSET-012（Generic Hit Spark）已为 Combat 系统编写规格。复用于 Tower Defense——将 tower-defense 添加到 referenced-by。"
 
 ---
 
-## Recommended Next Steps
+## 错误恢复协议
 
-- Run `/asset-spec [next-context]` to continue speccing remaining systems, levels, or characters
-- Run `/asset-audit` to validate delivered assets against the written specs and identify gaps or mismatches
+如果任何启动的 agent 返回 BLOCKED 或无法完成：
+
+1. 立即呈现："[AgentName]：BLOCKED — [原因]"
+2. 在 `lean` 模式下或 `technical-artist` 阻塞时：仅使用 art-director 的输出继续——注明技术约束未经校验
+3. 在 `solo` 模式下或 `art-director` 阻塞时：依据美术圣经规则推导描述——标记为"未咨询美术总监——生产前请对照美术圣经校验"
+4. 始终产出部分规格——绝不要因为一个 agent 阻塞而丢弃工作
+
+---
+
+## 协作协议
+
+**适用于 `collaborative` 模式（默认）。** 对于 `guided` 和
+`autonomous` 模式，参见 `.claude/docs/automation-modes.md`——以下规则
+描述的是协作模式的要求，而非通用行为。
+
+每个阶段都遵循：**识别 → 确认 → 生成 → 审阅 → 批准 → 写入**
+
+- 未经用户确认资产列表，绝不为资产编写规格
+- 始终将规格锚定于美术圣经——与美术圣经矛盾的规格是错误的
+- 呈现所有 agent 分歧——不要静默选择其一
+- 仅在明确批准后才写入规格文件
+- 写入规格后立即更新清单
+
+---
+
+## 推荐的后续步骤
+
+- 运行 `/asset-spec [next-context]` 继续为其余系统、关卡或角色编写规格
+- 运行 `/asset-audit` 对照已编写的规格校验已交付资产，并识别缺口或不匹配

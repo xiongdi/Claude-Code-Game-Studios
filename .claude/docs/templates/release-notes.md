@@ -1,38 +1,38 @@
-# Patch [Version] — [Title]
+# 补丁 [版本] — [标题]
 
-*[Date]*
+*[日期]*
 
-## Highlights
-[1-2 sentence summary of the most exciting changes]
+## 亮点
+[用 1-2 句话概括最令人兴奋的改动]
 
-## New Content
-### [Feature Name]
-[2-3 sentences describing the feature and why players should be excited]
+## 新内容
+### [功能名称]
+[用 2-3 句话描述该功能，以及玩家为何应当为此感到兴奋]
 
-## Gameplay Changes
-### Balance
-| Change | Before | After | Reason |
+## 玩法改动
+### 平衡性
+| 改动 | 改动前 | 改动后 | 原因 |
 | ---- | ---- | ---- | ---- |
-| [Item/ability] | [old value] | [new value] | [brief rationale] |
+| [物品/能力] | [旧数值] | [新数值] | [简要理由] |
 
-### Mechanics
-- **[Change]**: [explanation of what changed and why]
+### 机制
+- **[改动]**：[说明改动了什么以及原因]
 
-## Quality of Life
-- [Improvement with context]
+## 体验优化
+- [带背景说明的改进]
 
-## Bug Fixes
-### Combat
-- Fixed [description of what players experienced]
+## 错误修复
+### 战斗
+- 修复了[玩家所遇到问题的描述]
 
-### UI
-- Fixed [description]
+### 界面
+- 修复了[描述]
 
-### Networking
-- Fixed [description]
+### 网络
+- 修复了[描述]
 
-## Performance
-- [Improvement players will notice]
+## 性能
+- [玩家会注意到的改进]
 
-## Known Issues
-- [Issue and workaround if available]
+## 已知问题
+- [问题及可用的变通方法（如有）]

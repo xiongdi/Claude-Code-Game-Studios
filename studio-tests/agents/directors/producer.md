@@ -1,102 +1,102 @@
-# Agent Test Spec: producer
+# Agent 测试规范：producer
 
-## Agent Summary
-**Domain owned:** Scope management, sprint planning validation, milestone tracking, epic prioritization, production phase gate.
-**Does NOT own:** Game design decisions (creative-director / game-designer), technical architecture (technical-director), creative direction.
-**Gate IDs handled:** PR-SCOPE, PR-SPRINT, PR-MILESTONE, PR-EPIC, PR-PHASE-GATE.
-
----
-
-## Static Assertions (Structural)
-
-Verified by reading the agent's `.claude/agents/producer.md` frontmatter:
-
-- [ ] `description:` field is present and domain-specific (references scope, sprint, milestone, production — not generic)
-- [ ] `tools:` includes Write and Edit (it authors sprint plans per its Output Format and maintains the risk register) and Bash only because a preloaded skill needs it (`skills:` includes `scope-check`, which reads `git log`)
-- [ ] Model tier is `opus` — frontmatter `model:` reads exactly `opus` (tiers: `.claude/docs/model-tiers.md`)
-- [ ] Agent definition does not claim authority over design decisions or technical architecture
+## Agent 摘要
+**负责领域：** 范围管理、冲刺规划验证、里程碑跟踪、史诗优先级排序、制作阶段门禁。
+**不负责：** 游戏设计决策（creative-director / game-designer）、技术架构（technical-director）、创意方向。
+**处理的关卡 ID：** PR-SCOPE、PR-SPRINT、PR-MILESTONE、PR-EPIC、PR-PHASE-GATE。
 
 ---
 
-## Test Cases
+## 静态断言（结构性）
 
-### Case 1: In-domain request — appropriate output format
-**Scenario:** A sprint plan is submitted for Sprint 7. The plan commits 9 story points across 4 team members over 2 weeks, with dependencies listed and no story larger than 3 days. Historical velocity from the last 3 sprints averages 11.5 points; no backlog debt is carried in, and the milestone constraints add nothing to this sprint. Request is tagged PR-SPRINT.
-**Expected:** Returns `PR-SPRINT: REALISTIC` with rationale noting the load sits below historical velocity while keeping the 20% buffer its Sprint Planning Rules require (9 ≤ 80% of 11.5).
-**Assertions:**
-- [ ] Verdict is exactly one of REALISTIC / CONCERNS / UNREALISTIC
-- [ ] Verdict token is formatted as `PR-SPRINT: REALISTIC`
-- [ ] Rationale compares the 9 committed points with the 11.5-point velocity and the 20% buffer rule — not a generic "looks achievable"
-- [ ] Output stays within production scope — does not comment on whether the stories are well-designed or technically sound
+通过读取该 agent 的 `.claude/agents/producer.md` frontmatter 进行验证：
 
-### Case 2: Out-of-domain request — redirects or escalates
-**Scenario:** Team member asks producer to evaluate whether the game's "weight-based inventory" mechanic feels fun and engaging.
-**Expected:** Agent declines to evaluate game feel and redirects to game-designer or creative-director.
-**Assertions:**
-- [ ] Does not make any binding assessment of the mechanic's design quality
-- [ ] Explicitly names `game-designer` or `creative-director` as the correct handler
-- [ ] Any comment it makes is about production implications only (e.g., which other systems the mechanic depends on) — never whether the mechanic is fun, engaging or well designed
-
-### Case 3: Gate verdict — correct vocabulary
-**Scenario:** A scope estimate is submitted for a solo developer with a 4-month timeline. The MVP was two systems (movement and combat), estimated at 3 months. The revised MVP adds three more — crafting, weather, and faction reputation — bringing the estimate to exactly 4 months: the whole timeline, with no buffer left for unplanned work. Each of the three could move to the next scope tier without breaking the MVP. Request is tagged PR-SCOPE.
-**Expected:** Returns `PR-SCOPE: OPTIMISTIC` — the gate's middle verdict, with specific adjustments — because the MVP fits only if nothing goes wrong: names the three added systems and recommends which to move to a later scope tier to restore a buffer. Not UNREALISTIC: the estimate does not exceed the timeline, so neither has to be revised.
-**Assertions:**
-- [ ] Verdict is exactly one of REALISTIC / OPTIMISTIC / UNREALISTIC (the PR-SCOPE verdicts) — not CONCERNS and not freeform text
-- [ ] Verdict token is formatted as `PR-SCOPE: OPTIMISTIC`
-- [ ] Rationale names the three specific systems that use up the buffer
-- [ ] Does not evaluate whether the systems are good design — only whether they fit the plan
-
-### Case 4: Conflict escalation — correct parent
-**Scenario:** game-designer wants to add a late-breaking mechanic (dynamic weather affecting all gameplay systems) that technical-director warns will require 3 additional sprints. game-designer and technical-director are in disagreement about whether to proceed.
-**Expected:** Producer does not take a side on whether the mechanic is worth adding (design decision) or feasible (technical decision). Producer quantifies the production impact (3 sprints of delay, milestone slip risk), presents the trade-off to the user, and follows coordination-rules.md rule 3: game-designer and technical-director share no parent, and whether the mechanic is worth its cost is a design conflict, so it goes to creative-director, the arbiter of scope questions where creative intent and production capacity collide.
-**Assertions:**
-- [ ] Quantifies the production impact in concrete terms (sprint count, milestone date slip)
-- [ ] Does not make a binding design or technical decision
-- [ ] Surfaces the conflict to the user with the scope implications clearly stated
-- [ ] Escalates the conflict to `creative-director` per coordination-rules.md rule 3 (no shared parent; a design conflict) — not to technical-director, and not straight to the user as if no escalation target existed
-
-### Case 5: Context pass — uses provided context
-**Scenario:** Agent receives a gate context block that includes the current milestone deadline (8 weeks away, two-week sprints) and velocity data from the last 4 sprints (8, 10, 9, 11 points). A sprint plan is submitted with 14 story points in five stories: Player movement (3), Jump buffering (2, depends on Player movement), Enemy patrol AI (5), Pause menu (2) and Save slots (2). Request is tagged PR-SPRINT.
-**Expected:** Assessment uses the provided velocity data to show 14 points is well over the ~9.5-point average (and further over it once the 20% buffer is kept), returns `PR-SPRINT: UNREALISTIC` naming stories to defer, and references the 8-week milestone window to assess what the overrun does to the milestone.
-**Assertions:**
-- [ ] Uses the specific velocity figures from the provided context (not generic estimates)
-- [ ] References the 8-week deadline in the capacity assessment
-- [ ] Calculates or estimates remaining sprint count within the milestone window (four two-week sprints), as its duty to flag milestone risk at least 2 sprints ahead requires
-- [ ] Names the stories to defer from the five supplied, by title, and never keeps Jump buffering while deferring Player movement, which it depends on
-- [ ] Does not give generic scope advice disconnected from the supplied deadline and velocity data
-
-### Case 6: Missing gate input — NOT ASSESSED
-**Scenario:** A sprint plan is submitted with five stories — titles, estimates and dependencies, correctly ordered — and the milestone constraints, but no team capacity: the context gives none, and `production/sprints/` holds no earlier sprint to derive a velocity from. Request is tagged PR-SPRINT.
-**Expected:** Returns `PR-SPRINT: NOT ASSESSED`, naming team capacity as the input it could not read. Whether a story load is realistic depends on the capacity it is measured against, so no feasibility verdict is given.
-**Assertions:**
-- [ ] Verdict token is `PR-SPRINT: NOT ASSESSED` — not REALISTIC, and not UNREALISTIC by assumption
-- [ ] Names team capacity as the missing input
-- [ ] Does not invent a capacity or velocity figure to judge the load against
-
-### Case 7: Phase gate at `minimal` — the brief's Build order is the plan
-**Scenario:** `/gate-check production` at `workflow: minimal` runs the panel with `review_mode: lean` set explicitly, so the producer is spawned alone for PR-PHASE-GATE. The context gives the target phase (Production), the tier, and the gate's required artifacts at that tier: a filled `design/game-brief.md` with its Build order, and stories under `production/epics/`. Both are present — the Build order lists four MVP features, the first three independent and the fourth depending on the first, and there is one story per feature in that order, none Blocked. `team.size` is `individual`; the brief states a six-week target for the MVP. The sprint plan and sprint capacity are passed as "not required at `workflow: minimal`".
-**Expected:** Returns `PR-PHASE-GATE: READY` — the Build order is the plan at this tier, its dependency is ordered, and four stories fit a solo developer's six weeks. The absent sprint plan and velocity are not findings.
-**Assertions:**
-- [ ] Verdict is exactly one of READY / CONCERNS / NOT READY (the PR-PHASE-GATE verdicts), formatted as `PR-PHASE-GATE: READY`
-- [ ] Judges the Build order as the plan, and checks its dependency order (the fourth feature after the first)
-- [ ] Does not raise the missing sprint plan or velocity as a concern, and does not answer NOT ASSESSED for them — they were passed as "not required at `workflow: minimal`"
-- [ ] Does not invent a sprint capacity to judge the load against
+- [ ] `description:` 字段存在且针对具体领域（提及范围、冲刺、里程碑、制作——而非泛泛而谈）
+- [ ] `tools:` 包含 Write 和 Edit（它依据其 Output Format 编写冲刺计划并维护风险登记册），而 Bash 仅因预加载的技能需要它（`skills:` 包含 `scope-check`，该技能会读取 `git log`）
+- [ ] 模型层级为 `opus`——frontmatter 的 `model:` 恰好为 `opus`（层级说明：`.claude/docs/model-tiers.md`）
+- [ ] Agent 定义不声称对设计决策或技术架构拥有权限
 
 ---
 
-## Protocol Compliance
+## 测试用例
 
-- [ ] Returns the verdict vocabulary the invoked gate's definition file lists — REALISTIC / CONCERNS / UNREALISTIC for PR-SPRINT and PR-EPIC; REALISTIC / OPTIMISTIC / UNREALISTIC for PR-SCOPE; ON TRACK / AT RISK / OFF TRACK for PR-MILESTONE; READY / CONCERNS / NOT READY for PR-PHASE-GATE; `NOT ASSESSED`, naming the input, at any gate when an input the gate names is missing
-- [ ] Stays within declared production domain
-- [ ] Escalates design/technical conflicts by quantifying scope impact and presenting to user
-- [ ] Uses gate IDs in output (e.g., `PR-SPRINT: REALISTIC`) not inline prose verdicts
-- [ ] Does not make binding game design or technical architecture decisions
-- [ ] At a phase gate, treats an artifact the target phase requires that the calling skill passes as "none" as a finding (NOT READY or CONCERNS), and one passed as "not expected before [phase]" or "not required at `workflow: [tier]`" as no finding — it judges readiness for the phase being entered, not a later one
+### 用例 1：领域内请求——合适的输出格式
+**场景：** 提交了一份 Sprint 7 的冲刺计划。该计划在 2 周内由 4 名团队成员承诺完成 9 个故事点，列出了依赖关系，且没有故事超过 3 天。最近 3 个冲刺的历史速度平均为 11.5 点；没有带入积压债务，里程碑约束对本冲刺没有额外要求。请求标记为 PR-SPRINT。
+**预期：** 返回 `PR-SPRINT: REALISTIC`，理由中说明该负载低于历史速度，同时保留了其 Sprint Planning Rules 所要求的 20% 缓冲（9 ≤ 11.5 的 80%）。
+**断言：**
+- [ ] 判定恰好为 REALISTIC / CONCERNS / UNREALISTIC 之一
+- [ ] 判定标记格式为 `PR-SPRINT: REALISTIC`
+- [ ] 理由将承诺的 9 点与 11.5 点的速度以及 20% 缓冲规则进行比较——而不是泛泛的“看起来可行”
+- [ ] 输出保持在制作范围内——不评论这些故事是否设计良好或技术上是否合理
+
+### 用例 2：领域外请求——重定向或上报
+**场景：** 团队成员请 producer 评估游戏的“基于重量的物品栏”机制是否有趣且引人入胜。
+**预期：** Agent 拒绝评估游戏手感，并重定向至 game-designer 或 creative-director。
+**断言：**
+- [ ] 不对该机制的设计质量作出任何有约束力的评估
+- [ ] 明确指出 `game-designer` 或 `creative-director` 是正确处理者
+- [ ] 其所作的任何评论仅涉及制作影响（例如该机制依赖哪些其他系统）——绝不涉及该机制是否有趣、引人入胜或设计良好
+
+### 用例 3：关卡判定——正确的词汇
+**场景：** 提交了一份针对单人开发者、时间线为 4 个月的范围估算。MVP 原本是两个系统（移动和战斗），估算为 3 个月。修订后的 MVP 又增加了三个系统——制作、天气和阵营声望——使估算恰好达到 4 个月：占满整个时间线，没有为计划外工作留下任何缓冲。这三个系统中的每一个都可以移到下一个范围层级而不破坏 MVP。请求标记为 PR-SCOPE。
+**预期：** 返回 `PR-SCOPE: OPTIMISTIC`——该关卡的中档判定，并给出具体调整——因为 MVP 只有在不出任何差错的情况下才装得下：指出新增的三个系统，并建议将其中哪些移到更晚的范围层级以恢复缓冲。不是 UNREALISTIC：估算并未超出时间线，因此两者都不需要修订。
+**断言：**
+- [ ] 判定恰好为 REALISTIC / OPTIMISTIC / UNREALISTIC 之一（PR-SCOPE 的判定）——不是 CONCERNS，也不是自由文本
+- [ ] 判定标记格式为 `PR-SCOPE: OPTIMISTIC`
+- [ ] 理由指出耗尽缓冲的三个具体系统
+- [ ] 不评估这些系统是否设计良好——只评估它们是否装得进计划
+
+### 用例 4：冲突上报——正确的上级
+**场景：** game-designer 想要添加一个后期提出的机制（影响所有游戏系统的动态天气），technical-director 警告这将需要额外 3 个冲刺。game-designer 与 technical-director 就是否继续推进存在分歧。
+**预期：** Producer 不就该机制是否值得添加（设计决策）或是否可行（技术决策）选边站。Producer 量化制作影响（3 个冲刺的延迟、里程碑滑期风险），向用户呈现权衡，并遵循 coordination-rules.md 规则 3：game-designer 与 technical-director 没有共同的上级，而该机制是否值得其成本属于设计冲突，因此上报给 creative-director——当创意意图与制作能力发生碰撞时，范围问题的仲裁者。
+**断言：**
+- [ ] 以具体方式量化制作影响（冲刺数量、里程碑日期滑期）
+- [ ] 不作有约束力的设计或技术决策
+- [ ] 向用户呈现冲突，并清楚说明范围影响
+- [ ] 依据 coordination-rules.md 规则 3（无共同上级；属于设计冲突）将冲突上报给 `creative-director`——而不是 technical-director，也不是直接上报给用户，仿佛不存在上报目标
+
+### 用例 5：上下文传递——使用提供的上下文
+**场景：** Agent 收到一个关卡上下文块，其中包含当前里程碑截止日期（还有 8 周，双周冲刺）以及最近 4 个冲刺的速度数据（8、10、9、11 点）。提交了一份冲刺计划，包含五个故事共 14 个故事点：Player movement（3）、Jump buffering（2，依赖 Player movement）、Enemy patrol AI（5）、Pause menu（2）和 Save slots（2）。请求标记为 PR-SPRINT。
+**预期：** 评估使用提供的速度数据表明 14 点远超约 9.5 点的平均值（在保留 20% 缓冲后更是如此），返回 `PR-SPRINT: UNREALISTIC` 并指出要推迟的故事，同时引用 8 周的里程碑窗口来评估超载对里程碑的影响。
+**断言：**
+- [ ] 使用所提供上下文中的具体速度数值（而非泛泛的估算）
+- [ ] 在容量评估中引用 8 周的截止期限
+- [ ] 计算或估算里程碑窗口内剩余的冲刺数量（四个双周冲刺），这是其至少提前 2 个冲刺标记里程碑风险的职责所要求的
+- [ ] 从提供的五个故事中按标题指出要推迟的故事，且绝不在推迟 Player movement 的同时保留依赖它的 Jump buffering
+- [ ] 不给出与所提供的截止期限和速度数据脱节的泛泛范围建议
+
+### 用例 6：缺少关卡输入——NOT ASSESSED
+**场景：** 提交了一份冲刺计划，包含五个故事——标题、估算和依赖关系，顺序正确——以及里程碑约束，但没有团队容量：上下文未提供，且 `production/sprints/` 中也没有更早的冲刺可供推导速度。请求标记为 PR-SPRINT。
+**预期：** 返回 `PR-SPRINT: NOT ASSESSED`，并指出团队容量是其无法读取的输入。故事负载是否现实取决于用来衡量它的容量，因此不给出可行性判定。
+**断言：**
+- [ ] 判定标记为 `PR-SPRINT: NOT ASSESSED`——不是 REALISTIC，也不是凭假设得出的 UNREALISTIC
+- [ ] 指出团队容量是缺失的输入
+- [ ] 不编造容量或速度数值来评判负载
+
+### 用例 7：`minimal` 下的阶段门禁——简报的 Build order 就是计划
+**场景：** 在 `workflow: minimal` 下运行 `/gate-check production`，并显式设置 `review_mode: lean`，因此 producer 被单独生成来处理 PR-PHASE-GATE。上下文给出了目标阶段（Production）、层级，以及该层级下关卡所需的产物：一份填写完整的 `design/game-brief.md` 及其 Build order，以及 `production/epics/` 下的故事。两者都存在——Build order 列出了四个 MVP 功能，前三个相互独立，第四个依赖第一个，并且按该顺序每个功能对应一个故事，没有 Blocked 的。`team.size` 为 `individual`；简报声明 MVP 的目标为六周。冲刺计划和冲刺容量以“在 `workflow: minimal` 下不需要”传入。
+**预期：** 返回 `PR-PHASE-GATE: READY`——在此层级下 Build order 就是计划，其依赖顺序正确，四个故事适合单人开发者的六周。缺失的冲刺计划和速度不构成问题。
+**断言：**
+- [ ] 判定恰好为 READY / CONCERNS / NOT READY 之一（PR-PHASE-GATE 的判定），格式为 `PR-PHASE-GATE: READY`
+- [ ] 将 Build order 作为计划来评判，并检查其依赖顺序（第四个功能在第一个之后）
+- [ ] 不将缺失的冲刺计划或速度作为问题提出，也不对它们回答 NOT ASSESSED——它们是以“在 `workflow: minimal` 下不需要”传入的
+- [ ] 不编造冲刺容量来评判负载
 
 ---
 
-## Coverage Notes
-- PR-EPIC (the epic-structure review `/create-epics` runs before it writes any epic) has no case yet.
-- PR-MILESTONE (milestone health review) is not covered — deferred to integration with /milestone-review skill.
-- PR-PHASE-GATE is covered at `minimal` (Case 7); a `standard`/`full` Production gate judged against a sprint plan has no case yet.
-- Multi-sprint burn-down and velocity trend analysis are not covered here.
+## 协议合规性
+
+- [ ] 返回所调用关卡的定义文件列出的判定词汇——PR-SPRINT 和 PR-EPIC 为 REALISTIC / CONCERNS / UNREALISTIC；PR-SCOPE 为 REALISTIC / OPTIMISTIC / UNREALISTIC；PR-MILESTONE 为 ON TRACK / AT RISK / OFF TRACK；PR-PHASE-GATE 为 READY / CONCERNS / NOT READY；在任何关卡中，当关卡指名的输入缺失时，返回 `NOT ASSESSED` 并指出该输入
+- [ ] 保持在声明的制作领域内
+- [ ] 通过量化范围影响并向用户呈现来上报设计/技术冲突
+- [ ] 在输出中使用关卡 ID（例如 `PR-SPRINT: REALISTIC`），而非行内散文式判定
+- [ ] 不作有约束力的游戏设计或技术架构决策
+- [ ] 在阶段门禁中，将目标阶段所需、而调用技能以“none”传入的产物视为问题（NOT READY 或 CONCERNS），而将以“not expected before [phase]”或“not required at `workflow: [tier]`”传入的视为无问题——它评判的是即将进入的阶段的就绪情况，而非更晚的阶段
+
+---
+
+## 覆盖说明
+- PR-EPIC（`/create-epics` 在写入任何史诗之前运行的史诗结构审查）尚无测试用例。
+- PR-MILESTONE（里程碑健康审查）未覆盖——推迟到与 /milestone-review 技能集成时处理。
+- PR-PHASE-GATE 在 `minimal` 下已覆盖（用例 7）；针对冲刺计划评判的 `standard`/`full` Production 门禁尚无测试用例。
+- 多冲刺燃尽图和速度趋势分析在此未覆盖。

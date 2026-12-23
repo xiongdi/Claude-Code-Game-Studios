@@ -1,22 +1,22 @@
-> Gate definition. The spawning skill passes this file's path to the director agent; the AGENT reads it — the parent session should not.
+> 门控定义。生成技能将此文件的路径传递给技术总监代理；由该 AGENT 读取它——父会话不应读取。
 
-# TD-ENGINE-RISK — Engine Version Risk Review
+# TD-ENGINE-RISK — 引擎版本风险审查
 
-Agent: `technical-director` | Model tier: Opus | Domain: Architecture, engine risk, performance
+代理：`technical-director` | 模型层级：Opus | 领域：架构、引擎风险、性能
 
-**Trigger**: When making architecture decisions that touch post-cutoff engine APIs,
-or before finalizing any engine-specific implementation approach
+**触发条件**：当做出涉及知识截止日期之后的引擎 API 的架构决策时，
+或在最终确定任何特定于引擎的实现方案之前
 
-**Context to pass**:
-- The specific API or feature being used
-- Engine version and LLM knowledge cutoff (from `docs/engine-reference/[engine]/VERSION.md`)
-- Relevant excerpt from breaking-changes or deprecated-apis docs
+**需传递的上下文**：
+- 正在使用的具体 API 或功能
+- 引擎版本与 LLM 知识截止日期（来自 `docs/engine-reference/[engine]/VERSION.md`）
+- 破坏性变更或已弃用 API 文档中的相关摘录
 
-**Prompt**:
-> "Review this engine API usage against the version reference. Is this API present
-> in [engine version]? Has its signature, behaviour, or namespace changed since the
-> LLM knowledge cutoff? Are there known deprecations or post-cutoff alternatives?
-> Return APPROVE (safe to use as described), CONCERNS [verify before implementing],
-> or REJECT [API has changed — provide corrected approach]."
+**提示词**：
+> “对照版本参考审查此引擎 API 的使用情况。该 API 是否存在于
+> [引擎版本] 中？自 LLM 知识截止日期以来，其签名、行为或命名空间是否发生了变化？
+> 是否存在已知的弃用项或知识截止日期之后的替代方案？
+> 返回 APPROVE（可按所述方式安全使用）、CONCERNS [实现前需验证]，
+> 或 REJECT [API 已变更——提供修正后的方案]。”
 
-**Verdicts**: APPROVE / CONCERNS / REJECT
+**判定结果**：APPROVE / CONCERNS / REJECT

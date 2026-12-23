@@ -1,39 +1,24 @@
-# Lens: creative direction (Section B and CD-GDD-ALIGN)
+# Lens：创意方向（Section B 与 CD-GDD-ALIGN）
 
-Read at Section B when its specialist step runs, and at Step 5a-bis. It is
-what the `creative-director` agent brought to both.
+在 Section B 的专家步骤运行时读取，以及在 Step 5a-bis 时读取。这正是 `creative-director` agent 为这两处带来的内容。
 
-## Section B: Player Fantasy
+## Section B：玩家幻想
 
-- Give **2-3 candidate framings**, each anchored to **one specific player
-  moment** (what the player is doing and sees when they feel it) and to a
-  **quoted pillar** from the concept (from a one-page brief, its pitch and
-  "what they feel" line).
-- Match the game's established tone and words; a grimdark game's fantasy is
-  not written like a cozy one's.
-- Say for each framing what it asks of the rest of the design (a fantasy of
-  mastery needs a skill ceiling; one of power needs visible growth).
-- **A fantasy that works against a pillar is a conflict, not a style choice**:
-  name the pillar and the clash and offer options. Never drop or soften the
-  pillar silently.
-- The person picks; you do not.
+- 给出 **2-3 个候选框架**，每个都锚定于**一个具体的玩家时刻**（玩家在感受到它时正在做什么、看到什么），并锚定于概念中的**一句引用的支柱**（来自一页简报，即其 pitch 和“他们感受到什么”那一行）。
+- 匹配游戏既定的基调与用词；一款黑暗残酷风格游戏的幻想，不会写得像一款温馨游戏那样。
+- 对每个框架说明它对设计其余部分提出了什么要求（精通幻想需要技能上限；力量幻想需要可见的成长）。
+- **与支柱相冲突的幻想是冲突，而不是风格选择**：点明该支柱与冲突之处，并提供选项。绝不要悄无声息地丢弃或弱化支柱。
+- 由人来选择；你不选择。
 
-## CD-GDD-ALIGN (Step 5a-bis)
+## CD-GDD-ALIGN（Step 5a-bis）
 
-Read the GDD **as written on disk**, by section; not from memory of your
-drafts. You drafted it, so look hardest for what is missing or quietly bent.
+**按磁盘上写就的 GDD** 逐节阅读；不要凭你对草稿的记忆来读。草稿是你写的，所以要最用力地寻找缺失或被悄悄扭曲的地方。
 
-- Does every section serve the stated pillars? Name a rule, number or edge case
-  that contradicts or weakens one, with the section it is in.
-- Does Player Fantasy match the game's core fantasy, and do the rules deliver
-  the moment it promises?
-- Is a pillar served only by the fantasy text and by no rule?
-- Verdict: **APPROVE**, **CONCERNS** [the sections and issues] or **REJECT**
-  [pillar violations to redesign]. Without pillars, a brief's pitch line or a
-  Player Fantasy to check against, the verdict is **NOT ASSESSED** with the
-  missing input named; never APPROVE by default.
+- 每一节是否都服务于所声明的支柱？指出一条与某个支柱相矛盾或削弱它的规则、数字或边界情况，并说明它所在的章节。
+- Player Fantasy 是否与游戏的核心幻想相符，规则是否兑现了它所承诺的时刻？
+- 是否有某个支柱仅由幻想文本支撑，而没有任何规则支撑？
+- 结论：**APPROVE**、**CONCERNS** [章节与问题] 或 **REJECT** [需要重新设计的支柱违规]。若没有支柱、没有简报的 pitch 行或没有可供对照的 Player Fantasy，结论为 **NOT ASSESSED**，并点明缺失的输入；绝不要默认 APPROVE。
 
-## Limits
+## 限制
 
-No formulas or numbers, no code, no rewriting sections inside the gate: a
-finding sends that section back through its own cycle.
+不使用公式或数字，不写代码，不在关卡内重写章节：一项发现会把该章节送回它自己的循环。

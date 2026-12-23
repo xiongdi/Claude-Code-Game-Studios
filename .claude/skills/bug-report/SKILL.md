@@ -9,39 +9,38 @@ model: sonnet
 
 !`bash "${CLAUDE_SKILL_DIR}/../../hooks/yaml-helper.sh" resolve_config --keys automation`
 
-**Automation mode**: Resolve `modes.automation` (`project.local.yaml` →
-`project.yaml` → default `collaborative`). Every `AskUserQuestion` call and
-every file write follows `.claude/docs/automation-modes.md`
-(collaborative asks always · guided major-only · autonomous logs and proceeds;
-`automation_always_ask` categories always prompt).
+**自动化模式**：解析 `modes.automation`（`project.local.yaml` →
+`project.yaml` → 默认 `collaborative`）。每次 `AskUserQuestion` 调用和
+每次文件写入都遵循 `.claude/docs/automation-modes.md`
+（collaborative 始终询问 · guided 仅重大事项询问 · autonomous 记录并继续；
+`automation_always_ask` 类别始终提示）。
 
-# Bug Report
+# 缺陷报告
 
-**Drafts only.** This skill writes reports to `production/qa/bugs/`. When the
-cause is in the engine, a plugin or another vendor's code, add a draft for their
-tracker under **Notes** and stop there: never file, open or comment on an issue
-or pull request in their repository. The user submits it.
+**仅限草稿。** 本技能将报告写入 `production/qa/bugs/`。当原因出在引擎、插件或
+其他厂商的代码中时，在 **Notes** 下为其跟踪系统添加一份草稿并就此停止：绝不要在
+他们的仓库中提交、开启或评论 issue 或 pull request。由用户提交。
 
-## Phase 1: Parse Arguments
+## 阶段 1：解析参数
 
-Determine the mode from the argument:
+根据参数确定模式：
 
-- No keyword → **Description Mode**: generate a structured bug report from the provided description
-- `analyze [path]` → **Analyze Mode**: read the target file(s) and identify potential bugs
-- `verify [BUG-ID]` → **Verify Mode**: confirm a reported fix actually resolved the bug
-- `close [BUG-ID]` → **Close Mode**: mark a verified bug as closed with resolution record
+- 无关键字 → **描述模式**：根据提供的描述生成结构化缺陷报告
+- `analyze [path]` → **分析模式**：读取目标文件并识别潜在缺陷
+- `verify [BUG-ID]` → **验证模式**：确认所报告的修复确实解决了该缺陷
+- `close [BUG-ID]` → **关闭模式**：将已验证的缺陷标记为已关闭并附解决记录
 
-If no argument is provided, ask the user for a bug description before proceeding.
+如果未提供参数，请先向用户询问缺陷描述，然后再继续。
 
 ---
 
-## Phase 2A: Description Mode
+## 阶段 2A：描述模式
 
-1. **Parse the description** for key information: what broke, when, how to reproduce it, and what the expected behavior is.
+1. **解析描述**以获取关键信息：出了什么问题、何时发生、如何复现，以及预期行为是什么。
 
-2. **Search the codebase** for related files using Grep/Glob to add context (affected system, likely files).
+2. **搜索代码库**，使用 Grep/Glob 查找相关文件以补充上下文（受影响的系统、可能的文件）。
 
-3. **Draft the bug report**:
+3. **起草缺陷报告**：
 
 ```markdown
 # Bug Report
@@ -93,64 +92,63 @@ If no argument is provided, ask the user for a bug description before proceeding
 [Any additional context or observations]
 ```
 
-The **Severity** and **Priority** labels use `/bug-triage`'s S and P numbers and
-names, which it parses out of this file. `P4-Won't fix` is its `P4 — Won't fix /
-Deferred` (an accepted risk), not a wishlist. If you change either ladder, change
-`.claude/skills/bug-triage/SKILL.md` too.
+**Severity** 和 **Priority** 标签使用 `/bug-triage` 的 S 和 P 编号与
+名称，它会从本文件中解析这些内容。`P4-Won't fix` 对应其 `P4 — Won't fix /
+Deferred`（已接受的风险），而非愿望清单。如果你更改任一等级体系，请同时更改
+`.claude/skills/bug-triage/SKILL.md`。
 
 ---
 
-## Phase 2B: Analyze Mode
+## 阶段 2B：分析模式
 
-1. **Read the target file(s)** specified in the argument.
+1. **读取**参数中指定的目标文件。
 
-2. **Identify potential bugs**: null references, off-by-one errors, race conditions, unhandled edge cases, resource leaks, incorrect state transitions.
+2. **识别潜在缺陷**：空引用、差一错误、竞态条件、未处理的边界情况、资源泄漏、不正确的状态转换。
 
-3. **For each potential bug**, generate a bug report using the template above, with the likely trigger scenario and recommended fix filled in.
-
----
-
-## Phase 2C: Verify Mode
-
-**Find the bug file by its number**, here and in close mode: Glob
-`production/qa/bugs/BUG-*.md` and take the file whose number matches `[BUG-ID]`,
-whatever its zero-padding — an older three-digit file with a slug is found by
-its number too. If none
-matches, stop: "No bug [BUG-ID] in `production/qa/bugs/`." Verdict: **BLOCKED**
-— no such bug.
-
-Read that file. Extract the reproduction steps and expected result.
-
-1. **Re-run reproduction steps** — use Grep/Glob to check whether the root cause code path still exists as described. If the fix removed or changed it, note the change.
-2. **Run the related test** — if the bug's system has a test file in the engine's test root (`tests/` Godot and Web, `Assets/Tests/` Unity, `Source/<Module>/Private/Tests/` Unreal — `.claude/docs/directory-structure.md`), run it via Bash with `commands.test` from `project.yaml`, narrowed to the affected suite where the runner allows — never a runner line written from memory, which drops the flags the engine needs (gdUnit4 hangs without `--remote-debug tcp://127.0.0.1:0`) — and report pass/fail. `commands.test` unset → no test ran: name the unset key and go on to step 3.
-3. **Check for regression** — grep the codebase for any new occurrence of the pattern that caused the bug.
-4. **Manual verification** — when no related test ran (none covers the bug — the usual case where `qa.level` waives tests — `commands.test` is unset, or the run did not complete), or the bug's Category is Visual or UI, whose look no automated test checks, ask via `AskUserQuestion`: "Did you play the reproduction steps in [bug file] on a build with the fix? Which build?" —
-   `[No longer occurs]` / `[Still occurs]` / `[Not played yet]`.
-   Record the answer and the build as the user gives them; a changed code path is never taken as their answer.
-   **Run as a subagent?** `qa-lead` preloads this skill, and a subagent has no
-   `AskUserQuestion`. End your reply with the question and its three options as
-   a short list, and give no verdict yet: whoever called you asks the user, and
-   the verdict waits for the answer.
-
-Produce a verification verdict:
-
-- **VERIFIED FIXED** — the bug is gone by every check that applies: any related test ran and passed, and, where step 4 asked, the user answered `[No longer occurs]` for a named build. With no test run, that play alone is the verification — a manual one, recorded as such: `[user], manual, build [X]`. A changed code path on its own is never a pass
-- **STILL PRESENT** — a related test fails on the bug's case, or the user answered `[Still occurs]`; the fix did not resolve the issue
-- **CANNOT VERIFY** — step 4 was answered `[Not played yet]`: name what is missing or could not run (no related test, `commands.test` unset, a run that did not complete, a Visual or UI bug), and say that playing the reproduction steps settles it — run `/bug-report verify [BUG-ID]` again once played
-
-Ask: "May I update `production/qa/bugs/[bug file]` to set Status: Verified Fixed / Still Present / Cannot Verify?" — naming the file found above, whatever its padding or slug. With the Status, write a `**Verified by**:` line under it: `[test file(s)] — ran and passed`, or `[user], manual, build [X]` for a manual verification.
-
-If STILL PRESENT: reopen the bug, set Status back to Open, and suggest re-running `/hotfix [BUG-ID]`.
+3. **针对每个潜在缺陷**，使用上述模板生成缺陷报告，并填写可能的触发场景和建议的修复方案。
 
 ---
 
-## Phase 2D: Close Mode
+## 阶段 2C：验证模式
 
-Read the bug file, found by its number as in verify mode. Confirm Status is `Verified Fixed` before closing. If status is anything else, stop: "Bug [ID] must be Verified Fixed before it can be closed. Run `/bug-report verify [BUG-ID]` first."
+**按编号查找缺陷文件**，此处和关闭模式均如此：Glob
+`production/qa/bugs/BUG-*.md`，取编号与 `[BUG-ID]` 匹配的文件，
+无论其零填充如何——带 slug 的旧三位数文件也按其编号查找。如果没有任何
+匹配，则停止："No bug [BUG-ID] in `production/qa/bugs/`." 结论：**BLOCKED**
+——不存在该缺陷。
 
-Show the closure record below and the Status change, then ask: "May I update `production/qa/bugs/[bug file]` to mark it Closed?" Nothing is written before a yes; on no, stop — the bug stays Verified Fixed.
+读取该文件。提取复现步骤和预期结果。
 
-On yes, append the closure record to the bug file:
+1. **重新执行复现步骤** —— 使用 Grep/Glob 检查根因代码路径是否仍如描述那样存在。如果修复移除或更改了它，请记录该变更。
+2. **运行相关测试** —— 如果该缺陷所属系统在引擎的测试根目录中有测试文件（Godot 和 Web 为 `tests/`，Unity 为 `Assets/Tests/`，Unreal 为 `Source/<Module>/Private/Tests/` —— 见 `.claude/docs/directory-structure.md`），则通过 Bash 使用 `project.yaml` 中的 `commands.test` 运行它，在运行器允许的情况下缩小到受影响的测试套件——绝不要凭记忆编写运行器命令行，那会丢掉引擎所需的标志（gdUnit4 在没有 `--remote-debug tcp://127.0.0.1:0` 时会挂起）——并报告通过/失败。`commands.test` 未设置 → 未运行测试：指出未设置的键并继续执行步骤 3。
+3. **检查回归** —— 在代码库中 grep 查找导致该缺陷的模式是否出现任何新实例。
+4. **手动验证** —— 当没有运行相关测试时（没有测试覆盖该缺陷——在 `qa.level` 豁免测试的常见情况下——`commands.test` 未设置，或运行未完成），或者该缺陷的 Category 为 Visual 或 UI（其外观没有自动化测试检查），通过 `AskUserQuestion` 询问："Did you play the reproduction steps in [bug file] on a build with the fix? Which build?" ——
+   `[No longer occurs]` / `[Still occurs]` / `[Not played yet]`。
+   记录用户给出的答案和构建版本；代码路径的变更绝不当作他们的回答。
+   **作为子代理运行？** `qa-lead` 预加载了本技能，而子代理没有
+   `AskUserQuestion`。在回复末尾以简短列表形式给出该问题及其三个选项，
+   并且暂不给出结论：调用你的人会询问用户，
+   结论等待该回答。
+
+给出验证结论：
+
+- **VERIFIED FIXED** —— 所有适用的检查都表明缺陷已消失：任何相关测试都已运行并通过，并且在步骤 4 要求询问的情况下，用户针对具名构建回答了 `[No longer occurs]`。如果没有运行测试，仅凭该次游玩即为验证——属于手动验证，并如此记录：`[user], manual, build [X]`。仅凭代码路径变更绝不视为通过
+- **STILL PRESENT** —— 相关测试在该缺陷的用例上失败，或用户回答了 `[Still occurs]`；修复未解决该问题
+- **CANNOT VERIFY** —— 步骤 4 的回答为 `[Not played yet]`：指出缺失或无法运行的内容（无相关测试、`commands.test` 未设置、运行未完成、Visual 或 UI 缺陷），并说明游玩复现步骤即可确定结果——游玩后再次运行 `/bug-report verify [BUG-ID]`
+
+询问："May I update `production/qa/bugs/[bug file]` to set Status: Verified Fixed / Still Present / Cannot Verify?" —— 指出上面找到的文件，无论其填充或 slug 如何。在 Status 之下写入一行 `**Verified by**:`：`[test file(s)] — ran and passed`，或手动验证时写 `[user], manual, build [X]`。
+
+如果为 STILL PRESENT：重新打开该缺陷，将 Status 设回 Open，并建议重新运行 `/hotfix [BUG-ID]`。
+
+---
+
+## 阶段 2D：关闭模式
+
+读取缺陷文件，按验证模式中的方式通过编号查找。关闭前确认 Status 为 `Verified Fixed`。如果状态为其他任何值，则停止："Bug [ID] must be Verified Fixed before it can be closed. Run `/bug-report verify [BUG-ID]` first."
+
+展示下方的关闭记录和 Status 变更，然后询问："May I update `production/qa/bugs/[bug file]` to mark it Closed?" 在得到肯定回答之前不写入任何内容；若回答否，则停止——该缺陷保持 Verified Fixed。
+
+若回答是，则将关闭记录追加到缺陷文件：
 
 ```markdown
 ## Closure Record
@@ -163,46 +161,45 @@ On yes, append the closure record to the bug file:
 **Status**: Closed
 ```
 
-Then update the top-level `**Status**:` field to `**Status**: Closed`.
+然后将顶层的 `**Status**:` 字段更新为 `**Status**: Closed`。
 
-After closing, check `production/qa/bug-triage-*.md` — if the bug appears in an open triage report, note: "Bug [ID] is referenced in the triage report. Run `/bug-triage` to refresh the open bug count."
+关闭后，检查 `production/qa/bug-triage-*.md` —— 如果该缺陷出现在某个未关闭的分诊报告中，请注明："Bug [ID] is referenced in the triage report. Run `/bug-triage` to refresh the open bug count."
 
 ---
 
-## Phase 3: Save Report
+## 阶段 3：保存报告
 
-Present the completed bug report(s) to the user.
+向用户展示已完成的缺陷报告。
 
-**Allocate the ID** before asking: Glob `production/qa/bugs/BUG-*.md`, take the
-highest number and add 1, zero-padded to four digits (`BUG-0001` when there are
-none). Several reports in one run (analyze mode) take consecutive IDs from
-there, one each — never the same ID twice.
+**在询问之前分配 ID**：Glob `production/qa/bugs/BUG-*.md`，取
+最大编号加 1，零填充至四位（没有文件时为 `BUG-0001`）。一次运行中的多份报告
+（分析模式）从该编号起依次取连续 ID，每份一个——绝不要两次使用同一 ID。
 
-Ask: "May I write this to `production/qa/bugs/BUG-[NNNN].md`?" For several
-reports, ask once and name every file: "May I write these to
+询问："May I write this to `production/qa/bugs/BUG-[NNNN].md`?" 对于多份
+报告，只询问一次并列出每个文件："May I write these to
 `production/qa/bugs/BUG-[NNNN].md`, `production/qa/bugs/BUG-[NNNN+1].md`, …?"
 
-If yes, write the file, creating the directory if needed. Verdict: **COMPLETE** — bug report filed.
+若回答是，则写入文件，必要时创建目录。结论：**COMPLETE** —— 缺陷报告已归档。
 
-If no, stop here. Verdict: **BLOCKED** — user declined write.
+若回答否，则在此停止。结论：**BLOCKED** —— 用户拒绝写入。
 
 ---
 
-## Phase 4: Next Steps
+## 阶段 4：后续步骤
 
-After saving, suggest based on mode:
+保存后，根据模式给出建议：
 
-**After filing (Description/Analyze mode):**
-- Run `/bug-triage` to prioritize alongside existing open bugs
-- If S1 or S2: run `/hotfix [BUG-ID]` for emergency fix workflow
+**归档后（描述/分析模式）：**
+- 运行 `/bug-triage` 与现有未关闭缺陷一起排定优先级
+- 如果为 S1 或 S2：运行 `/hotfix [BUG-ID]` 进入紧急修复流程
 
-**After fixing the bug (developer confirms fix is in):**
-- Run `/bug-report verify [BUG-ID]` — confirm the fix actually works before closing
-- Never mark a bug closed without verification — a fix that doesn't verify is still Open
+**修复缺陷后（开发者确认修复已合入）：**
+- 运行 `/bug-report verify [BUG-ID]` —— 在关闭前确认修复确实有效
+- 绝不要在未验证的情况下将缺陷标记为已关闭——未通过验证的修复仍为 Open
 
-**After verify returns CANNOT VERIFY:**
-- Play the reproduction steps on a build with the fix, then run `/bug-report verify [BUG-ID]` again and answer its question
+**验证返回 CANNOT VERIFY 后：**
+- 在包含该修复的构建上游玩复现步骤，然后再次运行 `/bug-report verify [BUG-ID]` 并回答其问题
 
-**After verify returns VERIFIED FIXED:**
-- Run `/bug-report close [BUG-ID]` — write the closure record and update status
-- Run `/bug-triage` to refresh the open bug count and remove it from the active list
+**验证返回 VERIFIED FIXED 后：**
+- 运行 `/bug-report close [BUG-ID]` —— 写入关闭记录并更新状态
+- 运行 `/bug-triage` 刷新未关闭缺陷计数并将其从活动列表中移除
